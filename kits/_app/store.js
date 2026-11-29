@@ -12908,8 +12908,10 @@ function qSumHtml(L,sub,pcs,setup){
       '<div class="qsumt"><b>'+money(tot)+(isUS()?' <small>USD</small>':'')+'</b><span>total before tax &amp; freight · your logo included</span></div>'+
       '<div class="qsums"><span><b>'+L.length+'</b> style'+(L.length===1?'':'s')+'</span><span><b>'+pcs+'</b> pieces</span>'+
         (hc>0?('<span><b>'+money0(tot/hc)+'</b> per person</span>'):'')+'</div>'+
-      '<a class="qgo qsumgo" href="#qact">Approve &amp; get free proofs →</a>'+
-      '<i class="qsumi">No payment now · nothing is made until you approve a proof</i></div>'+
+      '<ul class="qsumok"><li>Your logo on every piece</li><li>Free proof before anything is made</li><li>No payment now</li></ul>'+
+      '<div class="qsumcta"><a class="qgo qsumgo" href="#qact">Approve &amp; get free proofs →</a>'+
+        '<button type="button" class="qsumsh" data-qshare="summary"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>Send to your team</button></div>'+
+      (trustOn()?('<div class="qsumtr">'+trustRatingHtml('qsumrt')+'<span>'+esc(JDP_TRUST.teams)+' teams outfitted since '+JDP_TRUST.since+'</span></div>'):'')+'</div>'+
     '<div class="qsumimgs">'+L.map(function(l){return '<button type="button" class="qsumim" data-qed="'+esc(l.ck)+'" title="View or change '+esc(l.e.name)+'">'+qThumbHtml(l.it,l.c,l.e.promo,112)+
         '<span>'+esc(l.e.name)+'</span></button>';}).join('')+'</div>'+
   '</section>';
@@ -12948,7 +12950,7 @@ function quoteDocHtml(){
   return '<div class="qwrap">'+
     '<div class="qbar"><button type="button" class="qback" id="qBack">‹ <span class="qlong">Back to store</span><span class="qshort">Store</span></button>'+
       '<div class="qbarbtns"><button type="button" class="qbtn" id="qPdf"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>PDF</span></button>'+
-      '<button type="button" class="qbtn" id="qShare"><span>Share ↗</span></button>'+
+      '<button type="button" class="qbtn" id="qShare" data-qshare="bar"><span>Share ↗</span></button>'+
       '<a class="qbtn qsend" href="#qact">Approve →</a></div></div>'+
     qSumHtml(L,sub,pcs,setup)+
     '<div class="qgrid">'+
@@ -12973,6 +12975,7 @@ function quoteDocHtml(){
         '<li>Nothing is made until you approve a free proof of your logo.</li>'+
         '<li>Taxes and freight extra. We confirm in writing within '+esc(T.reply)+'. Price-match on any written quote for the same job.</li>'+
       '</ul>'+
+      '<p class="qplink" id="qPLink"></p>'+
       '<footer class="qfoot">Just Deals Promotions · '+(isUS()?'Since ':'Canadian since ')+T.since+' · '+esc(T.teams)+' teams · '+T.rating.toFixed(1)+'★ on Google</footer>'+
     '</article>'+
     '<aside class="qact" id="qact"><h3>Approve this quote</h3>'+
@@ -13090,30 +13093,166 @@ function quoteSnapshot(){
     var items=JSON.parse(JSON.stringify(asItems(CART)));
     var body={kit:SLUG,b:b,name:'Quote '+QREF,items:items,by:(qStaffEdit()||qSeller())?QSELLER_BY:who};
     if(qHcOf())body.hc=qHcOf();   /* the headcount it was priced for travels with the link (per-person cost) */
-    fetch(boardsApi(),{method:'POST',headers:{'Content-Type':'application/json'},
+    QSNAPP[b]=fetch(boardsApi(),{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify(body)}).then(function(r){
         if(r&&(r.ok||r.status===409)){L.qsnap=b;try{persistLists();}catch(e){}}}).catch(function(){});
   }catch(e){}
   return b;
 }
 function quoteShareUrl(){
-  var b=quoteSnapshot();
-  return location.origin+location.pathname+'?b='+encodeURIComponent(b)+'&quote=1';
+  var b=quoteSnapshot();qCardEnsure(b);
+  return qLinkUrl(b);
+}
+/* ---- SHARE WITH YOUR TEAM --------------------------------------------------------------------
+   Steven, 2026-11-29: "make our quote page so attractive, informative, and easy to share that our
+   customers effectively become our internal salespeople."
+   The person we talk to is rarely the only one who decides. Their quote travels: pasted into Teams
+   or Slack, texted, forwarded to a manager or finance. So:
+     * the link is kits/_api/q.php, which gives each quote its OWN link preview -- their logo on the
+       products, the total, the pieces -- and sends people straight on to the live quote. (Kit pages
+       are static, so every quote link previewed as the store's generic title and a white logo on a
+       white card.) The picture is drawn here, from the same lines the quote prices, and saved
+       with the quote.
+     * one "Send to your team" panel writes the message FOR them (email with the item list, a short
+       version for Teams/Slack/text), so forwarding takes one tap and says the right things: what,
+       how much, per person, logo included, free proof, no payment now.
+     * the PDF carries the live link, so a printed or attached copy still leads back to Approve. */
+var QSNAPP={},QCARD={};
+/* Only hand out the q.php address once this browser has seen it answer: if the host ever fails to
+   serve it, the quote link falls back to the store's own address, which always works. */
+var QOK=null;
+function qProbe(){if(QOK!==null)return;QOK=false;
+  try{fetch(apiBase()+'/q.php',{method:'GET',redirect:'manual',cache:'no-store'}).then(function(r){QOK=(r.type==='opaqueredirect'||r.status===302||r.ok);}).catch(function(){QOK=false;});}catch(e){}}
+function qLinkUrl(b){
+  if(QOK!==true)return location.origin+location.pathname+'?b='+encodeURIComponent(b)+'&quote=1';
+  return apiBase()+'/q.php?k='+encodeURIComponent(SLUG)+'&b='+encodeURIComponent(b);}
+function qFacts(){
+  var L=quoteLines(),sub=0,pcs=0;L.forEach(function(l){sub+=l.e.revenue;pcs+=l.e.qty;});
+  var tot=sub+cartSetup(),hc=qHcOf();
+  return {L:L,pcs:pcs,tot:tot,hc:hc,t:money(tot),pp:hc>0?money0(tot/hc):'',cur:isUS()?'USD':'CAD'};
+}
+function qImg(src){return new Promise(function(res){if(!src)return res(null);var i=new Image();var t=setTimeout(function(){res(null);},6000);
+  i.onload=function(){clearTimeout(t);res(i);};i.onerror=function(){clearTimeout(t);res(null);};i.src=src;});}
+/* 1200x630, the size every link preview uses. Their logo top-left, the total, then up to four of
+   the products with their logo on them, exactly as the quote shows them. */
+function qCardMake(){
+  var F=qFacts(),W=1200,H=630;
+  var acc=(getComputedStyle(document.documentElement).getPropertyValue('--a')||'').trim()||'#1b1b1b';
+  var font=(getComputedStyle(document.body).fontFamily)||'system-ui,sans-serif';
+  var lg=(CFG.logos&&CFG.logos[0]&&CFG.logos[0].inks)||{},mk=lg.dark||lg.brand||lg.full;
+  var picks=F.L.slice(0,4).map(function(l){
+    var it=l.it,c=l.c;
+    if(l.e.promo){var pc=colInList(it.cols,c.colour)||it.cols[0]||{};return {g:gurl(pc.front),lg:[]};}
+    try{var cols=curColsOf(it,c.fit),pl=(c.fit==='womens'&&it.wplaces&&it.wplaces.length)?it.wplaces:it.places;
+      var o=overlayHtml(it,{decos:c.decos||[]},c.colour,'front',cols,pl),d=document.createElement('div');d.innerHTML=o.lg;
+      return {g:o.g,lg:[].map.call(d.querySelectorAll('img.l'),function(x){return {src:x.getAttribute('src'),
+        x:parseFloat(x.style.left)/100,y:parseFloat(x.style.top)/100,w:parseFloat(x.style.width)/100};})};}catch(e){return null;}
+  }).filter(Boolean);
+  var all=[qImg(mk?kurl(mk):'')];picks.forEach(function(p){all.push(qImg(p.g));p.lg.forEach(function(q){all.push(qImg(q.src));});});
+  return Promise.all(all).then(function(im){
+    var cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d');
+    x.fillStyle='#ffffff';x.fillRect(0,0,W,H);
+    x.fillStyle=acc;x.fillRect(0,H-74,W,74);
+    var k=0,logo=im[k++];
+    if(logo){var r=Math.min(320/logo.width,96/logo.height);x.drawImage(logo,64,64,logo.width*r,logo.height*r);}
+    else{x.fillStyle='#1b1b1b';x.font='800 44px '+font;x.fillText(CFG.client||'',64,120);}
+    x.fillStyle='#6b7280';x.font='700 22px '+font;x.fillText('BRANDED APPAREL QUOTE',64,236);
+    x.fillStyle='#111111';var tf=84;x.font='850 '+tf+'px '+font;while(x.measureText(F.t).width>500&&tf>48){tf-=4;x.font='850 '+tf+'px '+font;}
+    x.fillText(F.t,62,236+tf+8);
+    var y=236+tf+8;
+    x.fillStyle='#374151';x.font='600 30px '+font;y+=54;x.fillText(F.pcs+' pieces · '+F.L.length+' style'+(F.L.length===1?'':'s')+(isUS()?' · USD':''),64,y);
+    if(F.pp){y+=46;x.fillStyle=acc;x.font='800 30px '+font;x.fillText('about '+F.pp+' per person',64,y);}
+    x.fillStyle='#ffffff';x.font='700 25px '+font;
+    x.fillText('Your logo on every piece  ·  Free proof first  ·  No payment now',64,H-28);
+    x.font='600 21px '+font;x.globalAlpha=.85;x.textAlign='right';x.fillText('Just Deals Promotions',W-64,H-29);x.textAlign='left';x.globalAlpha=1;
+    /* products: one big tile, or a 2x2 grid */
+    var n=picks.length,box=n===1?[[650,52,486]]:[[650,52,236],[900,52,236],[650,300,236],[900,300,236]];
+    if(n===2)box=[[650,176,236],[900,176,236]];
+    picks.forEach(function(p,i){var b=box[i],g=im[k++],sz=b[2];
+      x.fillStyle='#ffffff';x.strokeStyle='#e3e6ea';x.lineWidth=2;qRound(x,b[0],b[1],sz,sz,18);x.fill();x.stroke();
+      var pad=sz*0.04,bx=b[0]+pad,by=b[1]+pad,bw=sz-2*pad;
+      if(g){var r=Math.min(bw/g.width,bw/g.height),gw=g.width*r,gh=g.height*r;x.drawImage(g,bx+(bw-gw)/2,by+(bw-gh)/2,gw,gh);}
+      p.lg.forEach(function(q){var li=im[k++];if(!li||!g||!isFinite(q.w))return;var lw=q.w*bw,lh=lw*li.height/li.width;
+        x.drawImage(li,bx+q.x*bw-lw/2,by+q.y*bw-lh/2,lw,lh);});});
+    if(F.L.length>4){x.fillStyle='rgba(17,17,17,.78)';qRound(x,1036,500,100,40,20);x.fill();x.fillStyle='#fff';x.font='800 20px '+font;
+      x.textAlign='center';x.fillText('+'+(F.L.length-4)+' more',1086,527);x.textAlign='left';}
+    try{return cv.toDataURL('image/jpeg',0.86);}catch(e){return null;}   /* a cross-origin photo taints the canvas: no picture, link still works */
+  }).catch(function(){return null;});
+}
+function qRound(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
+/* Draw once per quote version (the ref, and so the link, changes when the quote does) and save it
+   beside the quote -- after the quote itself has been saved, or the server has nothing to attach it to. */
+function qCardEnsure(b){
+  if(QCARD[b])return QCARD[b];
+  var F=qFacts();
+  QCARD[b]=qCardMake().then(function(img){
+    return Promise.resolve(QSNAPP[b]).then(function(){
+      return fetch(apiBase()+'/q.php',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({kit:SLUG,b:b,sum:{t:F.t,n:F.pcs,s:F.L.length,pp:F.pp,cur:F.cur},img:img||''})}).catch(function(){});
+    }).then(function(){return img;});
+  }).catch(function(){return null;});
+  return QCARD[b];
+}
+/* The words they would have to write themselves, written for them in their own voice. */
+function qPitch(long,u){
+  var F=qFacts(),c=isUS()?' USD':'';
+  var s='Here’s our branded apparel quote from Just Deals Promotions: '+F.L.length+' style'+(F.L.length===1?'':'s')+', '+F.pcs+' pieces, '+F.t+c+' before tax and freight'+
+    (F.pp?(' (about '+F.pp+' per person)'):'')+'. Our logo is on every piece, and nothing gets made until we approve a free proof.';
+  if(long){s+='\n\n'+F.L.slice(0,12).map(function(l){return '• '+l.e.qty+' × '+l.e.name+(l.c&&l.c.colour?(' — '+l.c.colour):'');}).join('\n')+
+    (F.L.length>12?('\n• and '+(F.L.length-12)+' more'):'')+'\n\nSee every item, change anything or approve it here:\n'+u;}
+  else s+=' Have a look: '+u;
+  return s;
+}
+function qCopy(t,msg){
+  var ok=function(){toast(msg);};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){window.prompt('Copy this',t);});return;}}catch(e){}
+  window.prompt('Copy this',t);
+}
+function openQShare(src){
+  QREF=stableRef();var u=quoteShareUrl(),b=quoteSnapSlug(),F=qFacts();jdpTrack('quote_share',{from:src||''});
+  var nat=!!navigator.share&&matchMedia('(hover:none)').matches;   /* phones: the system share sheet (Messages, WhatsApp, Teams...) */
+  var subj='Branded apparel quote for '+(CFG.client||'our team')+': '+F.t+(isUS()?' USD':'');
+  var ov=document.getElementById('qShOv');if(ov)ov.remove();
+  ov=document.createElement('div');ov.id='qShOv';ov.className='qshov';
+  ov.innerHTML='<div class="qsh" role="dialog" aria-modal="true" aria-labelledby="qShH">'+
+    '<button type="button" class="qshx" aria-label="Close">×</button>'+
+    '<h3 id="qShH">Send it to your team</h3>'+
+    '<p>They see every item with your logo, the price, and can approve it themselves.</p>'+
+    '<div class="qshpv"><img id="qShImg" alt="What the link looks like when you share it" hidden><span class="qshld">Preparing preview…</span></div>'+
+    '<div class="qshb">'+
+      (nat?'<button type="button" class="qshgo" data-qsh="native">Share…</button>':'')+
+      '<a class="'+(nat?'qsh2':'qshgo')+'" data-qsh="email" href="mailto:?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(qPitch(true,u))+'">Email it</a>'+
+      '<button type="button" class="qsh2" data-qsh="msg">Copy message for Teams or Slack</button>'+
+      '<button type="button" class="qsh2" data-qsh="link">Copy link</button>'+
+      '<button type="button" class="qsh2" data-qsh="pdf">Download PDF</button>'+
+    '</div>'+
+    '<input class="qshu" readonly value="'+esc(u)+'" aria-label="Quote link">'+
+  '</div>';
+  document.body.appendChild(ov);requestAnimationFrame(function(){ov.classList.add('on');});
+  var close=function(){ov.classList.remove('on');setTimeout(function(){ov.remove();},180);document.removeEventListener('keydown',esc_);};
+  var esc_=function(e){if(e.key==='Escape')close();};document.addEventListener('keydown',esc_);
+  ov.addEventListener('click',function(e){if(e.target===ov||e.target.classList.contains('qshx'))close();});
+  ov.querySelector('.qshu').addEventListener('focus',function(e){e.target.select();});
+  ov.querySelectorAll('[data-qsh]').forEach(function(x){x.addEventListener('click',function(e){
+    var v=x.dataset.qsh;jdpTrack('quote_forward',{via:v});
+    if(v==='native'){e.preventDefault();try{navigator.share({title:subj,text:qPitch(false,'').replace(/ Have a look: $/,''),url:u}).catch(function(){});}catch(z){}}
+    else if(v==='msg'){qCopy(qPitch(false,u),'Message copied — paste it in Teams, Slack or a text');}
+    else if(v==='link'){qCopy(u,'Link copied — it opens this exact quote');}
+    else if(v==='pdf'){close();var p=document.getElementById('qPdf');if(p)p.click();}
+  });});
+  qCardEnsure(b).then(function(img){var i=document.getElementById('qShImg'),l=ov.querySelector('.qshld');
+    if(img&&i){i.src=img;i.hidden=false;if(l)l.remove();}else if(l)l.parentNode.remove();});
 }
 function wireQuote(el){
-  document.getElementById('qBack').addEventListener('click',closeQuote);
+  document.getElementById('qBack').addEventListener('click',closeQuote);qProbe();
   if(!document.getElementById('qPdf')){wireQuoteEdit(el);return;}
   document.getElementById('qPdf').addEventListener('click',function(){
     jdpTrack('quote_pdf');
+    try{QREF=stableRef();var pl=document.getElementById('qPLink'),pu=quoteShareUrl();if(pl)pl.innerHTML='See it online, change anything or approve: <b>'+esc(pu)+'</b>';}catch(e){}
     var t=document.title;document.title='Quote '+QREF+' — '+(CFG.client||'')+' — Just Deals Promotions';
     document.documentElement.classList.add('qprint');
     setTimeout(function(){try{window.print();}catch(e){}document.documentElement.classList.remove('qprint');document.title=t;},50);});
-  document.getElementById('qShare').addEventListener('click',function(){
-    QREF=stableRef();var u=quoteShareUrl();jdpTrack('quote_share');
-    var done=function(){toast('Link copied — it opens this exact quote · '+QREF);};
-    try{if(navigator.share&&matchMedia('(hover:none)').matches){navigator.share({title:'Quote '+QREF,url:u}).catch(function(){});return;}
-      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(done,function(){window.prompt('Copy this link',u);});return;}}catch(e){}
-    window.prompt('Copy this link',u);});
+  el.querySelectorAll('[data-qshare]').forEach(function(x){x.addEventListener('click',function(){openQShare(x.dataset.qshare);});});
   var hc=document.getElementById('qHC'),go=document.getElementById('qHCgo');
   var upd=function(){var n=parseInt(hc.value,10)||0;if(n<1){hc.focus();return;}applyHeadcount(n);qL().qhc=n;try{persistLists();}catch(e){}jdpTrack('quote_qty',{n:n});
     QREF=stableRef();var st=el.scrollTop;el.innerHTML=quoteDocHtml();wireQuote(el);el.scrollTop=st;
