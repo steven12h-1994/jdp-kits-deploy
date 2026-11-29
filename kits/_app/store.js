@@ -13203,10 +13203,20 @@ function qPitch(long,u){
   else s+=' Have a look: '+u;
   return s;
 }
-function qCopy(t,msg){
-  var ok=function(){toast(msg);};
-  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){window.prompt('Copy this',t);});return;}}catch(e){}
-  window.prompt('Copy this',t);
+/* Steven, 2026-11-29: "when I press copy link nothing happens". It copied, but the confirmation was a
+   toast at z-index 90, underneath the share panel (1600) and the quote (1400), so nothing visible
+   changed. The button itself now says Copied, and if the clipboard API is refused (some in-app
+   browsers, older Safari) the old select-and-copy path runs inside the same tap. */
+function qCopy(t,msg,btn){
+  var lab=btn&&btn.textContent;
+  var ok=function(){toast(msg);if(btn){btn.classList.add('done');btn.textContent='✓ Copied';
+    clearTimeout(btn._t);btn._t=setTimeout(function(){btn.classList.remove('done');btn.textContent=lab;},2200);}};
+  var legacy=function(){try{var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');
+      a.style.cssText='position:fixed;top:0;left:0;opacity:0;';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);
+      var r=document.execCommand('copy');a.remove();if(r){ok();return true;}}catch(e){}return false;};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext){
+    navigator.clipboard.writeText(t).then(ok,function(){if(!legacy())window.prompt('Copy this',t);});return;}}catch(e){}
+  if(!legacy())window.prompt('Copy this',t);
 }
 function openQShare(src){
   QREF=stableRef();var u=quoteShareUrl(),b=quoteSnapSlug(),F=qFacts();jdpTrack('quote_share',{from:src||''});
@@ -13236,8 +13246,8 @@ function openQShare(src){
   ov.querySelectorAll('[data-qsh]').forEach(function(x){x.addEventListener('click',function(e){
     var v=x.dataset.qsh;jdpTrack('quote_forward',{via:v});
     if(v==='native'){e.preventDefault();try{navigator.share({title:subj,text:qPitch(false,'').replace(/ Have a look: $/,''),url:u}).catch(function(){});}catch(z){}}
-    else if(v==='msg'){qCopy(qPitch(false,u),'Message copied — paste it in Teams, Slack or a text');}
-    else if(v==='link'){qCopy(u,'Link copied — it opens this exact quote');}
+    else if(v==='msg'){qCopy(qPitch(false,u),'Message copied — paste it in Teams, Slack or a text',x);}
+    else if(v==='link'){qCopy(u,'Link copied — it opens this exact quote',x);}
     else if(v==='pdf'){close();var p=document.getElementById('qPdf');if(p)p.click();}
   });});
   qCardEnsure(b).then(function(img){var i=document.getElementById('qShImg'),l=ov.querySelector('.qshld');

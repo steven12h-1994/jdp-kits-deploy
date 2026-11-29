@@ -5929,3 +5929,7 @@ ul.qnotes{margin:22px 0 0;padding:14px 0 0 18px;border-top:1px solid #e5e7ea;fon
 .qshu{width:100%;min-width:0;box-sizing:border-box;margin-top:12px;padding:8px 10px;border:1px solid #e5e7ea;border-radius:8px;font-size:12px;color:#555;background:#fafafa}
 @media (max-width:640px){.qshov{align-items:flex-end;padding:0}.qsh{width:100%;border-radius:16px 16px 0 0;max-height:92vh;padding-bottom:max(18px,env(safe-area-inset-bottom))}}
 @media print{.qshov{display:none!important}}
+/* toasts must sit above the quote (1400) and the share panel (1600) or their confirmations are invisible */
+.toast{z-index:1700}
+.qsh2.done{border-color:#16a34a;color:#15803d;background:#f0fdf4}
+html.qon .toast .tview{display:none}   /* "View quote" makes no sense while you are on the quote */
