@@ -123,6 +123,7 @@ $target = $kitUrl . ($b !== '' ? '?b=' . rawurlencode($b) . '&quote=1' : '');
    follow a meta refresh or a 302 and would then read the store's generic tags instead of these. */
 $ua = strtolower((string)($_SERVER['HTTP_USER_AGENT'] ?? ''));
 $bot = $ua === '' || preg_match('/bot|crawl|spider|preview|facebookexternalhit|facebot|slack|twitter|linkedin|whatsapp|telegram|discord|skype|microsoft office|outlook|embedly|iframely|microlink|pinterest|vkshare|google-|bingpreview|applebot|mastodon|signal|viber|line\/|kakao|snapchat|redditbot|quora|tumblr|nuzzel|w3c_validator|curl|wget|python|okhttp|go-http|headless/', $ua);
+if (!empty($_GET['preview'])) $bot = true;   // ?preview=1 shows exactly what Slack/Teams/iMessage read
 if (!$bot) {
     header('Cache-Control: no-store');
     header('Location: ' . $target, true, 302); exit;
@@ -168,5 +169,5 @@ header('Cache-Control: no-store');   // same URL, different answer by visitor: n
 <meta name="twitter:title" content="<?= h($title) ?>">
 <meta name="twitter:description" content="<?= h($desc) ?>">
 <meta name="twitter:image" content="<?= h($img) ?>">
-<script>location.replace(<?= json_encode($target, JSON_UNESCAPED_SLASHES) ?>);</script>
+<?php if (empty($_GET['preview'])): ?><script>location.replace(<?= json_encode($target, JSON_UNESCAPED_SLASHES) ?>);</script><?php endif; ?>
 </head><body><p><a href="<?= h($target) ?>"><?= h($title) ?></a></p></body></html>
