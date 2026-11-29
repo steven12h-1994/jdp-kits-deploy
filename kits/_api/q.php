@@ -39,6 +39,7 @@ function json_out(int $code, array $p): void {
     echo json_encode($p, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     exit;
 }
+function cut(string $s, int $n): string { return function_exists('mb_substr') ? mb_substr($s, 0, $n) : substr($s, 0, $n); }
 function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES | ENT_HTML5, 'UTF-8'); }
 
 /* Per-IP write budget, same idea as boards.php: stops one script filling the disk. */
@@ -81,10 +82,10 @@ if ($method === 'POST') {
     $dir = card_dir($kit);
     if (!is_dir($dir) && !@mkdir($dir, 0775, true)) json_out(500, ['ok' => false, 'error' => 'storage unavailable']);
     $s = is_array($in['sum'] ?? null) ? $in['sum'] : [];
-    $clean = static fn($v, int $n) => mb_substr(preg_replace('/[^\p{L}\p{N} $€£.,·\-\/]/u', '', (string)$v) ?? '', 0, $n);
+    $clean = static fn($v, int $n) => cut(preg_replace('/[^\p{L}\p{N} $€£.,·\-\/]/u', '', (string)$v) ?? '', $n);
     $sum = ['t' => $clean($s['t'] ?? '', 24), 'n' => (int)($s['n'] ?? 0), 's' => (int)($s['s'] ?? 0),
             'pp' => $clean($s['pp'] ?? '', 24), 'cur' => $clean($s['cur'] ?? '', 4), 'at' => time()];
-    @file_put_contents($dir . '/' . $b . '.json', json_encode($sum, JSON_UNESCAPED_UNICODE), LOCK_EX);
+    if ($sum['t'] !== '' || $sum['n'] > 0) @file_put_contents($dir . '/' . $b . '.json', json_encode($sum, JSON_UNESCAPED_UNICODE), LOCK_EX);
     $img = (string)($in['img'] ?? '');
     $saved = false;
     if (strpos($img, 'data:image/jpeg;base64,') === 0) {
@@ -121,7 +122,7 @@ $target = $kitUrl . ($b !== '' ? '?b=' . rawurlencode($b) . '&quote=1' : '');
 /* People go straight to the quote. Only link-preview fetchers get the preview page: several of them
    follow a meta refresh or a 302 and would then read the store's generic tags instead of these. */
 $ua = strtolower((string)($_SERVER['HTTP_USER_AGENT'] ?? ''));
-$bot = $ua === '' || preg_match('/bot|crawl|spider|preview|facebookexternalhit|facebot|slack|twitter|linkedin|whatsapp|telegram|discord|skype|teams|microsoft office|outlook|embedly|iframely|microlink|pinterest|vkshare|google-|bingpreview|applebot|mastodon|signal|viber|line\/|kakao|snapchat|redditbot|quora|tumblr|nuzzel|w3c_validator|curl|wget|python|okhttp|go-http|headless/', $ua);
+$bot = $ua === '' || preg_match('/bot|crawl|spider|preview|facebookexternalhit|facebot|slack|twitter|linkedin|whatsapp|telegram|discord|skype|microsoft office|outlook|embedly|iframely|microlink|pinterest|vkshare|google-|bingpreview|applebot|mastodon|signal|viber|line\/|kakao|snapchat|redditbot|quora|tumblr|nuzzel|w3c_validator|curl|wget|python|okhttp|go-http|headless/', $ua);
 if (!$bot) {
     header('Cache-Control: no-store');
     header('Location: ' . $target, true, 302); exit;
@@ -150,7 +151,7 @@ $hasCard = $b !== '' && is_file(card_dir($kit) . '/' . $b . '.jpg');
 $img = $hasCard ? $self . '&img=1' : $kitUrl . ($cfg['logo'] ?: 'img/favicon.png');
 
 header('Content-Type: text/html; charset=utf-8');
-header('Cache-Control: public, max-age=300');
+header('Cache-Control: no-store');   // same URL, different answer by visitor: never let a proxy cache one for the other
 ?><!doctype html><html lang="en"><head><meta charset="utf-8">
 <title><?= h($title) ?></title>
 <meta name="robots" content="noindex">
@@ -167,4 +168,5 @@ header('Cache-Control: public, max-age=300');
 <meta name="twitter:title" content="<?= h($title) ?>">
 <meta name="twitter:description" content="<?= h($desc) ?>">
 <meta name="twitter:image" content="<?= h($img) ?>">
+<script>location.replace(<?= json_encode($target, JSON_UNESCAPED_SLASHES) ?>);</script>
 </head><body><p><a href="<?= h($target) ?>"><?= h($title) ?></a></p></body></html>
