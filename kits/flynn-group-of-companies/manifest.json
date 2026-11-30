@@ -1,0 +1,13 @@
+{
+  "generator": "client-app",
+  "version": "1796069660",
+  "slug": "flynn-group-of-companies",
+  "client": "Flynn Group of Companies",
+  "files": [
+    "index.html",
+    "client.json",
+    "img/favicon.png",
+    "img/lg_full_brand.png",
+    "img/logo-white.png"
+  ]
+}
