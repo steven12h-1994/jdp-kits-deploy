@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-const BUILD = 'unsub-r1';
+const BUILD = 'unsub-r2';
 const HITS_PER_HOUR = 120;          // per IP; a mail provider's POST fleet stays far below this
 const MAX_TOKENS = 200000;
 
@@ -101,7 +101,7 @@ function page(string $c, string $ed, bool $done): void {
     $self = (string)($_SERVER['SCRIPT_NAME'] ?? '/kits/_api/unsub.php') . '?c=' . rawurlencode($c) . ($ed !== '' ? '&ed=' . rawurlencode($ed) : '');
     $h = static fn($s) => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
     echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-       . '<meta name="robots" content="noindex,nofollow"><title>You’re unsubscribed · Just Deals Promotions</title>'
+       . '<meta name="robots" content="noindex,nofollow"><title>Unsubscribe · Just Deals Promotions</title>'
        . '<style>body{margin:0;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f4f5f7;color:#1d2430}'
        . '.c{max-width:460px;margin:12vh auto 0;background:#fff;border-radius:14px;padding:34px 30px;box-shadow:0 2px 14px rgba(20,30,50,.08)}'
        . 'h1{font-size:22px;margin:0 0 10px}p{margin:0 0 12px;color:#4a5361}.s{font-size:13px;color:#7a8290;margin-top:22px}'
@@ -110,18 +110,15 @@ function page(string $c, string $ed, bool $done): void {
        . '<body><div class="c' . ($done ? ' done' : '') . '" id="c">'
        . '<div class="ok"><h1>You’re unsubscribed</h1><p>You won’t get the Just Deals Promotions newsletter again.</p>'
        . '<p>Anything already in progress with us, like a quote or an order, isn’t affected.</p></div>'
-       . '<div class="ask"><h1>Unsubscribe from our newsletter</h1><p>One click and you won’t get it again.</p>'
+       . '<div class="ask"><h1>Unsubscribe from our newsletter</h1><p>Press the button and you won’t get it again.</p>'
        . '<form method="post" action="' . $h($self) . '"><input type="hidden" name="List-Unsubscribe" value="One-Click">'
        . '<input type="hidden" name="via" value="page"><button type="submit">Unsubscribe</button></form></div>'
        . '<p class="s">Just Deals Promotions · Toronto, Ontario · <a href="https://justdealspromotions.com/">justdealspromotions.com</a></p>'
        . '</div>';
-    if (!$done) {
-        // Confirm automatically in a real browser; the button above is the fallback.
-        echo '<script>(function(){var c=document.getElementById("c");c.classList.add("done");'
-           . 'try{fetch(' . json_encode($self) . ',{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},'
-           . 'body:"List-Unsubscribe=One-Click&via=page",credentials:"omit",keepalive:true}).then(function(r){if(!r.ok)c.classList.remove("done");})'
-           . '.catch(function(){c.classList.remove("done");});}catch(e){c.classList.remove("done");}})();</script>';
-    }
+    /* r2 (Nov 30 2026): NO auto-confirm on load. nl-dec01 proved that some corporate link scanners DO run page
+       script: ~115 tokens were "unsubscribed" in bursts of dozens per minute, each burst within seconds of a send
+       wave. A human now presses the button (one page, one click: CASL / CAN-SPAM compliant). Header unsubscribes
+       go through SES one-click and never touch this page. */
     echo '</body></html>';
     exit;
 }
@@ -148,6 +145,11 @@ if ($method === 'GET' && isset($_GET['list'])) {
                    'via' => (string)($r['via'] ?? ''), 'ed' => (string)($r['ed'] ?? ''), 'n' => (int)($r['n'] ?? 1)];
     }
     usort($rows, static fn($a, $b) => $a['t0'] <=> $b['t0']);
+    /* burst = other unsubscribes within 30 s of this one. People don't unsubscribe three-to-a-minute; a scanner
+       detonating a just-delivered batch does. suspect=1 -> treat as machine, not a person's choice (r2). */
+    $ts = array_column($rows, 't0');
+    foreach ($rows as $i => $r) { $b = 0; foreach ($ts as $j => $t) if ($j !== $i && abs($t - $r['t0']) <= 30) $b++;
+        $rows[$i]['burst'] = $b; $rows[$i]['suspect'] = ($b >= 2 && $r['via'] === 'page') ? 1 : 0; }
     $views = 0;
     $lf = data_root() . '/_nl/unsub.jsonl';
     if (is_file($lf) && filesize($lf) < 20 * 1024 * 1024) $views = substr_count((string)@file_get_contents($lf), '"ev":"view"');
