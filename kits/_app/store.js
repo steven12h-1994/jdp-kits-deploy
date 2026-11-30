@@ -14300,10 +14300,29 @@ GA_CATS.forEach(function(c){var g=GA_CFG[c];g.resolve=function(A){return gaCatRe
    page a buyer lands on asks four questions and answers them. */
 giftsSectionHtml=function(){return '<section class="gifts gav-wrap" id="gifts"><div class="w"><button type="button" class="gfback" id="gfBack">‹ Back to the store</button><div id="gaGifts"></div></div></section>';};
 renderGifts=function(){var h=document.getElementById('gaGifts');if(!h)return;gaRender(h,GA_CFG.gifts);};
-/* ---- Best-sellers row REMOVED (Steven, Nov 30 2026 14:00 UTC): "I prefer to lead the prospect / customer to the gifts advisor."
-   ?view=gifts opens straight on the four-question advisor. Do not re-add a best-sellers row above it.
-   GIFT_BESTSELL is kept only as data (the advisor already ranks these first among its wear picks). */
+/* ---- BEST SELLERS FIRST (Steven, Nov 30 2026) -------------------------------------------------------------------------
+   A buyer landing on Gifts (newsletter link) sees what other companies actually order as gifts, with their own logo, before
+   any question. One tap opens the product. The four-question advisor stays right underneath for the undecided.
+   Curated by Steven, so it may show brands the advisor itself never recommends (Carhartt). US stores show only what the
+   US range carries -- never a filler labelled best-seller. */
 var GIFT_BESTSELL=['cb_roamqz','ch_102286','st_stavanger','st_stavangervest','st_orbiter','rw_deluxe'];
+function giftBestKeys(){return GIFT_BESTSELL.filter(function(k){var it=BYKEY[k];return !!it&&!it.eol&&!it.oos;});}
+function giftBestHtml(){var ks=giftBestKeys();if(ks.length<3)return '';
+  var cards=ks.map(function(k){var it=BYKEY[k],q=Math.max(12,gaMin(k)||0),p=gaUnit(k,q);if(!p)return '';
+    return '<button type="button" class="gbscard" data-gbs="'+esc(k)+'"><span class="gbsimg"><span class="capfl" aria-hidden="true"></span><span class="capst">'+gaShot(k)+'</span></span>'+
+      '<span class="gbstx"><em>'+esc(it.brand||'')+'</em><b>'+esc(it.name||'')+'</b><span class="gbsp">From <strong>'+money(p)+'</strong> each</span>'+
+      '<i>at '+q+' pcs · your logo included</i></span><span class="gbsgo">See it with your logo <span aria-hidden="true">→</span></span></button>';}).join('');
+  return '<section class="gbs" aria-label="Best-selling gifts"><header class="gbshd"><span class="gbseyb">Best sellers</span>'+
+    '<h2>Our best-selling gifts</h2><p>What companies order most for their teams and clients, shown with your logo. Free digital proof before anything is made.</p></header>'+
+    '<div class="gbsgrid n'+ks.length+'">'+cards+'</div>'+
+    '<p class="gbsnext">Not sure which? <button type="button" class="gbsadv" id="gbsAdv">Answer four quick questions</button> and we’ll pick one for your budget and headcount.</p></section>';}
+giftsSectionHtml=function(){return '<section class="gifts gav-wrap" id="gifts"><div class="w"><button type="button" class="gfback" id="gfBack">‹ Back to the store</button><div id="gaBest"></div><div id="gaGifts"></div></div></section>';};
+renderGifts=(function(prev){return function(){var b=document.getElementById('gaBest');
+  if(b){try{b.innerHTML=giftBestHtml();}catch(e){b.innerHTML='';}
+    b.querySelectorAll('[data-gbs]').forEach(function(c){c.addEventListener('click',function(){var k=c.dataset.gbs;try{jdpTrack('gift_best',{k:k});}catch(e){}openSheet(k);});});
+    var a=document.getElementById('gbsAdv');if(a)a.addEventListener('click',function(){try{jdpTrack('gift_best_adv',{});}catch(e){}var g=document.getElementById('gaGifts');
+      if(g)window.scrollTo({top:Math.max(0,window.scrollY+g.getBoundingClientRect().top-80),behavior:'smooth'});});}
+  prev();};})(renderGifts);
 giftEntryHtml=(function(prev){return function(){var html='';try{html=prev();}catch(e){}if(!html)return '';
   return html.replace(/<b>Gifts your team will actually keep<\/b>/,'<b>The right gift, in four questions</b>')
     .replace(/<i>Premium jackets[\s\S]*?<\/i>/,'<i>Tell us who it’s for, the budget and how many — get our pick and a ready-made gift box, priced per person with your logo on it.</i>')
