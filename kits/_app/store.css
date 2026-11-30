@@ -5958,3 +5958,11 @@ html.qon .toast .tview{display:none}   /* "View quote" makes no sense while you 
 .gbsadv{all:unset;cursor:pointer;font-weight:700;color:var(--a);text-decoration:underline;text-underline-offset:3px}
 @media (max-width:900px){.gbsgrid,.gbsgrid.n4{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.gbshd h2{font-size:24px}}
 @media (max-width:420px){.gbstx{padding:12px 12px 2px}.gbstx b{font-size:14.5px}.gbsgo{margin:auto 12px 12px;font-size:13px}}
+
+/* Best-selling gifts: on-model photo + logo inset (Nov 30 2026) */
+.gbsimg.mdl{background:#eef0f2;overflow:hidden}
+.gbsimg.mdl .gbsmdl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.gbsimg.mdl .gbsins{position:absolute;right:8px;bottom:8px;width:40%;aspect-ratio:1/1;background:#fff;border-radius:10px;box-shadow:0 6px 16px -8px rgba(15,23,42,.45);border:1px solid #e3e6ea}
+.gbsimg.mdl .gbsins .capst{position:absolute;top:5%;left:8%;width:84%;height:74%}
+.gbsimg.mdl .gbsinl{position:absolute;left:0;right:0;bottom:5%;text-align:center;font-size:10.5px;font-weight:700;color:#4a5361;letter-spacing:.01em}
+@media (max-width:640px){.gbsimg.mdl .gbsins{width:44%;right:6px;bottom:6px}.gbsimg.mdl .gbsinl{font-size:9.5px}}

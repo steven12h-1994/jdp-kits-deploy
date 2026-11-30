@@ -14306,10 +14306,15 @@ renderGifts=function(){var h=document.getElementById('gaGifts');if(!h)return;gaR
    Curated by Steven, so it may show brands the advisor itself never recommends (Carhartt). US stores show only what the
    US range carries -- never a filler labelled best-seller. */
 var GIFT_BESTSELL=['cb_roamqz','ch_102286','st_stavanger','st_stavangervest','st_orbiter','rw_deluxe'];
+/* On-model photo per best seller (Steven, Nov 30 2026: "use better pictures and model pictures"). Real brand shoot images only,
+   same files the newsletter uses; the buyer's logo mockup sits in a corner inset so the card still shows THEIR logo. */
+var GIFT_BSPIC={cb_roamqz:'cb_roamqz__mdl1.jpg',ch_102286:'ch_102286__worn1_v2.jpg',st_stavanger:'st_stavanger__w_worn1.jpg',
+  st_stavangervest:'st_stavangervest__mdl1.jpg',st_orbiter:'st_orbiter__mdl1.jpg',rw_deluxe:'rw_deluxe__mdl1.jpg'};
 function giftBestKeys(){return GIFT_BESTSELL.filter(function(k){var it=BYKEY[k];return !!it&&!it.eol&&!it.oos;});}
 function giftBestHtml(){var ks=giftBestKeys();if(ks.length<3)return '';
   var cards=ks.map(function(k){var it=BYKEY[k],q=Math.max(12,gaMin(k)||0),p=gaUnit(k,q);if(!p)return '';
-    return '<button type="button" class="gbscard" data-gbs="'+esc(k)+'"><span class="gbsimg"><span class="capfl" aria-hidden="true"></span><span class="capst">'+gaShot(k)+'</span></span>'+
+    var mp=GIFT_BSPIC[k],img=mp?('<img class="gbsmdl" src="'+gurl(mp)+'" alt="'+esc(it.name||'')+' worn" loading="lazy"><span class="gbsins"><span class="capst">'+gaShot(k)+'</span><span class="gbsinl">With your logo</span></span>'):('<span class="capfl" aria-hidden="true"></span><span class="capst">'+gaShot(k)+'</span>');
+    return '<button type="button" class="gbscard" data-gbs="'+esc(k)+'"><span class="gbsimg'+(mp?' mdl':'')+'">'+img+'</span>'+
       '<span class="gbstx"><em>'+esc(it.brand||'')+'</em><b>'+esc(it.name||'')+'</b><span class="gbsp">From <strong>'+money(p)+'</strong> each</span>'+
       '<i>at '+q+' pcs · your logo included</i></span><span class="gbsgo">See it with your logo <span aria-hidden="true">→</span></span></button>';}).join('');
   return '<section class="gbs" aria-label="Best-selling gifts"><header class="gbshd"><span class="gbseyb">Best sellers</span>'+
