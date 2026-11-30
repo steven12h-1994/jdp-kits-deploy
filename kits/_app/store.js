@@ -14025,8 +14025,8 @@ var GIFT_POOL={
 /* "Not sure" -- the strongest pick per budget across every kind, in our order */
 var GIFT_BEST={staff:['vest','st_nautilus70','sp_bb192','cbc_traverse_qz','st_nautilusjkt','sp_bg127','sp_gf142','sp_dw335','st_stavanger','sp_bb197','st_altitude','flux','sp_t92','st_matrix'],
   clients:['cbc_traverse_qz','sp_bg127','sp_gf142','vest','sp_bb197','st_altitude','sp_t92','sp_bg210','sp_bb905','cb_qzip','sp_st4660','sp_dw335','st_matrix']};
-var GIFT_WHO=[{id:'staff',lab:'Our employees',sub:'Thank-yous, milestones, year-end',pic:'vest'},{id:'clients',lab:'Clients & partners',sub:'Relationships worth keeping',pic:'sp_bg127'},
-  {id:'both',lab:'Both',sub:'One gift for everyone',pic:'sp_gf142'}];
+var GIFT_WHO=[{id:'staff',lab:'Our employees',sub:'Thank-yous, milestones, year-end',pic:'vest'},{id:'clients',lab:'Clients & partners',sub:'Relationships worth keeping',pic:'sp_bg127',pic2:'cbc_traverse_qz'},
+  {id:'both',lab:'Both',sub:'One gift for everyone',pic:'sp_gf142',pic2:'st_nautilus70'}];
 var GIFT_KIND=[{id:'wear',lab:'Something to wear',sub:'Jackets, vests, quarter-zips — we collect sizes',pic:'st_nautilusjkt'},
   {id:'bag',lab:'A bag they’ll carry',sub:'Backpacks, duffels, coolers — no sizes',pic:'st_nautilus70'},
   {id:'box',lab:'A ready-boxed gift set',sub:'Several pieces, one box — no sizes',pic:'sp_bb192'},
@@ -14152,7 +14152,7 @@ function gaHtml(cfg){var A=gaA(cfg.id),qs=cfg.qs(),ready=gaReady(cfg,A)&&A._m!==
   var i=Math.min(A._i!=null?A._i:gaStepNow(cfg,A),qs.length-1),q=qs[i];
   var steps='<ol class="castepsb">'+qs.map(function(x,j){var done=A[x.id]!=null&&A[x.id]!=='',can=j<=gaStepNow(cfg,A);
       return '<li class="'+(j===i?'now':(done?'done':''))+'"><button type="button" data-gago="'+j+'"'+(can?'':' disabled')+'><span class="csn">'+(done&&j!==i?'✓':(j+1))+'</span><span class="cst"><b>'+esc(x.short)+'</b>'+(done&&j!==i?('<i>'+esc(gaAnsLab(x,A[x.id]))+'</i>'):'')+'</span></button></li>';}).join('')+'</ol>';
-  var opts=q.opts.map(function(o){var on=A[q.id]===o.id,pic=q.pics&&o.pic&&BYKEY[o.pic];
+  var opts=q.opts.map(function(o){var on=A[q.id]===o.id;if(q.pics&&o.pic&&!BYKEY[o.pic]&&o.pic2&&BYKEY[o.pic2]){o=Object.assign({},o,{pic:o.pic2});}var pic=q.pics&&o.pic&&BYKEY[o.pic];
     return '<button type="button" class="caopt'+(on?' on':'')+'" data-ga="'+esc(q.id)+'" data-v="'+esc(o.id)+'" role="radio" aria-checked="'+on+'">'+
       '<span class="caok" aria-hidden="true">'+gaChk()+'</span>'+
       (q.pics?('<span class="capic prod">'+(pic?('<span class="capfl" aria-hidden="true"></span><span class="capst">'+gaShot(o.pic)+'</span>'):'<span class="gaq">?</span>')+'</span>'):'')+
