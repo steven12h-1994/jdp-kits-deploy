@@ -8430,6 +8430,7 @@ function jdpTrack(e,x){
     if(!jdpKit()||CFG&&CFG.notrack)return;
     var p={kit:jdpKit(),e:e,sid:jdpSid(),did:jdpDid()};if(x)for(var k in x)p[k]=x[k];
     var ct=jdpCt();if(ct)p.ct=ct;
+    try{var lc=jdpLandCtx();if(lc.src&&!p.src)p.src=lc.src;if(lc.uc&&!p.uc)p.uc=lc.uc;}catch(_){}   // which email + which tile/CTA brought them (Nov 30 2026)
     try{if(navigator.webdriver||/HeadlessChrome|Browserbase/i.test(navigator.userAgent))p.i=1;}catch(_){}   // automated browsers are never a lead
     if(JDP_QL_EV[e])jdpQuoteLines(p);
     if(jdpStaff())p.i=1;                                 // our own visits never score as a lead
@@ -8448,6 +8449,11 @@ function jdpStaff(){
     JDP_STAFF=localStorage.getItem('jdp_internal')==='1';}catch(e){JDP_STAFF=false;}
   return JDP_STAFF;
 }
+/* Landing source for the whole visit: utm_source (edition) + utm_content (which tile/CTA was clicked). Kept per tab
+   session so the store signal Ops receives on first_visit/return/forwarded says what pulled them in. */
+function jdpLandCtx(){var o={};try{var q=location.search,a=/[?&]utm_source=([a-z0-9_\-]+)/i.exec(q),b=/[?&]utm_content=([a-z0-9_\-]+)/i.exec(q);
+  if(a){o.src=a[1].toLowerCase().slice(0,32);if(b)o.uc=b[1].toLowerCase().slice(0,40);sessionStorage.setItem('jdp_land',JSON.stringify(o));return o;}
+  var s=sessionStorage.getItem('jdp_land');if(s)return JSON.parse(s)||{};}catch(e){}return o;}
 function jdpViewCtx(){
   var o={};try{var r=document.referrer||'';if(r&&r.indexOf(location.host)<0)o.ref=r.replace(/^[a-z]+:\/\//i,'').split('/')[0];}catch(e){}
   try{o.m=(window.matchMedia&&matchMedia('(max-width: 760px)').matches)?1:0;}catch(e){}
