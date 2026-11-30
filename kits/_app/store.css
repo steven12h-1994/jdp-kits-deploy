@@ -5962,7 +5962,7 @@ html.qon .toast .tview{display:none}   /* "View quote" makes no sense while you 
 /* Best-selling gifts: on-model photo + logo inset (Nov 30 2026) */
 .gbsimg.mdl{background:#eef0f2;overflow:hidden}
 .gbsimg.mdl .gbsmdl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
-.gbsimg.mdl .gbsins{position:absolute;right:8px;bottom:8px;width:40%;aspect-ratio:1/1;background:#fff;border-radius:10px;box-shadow:0 6px 16px -8px rgba(15,23,42,.45);border:1px solid #e3e6ea}
+.gbsimg.mdl .gbsins{position:absolute;right:8px;bottom:8px;width:34%;aspect-ratio:1/1;background:#fff;border-radius:10px;box-shadow:0 6px 16px -8px rgba(15,23,42,.45);border:1px solid #e3e6ea}
 .gbsimg.mdl .gbsins .capst{position:absolute;top:5%;left:8%;width:84%;height:74%}
 .gbsimg.mdl .gbsinl{position:absolute;left:0;right:0;bottom:5%;text-align:center;font-size:10.5px;font-weight:700;color:#4a5361;letter-spacing:.01em}
 @media (max-width:640px){.gbsimg.mdl .gbsins{width:44%;right:6px;bottom:6px}.gbsimg.mdl .gbsinl{font-size:9.5px}}
