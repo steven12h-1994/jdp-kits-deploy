@@ -369,7 +369,7 @@ function dash_feed(int $days, string $only = ''): array {
         $tl = $K['tl']; usort($tl, static fn($a, $b) => $b['t'] <=> $a['t']);
         $tl = array_map(static function ($r) use ($names) {
             $o = ['t' => (int)$r['t'], 'e' => $r['e'], 's' => $r['s']];
-            foreach (['k', 'c', 'q', 'v', 'src', 'n', 'p', 'r'] as $f) if (isset($r[$f]) && $r[$f] !== '') $o[$f] = $r[$f];
+            foreach (['k', 'c', 'q', 'v', 'src', 'uc', 'n', 'p', 'r'] as $f) if (isset($r[$f]) && $r[$f] !== '') $o[$f] = $r[$f];
             if (!empty($o['k']) && isset($names[$o['k']])) $o['kn'] = $names[$o['k']];
             return $o; }, array_slice($tl, 0, $only !== '' ? 3000 : 40));
         $mk = $marks[$kit] ?? null; $snoozed = $mk && ($mk['s'] ?? '') === 'snooze' && ($mk['t'] ?? 0) > $K['last'];
@@ -431,7 +431,7 @@ function dash_feed(int $days, string $only = ''): array {
     usort($live, static fn($a, $b) => $b['last'] <=> $a['last']);
     foreach ($live as &$lv) { $lv['client'] = $kn[$lv['kit']] ?? $lv['kit'];
         $lv['ev'] = array_map(static function ($r) use ($names) { $o = ['t' => (int)$r['t'], 'e' => $r['e']];
-            foreach (['k', 'c', 'q', 'v', 'src'] as $f) if (isset($r[$f]) && $r[$f] !== '') $o[$f] = $r[$f];
+            foreach (['k', 'c', 'q', 'v', 'src', 'uc'] as $f) if (isset($r[$f]) && $r[$f] !== '') $o[$f] = $r[$f];
             if (!empty($o['k']) && isset($names[$o['k']])) $o['kn'] = $names[$o['k']]; return $o; }, $lv['ev']); }
     unset($lv);
     return ['ok' => true, 'now' => $now, 'days' => $days, 'events' => $evn, 'sessions' => count($sess), 'internal_sessions' => $internal, 'scanner_sessions' => $scan,
@@ -635,7 +635,8 @@ function sig_deliver(string $kit, string $tr, array $rec, array $x = []): void {
         'ct' => $ct, 'trigger' => $tr, 'detail' => sig_label($tr, $rec, $x), 'lines' => $ql ? sig_lines($ql) : [], 'total' => $tot !== null ? (int)round((float)$tot) : null,
         'q' => $tr === 'no_stock' ? (string)($rec['q'] ?? '') : '', 'also' => $x['also'] ?? [], 't' => (int)$rec['t'],
         'quote_url' => quote_url($kit, (string)($x['qb'] ?? ($rec['qb'] ?? ''))), 'lines_n' => (int)($x['qn'] ?? ($rec['qn'] ?? count($ql))),
-        'pieces' => array_sum(array_map(static fn($l) => (int)($l['q'] ?? 0), $ql))];
+        'pieces' => array_sum(array_map(static fn($l) => (int)($l['q'] ?? 0), $ql)),
+        'src' => (string)($rec['src'] ?? ''), 'uc' => (string)($rec['uc'] ?? '')];   // edition + tile/CTA that brought them (Nov 30 2026)
     if ($p['also']) $p['detail'] .= ' (also: ' . implode('; ', array_map(static fn($a) => lcfirst(sig_label($a, $rec, [])), $p['also'])) . ')';
     $ctx = stream_context_create(['http' => ['method' => 'POST', 'timeout' => 8, 'ignore_errors' => true,
         'header' => "Content-Type: application/json\r\n", 'content' => json_encode($p, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)]]);
@@ -751,7 +752,7 @@ $rec = ['t' => time(), 'kit' => $kit, 'e' => $e, 'sid' => $sid];
 if (isset($in['q'])) $rec['q'] = clean_q((string)$in['q']);
 if (isset($in['n'])) $rec['n'] = max(0, min(100000, (int)$in['n']));
 if (isset($in['k'])) { $k = slug((string)$in['k'], 60); if ($k) $rec['k'] = $k; }
-foreach (['c' => 24, 'src' => 32, 'p' => 40, 'f' => 16] as $fl => $mx) if (isset($in[$fl])) { $v = slug((string)$in[$fl], $mx); if ($v) $rec[$fl] = $v; }
+foreach (['c' => 24, 'src' => 32, 'uc' => 40, 'p' => 40, 'f' => 16] as $fl => $mx) if (isset($in[$fl])) { $v = slug((string)$in[$fl], $mx); if ($v) $rec[$fl] = $v; }
 if (isset($in['v']) && is_scalar($in['v'])) { $v = preg_replace('/[^a-z0-9_.\- ]/', '', strtolower(substr((string)$in['v'], 0, 24))); if ($v !== '') $rec['v'] = $v; }
 if (isset($in['r']) && is_numeric($in['r'])) $rec['r'] = max(0, min(999, (int)$in['r']));
 if (isset($in['m'])) $rec['m'] = $in['m'] ? 1 : 0;
