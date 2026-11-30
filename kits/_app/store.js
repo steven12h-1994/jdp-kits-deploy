@@ -14014,17 +14014,17 @@ var KT_LIST={newhire:['sp_bb192','sp_bb196','sp_gf969','sp_gf977','sp_bb199','sp
   best:['sp_bb192','sp_gf142','sp_gf947','sp_bb905','sp_gf969','sp_bb197','sp_gf951','sp_lf132','sp_gf145','sp_gf141','sp_lf144']};
 /* The Gift advisor: who, what kind, budget per person, how many. Pools are in our order of preference per recipient. */
 var GIFT_POOL={
-  staff:{wear:['vest','st_nautilusjkt','cbc_traverse_qz','st_avalanteqz','st_altitude','st_stavanger','st_tundrashacket','st_oxide','cb_qzip','st_avalante','st_stavangervest','forge','flux','st_matrix','st_denali'],
+  staff:{wear:['cb_roamqz','st_stavanger','st_stavangervest','st_orbiter','rw_deluxe','vest','st_nautilusjkt','cbc_traverse_qz','st_avalanteqz','st_altitude','st_tundrashacket','st_oxide','cb_qzip','st_avalante','forge','flux','st_matrix','st_denali'],
     bag:['st_nautilus70','sp_bgr105','sp_bg210','st_deluge','sp_bg127','st_saturna24','sp_bg132','st_magellan30','sp_bg218','sp_bg125','st_roadwarrior','sp_bg128','st_nautilus110','sp_bg805','sp_bg507','st_aquacooler12'],
     box:['sp_bb192','sp_gf142','sp_bb196','sp_gf969','sp_bb199','sp_gf1092','sp_bb197','sp_gf954','sp_gf947','sp_gf951','sp_lf131','sp_bb905'],
     desk:['sp_dw335','sp_t92','sp_t150','sp_lf113','sp_dw422','sp_st4864','sp_dw802','sp_t1460','sp_lf124']},
-  clients:{wear:['cbc_traverse_qz','cb_qzip','st_altitude','vest','st_avalanteqz','cbc_evoke_fleece','cb_roamqz','st_bushwick','st_stavanger','st_nautilusjkt','st_matrix','flux'],
+  clients:{wear:['cb_roamqz','st_stavanger','st_stavangervest','st_orbiter','cbc_traverse_qz','cb_qzip','st_altitude','vest','st_avalanteqz','cbc_evoke_fleece','st_bushwick','st_nautilusjkt','st_matrix','flux'],
     bag:['sp_bg127','sp_bg133','sp_bg210','sp_bg506','sp_bg215','sp_bg218','sp_bg128','sp_bg508','st_nautilus70','sp_bg805','sp_bgr105','st_deluge','sp_bg507','st_roadwarrior','st_nautilus110','st_nautilus35','st_saturna24','st_aquabp22'],
     box:['sp_gf142','sp_bb197','sp_gf141','sp_gf947','sp_lf131','sp_gf951','sp_bb905','sp_gf4678','sp_bb897','sp_gf4179','sp_lf118','sp_gf1092'],
     desk:['sp_t92','sp_st4660','sp_dw335','sp_lf113','sp_t150','sp_lf124','sp_dw802','sp_dw422','sp_st4864']}};
 /* "Not sure" -- the strongest pick per budget across every kind, in our order */
-var GIFT_BEST={staff:['vest','st_nautilus70','sp_bb192','cbc_traverse_qz','st_nautilusjkt','sp_bg127','sp_gf142','sp_dw335','st_stavanger','sp_bb197','st_altitude','flux','sp_t92','st_matrix'],
-  clients:['cbc_traverse_qz','sp_bg127','sp_gf142','vest','sp_bb197','st_altitude','sp_t92','sp_bg210','sp_bb905','cb_qzip','sp_st4660','sp_dw335','st_matrix']};
+var GIFT_BEST={staff:['cb_roamqz','st_stavanger','st_stavangervest','vest','st_nautilus70','sp_bb192','cbc_traverse_qz','st_nautilusjkt','sp_bg127','sp_gf142','sp_dw335','sp_bb197','st_altitude','flux','sp_t92','st_matrix'],
+  clients:['cb_roamqz','st_stavanger','cbc_traverse_qz','sp_bg127','sp_gf142','vest','sp_bb197','st_altitude','sp_t92','sp_bg210','sp_bb905','cb_qzip','sp_st4660','sp_dw335','st_matrix']};
 var GIFT_WHO=[{id:'staff',lab:'Our employees',sub:'Thank-yous, milestones, year-end',pic:'vest'},{id:'clients',lab:'Clients & partners',sub:'Relationships worth keeping',pic:'sp_bg127',pic2:'cbc_traverse_qz'},
   {id:'both',lab:'Both',sub:'One gift for everyone',pic:'sp_gf142',pic2:'st_nautilus70'}];
 var GIFT_KIND=[{id:'wear',lab:'Something to wear',sub:'Jackets, vests, quarter-zips — we collect sizes',pic:'st_nautilusjkt'},
@@ -14300,6 +14300,29 @@ GA_CATS.forEach(function(c){var g=GA_CFG[c];g.resolve=function(A){return gaCatRe
    page a buyer lands on asks four questions and answers them. */
 giftsSectionHtml=function(){return '<section class="gifts gav-wrap" id="gifts"><div class="w"><button type="button" class="gfback" id="gfBack">‹ Back to the store</button><div id="gaGifts"></div></div></section>';};
 renderGifts=function(){var h=document.getElementById('gaGifts');if(!h)return;gaRender(h,GA_CFG.gifts);};
+/* ---- BEST SELLERS FIRST (Steven, Nov 30 2026) -------------------------------------------------------------------------
+   A buyer landing on Gifts (newsletter link) sees what other companies actually order as gifts, with their own logo, before
+   any question. One tap opens the product. The four-question advisor stays right underneath for the undecided.
+   Curated by Steven, so it may show brands the advisor itself never recommends (Carhartt). US stores show only what the
+   US range carries -- never a filler labelled best-seller. */
+var GIFT_BESTSELL=['cb_roamqz','ch_102286','st_stavanger','st_stavangervest','st_orbiter','rw_deluxe'];
+function giftBestKeys(){return GIFT_BESTSELL.filter(function(k){var it=BYKEY[k];return !!it&&!it.eol&&!it.oos;});}
+function giftBestHtml(){var ks=giftBestKeys();if(ks.length<3)return '';
+  var cards=ks.map(function(k){var it=BYKEY[k],q=Math.max(12,gaMin(k)||0),p=gaUnit(k,q);if(!p)return '';
+    return '<button type="button" class="gbscard" data-gbs="'+esc(k)+'"><span class="gbsimg"><span class="capfl" aria-hidden="true"></span><span class="capst">'+gaShot(k)+'</span></span>'+
+      '<span class="gbstx"><em>'+esc(it.brand||'')+'</em><b>'+esc(it.name||'')+'</b><span class="gbsp">From <strong>'+money(p)+'</strong> each</span>'+
+      '<i>at '+q+' pcs · your logo included</i></span><span class="gbsgo">See it with your logo <span aria-hidden="true">→</span></span></button>';}).join('');
+  return '<section class="gbs" aria-label="Best-selling gifts"><header class="gbshd"><span class="gbseyb">Best sellers</span>'+
+    '<h2>Our best-selling gifts</h2><p>What companies order most for their teams and clients, shown with your logo. Free digital proof before anything is made.</p></header>'+
+    '<div class="gbsgrid n'+ks.length+'">'+cards+'</div>'+
+    '<p class="gbsnext">Not sure which? <button type="button" class="gbsadv" id="gbsAdv">Answer four quick questions</button> and we’ll pick one for your budget and headcount.</p></section>';}
+giftsSectionHtml=function(){return '<section class="gifts gav-wrap" id="gifts"><div class="w"><button type="button" class="gfback" id="gfBack">‹ Back to the store</button><div id="gaBest"></div><div id="gaGifts"></div></div></section>';};
+renderGifts=(function(prev){return function(){var b=document.getElementById('gaBest');
+  if(b){try{b.innerHTML=giftBestHtml();}catch(e){b.innerHTML='';}
+    b.querySelectorAll('[data-gbs]').forEach(function(c){c.addEventListener('click',function(){var k=c.dataset.gbs;try{jdpTrack('gift_best',{k:k});}catch(e){}openSheet(k);});});
+    var a=document.getElementById('gbsAdv');if(a)a.addEventListener('click',function(){try{jdpTrack('gift_best_adv',{});}catch(e){}var g=document.getElementById('gaGifts');
+      if(g)window.scrollTo({top:Math.max(0,window.scrollY+g.getBoundingClientRect().top-80),behavior:'smooth'});});}
+  prev();};})(renderGifts);
 giftEntryHtml=(function(prev){return function(){var html='';try{html=prev();}catch(e){}if(!html)return '';
   return html.replace(/<b>Gifts your team will actually keep<\/b>/,'<b>The right gift, in four questions</b>')
     .replace(/<i>Premium jackets[\s\S]*?<\/i>/,'<i>Tell us who it’s for, the budget and how many — get our pick and a ready-made gift box, priced per person with your logo on it.</i>')

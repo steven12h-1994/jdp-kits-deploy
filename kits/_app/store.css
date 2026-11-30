@@ -5933,3 +5933,28 @@ ul.qnotes{margin:22px 0 0;padding:14px 0 0 18px;border-top:1px solid #e5e7ea;fon
 .toast{z-index:1700}
 .qsh2.done{border-color:#16a34a;color:#15803d;background:#f0fdf4}
 html.qon .toast .tview{display:none}   /* "View quote" makes no sense while you are on the quote */
+
+/* ---- Gifts: best sellers first (Nov 30 2026) ---- */
+.gbs{margin:4px 0 30px}
+.gbshd{margin:0 0 16px;max-width:720px}
+.gbseyb{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--a)}
+.gbshd h2{font-size:30px;line-height:1.15;margin:6px 0 8px;color:var(--ink);font-weight:800;letter-spacing:-.01em}
+.gbshd p{margin:0;color:#4a5361;font-size:15.5px;line-height:1.5}
+.gbsgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.gbsgrid.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.gbscard{all:unset;box-sizing:border-box;display:flex;flex-direction:column;cursor:pointer;background:#fff;border:1px solid var(--line,#e3e6ea);border-radius:14px;overflow:hidden;transition:box-shadow .15s,transform .15s,border-color .15s}
+.gbscard:hover,.gbscard:focus-visible{box-shadow:0 14px 30px -18px rgba(15,23,42,.45);transform:translateY(-2px);border-color:color-mix(in srgb,var(--a) 45%,#e3e6ea)}
+.gbscard:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.gbsimg{position:relative;display:block;aspect-ratio:1/1;background:radial-gradient(70% 70% at 50% 42%,#fff 0%,#fff 38%,color-mix(in srgb,var(--a) 12%,#eef1f5) 100%)}
+.gbsimg .capst{position:absolute;top:7%;left:12%;width:76%;height:84%}
+.gbstx{display:flex;flex-direction:column;gap:2px;padding:14px 16px 4px}
+.gbstx em{font-style:normal;font-size:12.5px;font-weight:600;color:#6b7380}
+.gbstx b{font-size:16px;line-height:1.3;color:var(--ink);font-weight:700}
+.gbsp{margin-top:6px;font-size:15px;color:var(--ink)}
+.gbsp strong{font-size:18px;font-weight:800}
+.gbstx i{font-style:normal;font-size:12.5px;color:#6b7380}
+.gbsgo{margin:auto 16px 16px;padding-top:12px;font-weight:700;font-size:14px;color:var(--a)}
+.gbsnext{margin:18px 0 0;font-size:15px;color:#4a5361}
+.gbsadv{all:unset;cursor:pointer;font-weight:700;color:var(--a);text-decoration:underline;text-underline-offset:3px}
+@media (max-width:900px){.gbsgrid,.gbsgrid.n4{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.gbshd h2{font-size:24px}}
+@media (max-width:420px){.gbstx{padding:12px 12px 2px}.gbstx b{font-size:14.5px}.gbsgo{margin:auto 12px 12px;font-size:13px}}
