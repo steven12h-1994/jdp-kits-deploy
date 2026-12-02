@@ -1,0 +1,17 @@
+{
+  "generator": "client-app",
+  "version": "1796228609",
+  "slug": "jdp-vitran-express",
+  "client": "Vitran Express",
+  "files": [
+    "index.html",
+    "client.json",
+    "img/favicon.png",
+    "img/lg_full_0054a3.png",
+    "img/lg_full_brand.png",
+    "img/lg_full_dark.png",
+    "img/lg_full_f03b44.png",
+    "img/lg_full_white.png",
+    "img/logo-white.png"
+  ]
+}
