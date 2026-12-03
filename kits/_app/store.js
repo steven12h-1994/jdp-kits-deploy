@@ -13555,6 +13555,7 @@ function safeAccent(hex){hex=(hex||'').replace('#','');if(hex.length<6)return '#
   return '#'+h(r)+h(g)+h(b);}
 function go(cfg){
   CFG=cfg;
+  try{palInit(cfg);familyStrip(cfg);}catch(e){}
   // SUPPRESS BLIND AUTO-SPLIT LOGO VARIANTS. The builder derives 'icon' and 'word' options by cutting
   // the master at its widest horizontal/vertical gutter. That is a guess about brand structure, and it
   // fails badly: on Facca Inc the cut put the company name in the piece labelled "Icon" and offered a
@@ -13580,10 +13581,13 @@ function go(cfg){
     else cat.items=(cat.items||[]).filter(function(it){return it.ca!==false;});
     /* round 19 (Steven, 2026-11-20: "North face remove from company store we do not want"): never sold in any store */
     cat.items=(cat.items||[]).filter(function(it){return !NO_SELL.test(String(it.brand||it.sku||''))&&!/^tnf_/.test(it.key);});
+    /* brand palette lock (cfg.palette): only approved colourways, products with none are not offered */
+    try{cat.items=palFilterCatalogue(cat.items);}catch(e){}
     (cat.items||[]).forEach(function(it){BYKEY[it.key]=it;});
     // Learn each logo's ink BEFORE first paint so garments render a thread colour that actually reads.
     Promise.all((cfg.logos||[]).map(probeInk)).then(function(){
       assignColourways();
+      try{palFixViewmodels();}catch(e){}
       SHARED=readSharedList();curateInit();loadCart();autoApplyShared();buildStore();jdpTrack('view',jdpViewCtx());
       var _bm=location.search.match(/[?&]board=([^&#]+)/);
       if(_bm){try{openBoard(decodeURIComponent(_bm[1]));}catch(e){}}
@@ -14540,6 +14544,120 @@ var _r23JP=jvPost;jvPost=function(){_r23JP();try{var c=VIEW.cat,hd=document.getE
   var b=hd.querySelector('.jkadv [data-gacat]');if(b)b.addEventListener('click',function(){jdpTrack('adv_go',{c:c,src:'aisle_banner'});openAdvView(c,'aisle_banner');});}catch(e){}};
 /* the totes shelf opens on the laptop totes, then the everyday and giveaway totes */
 ['sp_bg508','sp_bg506','sp_bg507','sp_bg505','sp_bg805','sp_bg800'].forEach(function(k){if(BAG_LEAD.indexOf(k)<0)BAG_LEAD.push(k);});
+
+/* ===== BRAND PALETTE LOCK + BRAND FAMILY SWITCHER (2026-12-03, ECG / Rydel / Deckify) =====
+   cfg.palette = {colours:["Black","White","Yellow"], safety:["Hi-Vis Orange"], label:"Rydel"}
+     Every product offers ONLY colours whose family is approved. A product left with no approved
+     colour is removed from the store. Applied to the catalogue BEFORE BYKEY is built, so the shelves,
+     search, advisors, programs, gifts, sheets, boards and the quote all inherit it with no other change.
+     safety[] colours are allowed on hi-vis items only (CSA compliance colours, not fashion colours).
+   cfg.family = {title:"Our brands", stores:[{name:"ECG Brands",slug:"ecg-brands"},...]}
+     A strip above the store linking sibling stores of one parent group, current store highlighted.
+   Both are off unless the kit config sets them. */
+var PAL_ON=false,PAL_FAMS={},PAL_SAFE={},PAL_LABELS=[];
+var PAL_OTHER=/^(red|navy|blue|royal|azure|cobalt|sapphire|teal|aqua|turquoise|green|olive|forest|kelly|lime|mint|sage|orange|brown|khaki|tan|sand|beige|cream|ivory|natural|oatmeal|burgundy|maroon|wine|cardinal|crimson|purple|violet|plum|pink|fuchsia|magenta|coral|peach|camo|camouflage|denim|indigo|rust|copper|bronze|clear|translucent|frost|chocolate|espresso|coffee|caramel|mocha|moss|hunter|emerald|jade|scarlet|cherry|berry|lavender|lilac|rose|blush|salmon|tangerine|apricot|vegas|bark|timber|desert|field|stone|putty|taupe|charcoal blue|bone|wheat|eco|latte|mushroom|earth|coconut|milk|poplar|gelato|bordeaux|midnight|dusk|spruce|mallard|malt|cypress|kiwi|avio|oat|camel|watch|mustard|lime|atlas)$/i;
+function palRgb(hex){hex=String(hex||'').replace('#','');if(hex.length!==6)return null;
+  var r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16);
+  var mx=Math.max(r,g,b),mn=Math.min(r,g,b),s=mx?(mx-mn)/mx:0,h=0,d=mx-mn;
+  if(d){if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360;}
+  return {L:0.299*r+0.587*g+0.114*b,s:s,h:h};}
+/* families present in one colourway name (a two-tone name yields two). Word by word: every word must be
+   a known colour word or a known modifier, otherwise the colourway is treated as off-palette. A name made
+   only of unknown words (a maker's "Solitaire") is judged by its swatch, strictly. */
+var PAL_VOCAB={black:'black jet onyx ebony noir',white:'white snow optic',
+  dkgrey:'charcoal graphite gunmetal gun iron carbon coal slate asphalt shadow anthracite tarmac',
+  ltgrey:'silver ash pearl platinum titanium cement fog chrome polished cloud concrete',
+  grey:'grey gray heather dolphin steel pewter granite smoke storm gravel metal',
+  yellow:'yellow gold maize sunflower lemon canary'};
+var PAL_MOD=' dark dk light lt mid medium pale deep true pure solid bright classic vintage washed sport athletic oxford cool warm elemental twill melange mix marl htr hthr ht stripe striped plaid tonal three two tri new campus intense heathered hi vis viz high fluorescent fluoro safety neon hv reflective ';
+var PAL_W2F={};Object.keys(PAL_VOCAB).forEach(function(f){PAL_VOCAB[f].split(' ').forEach(function(w){PAL_W2F[w]=f;});});
+function palGreyOf(c,part){if(/\b(dark|dk|deep)\b/.test(part))return 'dkgrey';if(/\b(light|lt|pale)\b/.test(part))return 'ltgrey';
+  var p=palRgb(c.rgb);if(!p)return 'ltgrey';return p.L<=112?'dkgrey':'ltgrey';}
+function palFromRgb(c){var p=palRgb(c.rgb);if(!p)return ['other'];
+  if(p.s<0.10){if(p.L<48)return ['black'];if(p.L>225)return ['white'];return [p.L<=112?'dkgrey':'ltgrey'];}
+  if(p.h>=38&&p.h<=62&&p.s>0.45&&p.L>140)return ['yellow'];return ['other'];}
+function palFamilies(c){var raw=String((c&&c.name)||'').toLowerCase().replace(/[_]/g,' ');
+  var fams=[],hv=/\b(hi[- ]?vi[sz]|high[- ]?vi[sz]|fluor\w*|safety|neon)\b/.test(raw);
+  raw.split(/\s*[\/&+]\s*|\s+-\s+|,\s*/).forEach(function(part){
+    part=part.replace(/hi-vi([sz])/g,'hi vi$1').replace(/yellow-green/g,'yellow').trim();if(!part)return;
+    if(hv&&/orange/.test(part)){fams.push('hvorange');return;}
+    if(hv&&/yellow|lime|green/.test(part)){fams.push('hvyellow');return;}
+    var got=[],unk=0,other=0,greyish=false;
+    part.split(/[^a-z]+/).forEach(function(w){if(!w)return;
+      if(w==='off'||w==='eggshell'){other++;return;}
+      var f=PAL_W2F[w];
+      if(f==='grey'){greyish=true;return;}
+      if(f){if(got.indexOf(f)<0)got.push(f);return;}
+      if(PAL_MOD.indexOf(' '+w+' ')>=0)return;
+      if(PAL_OTHER.test(w))other++;else unk++;});
+    /* 'heather'/'grey'-type words: a grey family of their own, unless they only modify a real colour ("Black Heather") */
+    if(greyish&&!(got.length&&!/\b(grey|gray|dolphin|steel|pewter|granite|smoke|storm|gravel)\b/.test(part)))got.push(palGreyOf(c,part));
+    if(other||(unk&&got.length))got.push('other');
+    if(!got.length&&unk)got=palFromRgb(c);
+    fams=fams.concat(got);});
+  if(!fams.length)fams=palFromRgb(c);
+  return fams.filter(function(f,i,a){return a.indexOf(f)===i;});}
+function palLabelFams(lbl){var l=String(lbl||'').toLowerCase();
+  if(/hi[- ]?vis.*orange|safety orange/.test(l))return ['hvorange'];
+  if(/hi[- ]?vis.*(yellow|lime)|safety (yellow|lime)/.test(l))return ['hvyellow'];
+  if(/dark\s*gr[ae]y|charcoal/.test(l))return ['dkgrey'];
+  if(/light\s*gr[ae]y|silver/.test(l))return ['ltgrey'];
+  if(/gr[ae]y/.test(l))return ['dkgrey','ltgrey'];
+  if(/black/.test(l))return ['black'];if(/white/.test(l))return ['white'];
+  if(/yellow|gold/.test(l))return ['yellow','hvyellow'];
+  return [];}
+function palIsHivis(it){return !!(it&&(it.csa||it.layer==='field'||/hi[- ]?vis/i.test(String(it.name||''))));}
+function palColOK(it,c){var f=palFamilies(c),ok=PAL_FAMS;
+  if(palIsHivis(it)){ok={};Object.keys(PAL_FAMS).forEach(function(k){ok[k]=1;});Object.keys(PAL_SAFE).forEach(function(k){ok[k]=1;});}
+  for(var i=0;i<f.length;i++)if(!ok[f[i]])return false;return f.length>0;}
+function palInit(cfg){var p=cfg&&cfg.palette;PAL_ON=false;PAL_FAMS={};PAL_SAFE={};PAL_LABELS=[];
+  if(!p||!(p.colours||[]).length)return;
+  (p.colours||[]).forEach(function(l){palLabelFams(l).forEach(function(f){PAL_FAMS[f]=1;});PAL_LABELS.push(l);});
+  (p.safety||[]).forEach(function(l){palLabelFams(l).forEach(function(f){PAL_SAFE[f]=1;});});
+  PAL_ON=Object.keys(PAL_FAMS).length>0;}
+function palFilterCatalogue(items){if(!PAL_ON)return items;var out=[];
+  (items||[]).forEach(function(it){
+    var cols=(it.cols||[]).filter(function(c){return palColOK(it,c);});
+    if(!cols.length)return;                                  // no approved colour: not offered at all
+    it.cols=cols;
+    if(it.wcols&&it.wcols.length){var w=it.wcols.filter(function(c){return palColOK(it,c);});
+      if(w.length)it.wcols=w;else{it.wcols=null;it.womens=false;}}
+    out.push(it);});
+  return out;}
+/* the kit's own per-item default colour must be an approved one */
+function palFixViewmodels(){if(!PAL_ON||!CFG||!CFG.items)return;
+  Object.keys(CFG.items).forEach(function(k){var it=BYKEY[k],vm=CFG.items[k];if(!it||!vm)return;
+    if(!hasCol(it.cols,vm.colour)){vm.colour=it.cols[0].name;vm.cfix=false;}});}
+/* any line about to be saved (advisor picks, programs, gifts, quick-add, a shared board) is coerced
+   onto an approved colour, so nothing off-brand can ever reach a board or a quote */
+function palFixLines(items){if(!PAL_ON||!items)return;
+  Object.keys(items).forEach(function(k){var ln=items[k];if(!ln||typeof ln!=='object')return;
+    var it=BYKEY[String(k).split('#')[0]];if(!it)return;
+    var cols=curColsOf(it,ln.fit||(/#w$/.test(k)?'womens':''));
+    if(ln.colour&&!hasCol(cols,ln.colour))ln.colour=(cols[0]||it.cols[0]).name;});}
+function palNote(){return PAL_ON?'Approved colours only: '+PAL_LABELS.join(' · '):'';}
+function familyStrip(cfg){var f=cfg&&cfg.family;if(!f||!(f.stores||[]).length)return;
+  if(document.getElementById('jfam'))return;
+  var here=SLUG,note=palNote();
+  var css='#jfam{background:#111;color:#fff;font:600 13px/1.2 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;position:relative;z-index:5}'+
+    '#jfam .jfin{max-width:1200px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}'+
+    '#jfam .jft{opacity:.7;font-weight:500;white-space:nowrap}'+
+    '#jfam .jfl{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}'+
+    '#jfam .jfl::-webkit-scrollbar{display:none}'+
+    '#jfam a{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 12px;white-space:nowrap}'+
+    '#jfam a:hover{border-color:#fff}'+
+    '#jfam a.on{background:#fff;color:#111;border-color:#fff}'+
+    '#jfam .jfn{margin-left:auto;opacity:.75;font-weight:500;white-space:nowrap}'+
+    '@media(max-width:820px){#jfam .jfn{margin-left:0;width:100%;font-size:12px}}';
+  var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+  var keep=(location.search.match(/[?&]jdpstaff=1/)?'?jdpstaff=1':'');
+  var html='<div class="jfin"><span class="jft">'+esc(f.title||'Our brands')+'</span><div class="jfl">'+
+    f.stores.map(function(s){var on=s.slug===here;
+      return '<a href="'+(on?'./':'../'+encodeURIComponent(s.slug)+'/')+keep+'"'+(on?' class="on" aria-current="page"':'')+'>'+esc(s.name)+'</a>';}).join('')+
+    '</div>'+(note?'<span class="jfn">'+esc(note)+'</span>':'')+'</div>';
+  var nav=document.createElement('nav');nav.id='jfam';nav.setAttribute('aria-label',f.title||'Our brands');nav.innerHTML=html;
+  document.body.insertBefore(nav,document.body.firstChild);}
+var _palSaveCart=saveCart;saveCart=function(){try{palFixLines(CART);}catch(e){}return _palSaveCart.apply(this,arguments);};
 
 var cel=document.getElementById('jdpcfg');
 if(cel){try{go(JSON.parse(cel.textContent));}catch(e){}}
