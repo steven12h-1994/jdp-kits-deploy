@@ -14577,7 +14577,7 @@ function palFromRgb(c){var p=palRgb(c.rgb);if(!p)return ['other'];
   if(p.s<0.10){if(p.L<48)return ['black'];if(p.L>225)return ['white'];return [p.L<=112?'dkgrey':'ltgrey'];}
   if(p.h>=38&&p.h<=62&&p.s>0.45&&p.L>140)return ['yellow'];return ['other'];}
 function palFamilies(c){var raw=String((c&&c.name)||'').toLowerCase().replace(/[_]/g,' ');
-  var fams=[],hv=/\b(hi[- ]?vi[sz]|high[- ]?vi[sz]|fluor\w*|safety|neon)\b/.test(raw);
+  var fams=[],hv=/\b(hi[- ]?vi[sz]|high[- ]?vi[sz]|fluor\w*|safety|neon)\b/.test(raw),parts=raw.split(/\s*[\/&+]\s*|\s+-\s+|,\s*/).filter(Boolean);
   raw.split(/\s*[\/&+]\s*|\s+-\s+|,\s*/).forEach(function(part){
     part=part.replace(/hi-vi([sz])/g,'hi vi$1').replace(/yellow-green/g,'yellow').trim();if(!part)return;
     if(hv&&/orange/.test(part)){fams.push('hvorange');return;}
@@ -14592,6 +14592,8 @@ function palFamilies(c){var raw=String((c&&c.name)||'').toLowerCase().replace(/[
       if(PAL_OTHER.test(w))other++;else unk++;});
     /* 'heather'/'grey'-type words: a grey family of their own, unless they only modify a real colour ("Black Heather") */
     if(greyish&&!(got.length&&!/\b(grey|gray|dolphin|steel|pewter|granite|smoke|storm|gravel)\b/.test(part)))got.push(palGreyOf(c,part));
+    /* a single-colour 'Gold'/'Yellow' must actually look like a brand yellow, not amber or lime */
+    if(got.indexOf('yellow')>=0&&parts.length===1){var py=palRgb(c.rgb);if(py&&!(py.h>=40&&py.h<=60&&py.s>0.5))got[got.indexOf('yellow')]='other';}
     if(other||(unk&&got.length))got.push('other');
     if(!got.length&&unk)got=palFromRgb(c);
     fams=fams.concat(got);});
