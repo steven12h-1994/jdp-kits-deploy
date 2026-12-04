@@ -1,0 +1,16 @@
+{
+  "generator": "client-app",
+  "version": "1796405494",
+  "slug": "larlyn-property-management",
+  "client": "Larlyn Property Management",
+  "files": [
+    "index.html",
+    "client.json",
+    "img/favicon.png",
+    "img/lg_full_brand.png",
+    "img/lg_full_dark.png",
+    "img/lg_full_db3043.png",
+    "img/lg_full_white.png",
+    "img/logo-white.png"
+  ]
+}
