@@ -411,14 +411,21 @@ function placeOf(item,pid){for(var i=0;i<item.places.length;i++)if(item.places[i
    its own fit field, so link format and old saved carts both keep working.
    vmOf / unitPrice / recCartDecos are made tolerant of either kind of key, which keeps every
    existing call site correct instead of relying on catching all of them. */
-function ckey(k,fit){return (fit==='womens')?(k+'#w'):k;}
-function bkey(ck){return String(ck).replace(/#w$/,'');}
-function cartQtyOf(k){
-  var a=CART[k],b=CART[k+'#w'],t=0;
-  if(a)t+=(a.qty||0); if(b)t+=(b.qty||0);
-  return t;}
-function cartHasAny(k){return !!(CART[k]||CART[k+'#w']);}
-function cartAnyKey(k){return CART[k]?k:(CART[k+'#w']?(k+'#w'):k);}
+/* ROUND 24 (2026-12-07): one line per style + cut + COLOUR. A second colour of the same style is
+   key@2, a third key@3 (ladies' cut: key@2#w). "@" never appears in a product key, bkey() strips both
+   suffixes, and the share-link field separator "~" is untouched -- so every reader that already goes
+   through bkey() (pricing, quote, boards, tracking) handles colour lines with no change. */
+function ckey(k,fit,n){return k+((n&&n>1)?('@'+n):'')+((fit==='womens')?'#w':'');}
+function bkey(ck){return String(ck).replace(/(?:@\d+)?(?:#w)?$/,'');}
+function fitOfKey(ck){return /#w$/.test(String(ck))?'womens':'mens';}
+function linesOf(base,fit){base=bkey(base);var want=fit?((fit==='womens')?'womens':'mens'):'';
+  return Object.keys(CART||{}).filter(function(k){return bkey(k)===base&&(!want||fitOfKey(k)===want);});}
+function cartQtyOf(k){var t=0;linesOf(k).forEach(function(x){t+=((CART[x]||{}).qty||0);});return t;}
+function cartHasAny(k){return linesOf(k).length>0;}
+function cartAnyKey(k){var l=linesOf(k);return l.length?l[0]:k;}
+function styleCount(keys){var o={};(keys||Object.keys(CART||{})).forEach(function(k){if(BYKEY[bkey(k)])o[bkey(k)]=1;});return Object.keys(o).length;}
+function hasBothFits(k){var l=linesOf(k);
+  return l.some(function(x){return fitOfKey(x)==='mens';})&&l.some(function(x){return fitOfKey(x)==='womens';});}
 /* THE OPENING COLOUR FOR THE FIELD RANGE (audit 2026-11-09). The fleet sync stamps the supplier's FIRST colour,
    which is alphabetical, so a dozen hi-vis pieces opened in Black (whose class is one lower than the fluorescent
    colourway). Hi-vis now opens on its fluorescent colour; workwear on navy (blue brands) or black. Other layers
@@ -450,10 +457,8 @@ function vmOf(key){key=bkey(key);var it=BYKEY[key],v=(CFG.items||{})[key];
    q is used ONLY for tier selection inside unitPrice (decoration is per piece), so feeding it the
    combined quantity is both safe and correct. */
 function tierQty(ck){
-  var base=bkey(ck),t=0;
-  var a=CART[base],b=CART[base+'#w'];
-  if(a)t+=(a.qty||0);
-  if(b)t+=(b.qty||0);
+  /* every line of the style counts: both cuts AND every colour (round 24) */
+  var t=cartQtyOf(bkey(ck));
   return t||(((CART[ck]||{}).qty)||0);
 }
 function unitAt(item,q){var cs=CFG.pricing.cols,pr=item.prices,i=0;for(var k=0;k<cs.length;k++){if(q>=cs[k])i=k;}return pr[i];}
@@ -6628,8 +6633,10 @@ function numericRun(szs){return !!(szs&&szs.length&&/^\d+$/.test(String(szs[0]))
    S/M would quote a size the maker does not make. */
 function sizeOk(s){return /^(?:XXS|XS|S|M|L|XL|[2-6]XL|\d{1,2})(?:\/(?:XXS|XS|S|M|L|XL|[2-6]XL))?$/.test(String(s));}
 function sheetSizes(){return itemSizes(BYKEY[bkey(SH.key)],SH.fit);}
-function sizeTotal(sz){sz=sz||SH.sizes||{};var t=0;for(var k in sz){t+=parseInt(sz[k],10)||0;}return t;}
-function effQty(){var t=sizeTotal();return t>0?t:(SH.baseQty||0);}
+function sizeTotal(sz){sz=sz||{};var t=0;for(var k in sz){t+=parseInt(sz[k],10)||0;}return t;}
+/* the quantity the sheet PRICES at: every colour line on the sheet plus the other cut already in the
+   quote -- exactly what tierQty() will count once it is added, so sheet and quote never disagree */
+function effQty(){return sheetTotal()+otherFitQty();}
 // The next price tier above q (or null). Used to nudge orders up to the next volume break.
 function nextTier(q){var t=CFG.pricing.cols||[];for(var i=0;i<t.length;i++){if(q<t[i])return t[i];}return null;}
 function savingsNudge(key,decos,q){var nt=nextTier(q);if(!nt)return null;var a=unitPrice(key,decos,q),b=unitPrice(key,decos,nt);var pct=a>0?Math.round((1-b/a)*100):0;if(pct<=0)return null;return {need:nt-q,tier:nt,pct:pct};}
@@ -7065,7 +7072,15 @@ function wireDelegates(){
     var it=e.target.closest('.pinc a[data-item]');
     if(it){e.preventDefault();e.stopPropagation();
       openSheet(it.getAttribute('data-item'),null,it.getAttribute('data-from')||'');return;}
+    var kh=e.target.closest('[data-khl]');
+    if(kh){e.preventDefault();var d=document.getElementById('pdpD');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});jdpTrack('sheet_details');return;}
+    var ig=e.target.closest('[data-igp]');
+    if(ig){e.preventDefault();e.stopPropagation();igOpen(ig.getAttribute('data-igp'),+ig.getAttribute('data-igc')||0);return;}
+    var lb=e.target.closest('#iglb');
+    if(lb&&(e.target===lb||e.target.closest('[data-igx]'))){e.preventDefault();e.stopPropagation();igClose();return;}
   });
+  document.addEventListener('keydown',function(e){var lb=document.getElementById('iglb');
+    if(e.key==='Escape'&&lb&&lb.classList.contains('on')){e.stopImmediatePropagation();igClose();}},true);
 }
 function wireShare(root){wireDelegates();}
 /* Opening a component from a gift set used to be a one-way door: the sheet was replaced and the
@@ -7081,6 +7096,205 @@ function backChipHtml(){
     'Back to '+esc(BYKEY[FROMKEY].name)+'</button>';
 }
 function wireBack(root){wireDelegates();}
+/* ==== PRODUCT DETAIL PAGE, ROUND 24 (Steven, 2026-12-07) =============================================
+   "make the product detail page as intuitive, informative and effective as possible while minimizing
+   purchasing friction." Four additions, each from first principles:
+   1. KEY FEATURES -- a buyer decides on 3-5 facts, not a paragraph. `hl` is written once per product
+      from the MAKER'S OWN published description and spec sheet (build time, never in the browser), so
+      every line is checkable against the source. hlFallback() covers a product with no `hl` yet from
+      catalogue facts only (fabric, weight, warmth, CSA class, size run).
+   2. MULTI-COLOUR -- companies routinely order one style in two or three colours (navy for office, black
+      for the crew). One sheet now holds several colour lines; every piece of the style counts toward the
+      price break, so the live price falls as lines are added. Each colour is its own quote line
+      (key, key@2, key@3 ... with #w for the ladies' cut), so the quote, PDF, boards and share links all
+      read it with no new format.
+   3. REAL WORK -- our Instagram (Behold feed), matched per product. CAT.ig.posts maps each post to the
+      exact catalogue styles it shows (tagged by eye) and to garment types; a product shows its exact
+      posts first, labelled "This style", then the same kind of garment, labelled as similar. Never an
+      unrelated post.
+   4. WALMART BENCHMARK -- key features under the price, live total always visible, one colour+quantity
+      step instead of two, customer photos beside the gallery. */
+function lineQty(l){var s=sizeSum((l&&l.sizes)||{});return s>0?s:(parseInt(l&&l.qty,10)||0);}
+function sheetTotal(){var t=0;((SH&&SH.lines)||[]).forEach(function(l){t+=lineQty(l);});return t;}
+function otherFitQty(){if(!SH||!SH.key)return 0;var of=(SH.fit==='womens')?'mens':'womens',t=0;
+  linesOf(SH.key,of).forEach(function(k){t+=((CART[k]||{}).qty||0);});return t;}
+function lineIdx(name){var L=(SH&&SH.lines)||[];for(var i=0;i<L.length;i++)if(L[i].colour===name)return i;return -1;}
+function sheetLinesFromCart(key,fit){
+  var it=BYKEY[bkey(key)],cols=curColsOf(it,fit)||[],seen={};
+  /* two lines that ended up on the same colour (e.g. recoloured on a board) MERGE -- quantities and
+     sizes add up -- so reopening the sheet can never silently drop pieces */
+  var out=[];
+  linesOf(key,fit).forEach(function(k){var c=CART[k]||{};
+    var nm=hasCol(cols,c.colour)?c.colour:((cols[0]||{}).name||c.colour);
+    var q=(sizeSum(c.sizes)||c.qty||0),sz=Object.assign({},c.sizes||{});
+    if(seen[nm]!=null){var L=out[seen[nm]];
+      if(sizeSum(L.sizes)&&sizeSum(sz)){Object.keys(sz).forEach(function(z){L.sizes[z]=(parseInt(L.sizes[z],10)||0)+(parseInt(sz[z],10)||0);});L.qty=sizeSum(L.sizes);}
+      else{L.qty=lineQty(L)+q;L.sizes={};}
+      return;}
+    seen[nm]=out.length;out.push({colour:nm,qty:q,sizes:sz,ck:k});});
+  return out;}
+function setActiveLine(i){if(!SH.lines[i])return;SH.li=i;SH.colour=SH.lines[i].colour;}
+/* rewrite one style+cut's quote lines in place, keeping their position in the quote */
+function replaceGroup(oldKeys,news){
+  var keys=Object.keys(CART),out=[],placed=false;
+  keys.forEach(function(k){
+    if(oldKeys.indexOf(k)>=0){if(!placed){news.forEach(function(n){out.push([n.k,n.e]);});placed=true;}}
+    else out.push([k,CART[k]]);});
+  if(!placed)news.forEach(function(n){out.push([n.k,n.e]);});
+  keys.forEach(function(k){delete CART[k];});
+  out.forEach(function(p){CART[p[0]]=p[1];});
+}
+function lineSizeGridHtml(i){
+  var l=SH.lines[i];if(!l)return '';l.sizes=l.sizes||{};
+  var sp=lastSpread(),m=sp?spreadFor(sp):null;
+  var re=(m&&m.total&&!sizeSum(l.sizes))?('<button type="button" class="spreadre" data-lspread="'+i+'">'+
+    '<b>\u21ba Same split as '+esc(sp.name||'your last item')+'</b><i>'+
+    esc(Object.keys(m.sizes).map(function(s){return s+' '+m.sizes[s];}).join(' \u00b7 '))+' \u00b7 '+m.total+' pcs</i></button>'):'';
+  return '<div class="mclszbox"><div class="szgrid">'+sheetSizes().map(function(s){
+    return '<div class="szrow"><span class="szl">'+s+'</span><div class="qty sm szqty">'+
+      '<button type="button" data-lszb="'+i+'" data-sz="'+esc(s)+'" data-d="-1" aria-label="Less '+esc(s)+'">\u2013</button>'+
+      '<input class="szin" data-lszi="'+i+'" data-sz="'+esc(s)+'" type="number" inputmode="numeric" min="0" value="'+(l.sizes[s]||0)+'">'+
+      '<button type="button" data-lszb="'+i+'" data-sz="'+esc(s)+'" data-d="1" aria-label="More '+esc(s)+'">+</button></div></div>';}).join('')+
+    '</div>'+re+'</div>';
+}
+/* ---- 1. key features ---- */
+function hlFallback(it){
+  var o=[];if(!it)return o;
+  try{var mx=fabMix(it);if(mx&&mx.length)o.push(mx.map(function(p){return p[1]+'% '+p[0];}).join(' / ')+((it.fab&&it.fab.knit)?(' '+String(it.fab.knit).toLowerCase()):''));}catch(e){}
+  if(it.fab&&it.fab.weight)o.push(String(it.fab.weight).split(' \u00b7 ')[0]+' fabric weight');
+  if(it.warm&&it.warm.band){var wb={winter:'Winter weight',insulated:'Insulated',uninsulated:'Uninsulated shell'}[it.warm.band]||'';
+    if(wb)o.push(wb+(it.warm.ins?(' \u00b7 '+it.warm.ins+(it.warm.gsm?(' '+it.warm.gsm):'')):'')+(it.warm.wp?(' \u00b7 '+it.warm.wp+' waterproof'):''));}
+  if(it.csa)o.push(String(it.csa));
+  if(it.dwoz||it.dwmat)o.push([it.dwoz?(it.dwoz+' oz'):'',it.dwmat||'',it.dwins?'insulated':''].filter(Boolean).join(' \u00b7 '));
+  if(it.layer!=='promo'&&!oneSize(it)){var m=itemSizes(it,'mens');if(m&&m.length>1)o.push('Sizes '+m[0]+'\u2013'+m[m.length-1]+(hasLadies(it)?' \u00b7 ladies\u2019 cut available':''));}
+  return o.slice(0,4);
+}
+function hlOf(it){return (it&&it.hl&&it.hl.length)?it.hl:hlFallback(it);}
+function hlHtml(it,more){var h=hlOf(it);if(!h.length)return '';
+  return '<div class="khl"><div class="khlh">Key features</div><ul>'+h.slice(0,4).map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>'+
+    (more===false?'':'<button type="button" class="khlmore" data-khl="1">Full details &amp; specs<span aria-hidden="true"> \u2193</span></button>')+'</div>';}
+function hlFullHtml(it){var h=hlOf(it);if(!h.length)return '';
+  return '<div class="khlfull"><b>Key features</b><ul>'+h.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>'+
+    ((it.hl&&it.hl.length&&it.hlsrc)?'<div class="khlsrc">From the maker\u2019s published specifications</div>':'')+'</div>';}
+/* ---- 3. real work from our Instagram ---- */
+var IGF=null,IGP=null,IGU='';
+function igFeedId(){return (CFG&&CFG.copy&&CFG.copy.feed)||(CAT&&CAT.ig&&CAT.ig.feed)||'kw9h4cUWOzeEVuIfrSxU';}
+function igLoad(){
+  if(IGP)return IGP;
+  IGP=fetch('https://feeds.behold.so/'+igFeedId()).then(function(r){return r.json();}).then(function(d){
+    IGU=(d&&d.username)||'';IGF=((d&&d.posts)||[]).filter(function(p){return p&&p.visibility!=='hidden';});return IGF;})
+    .catch(function(){IGF=[];return IGF;});
+  return IGP;}
+var IG_LBL={hoodie:'hoodies',vest:'vests',shacket:'shirt jackets',fleece:'fleece jackets',cap:'caps',toque:'toques',polo:'polos',
+  tee:'tees',hivistee:'hi-vis tees',hivisvest:'safety vests',hivisjacket:'hi-vis jackets',hardhat:'hard hats',bottle:'bottles',backpack:'backpacks'};
+function igTypeOf(it){
+  if(!it)return [];var n=String(it.name||'').toLowerCase(),c='';try{c=itemCategory(it);}catch(e){}
+  if(/^hh_/.test(it.key)||/hard hat/.test(n))return ['hardhat'];
+  if(c==='hivis'){if(/vest/.test(n))return ['hivisvest'];if(/t-?shirt|\btee\b/.test(n))return ['hivistee'];
+    if(/jacket|parka|freezer|bomber|coat/.test(n))return ['hivisjacket'];return [];}
+  if(/beanie|toque|watch hat/.test(n))return ['toque'];
+  if(c==='cap')return ['cap'];
+  if(/backpack/.test(n))return ['backpack'];
+  if(it.dwtype||/\bbottle\b|tumbler/.test(n))return ['bottle'];
+  if(c==='polo')return ['polo'];
+  if(/hood/.test(n)&&!/jacket|parka|bomber|coat|shacket/.test(n))return ['hoodie'];
+  if(/\bvest\b/.test(n))return ['vest'];
+  if(/shacket|shirt jacket|plaid.*jacket|flannel.*jacket/.test(n))return ['shacket'];
+  if(/fleece/.test(n)&&/jacket|full-zip/.test(n))return ['fleece'];
+  if(/t-?shirt|\btee\b/.test(n))return ['tee'];
+  return [];}
+/* an untagged (newer) post is matched on its caption words only, never shown as an exact match */
+function igCaptionTypes(p){var s=String((p&&p.caption)||'').toLowerCase().split('#')[0],t=[];
+  if(/hood/.test(s))t.push('hoodie');if(/toque|beanie/.test(s))t.push('toque');if(/\bcaps?\b|\bhats?\b|trucker/.test(s))t.push('cap');
+  if(/\bpolos?\b/.test(s))t.push('polo');if(/\bvests?\b/.test(s))t.push(/safety|hi-?vis/.test(s)?'hivisvest':'vest');
+  if(/freezer|hi-?vis jacket/.test(s))t.push('hivisjacket');if(/fleece/.test(s))t.push('fleece');if(/backpack/.test(s))t.push('backpack');
+  if(/bottle|tumbler/.test(s))t.push('bottle');if(/hard ?hat/.test(s))t.push('hardhat');return t;}
+function igImg(p,ci,sz){var src=p;if(ci&&p.children&&p.children[ci-1])src=p.children[ci-1];
+  var S=src.sizes||{};return ((S[sz]||S.medium||S.small||{}).mediaUrl)||src.mediaUrl||'';}
+function igMatches(it){
+  if(!IGF||!it)return null;
+  var map=(CAT&&CAT.ig&&CAT.ig.posts)||{},types=igTypeOf(it),ex=[],sim=[];
+  IGF.forEach(function(p){var m=map[p.id]||{t:igCaptionTypes(p)};
+    if(m.k&&m.k[it.key]!=null){ex.push({p:p,ci:m.k[it.key],x:1});return;}
+    if(types.length&&(m.t||[]).some(function(t){return types.indexOf(t)>=0;}))sim.push({p:p,ci:0,x:0});});
+  return {ex:ex,sim:sim,lbl:IG_LBL[types[0]]||''};}
+function igHtml(it,where){
+  if(!it)return '';
+  if(!IGF)return '<div class="igwrap igwait" data-igk="'+esc(it.key)+'" data-igw="'+where+'"></div>';
+  var m=igMatches(it);if(!m)return '';
+  var list=m.ex.concat(m.sim).slice(0,6);if(!list.length)return '';
+  var nx=Math.min(m.ex.length,6),head=nx?((list.length>nx)?'This style and similar pieces we\u2019ve decorated':'This style, decorated by us'):('Similar '+m.lbl+' we\u2019ve decorated');
+  return '<section class="igwrap ig-'+where+'" data-igk="'+esc(it.key)+'" data-igw="'+where+'"><div class="igh"><b>Real orders</b><span>'+esc(head)+'</span></div>'+
+    '<div class="igrow">'+list.map(function(x){
+      return '<button type="button" class="igt" data-igp="'+esc(x.p.id)+'" data-igc="'+(x.ci||0)+'" aria-label="See this order">'+
+        '<img src="'+esc(igImg(x.p,x.ci,'medium'))+'" alt="'+esc((x.p.prunedCaption||'Branded gear decorated by Just Deals Promotions').slice(0,90))+'" loading="lazy">'+
+        (x.x?'<span class="igb">This style</span>':'')+'</button>';}).join('')+'</div>'+
+    (IGU?'<a class="igmore" href="https://www.instagram.com/'+esc(IGU)+'/" target="_blank" rel="noopener">More of our work on Instagram \u2197</a>':'')+'</section>';}
+function igFill(){
+  document.querySelectorAll('#sheet .igwait[data-igk]').forEach(function(w){
+    var it=BYKEY[w.getAttribute('data-igk')];var h=igHtml(it,w.getAttribute('data-igw')||'d');
+    if(h){var d=document.createElement('div');d.innerHTML=h;w.parentNode.replaceChild(d.firstChild||document.createTextNode(''),w);}else w.parentNode.removeChild(w);});}
+function igOpen(id,ci){
+  var p=(IGF||[]).filter(function(x){return x.id===id;})[0];if(!p)return;
+  jdpTrack('ig_open',{k:SHEETKEY||''});
+  var el=document.getElementById('iglb');
+  if(!el){el=document.createElement('div');el.id='iglb';el.className='iglb';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);}
+  el.innerHTML='<div class="iglbin"><button type="button" class="iglbx" data-igx="1" aria-label="Close">\u2715</button>'+
+    '<img src="'+esc(igImg(p,ci,'large'))+'" alt="">'+
+    '<div class="iglbc">'+(p.prunedCaption?('<p>'+esc(p.prunedCaption)+'</p>'):'')+
+    '<a href="'+esc(p.permalink||'#')+'" target="_blank" rel="noopener">View on Instagram \u2197</a></div></div>';
+  el.classList.add('on');}
+function igClose(){var el=document.getElementById('iglb');if(el)el.classList.remove('on');}
+function pdpCss(){
+  if(document.getElementById('jdpPdpCss'))return;
+  var s=document.createElement('style');s.id='jdpPdpCss';s.textContent=
+  ".khl{margin:12px 0 2px;padding:10px 0 4px;border-top:1px solid #eee}"+
+  ".khlh{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#6b6458;margin-bottom:4px}"+
+  "@media (min-width:1000px){.sheet.pdpw .khl ul{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}}"+
+  ".khl ul,.khlfull ul{margin:0;padding:0;list-style:none}"+
+  ".khl li,.khlfull li{position:relative;padding:3px 0 3px 21px;font-size:13.5px;line-height:1.4;color:#1d1d1d}"+
+  ".khl li:before,.khlfull li:before{content:'';position:absolute;left:3px;top:9px;width:9px;height:5px;border-left:2px solid var(--a,#141821);border-bottom:2px solid var(--a,#141821);transform:rotate(-45deg)}"+
+  ".khlmore{margin-top:2px;padding:3px 0;border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--a,#141821);cursor:pointer}"+
+  ".khlfull{margin:12px 0;padding:14px 16px;border-radius:12px;background:#fff;border:1px solid var(--line,#ece8e1)}"+
+  ".khlfull>b{display:block;font-weight:800;margin-bottom:6px}"+
+  "@media (min-width:700px){.khlfull ul{columns:2;column-gap:28px}.khlfull li{break-inside:avoid}}"+
+  ".khlsrc{margin-top:8px;font-size:11.5px;color:#8a8275}"+
+  ".cchip{position:relative}.cchip.inl:after{content:'';position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;background:var(--a,#141821);border:2px solid #fff}"+
+  ".ccb{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--a,#141821);color:#fff;font-size:10.5px;font-weight:800;line-height:18px;text-align:center;z-index:1}"+
+  ".cchip.inl.on:after,.cchip.inl:has(.ccb):after{display:none}"+
+  ".mcls{margin-top:14px;display:flex;flex-direction:column;gap:8px}"+
+  ".mcl{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1.5px solid #e7e3dc;border-radius:14px;background:#fff;cursor:pointer}"+
+  ".mcl.on{border-color:var(--a,#141821);box-shadow:0 0 0 3px rgba(20,24,33,.06)}"+
+  ".mclsw{flex:none;width:40px;height:40px;border-radius:10px;background:#f4f2ee center/cover no-repeat;border:1px solid #eee}"+
+  ".mclnm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}"+
+  ".mclnm b{font-size:14.5px;font-weight:800;color:#141414;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"+
+  ".mclnm .mclhint{font-size:12px;color:#8a8275;font-weight:600}"+
+  ".mclsz{align-self:flex-start;padding:0;border:0;background:none;font:inherit;font-size:12.5px;font-weight:700;color:#5b6472;cursor:pointer;text-align:left}"+
+  ".mclsz em{font-style:normal;font-weight:600;color:#9a9388}.mclsz span{margin-left:4px}"+
+  ".mclq{flex:none}.mclq input{width:56px}"+
+  ".mclrm{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:#f4f2ee;color:#6b6458;font-size:13px;cursor:pointer}"+
+  ".mclszbox{margin:-2px 0 4px;padding:10px 12px;border:1px dashed #d8d2c6;border-radius:12px;background:#faf9f6}"+
+  ".mcladd{display:flex;align-items:center;gap:8px;width:100%;margin-top:2px;padding:11px 14px;border:1.5px dashed #cfc8bb;border-radius:14px;background:#fff;font:inherit;font-size:14px;font-weight:800;color:#141414;cursor:pointer;text-align:left}"+
+  ".mcladd>span{flex:none;width:24px;height:24px;border-radius:50%;background:var(--a,#141821);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1}"+
+  ".mcladd i{font-style:normal;font-weight:600;font-size:12px;color:#8a8275;margin-left:auto}"+
+  ".mcladd:hover{border-color:var(--a,#141821)}"+
+  ".mcltot{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;padding:2px 4px;font-size:13.5px;color:#5b6472}.mcltot b{color:#141414}"+
+  ".mclmoq{margin-top:4px;font-size:13px;font-weight:700;color:#c0392b}"+
+  ".igwrap{margin:16px 0 4px}.igwait{display:none}"+
+  ".igh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}.igh b{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#6b6458}.igh span{font-size:13.5px;font-weight:700;color:#141414}"+
+  ".igrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}"+
+  ".igt{position:relative;padding:0;border:0;border-radius:12px;overflow:hidden;aspect-ratio:1/1;background:#f1efea;cursor:zoom-in}"+
+  ".igt img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}.igt:hover img{transform:scale(1.04)}"+
+  ".igb{position:absolute;left:6px;bottom:6px;padding:2px 8px;border-radius:999px;background:rgba(17,17,17,.82);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.02em}"+
+  ".igmore{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:700;color:#5b6472;text-decoration:none}"+
+  ".iglb{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;background:rgba(10,10,10,.78);padding:20px}"+
+  ".iglb.on{display:flex}.iglbin{position:relative;max-width:min(560px,94vw);width:100%;background:#fff;border-radius:16px;overflow:hidden}"+
+  ".iglbin img{display:block;width:100%;max-height:72vh;object-fit:contain;background:#111}"+
+  ".iglbc{padding:12px 16px 14px;font-size:14px}.iglbc p{margin:0 0 6px}.iglbc a{font-weight:800;color:var(--a,#141821);text-decoration:none}"+
+  ".iglbx{position:absolute;top:10px;right:10px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.92);font-size:15px;cursor:pointer}"+
+  "@media (min-width:700px){.igrow{grid-template-columns:repeat(6,minmax(0,1fr))}}@media (max-width:820px){.mclq input{font-size:16px}}@media (max-width:480px){.mclsz em,.mcladd i{display:none}.mcl{gap:8px;padding:8px}.mclsw{width:36px;height:36px}}";
+  document.head.appendChild(s);}
+
 function openSheet(key,wantCol,fromKey){
   jdpTrack('sheet',{k:key});
   // Accepts a CART key (so the kit's edit pencil reopens that exact fit) or a plain product key.
@@ -7099,10 +7313,10 @@ function openSheet(key,wantCol,fromKey){
   document.getElementById('ov').classList.add('on');document.getElementById('sheet').classList.add('on');
     document.body.style.overflow='hidden';return;
   }
-  if(ex&&ex.decos){ex.decos.forEach(function(d){exmap[d.pl]=d;});}
-  // Size breakdown is the ONLY quantity control. baseQty preserves the count of an item that was
-  // quick-started without a size split (e.g. the recommended kit) so reopening it doesn't lose it.
   var exfit=(ex&&ex.fit)||fitOf(item);
+  /* a style whose first colour line was removed still has its other colours in the quote */
+  if(!ex){var _g0=linesOf(key,exfit);if(_g0.length){ex=CART[_g0[0]];_ck=_g0[0];}}
+  if(ex&&ex.decos){ex.decos.forEach(function(d){exmap[d.pl]=d;});}
   // Follow a shared link's colour into the cut that actually has it: a rep who sends the ladies'
   // Valor Blue must not land the recipient on the men's default. Without this the whole ?c= half of
   // every share link was dead for apparel -- only promo items ever read it.
@@ -7110,10 +7324,17 @@ function openSheet(key,wantCol,fromKey){
     var _oth=(exfit==='womens')?'mens':'womens';
     if(hasCol(curColsOf(item,_oth),wantCol))exfit=_oth;
   }
-  SH={key:key,colour:wantCol||(ex&&ex.colour)||BCOL[key+'|'+exfit]||vm.colour,face:'front',gimg:null,D:{},showExtra:false,sizes:{},fit:exfit,baseQty:ex?(ex.sizes?0:(ex.qty||moq())):moq()};
+  SH={key:key,colour:wantCol||(ex&&ex.colour)||BCOL[key+'|'+exfit]||vm.colour,face:'front',gimg:null,D:{},showExtra:false,fit:exfit,lines:[],li:0};
   // if the saved colour isn't in the active fit's colour set, fall back to that set's first colour
   var _cc=curColsOf(item,SH.fit);if(!colInList(_cc,SH.colour)||colInList(_cc,SH.colour).name!==SH.colour)SH.colour=_cc[0].name;
-  sheetSizes().forEach(function(s){SH.sizes[s]=(ex&&ex.sizes&&ex.sizes[s])||0;});
+  /* MULTI-COLOUR (round 24): every colour of this style+cut already in the quote opens together, and
+     the sheet lands on the line the buyer clicked (or the colour a shared link names). */
+  SH.lines=sheetLinesFromCart(key,SH.fit);
+  if(!SH.lines.length)SH.lines=[{colour:SH.colour,qty:moq(),sizes:{}}];
+  var _want=wantCol||(ex&&ex.colour)||SH.colour,_wi=lineIdx(_want);
+  if(_wi<0&&wantCol&&!linesOf(key,SH.fit).length){SH.lines[0].colour=SH.colour;_wi=0;}
+  setActiveLine(_wi<0?0:_wi);
+  try{igLoad().then(igFill);}catch(e){}
   var logoPlaces=(item.places||[]).filter(function(p){return p.logo;}),primaryId=(logoPlaces[0]||{}).id;
   logoPlaces.forEach(function(p){
     // METHOD comes from the catalogue standard, never from the kit config. Reading vm.decos here is
@@ -7742,7 +7963,7 @@ function galleryStrip(item){
 // (same at any qty), show the logo setup as a clear one-time line, and give a plain cost summary. No
 // gamified "savings tiers" (the only qty effect is setup spreading) — just an easy, trustworthy decision.
 function renderPromoSheet(){
-  var item=BYKEY[SH.key];
+  var item=BYKEY[SH.key];pdpCss();try{igLoad().then(igFill);}catch(e){}
   // The hero photo has to follow the SELECTED colour. Deriving it from `gallery` (or cols[0]) meant every
   // colour showed the supplier's default shot, so clicking a swatch re-rendered the sheet but the picture
   // never changed — it read as a broken store. Selected colour first, then any extra angles as thumbs.
@@ -7824,7 +8045,7 @@ function renderPromoSheet(){
         '<div class="shsku">'+esc(item.brand||'')+(item.layer==='promo'?'':' · item '+esc(item.msku||item.sku))+
           shareBtnHtml(SHEETKEY)+'</div>'+
         '<div class="pprice"><b>'+money(q.perPiece)+'</b><span>per '+unitP+'</span></div>'+
-        priceSub+
+        priceSub+hlHtml(item,false)+
         ((item.desc||item.blurb)?'<p class="shblurb">'+esc(item.desc||item.blurb)+'</p>':'')+
         (cols?'<div class="pgrp"><div class="pgl">Colour<i>'+esc(SH.colour||'')+'</i></div><div class="pcols">'+cols+'</div></div>':'')+
         logoGrp+
@@ -7832,6 +8053,7 @@ function renderPromoSheet(){
           '<div class="qty pqty"><button data-d="-'+step+'" aria-label="Fewer">–</button><input id="pqin" class="szin" type="number" inputmode="numeric" value="'+q.qty+'" min="'+min+'"><button data-d="'+step+'" aria-label="More">+</button></div></div>'+
         sumHtml+
         '<div class="pinc"><span class="pinci">✓</span> Exact quote confirmed before anything is made · no payment now.</div>'+
+        igHtml(item,'P')+
       '</div></div>'+
     '<div class="shfoot">'+footHtml+'</div>';
   var sh=document.getElementById('sheet');
@@ -7882,19 +8104,19 @@ function renderSheet(){
     ".fitbadge{display:inline-block;background:var(--a,#141821);color:#fff;border-radius:5px;padding:1px 7px;font-size:10.5px;font-weight:800;letter-spacing:.02em;vertical-align:middle}"+
     ".unitag{border:1.5px solid var(--a,#141821);color:var(--a,#141821);border-radius:22px;padding:7px 16px;font-weight:800;font-size:13px;letter-spacing:.03em}";
     document.head.appendChild(_st);}
+  pdpCss();
   var cols=curColsOf(item,SH.fit);
   var curPlaces=(SH.fit==='womens'&&item.wplaces&&item.wplaces.length)?item.wplaces:item.places;
   var o=overlayHtml(item,{decos:sheetDecos()},SH.colour,SH.face,cols,curPlaces);var hasBack=o.hasBack;
-  var chips=cols.map(function(c){return '<button class="cchip'+(c.name===SH.colour?' on':'')+'" data-col="'+esc(c.name)+'" style="background-image:url('+gurl(c.front)+')" title="'+esc(c.name)+'"></button>';}).join('');
   var fitTog=hasLadies(item)?('<div class="fittog"><span class="fitl">Fit</span>'+
     '<button class="fitb'+(SH.fit==='mens'?' on':'')+'" data-fit="mens">Men’s</button>'+
     '<button class="fitb'+(SH.fit==='womens'?' on':'')+'" data-fit="womens">Women’s</button>'+
     (SH.fit==='womens'&&!(item.wcols&&item.wcols.length)?'<span class="fitnote">Ladies’ cut confirmed with your quote</span>':'')+
     /* Both cuts are separate kit lines now, and companies usually want both. Saying the other one is
        already in there removes the "did I just overwrite it?" doubt, and nudges the second add. */
-    (function(){var other=ckey(SH.key,SH.fit==='womens'?'mens':'womens');var o=CART[other];
-      return o?('<span class="fitboth">\u2713 '+(SH.fit==='womens'?'Men\u2019s':'Women\u2019s')+
-        ' cut already in your quote \u2014 '+(o.qty||0)+' pcs</span>'):'';})()+
+    (function(){var oq=otherFitQty();
+      return oq?('<span class="fitboth">\u2713 '+(SH.fit==='womens'?'Men\u2019s':'Women\u2019s')+
+        ' cut already in your quote \u2014 '+oq+' pcs</span>'):'';})()+
     '</div>'):(item.unisex?'<div class="fittog"><span class="fitl">Fit</span><span class="unitag">Unisex</span><span class="fitnote">One unisex cut — fits everyone</span></div>':'');
   var faceTog=hasBack?'<div class="ftog"><button class="pchip'+(SH.face==='front'?' on':'')+'" data-face="front">Front</button><button class="pchip'+(SH.face==='back'?' on':'')+'" data-face="back">Back</button></div>':'';
   var logoPlaces=(item.places||[]).filter(function(p){return p.logo;});
@@ -7924,44 +8146,59 @@ function renderSheet(){
         '<div class="decofoot">This piece is supplied blank. Tell us in the notes if you\u2019d like it decorated and we\u2019ll quote it.</div></section>');
   var extraHtml='';
   var decos=sheetDecos();
-  var q=effQty(),tiers=CFG.pricing.cols||[12],topcol=tiers[tiers.length-1];
-  var unit=unitPrice(SH.key,decos,q||moq()),line=unit*q;
-  var ptable=tiers.map(function(t,i){var u=unitPrice(SH.key,decos,t);
-    var on=q>=t&&(i===tiers.length-1||q<tiers[i+1]);
+  /* ONE STEP FOR COLOUR AND QUANTITY (round 24). A company orders a style in one colour or several;
+     each colour is a line with its own quantity (and optional size split), and every piece of the
+     style counts toward the price break. The swatches set the colour of the SELECTED line. */
+  var _pk=ckey(SH.key,SH.fit),tot=sheetTotal(),tq=effQty(),pq=Math.max(tq,moq());
+  var q=tot,tiers=CFG.pricing.cols||[12],topcol=tiers[tiers.length-1];
+  var unit=unitPrice(_pk,decos,pq),line=unit*q;
+  var ptable=tiers.map(function(t,i){var u=unitPrice(_pk,decos,t);
+    var on=pq>=t&&(i===tiers.length-1||pq<tiers[i+1]);
+    /* the engine has more breaks than the three it advertises: on the highlighted card show what THIS
+       quantity actually pays (24 pcs is $49.50, not the 12+ card's $50.50) */
+    if(on&&pq>t&&Math.abs(unit-u)>0.004)return '<div class="pt on"><span>'+pq+' pcs</span><b>'+money(unit)+'</b><i>/pc</i></div>';
     return '<div class="pt'+(on?' on':'')+'"><span>'+t+'+ pcs</span><b>'+money(u)+'</b><i>/pc</i></div>';}).join('');
-  var nud=savingsNudge(SH.key,decos,q||moq());
-  var nudHtml=nud?('<div class="nudge">💡 Add '+nud.need+' more to reach the '+nud.tier+'+ price — <b>save '+nud.pct+'% per piece</b></div>'):'';
-  // Quantity = a size breakdown, always (the ONLY quantity control — no confusing total-vs-sizes choice).
-  var under=q<moq();
-  var grid=sheetSizes().map(function(s){return '<div class="szrow"><span class="szl">'+s+'</span>'+
-    '<div class="qty sm szqty"><button data-sz="'+s+'" data-d="-1" aria-label="Less '+s+'">–</button><input class="szin" data-sz="'+s+'" type="number" inputmode="numeric" value="'+(SH.sizes[s]||0)+'" min="0"><button data-sz="'+s+'" data-d="1" aria-label="More '+s+'">+</button></div></div>';}).join('');
-  var totHint = under ? (' <span>· add '+(moq()-q)+' more to reach the '+moq()+' minimum</span>')
-    : (sizeTotal()===0&&SH.baseQty>0 ? ' <span>· set your split below (optional)</span>' : '');
-  /* ONE NUMBER FIRST, THE SPLIT IF YOU HAVE IT (2026-10-08). The quantity step was six size steppers --
-     a wall of decisions before the buyer had settled the logo -- for a split most enterprise buyers do
-     not have yet and can set on the quote. So: one quantity box with quick picks at the price breaks,
-     and "Split by size" opens the maker's own run for anyone who does know. */
-  var szOn=sizeTotal()>0,szOpen=SH.szOpen||szOn;
+  var nud=(tq>=moq())?savingsNudge(_pk,decos,tq):null;
+  var nudHtml=nud?('<div class="nudge">\ud83d\udca1 Add '+nud.need+' more (any colour) to reach the '+nud.tier+'+ price \u2014 <b>save '+nud.pct+'% per piece</b></div>'):'';
+  var under=tq<moq(),multi=SH.lines.length>1,used={};
+  SH.lines.forEach(function(l,i){used[l.colour]=i;});
+  var chips=cols.map(function(c){var li=used[c.name];
+    var badge=(li!=null&&multi)?('<span class="ccb">'+lineQty(SH.lines[li])+'</span>'):'';
+    return '<button class="cchip'+(c.name===SH.colour?' on':'')+(li!=null?' inl':'')+'" data-col="'+esc(c.name)+'" style="background-image:url('+gurl(c.front)+')" title="'+esc(c.name)+'" aria-label="'+esc(c.name)+(li!=null?' (in this order)':'')+'">'+badge+'</button>';}).join('');
+  var rows=SH.lines.map(function(l,i){
+    var c=colInList(cols,l.colour)||cols[0]||{},lq=lineQty(l),hasSz=sizeSum(l.sizes||{})>0;
+    return '<div class="mcl'+(i===SH.li?' on':'')+'" data-li="'+i+'">'+
+      '<span class="mclsw" style="background-image:url('+gurl(c.front)+')"></span>'+
+      '<span class="mclnm"><b>'+esc(l.colour)+'</b>'+
+        (l.fresh&&i===SH.li?'<span class="mclhint">\u2191 pick its colour above</span>':'')+
+        (oneSize(item)?'':('<button type="button" class="mclsz" data-lsz="'+i+'">'+
+          (hasSz?('Sizes: '+esc(sizesSummary({sizes:l.sizes},item))):'Split by size <em>optional</em>')+
+          '<span aria-hidden="true">'+(l.open?'\u25b4':'\u25be')+'</span></button>'))+'</span>'+
+      '<span class="qty sm mclq"><button type="button" data-lq="'+i+'" data-d="-1" aria-label="Fewer '+esc(l.colour)+'">\u2013</button>'+
+        '<input type="number" inputmode="numeric" min="0" class="mclin" data-lqi="'+i+'" value="'+lq+'" aria-label="'+esc(l.colour)+' quantity">'+
+        '<button type="button" data-lq="'+i+'" data-d="1" aria-label="More '+esc(l.colour)+'">+</button></span>'+
+      (multi?('<button type="button" class="mclrm" data-lrm="'+i+'" aria-label="Remove '+esc(l.colour)+'">\u2715</button>'):'')+
+    '</div>'+((l.open&&!oneSize(item))?lineSizeGridHtml(i):'');}).join('');
+  var unusedN=cols.filter(function(c){return used[c.name]==null;}).length;
   var quick=[moq(),24].concat(tiers.slice(1)).filter(function(v,i,a){return a.indexOf(v)===i;}).sort(function(a,b){return a-b;});
-  var qtyGrp='<section class="step" id="shQty"><div class="steph"><span class="stepn">3</span><span class="stept">How many?</span><i>'+moq()+' minimum</i></div>'+
-    '<div class="pqrow"><div class="qty pq"><button type="button" id="pqm" aria-label="Fewer">–</button>'+
-      '<input id="pqin" type="number" inputmode="numeric" min="1" value="'+q+'" aria-label="Quantity"'+(szOn?' title="Total of your size split"':'')+'>'+
-      '<button type="button" id="pqp" aria-label="More">+</button></div>'+
-      '<div class="pqchips">'+quick.map(function(v){return '<button type="button" class="pqc'+(q===v?' on':'')+'" data-pq="'+v+'">'+v+'</button>';}).join('')+'</div></div>'+
-    (under?'<div class="sztot under">Add '+(moq()-q)+' more to reach the '+moq()+'-piece minimum</div>':'')+nudHtml+
-    '<button type="button" class="pqsz'+(szOpen?' on':'')+'" id="pqSz" aria-expanded="'+(szOpen?'true':'false')+'">'+
-      (szOn?'Your size split · '+esc(sizesSummary({sizes:SH.sizes},item)):'Split by size <i>optional — or set sizes on your quote</i>')+'<span aria-hidden="true">'+(szOpen?'▴':'▾')+'</span></button>'+
-    (szOpen?('<div class="pqszbox"><div class="szgrid">'+grid+'</div>'+spreadReuseHtml()+
-      '<div class="sztot'+(under?' under':'')+'">Total <b>'+q+' pcs</b>'+totHint+'</div></div>'):'')+
-    '</section>';
-  var canAdd=q>=moq();
+  var step1='<section class="step" id="shQty"><div class="steph"><span class="stepn">1</span><span class="stept">Colour &amp; quantity</span><i>'+
+      (multi?(SH.lines.length+' colours \u00b7 '+tot+' pcs'):esc(SH.colour))+'</i></div>'+
+    '<div class="cchips">'+chips+'</div>'+
+    '<div class="mcls">'+rows+
+      (!multi?('<div class="pqchips">'+quick.map(function(v){return '<button type="button" class="pqc'+(tot===v?' on':'')+'" data-pq="'+v+'">'+v+'</button>';}).join('')+'</div>'):'')+
+      (unusedN?'<button type="button" class="mcladd" id="mclAdd"><span aria-hidden="true">+</span>Add another colour<i>all colours count toward your price break</i></button>':'')+
+      (multi?('<div class="mcltot"><span>Total across '+SH.lines.length+' colours</span><b>'+tot+' pcs</b></div>'):'')+
+      (under?('<div class="mclmoq">Add '+(moq()-tq)+' more '+(multi?'(any colour) ':'')+'to reach the '+moq()+'-piece minimum</div>'):'')+
+      nudHtml+'</div></section>';
+  var canAdd=!under&&tot>0;
+  var nC=SH.lines.filter(function(l){return lineQty(l)>0;}).length;
+  var inQuote=linesOf(SH.key,SH.fit).length>0&&!isTemplate(ALID);
   // Preserve the customiser's scroll position across re-renders so tapping a finish / size doesn't jump.
   var _prev=document.querySelector('#sheet .shscroll'),_top=_prev?_prev.scrollTop:0;
-  var fromP=unitPrice(SH.key,decos,topcol);
-  var step1='<section class="step"><div class="steph"><span class="stepn">1</span><span class="stept">Select a colour</span><i>'+esc(SH.colour)+'</i></div><div class="cchips">'+chips+'</div></section>';
+  var fromP=unitPrice(_pk,decos,topcol);
   var priceClar=canAdd
-    ? '<div class="shprice"><span>'+q+' pcs × '+money(unit)+'/pc</span><b>'+money(line)+' total</b></div>'
-    : '<div class="shprice under"><span>Minimum '+moq()+' pieces</span><b>add '+(moq()-q)+' more</b></div>';
+    ? '<div class="shprice"><span>'+q+' pcs'+(nC>1?(' \u00b7 '+nC+' colours'):'')+' \u00d7 '+money(unit)+'/pc</span><b>'+money(line)+' total</b></div>'
+    : '<div class="shprice under"><span>Minimum '+moq()+' pieces</span><b>add '+(moq()-tq)+' more</b></div>';
   /* The media row used to sit between the hero photo and the product NAME, so a buyer met "See it
      worn" and "Watch video" before they knew what they were looking at, or what it cost. Identify
      the product first, then offer the deeper media. */
@@ -7977,8 +8214,9 @@ function renderSheet(){
       galleryStrip(item)+mediaRow+(function(){var tw=dupTwins(item.key);if(!tw.length)return '';
         return '<div class="shtwin"><span>Similar style:</span>'+tw.map(function(t){return '<button type="button" class="shtwinb" data-twin="'+esc(t)+'">'+esc(BYKEY[t].name)+' <span aria-hidden="true">\u2192</span></button>';}).join('')+'</div>';})()+'</div>'+
       '<div class="shb pdpR"><h2>'+esc(item.name)+'</h2><div class="shsku">'+esc(item.sku)+(hasLadies(item)?(SH.fit==='womens'?' · Ladies’':' · Men’s'):(item.unisex?' · Unisex':''))+(item.layer==='field'&&item.csa?' · CSA hi-vis':'')+shareBtnHtml(SHEETKEY)+'</div>'+
-      '<div class="shfrom"><b>'+money(unit)+'</b> <small>/pc</small> <i>at '+(q||moq())+' pcs</i>'+(hasDecoPlace(item)?'':' · blank')+
+      '<div class="shfrom"><b>'+money(unit)+'</b> <small>/pc</small> <i>at '+pq+' pcs</i>'+(hasDecoPlace(item)?'':' · blank')+
         (fromP<unit?('<span class="shvol">'+money(fromP)+'/pc at '+topcol+'+</span>'):'')+'</div>'+
+      hlHtml(item)+
       /* What that price includes, BEFORE the blurb -- it used to live in step 3, below colour and
          sizes, so a buyer read a price and had to scroll past two decisions to learn what it was
          for. Built from the same `decos` the price above was computed from, so it follows every
@@ -7990,12 +8228,13 @@ function renderSheet(){
       (item.layer==='promo'?'':('<div class="shinc">'+incHtml(item,decos,'sheet')+
         (hasDecoPlace(item)?'<button type="button" class="shincgo" id="shIncGo">Change<span aria-hidden="true"> \u2193</span></button>':'')+
       '</div>'))+
-      fitTog+step1+primaryHtml+extraHtml+qtyGrp+
+      fitTog+step1+primaryHtml+extraHtml+
       trustPromiseHtml('sheet')+
     '</div></div>'+
     /* DETAILS, BELOW THE DECISION. Description, fabric, the size run, samples and alternatives are
        all worth having -- after the buyer can see colour, logo and quantity, not before them. */
-    '<div class="pdpD"><h3 class="pdph">Product details</h3>'+
+    '<div class="pdpD" id="pdpD">'+igHtml(item,'D')+'<h3 class="pdph">Product details</h3>'+
+      hlFullHtml(item)+
       (item.blurb?'<p class="shblurb">'+esc(item.blurb)+'</p>':'')+
       pdpSizesHtml(item)+fabricHtml(item)+sampCtaHtml(SH.key)+altHtml(SH.key)+
       '<div class="shnote">'+(hasDecoPlace(item)?'Prices are per piece, decorated — your logo is included. One-time setup shows once on your quote. ':'Prices are per piece (blank garment — no decoration on this item). ')+'Exact quote confirmed in writing before anything runs.</div>'+
@@ -8007,7 +8246,7 @@ function renderSheet(){
          THIS piece -- and the board is the secondary "keep browsing" path. Same add, same line,
          then straight into the request instead of back to the grid. */
       (canAdd
-        ? ('<button class="shaddbtn" id="shAdd"><span>'+(CART[ckey(SH.key,SH.fit)]&&!isTemplate(ALID)?'Update in my quote':'Add to my quote')+'</span><span class="p">'+money(line)+'</span></button>')
+        ? ('<button class="shaddbtn" id="shAdd"><span>'+(inQuote?'Update my quote':'Add to my quote')+'</span><span class="p">'+money(line)+'</span></button>')
         : '<button class="shaddbtn" id="shAdd" disabled><span>Add '+moq()+'+ pieces</span><span class="p">'+money(line)+'</span></button>')+
       (trustOn()?('<div class="shtrust">'+trustRatingHtml('mini')+' · itemized quote · no payment now</div>')
                 :'<div class="shtrust">✓ Live pricing · exact quote · no obligation · no payment now</div>')+'</div>';
@@ -8026,7 +8265,34 @@ function renderSheet(){
     var t=document.getElementById('shLogo');if(!t)return;
     t.scrollIntoView({behavior:'smooth',block:'start'});
     t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash');});
-  sh.querySelectorAll('.cchip').forEach(function(b){b.addEventListener('click',function(){SH.colour=b.dataset.col;SH.gimg=null;swapPreview();renderSheet();});});
+  sh.querySelectorAll('.cchip').forEach(function(b){b.addEventListener('click',function(){
+    var nm=b.dataset.col,j=lineIdx(nm);
+    if(j>=0)setActiveLine(j);else{var L=SH.lines[SH.li]||SH.lines[0];L.colour=nm;delete L.fresh;SH.colour=nm;}
+    SH.gimg=null;swapPreview();renderSheet();});});
+  /* colour lines (round 24) */
+  sh.querySelectorAll('.mcl[data-li]').forEach(function(r){r.addEventListener('click',function(e){
+    if(e.target.closest('button,input'))return;var i=+r.dataset.li;if(i===SH.li)return;setActiveLine(i);SH.gimg=null;swapPreview();renderSheet();});});
+  var lqSet=function(i,n){var L=SH.lines[i];if(!L)return;n=Math.max(SH.lines.length>1?0:1,Math.min(100000,parseInt(n,10)||0));
+    if(sizeSum(L.sizes||{})>0&&n!==sizeSum(L.sizes)){L.sizes={};L.open=false;toast('Size split cleared \u2014 set it again here or on your quote');}
+    L.qty=n;renderSheet();};
+  sh.querySelectorAll('[data-lq]').forEach(function(b){b.addEventListener('click',function(){var i=+b.dataset.lq;lqSet(i,lineQty(SH.lines[i])+parseInt(b.dataset.d,10));});});
+  sh.querySelectorAll('[data-lqi]').forEach(function(inp){inp.addEventListener('change',function(){lqSet(+inp.dataset.lqi,inp.value);});
+    inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();inp.blur();}});});
+  sh.querySelectorAll('[data-lrm]').forEach(function(b){b.addEventListener('click',function(){var i=+b.dataset.lrm;if(SH.lines.length<2)return;
+    jdpTrack('sheet_colour_rm',{k:SH.key});SH.lines.splice(i,1);setActiveLine(Math.min(SH.li>i?SH.li-1:SH.li,SH.lines.length-1));swapPreview();renderSheet();});});
+  var mca=document.getElementById('mclAdd');if(mca)mca.addEventListener('click',function(){
+    var nx=cols.filter(function(c){return lineIdx(c.name)<0;})[0];if(!nx)return;
+    jdpTrack('sheet_colour_add',{k:SH.key,n:SH.lines.length+1});
+    SH.lines.push({colour:nx.name,qty:moq(),sizes:{},fresh:true});setActiveLine(SH.lines.length-1);SH.gimg=null;swapPreview();renderSheet();
+    var cc=document.querySelector('#sheet .cchips');if(cc&&cc.scrollIntoView)cc.scrollIntoView({behavior:'smooth',block:'center'});});
+  sh.querySelectorAll('[data-lsz]').forEach(function(b){b.addEventListener('click',function(){var L=SH.lines[+b.dataset.lsz];if(!L)return;
+    L.open=!L.open;if(L.open)jdpTrack('sheet_sizes_open');renderSheet();});});
+  sh.querySelectorAll('[data-lszb]').forEach(function(b){b.addEventListener('click',function(){var L=SH.lines[+b.dataset.lszb];if(!L)return;
+    L.sizes=L.sizes||{};var z=b.dataset.sz;L.sizes[z]=Math.max(0,(parseInt(L.sizes[z],10)||0)+parseInt(b.dataset.d,10));L.qty=sizeSum(L.sizes)||L.qty;renderSheet();});});
+  sh.querySelectorAll('[data-lszi]').forEach(function(inp){inp.addEventListener('change',function(){var L=SH.lines[+inp.dataset.lszi];if(!L)return;
+    L.sizes=L.sizes||{};L.sizes[inp.dataset.sz]=Math.max(0,parseInt(inp.value,10)||0);L.qty=sizeSum(L.sizes)||L.qty;renderSheet();});});
+  sh.querySelectorAll('[data-lspread]').forEach(function(b){b.addEventListener('click',function(){var L=SH.lines[+b.dataset.lspread],sp=lastSpread();if(!L||!sp)return;
+    var m=spreadFor(sp);L.sizes=Object.assign({},m.sizes);L.qty=m.total;renderSheet();});});
   sh.querySelectorAll('[data-cfg]').forEach(function(b){b.addEventListener('click',function(){
     applyConfig(b.dataset.cfg);renderSheet();});});
   sh.querySelectorAll('[data-ink]').forEach(function(b){b.addEventListener('click',function(){
@@ -8046,8 +8312,14 @@ function renderSheet(){
   sh.querySelectorAll('[data-face]').forEach(function(b){b.addEventListener('click',function(){SH.face=b.dataset.face;renderSheet();});});
   sh.querySelectorAll('[data-fit]').forEach(function(b){b.addEventListener('click',function(){
     if(SH.fit===b.dataset.fit)return;SH.fit=b.dataset.fit;
-    var cc=curColsOf(item,SH.fit);var cur=colInList(cc,SH.colour);if(!cur||cur.name!==SH.colour)SH.colour=cc[0].name;
-    var keep=SH.sizes||{};SH.sizes={};sheetSizes().forEach(function(s){SH.sizes[s]=keep[s]||0;});
+    var cc=curColsOf(item,SH.fit),had=sheetLinesFromCart(SH.key,SH.fit);
+    if(had.length){SH.lines=had;}
+    else{var seen={},szs=sheetSizes();SH.lines=SH.lines.map(function(l){
+        var nm=hasCol(cc,l.colour)?l.colour:'';if(!nm||seen[nm])return null;seen[nm]=1;
+        var sz={};Object.keys(l.sizes||{}).forEach(function(z){if(szs.indexOf(z)>=0&&l.sizes[z])sz[z]=l.sizes[z];});
+        return {colour:nm,qty:lineQty(l),sizes:sizeSum(sz)?sz:{}};}).filter(Boolean);
+      if(!SH.lines.length)SH.lines=[{colour:cc[0].name,qty:Math.max(moq(),sheetTotal()),sizes:{}}];}
+    setActiveLine(Math.max(0,lineIdx(SH.colour)));
     swapPreview();renderSheet();});});
   var as=document.getElementById('addSpot');if(as)as.addEventListener('click',function(){SH.showExtra=true;renderSheet();});
   sh.querySelectorAll('.frow').forEach(function(b){b.addEventListener('click',function(){var pl=b.dataset.pl;
@@ -8055,21 +8327,7 @@ function renderSheet(){
     else{var chg=!SH.D[pl].on||SH.D[pl].method!==b.dataset.m;SH.D[pl].on=true;SH.D[pl].method=b.dataset.m;SH.D[pl].colours=parseInt(b.dataset.c,10)||1;if(chg)SH.D[pl].ink='auto';
       var p=placeOf(item,pl);if(p&&(p.face||'front')!==SH.face&&hasBack)SH.face=p.face||'front';}
     swapPreview();renderSheet();});});
-  var pqSet=function(n){n=Math.max(1,Math.min(100000,parseInt(n,10)||0));
-    if(sizeTotal()>0&&n!==sizeTotal()){sheetSizes().forEach(function(z){SH.sizes[z]=0;});SH.szOpen=false;toast('Size split cleared \u2014 set it again here or on your quote');}
-    SH.baseQty=n;renderSheet();};
-  var pqin=document.getElementById('pqin');
-  if(pqin){pqin.addEventListener('change',function(){pqSet(pqin.value);});
-    pqin.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();pqin.blur();}});}
-  var pqm=document.getElementById('pqm'),pqp=document.getElementById('pqp');
-  if(pqm)pqm.addEventListener('click',function(){pqSet(effQty()-1);});
-  if(pqp)pqp.addEventListener('click',function(){pqSet(effQty()+1);});
-  sh.querySelectorAll('[data-pq]').forEach(function(b){b.addEventListener('click',function(){jdpTrack('sheet_qty',{n:+b.dataset.pq});pqSet(b.dataset.pq);});});
-  var pqs=document.getElementById('pqSz');
-  if(pqs)pqs.addEventListener('click',function(){SH.szOpen=(sizeTotal()>0)?true:!SH.szOpen;if(SH.szOpen)jdpTrack('sheet_sizes_open');renderSheet();});
-  sh.querySelectorAll('.szqty button').forEach(function(b){b.addEventListener('click',function(){var s=b.dataset.sz,d=parseInt(b.dataset.d,10);SH.sizes[s]=Math.max(0,(parseInt(SH.sizes[s],10)||0)+d);renderSheet();});});
-  var _sr=document.getElementById('spreadre');if(_sr)_sr.addEventListener('click',applySpread);
-  sh.querySelectorAll('.szin').forEach(function(inp){inp.addEventListener('change',function(e){SH.sizes[e.target.dataset.sz]=Math.max(0,parseInt(e.target.value,10)||0);renderSheet();});});
+  sh.querySelectorAll('[data-pq]').forEach(function(b){b.addEventListener('click',function(){jdpTrack('sheet_qty',{n:+b.dataset.pq});lqSet(0,b.dataset.pq);});});
   document.getElementById('shAdd').addEventListener('click',addFromSheet);
   var shq=document.getElementById('shQuote');
   if(shq)shq.addEventListener('click',function(){SH_QUOTE=true;jdpTrack('sheet_quote',{k:SH.key});addFromSheet();});
@@ -8092,18 +8350,6 @@ function spreadFor(sp){
   var out={},n=0;
   sheetSizes().forEach(function(s){var v=parseInt(sp.sz[s],10)||0;if(v){out[s]=v;n+=v;}});
   return {sizes:out,total:n};}
-function spreadReuseHtml(){
-  var sp=lastSpread();if(!sp||sizeTotal()>0)return '';
-  var m=spreadFor(sp);if(!m.total)return '';
-  var txt=Object.keys(m.sizes).map(function(s){return s+' '+m.sizes[s];}).join(' \u00b7 ');
-  return '<button type="button" class="spreadre" id="spreadre">'+
-    '<b>\u21ba Same split as '+esc(sp.name||'your last item')+'</b>'+
-    '<i>'+esc(txt)+' \u00b7 '+m.total+' pcs</i></button>';}
-function applySpread(){
-  var sp=lastSpread();if(!sp)return;
-  var m=spreadFor(sp);
-  sheetSizes().forEach(function(s){SH.sizes[s]=m.sizes[s]||0;});
-  renderSheet();}
 function swapPreview(){var im=document.getElementById('shimg');if(im){im.classList.add('sw');setTimeout(function(){im.classList.remove('sw');},220);}}
 
 /* ---- KEEP THEM MOVING (2026-09-25) -----------------------------------------------------------
@@ -8155,16 +8401,16 @@ function wireAlts(root){
     jdpTrack('alt',{k:b.dataset.altk});openSheet(b.dataset.altk);});});
 }
 /* the "added" panel */
-function addedPanel(key,was,colName,fit){
+function addedPanel(key,was,colName,fit,nCols){
   var it=BYKEY[key];if(!it)return;
   var el=document.getElementById('addedp');
   if(!el){el=document.createElement('div');el.id='addedp';el.className='addedp';el.setAttribute('role','status');document.body.appendChild(el);}
   /* the colour they chose, in the cut they chose -- not the product's first colourway */
   var cs=(fit==='womens'&&it.wcols&&it.wcols.length)?it.wcols:(it.cols||[]);
-  var c=colInList(cs,colName)||cs[0]||{},n=cartCount(),sub=cartSubtotal();
+  var c=colInList(cs,colName)||cs[0]||{},n=styleCount(),sub=cartSubtotal();
   el.innerHTML='<button type="button" class="adx" id="adX" aria-label="Close">✕</button>'+
     '<div class="adtop"><span class="adim">'+(c.front?'<img src="'+gurl(c.front)+'" alt="">':'')+'</span>'+
-    '<span class="adtx"><b>✓ '+(was?'Updated in':'Added to')+' your quote</b><i>'+esc(it.name)+'</i>'+
+    '<span class="adtx"><b>✓ '+(was?'Updated in':'Added to')+' your quote</b><i>'+esc(it.name)+((nCols>1)?(' · '+nCols+' colours'):'')+'</i>'+
       '<i>'+n+' style'+(n===1?'':'s')+' · est. '+money0(sub)+'</i></span></div>'+
     '<button type="button" class="adgo" id="adGo">View my quote →</button>'+
     '<div class="adsec"><button type="button" id="adKeep">Keep adding items</button></div>'+
@@ -8175,22 +8421,28 @@ function addedPanel(key,was,colName,fit){
   document.getElementById('adGo').onclick=function(){close();jdpTrack('added_go');openQuote('added');};
 }
 function addFromSheet(){
-  var q=effQty();
-  if(q<moq()){toast('Add at least '+moq()+' pieces');return;}
-  jdpTrack('add',{k:SH.key,n:q});
+  var tq=effQty(),lines=SH.lines.filter(function(l){return lineQty(l)>0;});
+  if(!lines.length||tq<moq()){toast('Add at least '+moq()+' pieces');return;}
+  jdpTrack('add',{k:SH.key,n:sheetTotal(),c:lines.length});
   toQuoteList();var _moved=ensureWritable();
-  var _ck=ckey(SH.key,SH.fit);
-  var was=!!CART[_ck],decos=[];
+  var decos=[];
   Object.keys(SH.D).forEach(function(pl){var d=SH.D[pl];if(d.on)decos.push({pl:pl,lg:d.lg,ink:d.ink,method:d.method,colours:d.colours||1,on:true});});
-  var entry={qty:q,colour:SH.colour,decos:decos,fit:SH.fit};
-  var sz={};sheetSizes().forEach(function(s){if(SH.sizes[s])sz[s]=SH.sizes[s];});
-  if(Object.keys(sz).length)entry.sizes=sz;   // else keep the plain qty (a quick-started item reopened & saved as-is)
-  if(Object.keys(sz).length)saveSpread(sz,SH.fit,BYKEY[SH.key].name);
-  CART[_ck]=entry;
-  saveCart();var _k=SH.key,_col=SH.colour,_fit=SH.fit;closeAll();refreshCartUI();syncBoardIfOpen();
-  if(QEDIT&&quoteOpen()){var _ed=QEDIT;QEDIT=null;if(_ed!==_ck&&CART[_ed]){delete CART[_ed];saveCart();}quoteRefresh();toast('Updated · '+BYKEY[_k].name);return;}
+  var old=linesOf(SH.key,SH.fit),was=old.length>0;
+  /* converting a quote line to the other cut replaces that cut's lines, as it always has */
+  if(QEDIT&&bkey(QEDIT)===SH.key&&fitOfKey(QEDIT)!==((SH.fit==='womens')?'womens':'mens'))
+    old=old.concat(linesOf(QEDIT,fitOfKey(QEDIT)));
+  var news=lines.map(function(l,i){
+    var e={qty:lineQty(l),colour:l.colour,decos:JSON.parse(JSON.stringify(decos)),fit:SH.fit};
+    var sz={};sheetSizes().forEach(function(s){if(l.sizes&&l.sizes[s])sz[s]=l.sizes[s];});
+    if(Object.keys(sz).length){e.sizes=sz;e.szset=1;saveSpread(sz,SH.fit,BYKEY[SH.key].name);}
+    return {k:ckey(SH.key,SH.fit,i+1),e:e};});
+  replaceGroup(old,news);
+  saveCart();var _k=SH.key,_col=lines[0].colour,_fit=SH.fit,_n=lines.length;closeAll();refreshCartUI();syncBoardIfOpen();
+  if(QEDIT&&quoteOpen()){var _ed=QEDIT;QEDIT=null;
+    if(bkey(_ed)!==_k&&CART[_ed]){delete CART[_ed];saveCart();}
+    quoteRefresh();toast('Updated \u00b7 '+BYKEY[_k].name+(_n>1?(' \u00b7 '+_n+' colours'):''));return;}
   if(SH_QUOTE){SH_QUOTE=false;openCart();openCheckout();return;}
-  addedPanel(_k,was,_col,_fit);
+  addedPanel(_k,was,_col,_fit,_n);
 }
 var SH_QUOTE=false;
 /* METHOD COMES FROM THE CATALOGUE STANDARD, NEVER FROM THE KIT VIEWMODEL -- the same rule
@@ -8329,8 +8581,8 @@ function decodeList(str){
     var bits=chunk.split('~'),k=bits[0];
     if(!k||!BYKEY[k])return;                                   // unknown/renamed product: drop it
     var fit=(bits[3]==='w')?'womens':'mens';
-    // Dedupe on product AND fit -- the same polo in both cuts is two legitimate lines.
-    if(out.some(function(x){return x.k===k&&x.fit===fit;}))return;
+    // Dedupe on product, fit AND colour -- both cuts, and several colours of one style, are all legitimate lines.
+    if(out.some(function(x){return x.k===k&&x.fit===fit&&x.colour===(bits[2]||'');}))return;
     var q=parseInt(bits[1],10);if(!(q>0)||q>100000)q=moq();
     var sizes=decSizes(bits[4]);
     if(sizes)q=sizeSum(sizes)||q;                  // the split IS the quantity
@@ -8693,7 +8945,8 @@ function autoApplyShared(){
     var entry={qty:x.qty,colour:x.colour,decos:recCartDecos(x.k),fit:x.fit};
     if(x.sizes)entry.sizes=x.sizes;
     if(x.note)entry.note=x.note;
-    items[ckey(x.k,x.fit)]=entry;});
+    var _n=1;while(items[ckey(x.k,x.fit,_n)])_n++;
+    items[ckey(x.k,x.fit,_n)]=entry;});
   var added=Object.keys(items).length;
   if(!added)return;
   if(!LISTS)loadLists();
@@ -9114,7 +9367,7 @@ function refreshCartUI(){
 function openCart(){renderCart();document.getElementById('ov').classList.add('on');document.getElementById('cart').classList.add('on');document.body.style.overflow='hidden';}
 function cartLineHtml(k){var it=BYKEY[bkey(k)];if(!it)return '';var c=CART[k];
   // With both cuts in the kit the two lines are otherwise near-identical, so label the mens one too.
-  var _both=!!(CART[bkey(k)]&&CART[bkey(k)+'#w']);
+  var _both=hasBothFits(k);
     if(it.layer==='promo'){var pq=promoQuote(it,c);var pcol=colInList(it.cols,c.colour)||it.cols[0]||{};
       var pline=pq.goods+pq.decoRun;var uP=(pq.unit==='dozen'?'dozen':'pc');
       var psub2=pq.decoquote?(esc(c.colour||'')+' · logo included'):(esc(c.colour||'')+' · '+esc(pq.method.n)+(pq.locs>1?' · 2 spots':'')+' · +'+money(pq.setup)+' setup');
@@ -9252,7 +9505,7 @@ function applyHeadcount(n){
   var paired={};
   Object.keys(CART).forEach(function(ck){
     var b=bkey(ck);
-    if(CART[b]&&CART[b+'#w'])paired[b]=2;
+    var _nl=linesOf(b).length;if(_nl>1)paired[b]=_nl;   /* both cuts AND every colour share one headcount */
   });
   Object.keys(CART).forEach(function(ck){
     var it=BYKEY[bkey(ck)];if(!it)return;
@@ -9479,7 +9732,7 @@ function boardCardHtml(ck){
   var q,line,unit,_tq=0;
   if(isPromo){var pq=promoQuote(it,c);q=pq.qty;line=pq.goods+pq.decoRun;unit=pq.perPiece;}
   else{q=c.qty||0;_tq=tierQty(ck);unit=unitPrice(ck,c.decos,_tq);line=unit*q;}
-  var both=!!(CART[bkey(ck)]&&CART[bkey(ck)+'#w']);
+  var both=hasBothFits(ck);
   var ftl=(both&&c.fit!=='womens')?'Men\u2019s':fitTag(it,c);
   var szs=sizesSummary(c,it);
   // Prefer the STANDARDISED decoration label from the catalogue -- it is what actually gets
@@ -12789,7 +13042,7 @@ function orderText(c){c=c||{};
   if(isUS())lines.push('*** US STORE — prices in USD. Garments + decoration by STORMTECH USA (supplier decorator), per their 2026 decoration price list. ***','');
   /* The money and the link first. Nobody should scroll six thousand characters to find the total. */
   lines.push('SUMMARY');
-  lines.push('  '+styles+' styles · '+pieces+' pieces');
+  lines.push('  '+styleCount()+' styles'+(styles>styleCount()?(' ('+styles+' lines)'):'')+' · '+pieces+' pieces');
   lines.push('  Apparel: '+money(sub)+(setup>0?('   One-time setup: '+money(setup)):''));
   lines.push('  Estimated total: '+money(sub+setup));
   lines.push('  Their board: '+boardUrl);
@@ -12912,7 +13165,7 @@ function qSumHtml(L,sub,pcs,setup){
   return '<section class="qsum" aria-label="Quote summary">'+
     '<div class="qsumtx"><span class="qsumk">Quote for '+esc(CFG.client||'your team')+'</span>'+
       '<div class="qsumt"><b>'+money(tot)+(isUS()?' <small>USD</small>':'')+'</b><span>total before tax &amp; freight · your logo included</span></div>'+
-      '<div class="qsums"><span><b>'+L.length+'</b> style'+(L.length===1?'':'s')+'</span><span><b>'+pcs+'</b> pieces</span>'+
+      '<div class="qsums"><span><b>'+styleCount()+'</b> style'+(styleCount()===1?'':'s')+'</span><span><b>'+pcs+'</b> pieces</span>'+
         (hc>0?('<span><b>'+money0(tot/hc)+'</b> per person</span>'):'')+'</div>'+
       '<ul class="qsumok"><li>Your logo on every piece</li><li>Free proof before anything is made</li><li>No payment now</li></ul>'+
       '<div class="qsumcta"><a class="qgo qsumgo" href="#qact">Approve &amp; get free proofs →</a>'+
@@ -13032,8 +13285,9 @@ function wireQuoteEdit(el){
     delete CART[b.dataset.qrm];markCleared();saveCart();jdpTrack('quote_remove');rerender();});});
   el.querySelectorAll('[data-qk]').forEach(function(inp){
     var apply=function(){var n=parseInt(inp.value,10)||0,ck=inp.dataset.qk,c=CART[ck],it=BYKEY[bkey(ck)];if(!c||!it)return;
-      var min=(it.layer==='promo')?(it.moq||1):moq();
-      if(n<min){toast('Minimum is '+min+' for this item');n=min;}
+      /* the minimum is per STYLE (all colours and both cuts), so one colour line may sit under it */
+      var min=(it.layer==='promo')?(it.moq||1):Math.max(1,moq()-(tierQty(ck)-(c.qty||0)));
+      if(n<min){toast('Minimum is '+moq()+' for this style (all colours together)');n=min;}
       if(c.sizes&&!oneSize(it)){c.sizes=spreadSizes(n,c.fit,it);c.qty=sizeSum(c.sizes);delete c.szset;}else c.qty=n;
       saveCart();jdpTrack('quote_line_qty');rerender();};
     inp.addEventListener('change',apply);
@@ -13166,7 +13420,7 @@ function qCardMake(){
     x.fillStyle='#111111';var tf=84;x.font='850 '+tf+'px '+font;while(x.measureText(F.t).width>500&&tf>48){tf-=4;x.font='850 '+tf+'px '+font;}
     x.fillText(F.t,62,236+tf+8);
     var y=236+tf+8;
-    x.fillStyle='#374151';x.font='600 30px '+font;y+=54;x.fillText(F.pcs+' pieces · '+F.L.length+' style'+(F.L.length===1?'':'s')+(isUS()?' · USD':''),64,y);
+    x.fillStyle='#374151';x.font='600 30px '+font;y+=54;x.fillText(F.pcs+' pieces · '+styleCount()+' style'+(styleCount()===1?'':'s')+(isUS()?' · USD':''),64,y);
     if(F.pp){y+=46;x.fillStyle=acc;x.font='800 30px '+font;x.fillText('about '+F.pp+' per person',64,y);}
     x.fillStyle='#ffffff';x.font='700 25px '+font;
     x.fillText('Your logo on every piece  ·  Free proof first  ·  No payment now',64,H-28);
@@ -13202,7 +13456,7 @@ function qCardEnsure(b){
 /* The words they would have to write themselves, written for them in their own voice. */
 function qPitch(long,u){
   var F=qFacts(),c=isUS()?' USD':'';
-  var s='Here’s our branded apparel quote from Just Deals Promotions: '+F.L.length+' style'+(F.L.length===1?'':'s')+', '+F.pcs+' pieces, '+F.t+c+' before tax and freight'+
+  var s='Here’s our branded apparel quote from Just Deals Promotions: '+styleCount()+' style'+(styleCount()===1?'':'s')+', '+F.pcs+' pieces, '+F.t+c+' before tax and freight'+
     (F.pp?(' (about '+F.pp+' per person)'):'')+'. Our logo is on every piece, and nothing gets made until we approve a free proof.';
   if(long){s+='\n\n'+F.L.slice(0,12).map(function(l){return '• '+l.e.qty+' × '+l.e.name+(l.c&&l.c.colour?(' — '+l.c.colour):'');}).join('\n')+
     (F.L.length>12?('\n• and '+(F.L.length-12)+' more'):'')+'\n\nSee every item, change anything or approve it here:\n'+u;}
@@ -13573,7 +13827,7 @@ function go(cfg){
   renderSkeleton(cfg);
   // no-cache: always revalidate the shared catalogue so customers get the current products/photos
   // (returns 304 when unchanged). Image URLs are versioned via CATVER below.
-  fetch((cfg.catalog_base||CATALOG_BASE)+'/catalog.json?v='+(cfg.ver||'1'),{cache:'no-cache'}).then(function(r){return r.json();}).then(function(cat){
+  fetch(cfg.catalog_url||((cfg.catalog_base||CATALOG_BASE)+'/catalog.json?v='+(cfg.ver||'1')),{cache:'no-cache'})   /* catalog_url: staging kits only */.then(function(r){return r.json();}).then(function(cat){
     CFG.catalog_base=cfg.catalog_base||CATALOG_BASE;CAT=cat;CATVER=cat.version||cat.v||'';
     if(isUS()){cat.items=usFilterCatalogue(cat.items);document.documentElement.classList.add('mkt-us');}
     /* a style added from a US price list carries ca:false until its Canadian vendor cost is in -- a Canadian
@@ -14634,7 +14888,7 @@ function palFixViewmodels(){if(!PAL_ON||!CFG||!CFG.items)return;
    onto an approved colour, so nothing off-brand can ever reach a board or a quote */
 function palFixLines(items){if(!PAL_ON||!items)return;
   Object.keys(items).forEach(function(k){var ln=items[k];if(!ln||typeof ln!=='object')return;
-    var it=BYKEY[String(k).split('#')[0]];if(!it)return;
+    var it=BYKEY[bkey(k)];if(!it)return;
     var cols=curColsOf(it,ln.fit||(/#w$/.test(k)?'womens':''));
     if(ln.colour&&!hasCol(cols,ln.colour))ln.colour=(cols[0]||it.cols[0]).name;});}
 function palNote(){return PAL_ON?'Approved colours only: '+PAL_LABELS.join(' · '):'';}
