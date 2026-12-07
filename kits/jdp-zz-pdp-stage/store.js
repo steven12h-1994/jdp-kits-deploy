@@ -423,6 +423,7 @@ function linesOf(base,fit){base=bkey(base);var want=fit?((fit==='womens')?'women
 function cartQtyOf(k){var t=0;linesOf(k).forEach(function(x){t+=((CART[x]||{}).qty||0);});return t;}
 function cartHasAny(k){return linesOf(k).length>0;}
 function cartAnyKey(k){var l=linesOf(k);return l.length?l[0]:k;}
+function styleCount(keys){var o={};(keys||Object.keys(CART||{})).forEach(function(k){if(BYKEY[bkey(k)])o[bkey(k)]=1;});return Object.keys(o).length;}
 function hasBothFits(k){var l=linesOf(k);
   return l.some(function(x){return fitOfKey(x)==='mens';})&&l.some(function(x){return fitOfKey(x)==='womens';});}
 /* THE OPENING COLOUR FOR THE FIELD RANGE (audit 2026-11-09). The fleet sync stamps the supplier's FIRST colour,
@@ -7239,15 +7240,16 @@ function igClose(){var el=document.getElementById('iglb');if(el)el.classList.rem
 function pdpCss(){
   if(document.getElementById('jdpPdpCss'))return;
   var s=document.createElement('style');s.id='jdpPdpCss';s.textContent=
-  ".khl{margin:14px 0 4px;padding:13px 16px 10px;border:1px solid #e7e3dc;border-radius:14px;background:#fff}"+
-  ".khlh{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#6b6458;margin-bottom:6px}"+
+  ".khl{margin:12px 0 2px;padding:10px 0 4px;border-top:1px solid #eee}"+
+  ".khlh{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#6b6458;margin-bottom:4px}"+
+  "@media (min-width:1000px){.sheet.pdpw .khl ul{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}}"+
   ".khl ul,.khlfull ul{margin:0;padding:0;list-style:none}"+
-  ".khl li,.khlfull li{position:relative;padding:4px 0 4px 22px;font-size:14px;line-height:1.4;color:#1d1d1d}"+
-  ".khl li:before,.khlfull li:before{content:'';position:absolute;left:3px;top:10px;width:9px;height:5px;border-left:2px solid var(--a,#141821);border-bottom:2px solid var(--a,#141821);transform:rotate(-45deg)}"+
-  ".khlmore{margin-top:4px;padding:4px 0;border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--a,#141821);cursor:pointer}"+
+  ".khl li,.khlfull li{position:relative;padding:3px 0 3px 21px;font-size:13.5px;line-height:1.4;color:#1d1d1d}"+
+  ".khl li:before,.khlfull li:before{content:'';position:absolute;left:3px;top:9px;width:9px;height:5px;border-left:2px solid var(--a,#141821);border-bottom:2px solid var(--a,#141821);transform:rotate(-45deg)}"+
+  ".khlmore{margin-top:2px;padding:3px 0;border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--a,#141821);cursor:pointer}"+
   ".khlfull{margin:12px 0;padding:14px 16px;border-radius:12px;background:#fff;border:1px solid var(--line,#ece8e1)}"+
   ".khlfull>b{display:block;font-weight:800;margin-bottom:6px}"+
-  "@media (min-width:700px){.khlfull ul{columns:2;column-gap:28px}.khlfull li{break-inside:avoid}}"+
+  "@media (min-width:700px){.khlfull ul{columns:2;column-gap:28px}.khlfull li{break-inside:avoid}.igrow{grid-template-columns:repeat(6,minmax(0,1fr))}}"+
   ".khlsrc{margin-top:8px;font-size:11.5px;color:#8a8275}"+
   ".cchip{position:relative}.cchip.inl:after{content:'';position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;background:var(--a,#141821);border:2px solid #fff}"+
   ".ccb{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--a,#141821);color:#fff;font-size:10.5px;font-weight:800;line-height:18px;text-align:center;z-index:1}"+
@@ -7277,14 +7279,12 @@ function pdpCss(){
   ".igt img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}.igt:hover img{transform:scale(1.04)}"+
   ".igb{position:absolute;left:6px;bottom:6px;padding:2px 8px;border-radius:999px;background:rgba(17,17,17,.82);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.02em}"+
   ".igmore{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:700;color:#5b6472;text-decoration:none}"+
-  ".pdpL .igwrap{padding:4px 16px 14px}"+
-  ".ig-L{display:none}@media (min-width:1000px){.sheet.pdpw .ig-L{display:block}.sheet.pdpw .ig-D{display:none}}"+
   ".iglb{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;background:rgba(10,10,10,.78);padding:20px}"+
   ".iglb.on{display:flex}.iglbin{position:relative;max-width:min(560px,94vw);width:100%;background:#fff;border-radius:16px;overflow:hidden}"+
   ".iglbin img{display:block;width:100%;max-height:72vh;object-fit:contain;background:#111}"+
   ".iglbc{padding:12px 16px 14px;font-size:14px}.iglbc p{margin:0 0 6px}.iglbc a{font-weight:800;color:var(--a,#141821);text-decoration:none}"+
   ".iglbx{position:absolute;top:10px;right:10px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.92);font-size:15px;cursor:pointer}"+
-  "@media (max-width:820px){.mclq input{font-size:16px}.igrow{grid-template-columns:repeat(3,minmax(0,1fr))}}";
+  "@media (max-width:820px){.mclq input{font-size:16px}}";
   document.head.appendChild(s);}
 
 function openSheet(key,wantCol,fromKey){
@@ -8146,6 +8146,9 @@ function renderSheet(){
   var unit=unitPrice(_pk,decos,pq),line=unit*q;
   var ptable=tiers.map(function(t,i){var u=unitPrice(_pk,decos,t);
     var on=pq>=t&&(i===tiers.length-1||pq<tiers[i+1]);
+    /* the engine has more breaks than the three it advertises: on the highlighted card show what THIS
+       quantity actually pays (24 pcs is $49.50, not the 12+ card's $50.50) */
+    if(on&&pq>t&&Math.abs(unit-u)>0.004)return '<div class="pt on"><span>'+pq+' pcs</span><b>'+money(unit)+'</b><i>/pc</i></div>';
     return '<div class="pt'+(on?' on':'')+'"><span>'+t+'+ pcs</span><b>'+money(u)+'</b><i>/pc</i></div>';}).join('');
   var nud=(tq>=moq())?savingsNudge(_pk,decos,tq):null;
   var nudHtml=nud?('<div class="nudge">\ud83d\udca1 Add '+nud.need+' more (any colour) to reach the '+nud.tier+'+ price \u2014 <b>save '+nud.pct+'% per piece</b></div>'):'';
@@ -8201,7 +8204,7 @@ function renderSheet(){
     '<div class="shscroll"><div class="pdp"><div class="pdpL">'+
       '<div class="shimg" id="shimg"><div class="shstage"><img class="g" src="'+(SH.gimg?gurl(SH.gimg):o.g)+'" alt="">'+(SH.gimg?'':o.lg)+'</div>'+faceTog+'</div>'+
       galleryStrip(item)+mediaRow+(function(){var tw=dupTwins(item.key);if(!tw.length)return '';
-        return '<div class="shtwin"><span>Similar style:</span>'+tw.map(function(t){return '<button type="button" class="shtwinb" data-twin="'+esc(t)+'">'+esc(BYKEY[t].name)+' <span aria-hidden="true">\u2192</span></button>';}).join('')+'</div>';})()+igHtml(item,'L')+'</div>'+
+        return '<div class="shtwin"><span>Similar style:</span>'+tw.map(function(t){return '<button type="button" class="shtwinb" data-twin="'+esc(t)+'">'+esc(BYKEY[t].name)+' <span aria-hidden="true">\u2192</span></button>';}).join('')+'</div>';})()+'</div>'+
       '<div class="shb pdpR"><h2>'+esc(item.name)+'</h2><div class="shsku">'+esc(item.sku)+(hasLadies(item)?(SH.fit==='womens'?' · Ladies’':' · Men’s'):(item.unisex?' · Unisex':''))+(item.layer==='field'&&item.csa?' · CSA hi-vis':'')+shareBtnHtml(SHEETKEY)+'</div>'+
       '<div class="shfrom"><b>'+money(unit)+'</b> <small>/pc</small> <i>at '+pq+' pcs</i>'+(hasDecoPlace(item)?'':' · blank')+
         (fromP<unit?('<span class="shvol">'+money(fromP)+'/pc at '+topcol+'+</span>'):'')+'</div>'+
@@ -8396,7 +8399,7 @@ function addedPanel(key,was,colName,fit,nCols){
   if(!el){el=document.createElement('div');el.id='addedp';el.className='addedp';el.setAttribute('role','status');document.body.appendChild(el);}
   /* the colour they chose, in the cut they chose -- not the product's first colourway */
   var cs=(fit==='womens'&&it.wcols&&it.wcols.length)?it.wcols:(it.cols||[]);
-  var c=colInList(cs,colName)||cs[0]||{},n=cartCount(),sub=cartSubtotal();
+  var c=colInList(cs,colName)||cs[0]||{},n=styleCount(),sub=cartSubtotal();
   el.innerHTML='<button type="button" class="adx" id="adX" aria-label="Close">✕</button>'+
     '<div class="adtop"><span class="adim">'+(c.front?'<img src="'+gurl(c.front)+'" alt="">':'')+'</span>'+
     '<span class="adtx"><b>✓ '+(was?'Updated in':'Added to')+' your quote</b><i>'+esc(it.name)+((nCols>1)?(' · '+nCols+' colours'):'')+'</i>'+
@@ -13031,7 +13034,7 @@ function orderText(c){c=c||{};
   if(isUS())lines.push('*** US STORE — prices in USD. Garments + decoration by STORMTECH USA (supplier decorator), per their 2026 decoration price list. ***','');
   /* The money and the link first. Nobody should scroll six thousand characters to find the total. */
   lines.push('SUMMARY');
-  lines.push('  '+styles+' styles · '+pieces+' pieces');
+  lines.push('  '+styleCount()+' styles'+(styles>styleCount()?(' ('+styles+' lines)'):'')+' · '+pieces+' pieces');
   lines.push('  Apparel: '+money(sub)+(setup>0?('   One-time setup: '+money(setup)):''));
   lines.push('  Estimated total: '+money(sub+setup));
   lines.push('  Their board: '+boardUrl);
@@ -13154,7 +13157,7 @@ function qSumHtml(L,sub,pcs,setup){
   return '<section class="qsum" aria-label="Quote summary">'+
     '<div class="qsumtx"><span class="qsumk">Quote for '+esc(CFG.client||'your team')+'</span>'+
       '<div class="qsumt"><b>'+money(tot)+(isUS()?' <small>USD</small>':'')+'</b><span>total before tax &amp; freight · your logo included</span></div>'+
-      '<div class="qsums"><span><b>'+L.length+'</b> style'+(L.length===1?'':'s')+'</span><span><b>'+pcs+'</b> pieces</span>'+
+      '<div class="qsums"><span><b>'+styleCount()+'</b> style'+(styleCount()===1?'':'s')+'</span><span><b>'+pcs+'</b> pieces</span>'+
         (hc>0?('<span><b>'+money0(tot/hc)+'</b> per person</span>'):'')+'</div>'+
       '<ul class="qsumok"><li>Your logo on every piece</li><li>Free proof before anything is made</li><li>No payment now</li></ul>'+
       '<div class="qsumcta"><a class="qgo qsumgo" href="#qact">Approve &amp; get free proofs →</a>'+
@@ -13409,7 +13412,7 @@ function qCardMake(){
     x.fillStyle='#111111';var tf=84;x.font='850 '+tf+'px '+font;while(x.measureText(F.t).width>500&&tf>48){tf-=4;x.font='850 '+tf+'px '+font;}
     x.fillText(F.t,62,236+tf+8);
     var y=236+tf+8;
-    x.fillStyle='#374151';x.font='600 30px '+font;y+=54;x.fillText(F.pcs+' pieces · '+F.L.length+' style'+(F.L.length===1?'':'s')+(isUS()?' · USD':''),64,y);
+    x.fillStyle='#374151';x.font='600 30px '+font;y+=54;x.fillText(F.pcs+' pieces · '+styleCount()+' style'+(styleCount()===1?'':'s')+(isUS()?' · USD':''),64,y);
     if(F.pp){y+=46;x.fillStyle=acc;x.font='800 30px '+font;x.fillText('about '+F.pp+' per person',64,y);}
     x.fillStyle='#ffffff';x.font='700 25px '+font;
     x.fillText('Your logo on every piece  ·  Free proof first  ·  No payment now',64,H-28);
@@ -13445,7 +13448,7 @@ function qCardEnsure(b){
 /* The words they would have to write themselves, written for them in their own voice. */
 function qPitch(long,u){
   var F=qFacts(),c=isUS()?' USD':'';
-  var s='Here’s our branded apparel quote from Just Deals Promotions: '+F.L.length+' style'+(F.L.length===1?'':'s')+', '+F.pcs+' pieces, '+F.t+c+' before tax and freight'+
+  var s='Here’s our branded apparel quote from Just Deals Promotions: '+styleCount()+' style'+(styleCount()===1?'':'s')+', '+F.pcs+' pieces, '+F.t+c+' before tax and freight'+
     (F.pp?(' (about '+F.pp+' per person)'):'')+'. Our logo is on every piece, and nothing gets made until we approve a free proof.';
   if(long){s+='\n\n'+F.L.slice(0,12).map(function(l){return '• '+l.e.qty+' × '+l.e.name+(l.c&&l.c.colour?(' — '+l.c.colour):'');}).join('\n')+
     (F.L.length>12?('\n• and '+(F.L.length-12)+' more'):'')+'\n\nSee every item, change anything or approve it here:\n'+u;}
