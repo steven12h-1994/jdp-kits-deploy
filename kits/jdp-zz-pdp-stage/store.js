@@ -7215,7 +7215,7 @@ function igHtml(it,where){
   if(!IGF)return '<div class="igwrap igwait" data-igk="'+esc(it.key)+'" data-igw="'+where+'"></div>';
   var m=igMatches(it);if(!m)return '';
   var list=m.ex.concat(m.sim).slice(0,6);if(!list.length)return '';
-  var head=m.ex.length?'This style, decorated by us':('Similar '+m.lbl+' we\u2019ve decorated');
+  var nx=Math.min(m.ex.length,6),head=nx?((list.length>nx)?'This style and similar pieces we\u2019ve decorated':'This style, decorated by us'):('Similar '+m.lbl+' we\u2019ve decorated');
   return '<section class="igwrap ig-'+where+'" data-igk="'+esc(it.key)+'" data-igw="'+where+'"><div class="igh"><b>Real orders</b><span>'+esc(head)+'</span></div>'+
     '<div class="igrow">'+list.map(function(x){
       return '<button type="button" class="igt" data-igp="'+esc(x.p.id)+'" data-igc="'+(x.ci||0)+'" aria-label="See this order">'+
@@ -7249,7 +7249,7 @@ function pdpCss(){
   ".khlmore{margin-top:2px;padding:3px 0;border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--a,#141821);cursor:pointer}"+
   ".khlfull{margin:12px 0;padding:14px 16px;border-radius:12px;background:#fff;border:1px solid var(--line,#ece8e1)}"+
   ".khlfull>b{display:block;font-weight:800;margin-bottom:6px}"+
-  "@media (min-width:700px){.khlfull ul{columns:2;column-gap:28px}.khlfull li{break-inside:avoid}.igrow{grid-template-columns:repeat(6,minmax(0,1fr))}}"+
+  "@media (min-width:700px){.khlfull ul{columns:2;column-gap:28px}.khlfull li{break-inside:avoid}}"+
   ".khlsrc{margin-top:8px;font-size:11.5px;color:#8a8275}"+
   ".cchip{position:relative}.cchip.inl:after{content:'';position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;background:var(--a,#141821);border:2px solid #fff}"+
   ".ccb{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--a,#141821);color:#fff;font-size:10.5px;font-weight:800;line-height:18px;text-align:center;z-index:1}"+
@@ -7284,7 +7284,7 @@ function pdpCss(){
   ".iglbin img{display:block;width:100%;max-height:72vh;object-fit:contain;background:#111}"+
   ".iglbc{padding:12px 16px 14px;font-size:14px}.iglbc p{margin:0 0 6px}.iglbc a{font-weight:800;color:var(--a,#141821);text-decoration:none}"+
   ".iglbx{position:absolute;top:10px;right:10px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.92);font-size:15px;cursor:pointer}"+
-  "@media (max-width:820px){.mclq input{font-size:16px}}";
+  "@media (min-width:700px){.igrow{grid-template-columns:repeat(6,minmax(0,1fr))}}@media (max-width:820px){.mclq input{font-size:16px}}";
   document.head.appendChild(s);}
 
 function openSheet(key,wantCol,fromKey){
