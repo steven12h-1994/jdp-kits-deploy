@@ -7108,7 +7108,7 @@ function wireBack(root){wireDelegates();}
       price break, so the live price falls as lines are added. Each colour is its own quote line
       (key, key@2, key@3 ... with #w for the ladies' cut), so the quote, PDF, boards and share links all
       read it with no new format.
-   3. REAL WORK -- our Instagram (Behold feed), EXACT STYLE ONLY (Steven, Dec 7 2026). The post->product map
+   3. REAL WORK -- our Instagram (self-hosted posts + Behold feed), EXACT STYLE ONLY (Steven, Dec 7 2026). The post->product map
       lives in its own file, kits/_catalog/ig.json ({posts:{<behold id>:{k:{<item key>:<carousel index>}}}}),
       so tagging a new post never rewrites the catalogue; CAT.ig is only the fallback. A product shows
       only posts tagged with its own key; no tagged post -> no section. Untagged posts show nowhere.
@@ -7181,15 +7181,36 @@ var IGF=null,IGP=null,IGU='';
 function igFeedId(){return (CFG&&CFG.copy&&CFG.copy.feed)||(CAT&&CAT.ig&&CAT.ig.feed)||'kw9h4cUWOzeEVuIfrSxU';}
 var IGMAP=null;
 function igMapUrl(){return (CFG&&CFG.ig_map_url)||(((CFG&&CFG.catalog_base)||CATALOG_BASE)+'/ig.json');}
+/* SELF-HOSTED POSTS (Steven, Dec 7 2026: Behold caps the feed at 150 posts, JDP has thousands). Steven pastes a
+   post link + #jdp_ tag; ig_add.py stores the photo in the repo (kits/_catalog/ig/<code>_<n>.jpg + _t thumb) and
+   writes ig.json posts[<shortcode>]={c:caption,d:date,im:{<photo n>:<commit>},k:{<key>:<n-1>}}. Photos are served
+   by raw.githubusercontent.com pinned to the commit that added them (immutable, no mirror wait; jsDelivr refuses
+   this repo, >50 MB); ig.json is read from raw @main (5-min cache) with the site copy as fallback. A self-hosted post replaces the same
+   post in the Behold feed, so a post never shows twice. */
+var IGCDN='https://raw.githubusercontent.com/steven12h-1994/jdp-kits-deploy/';
+function igMapGet(){
+  var cdn=(CFG&&CFG.ig_map_url)?null:(IGCDN+'main/kits/_catalog/ig.json');
+  function site(){return fetch(igMapUrl(),{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}
+  if(!cdn)return site();
+  return fetch(cdn).then(function(r){return r.ok?r.json():null;}).then(function(j){return (j&&j.posts)?j:site();}).catch(site);}
+function igCode(u){var m=/instagram\.com\/(?:[^\/]+\/)?(?:p|reel|tv)\/([A-Za-z0-9_-]+)/.exec(u||'');return m?m[1]:'';}
 function igLoad(){
   if(IGP)return IGP;
   var feed=fetch('https://feeds.behold.so/'+igFeedId()).then(function(r){return r.json();}).catch(function(){return null;});
-  var map=fetch(igMapUrl(),{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
-  IGP=Promise.all([feed,map]).then(function(a){var d=a[0];
+  IGP=Promise.all([feed,igMapGet()]).then(function(a){var d=a[0];
     IGMAP=(a[1]&&a[1].posts)||(CAT&&CAT.ig&&CAT.ig.posts)||{};
-    IGU=(d&&d.username)||'';IGF=((d&&d.posts)||[]).filter(function(p){return p&&p.visibility!=='hidden';});return IGF;});
+    IGU=(d&&d.username)||'just_deals_promotions';
+    var own=[],have={};
+    Object.keys(IGMAP).forEach(function(id){var e=IGMAP[id];if(!e||!e.im||!e.k)return;have[id]=1;
+      own.push({id:id,_im:e.im,permalink:'https://www.instagram.com/p/'+id+'/',prunedCaption:e.c||'',timestamp:e.d||''});});
+    var bh=((d&&d.posts)||[]).filter(function(p){return p&&p.visibility!=='hidden'&&!have[igCode(p.permalink)];});
+    IGF=own.concat(bh).sort(function(x,y){return String(y.timestamp||'').localeCompare(String(x.timestamp||''));});
+    return IGF;});
   return IGP;}
-function igImg(p,ci,sz){var src=p;if(ci&&p.children&&p.children[ci-1])src=p.children[ci-1];
+function igImg(p,ci,sz){
+  if(p._im){var n=String((ci||0)+1),v=p._im[n];if(!v){n=Object.keys(p._im).sort()[0];v=p._im[n];}
+    return IGCDN+v+'/kits/_catalog/ig/'+p.id+'_'+n+(sz==='large'?'':'_t')+'.jpg';}
+  var src=p;if(ci&&p.children&&p.children[ci-1])src=p.children[ci-1];
   var S=src.sizes||{};return ((S[sz]||S.medium||S.small||{}).mediaUrl)||src.mediaUrl||'';}
 /* Exact-style hashtags (Steven, Dec 7 2026): a caption tag #jdp_<maker style no.> (e.g. #jdp_L00915, #jdp_KXV1)
    or #jdp_<catalogue key> ties a post to that ONE product, live on every store with no map edit. Optional _<n> picks
@@ -7221,7 +7242,7 @@ function igHtml(it,where){
   return '<section class="igwrap ig-'+where+'" data-igk="'+esc(it.key)+'" data-igw="'+where+'"><div class="igh"><b>Real orders</b><span>'+esc(head)+'</span></div>'+
     '<div class="igrow">'+list.map(function(x){
       return '<button type="button" class="igt" data-igp="'+esc(x.p.id)+'" data-igc="'+(x.ci||0)+'" aria-label="See this order">'+
-        '<img src="'+esc(igImg(x.p,x.ci,'medium'))+'" alt="'+esc((x.p.prunedCaption||'Branded gear decorated by Just Deals Promotions').slice(0,90))+'" loading="lazy">'+
+        '<img src="'+esc(igImg(x.p,x.ci,'medium'))+'" onerror="this.parentNode.style.display=\'none\'" alt="'+esc((x.p.prunedCaption||'Branded gear decorated by Just Deals Promotions').slice(0,90))+'" loading="lazy">'+
         '</button>';}).join('')+'</div>'+
     (IGU?'<a class="igmore" href="https://www.instagram.com/'+esc(IGU)+'/" target="_blank" rel="noopener">More of our work on Instagram \u2197</a>':'')+'</section>';}
 function igFill(){
