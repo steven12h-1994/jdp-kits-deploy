@@ -7191,10 +7191,27 @@ function igLoad(){
   return IGP;}
 function igImg(p,ci,sz){var src=p;if(ci&&p.children&&p.children[ci-1])src=p.children[ci-1];
   var S=src.sizes||{};return ((S[sz]||S.medium||S.small||{}).mediaUrl)||src.mediaUrl||'';}
+/* Exact-style hashtags (Steven, Dec 7 2026): a caption tag #jdp_<maker style no.> (e.g. #jdp_L00915, #jdp_KXV1)
+   or #jdp_<catalogue key> ties a post to that ONE product, live on every store with no map edit. Optional _<n> picks
+   carousel image n. Union with ig.json (manual tags / image picks). Tags that match no product are ignored. */
+var IGCODE=null;
+function igNorm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');}
+function igCodes(){if(IGCODE)return IGCODE;IGCODE={};
+  ((CAT&&CAT.items)||[]).forEach(function(x){var d=/^[a-z]{1,4}_(.+)$/.exec(x.key||''),L=[x.msku,x.wsku,x.key];
+    if(d&&/\d/.test(d[1])&&igNorm(d[1]).length>=4)L.push(d[1]);
+    L.forEach(function(v){var c=igNorm(v);if(c&&!IGCODE[c])IGCODE[c]=x.key;});});
+  return IGCODE;}
+function igTags(p){if(p._jt)return p._jt;var C=igCodes(),out={};
+  var tags=(p.hashtags&&p.hashtags.length)?p.hashtags:((p.caption||'').match(/#[A-Za-z0-9_]+/g)||[]);
+  tags.forEach(function(t){t=String(t).replace(/^#/,'').toLowerCase();var m=/^jdp_?(.+)$/.exec(t);if(!m)return;
+    var raw=m[1],ci=0,k=C[igNorm(raw)],n=/^(.+)_(\d{1,2})$/.exec(raw);
+    if(!k&&n){k=C[igNorm(n[1])];ci=+n[2];if(p.children&&ci>p.children.length)ci=0;}
+    if(k&&out[k]==null)out[k]=ci;});
+  return (p._jt=out);}
 function igMatches(it){
   if(!IGF||!it)return null;
   var map=IGMAP||{},k=bkey(it.key),ex=[];
-  IGF.forEach(function(p){var m=map[p.id];if(m&&m.k&&m.k[k]!=null)ex.push({p:p,ci:m.k[k]});});
+  IGF.forEach(function(p){var m=map[p.id],t=igTags(p),ci=(m&&m.k&&m.k[k]!=null)?m.k[k]:t[k];if(ci!=null)ex.push({p:p,ci:ci});});
   return ex;}
 function igHtml(it,where){
   if(!it)return '';
