@@ -7108,10 +7108,10 @@ function wireBack(root){wireDelegates();}
       price break, so the live price falls as lines are added. Each colour is its own quote line
       (key, key@2, key@3 ... with #w for the ladies' cut), so the quote, PDF, boards and share links all
       read it with no new format.
-   3. REAL WORK -- our Instagram (Behold feed), matched per product. CAT.ig.posts maps each post to the
-      exact catalogue styles it shows (tagged by eye) and to garment types; a product shows its exact
-      posts first, labelled "This style", then the same kind of garment, labelled as similar. Never an
-      unrelated post.
+   3. REAL WORK -- our Instagram (Behold feed), EXACT STYLE ONLY (Steven, Dec 7 2026). The post->product map
+      lives in its own file, kits/_catalog/ig.json ({posts:{<behold id>:{k:{<item key>:<carousel index>}}}}),
+      so tagging a new post never rewrites the catalogue; CAT.ig is only the fallback. A product shows
+      only posts tagged with its own key; no tagged post -> no section. Untagged posts show nowhere.
    4. WALMART BENCHMARK -- key features under the price, live total always visible, one colour+quantity
       step instead of two, customer photos beside the gallery. */
 function lineQty(l){var s=sizeSum((l&&l.sizes)||{});return s>0?s:(parseInt(l&&l.qty,10)||0);}
@@ -7179,56 +7179,33 @@ function hlFullHtml(it){var h=hlOf(it);if(!h.length)return '';
 /* ---- 3. real work from our Instagram ---- */
 var IGF=null,IGP=null,IGU='';
 function igFeedId(){return (CFG&&CFG.copy&&CFG.copy.feed)||(CAT&&CAT.ig&&CAT.ig.feed)||'kw9h4cUWOzeEVuIfrSxU';}
+var IGMAP=null;
+function igMapUrl(){return (CFG&&CFG.ig_map_url)||(((CFG&&CFG.catalog_base)||CATALOG_BASE)+'/ig.json');}
 function igLoad(){
   if(IGP)return IGP;
-  IGP=fetch('https://feeds.behold.so/'+igFeedId()).then(function(r){return r.json();}).then(function(d){
-    IGU=(d&&d.username)||'';IGF=((d&&d.posts)||[]).filter(function(p){return p&&p.visibility!=='hidden';});return IGF;})
-    .catch(function(){IGF=[];return IGF;});
+  var feed=fetch('https://feeds.behold.so/'+igFeedId()).then(function(r){return r.json();}).catch(function(){return null;});
+  var map=fetch(igMapUrl(),{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
+  IGP=Promise.all([feed,map]).then(function(a){var d=a[0];
+    IGMAP=(a[1]&&a[1].posts)||(CAT&&CAT.ig&&CAT.ig.posts)||{};
+    IGU=(d&&d.username)||'';IGF=((d&&d.posts)||[]).filter(function(p){return p&&p.visibility!=='hidden';});return IGF;});
   return IGP;}
-var IG_LBL={hoodie:'hoodies',vest:'vests',shacket:'shirt jackets',fleece:'fleece jackets',cap:'caps',toque:'toques',polo:'polos',
-  tee:'tees',hivistee:'hi-vis tees',hivisvest:'safety vests',hivisjacket:'hi-vis jackets',hardhat:'hard hats',bottle:'bottles',backpack:'backpacks'};
-function igTypeOf(it){
-  if(!it)return [];var n=String(it.name||'').toLowerCase(),c='';try{c=itemCategory(it);}catch(e){}
-  if(/^hh_/.test(it.key)||/hard hat/.test(n))return ['hardhat'];
-  if(c==='hivis'){if(/vest/.test(n))return ['hivisvest'];if(/t-?shirt|\btee\b/.test(n))return ['hivistee'];
-    if(/jacket|parka|freezer|bomber|coat/.test(n))return ['hivisjacket'];return [];}
-  if(/beanie|toque|watch hat/.test(n))return ['toque'];
-  if(c==='cap')return ['cap'];
-  if(/backpack/.test(n))return ['backpack'];
-  if(it.dwtype||/\bbottle\b|tumbler/.test(n))return ['bottle'];
-  if(c==='polo')return ['polo'];
-  if(/hood/.test(n)&&!/jacket|parka|bomber|coat|shacket/.test(n))return ['hoodie'];
-  if(/\bvest\b/.test(n))return ['vest'];
-  if(/shacket|shirt jacket|plaid.*jacket|flannel.*jacket/.test(n))return ['shacket'];
-  if(/fleece/.test(n)&&/jacket|full-zip/.test(n))return ['fleece'];
-  if(/t-?shirt|\btee\b/.test(n))return ['tee'];
-  return [];}
-/* an untagged (newer) post is matched on its caption words only, never shown as an exact match */
-function igCaptionTypes(p){var s=String((p&&p.caption)||'').toLowerCase().split('#')[0],t=[];
-  if(/hood/.test(s))t.push('hoodie');if(/toque|beanie/.test(s))t.push('toque');if(/\bcaps?\b|\bhats?\b|trucker/.test(s))t.push('cap');
-  if(/\bpolos?\b/.test(s))t.push('polo');if(/\bvests?\b/.test(s))t.push(/safety|hi-?vis/.test(s)?'hivisvest':'vest');
-  if(/freezer|hi-?vis jacket/.test(s))t.push('hivisjacket');if(/fleece/.test(s))t.push('fleece');if(/backpack/.test(s))t.push('backpack');
-  if(/bottle|tumbler/.test(s))t.push('bottle');if(/hard ?hat/.test(s))t.push('hardhat');return t;}
 function igImg(p,ci,sz){var src=p;if(ci&&p.children&&p.children[ci-1])src=p.children[ci-1];
   var S=src.sizes||{};return ((S[sz]||S.medium||S.small||{}).mediaUrl)||src.mediaUrl||'';}
 function igMatches(it){
   if(!IGF||!it)return null;
-  var map=(CAT&&CAT.ig&&CAT.ig.posts)||{},types=igTypeOf(it),ex=[],sim=[];
-  IGF.forEach(function(p){var m=map[p.id]||{t:igCaptionTypes(p)};
-    if(m.k&&m.k[it.key]!=null){ex.push({p:p,ci:m.k[it.key],x:1});return;}
-    if(types.length&&(m.t||[]).some(function(t){return types.indexOf(t)>=0;}))sim.push({p:p,ci:0,x:0});});
-  return {ex:ex,sim:sim,lbl:IG_LBL[types[0]]||''};}
+  var map=IGMAP||{},k=bkey(it.key),ex=[];
+  IGF.forEach(function(p){var m=map[p.id];if(m&&m.k&&m.k[k]!=null)ex.push({p:p,ci:m.k[k]});});
+  return ex;}
 function igHtml(it,where){
   if(!it)return '';
   if(!IGF)return '<div class="igwrap igwait" data-igk="'+esc(it.key)+'" data-igw="'+where+'"></div>';
-  var m=igMatches(it);if(!m)return '';
-  var list=m.ex.concat(m.sim).slice(0,6);if(!list.length)return '';
-  var nx=Math.min(m.ex.length,6),head=nx?((list.length>nx)?'This style and similar pieces we\u2019ve decorated':'This style, decorated by us'):('Similar '+m.lbl+' we\u2019ve decorated');
+  var list=(igMatches(it)||[]).slice(0,6);if(!list.length)return '';
+  var head='This exact style, decorated by us';
   return '<section class="igwrap ig-'+where+'" data-igk="'+esc(it.key)+'" data-igw="'+where+'"><div class="igh"><b>Real orders</b><span>'+esc(head)+'</span></div>'+
     '<div class="igrow">'+list.map(function(x){
       return '<button type="button" class="igt" data-igp="'+esc(x.p.id)+'" data-igc="'+(x.ci||0)+'" aria-label="See this order">'+
         '<img src="'+esc(igImg(x.p,x.ci,'medium'))+'" alt="'+esc((x.p.prunedCaption||'Branded gear decorated by Just Deals Promotions').slice(0,90))+'" loading="lazy">'+
-        (x.x?'<span class="igb">This style</span>':'')+'</button>';}).join('')+'</div>'+
+        '</button>';}).join('')+'</div>'+
     (IGU?'<a class="igmore" href="https://www.instagram.com/'+esc(IGU)+'/" target="_blank" rel="noopener">More of our work on Instagram \u2197</a>':'')+'</section>';}
 function igFill(){
   document.querySelectorAll('#sheet .igwait[data-igk]').forEach(function(w){
