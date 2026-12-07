@@ -7121,10 +7121,18 @@ function otherFitQty(){if(!SH||!SH.key)return 0;var of=(SH.fit==='womens')?'mens
 function lineIdx(name){var L=(SH&&SH.lines)||[];for(var i=0;i<L.length;i++)if(L[i].colour===name)return i;return -1;}
 function sheetLinesFromCart(key,fit){
   var it=BYKEY[bkey(key)],cols=curColsOf(it,fit)||[],seen={};
-  return linesOf(key,fit).map(function(k){var c=CART[k]||{};
-    var nm=(colInList(cols,c.colour)&&hasCol(cols,c.colour))?c.colour:((cols[0]||{}).name||c.colour);
-    if(seen[nm])return null;seen[nm]=1;
-    return {colour:nm,qty:(sizeSum(c.sizes)||c.qty||0),sizes:Object.assign({},c.sizes||{}),ck:k};}).filter(Boolean);}
+  /* two lines that ended up on the same colour (e.g. recoloured on a board) MERGE -- quantities and
+     sizes add up -- so reopening the sheet can never silently drop pieces */
+  var out=[];
+  linesOf(key,fit).forEach(function(k){var c=CART[k]||{};
+    var nm=hasCol(cols,c.colour)?c.colour:((cols[0]||{}).name||c.colour);
+    var q=(sizeSum(c.sizes)||c.qty||0),sz=Object.assign({},c.sizes||{});
+    if(seen[nm]!=null){var L=out[seen[nm]];
+      if(sizeSum(L.sizes)&&sizeSum(sz)){Object.keys(sz).forEach(function(z){L.sizes[z]=(parseInt(L.sizes[z],10)||0)+(parseInt(sz[z],10)||0);});L.qty=sizeSum(L.sizes);}
+      else{L.qty=lineQty(L)+q;L.sizes={};}
+      return;}
+    seen[nm]=out.length;out.push({colour:nm,qty:q,sizes:sz,ck:k});});
+  return out;}
 function setActiveLine(i){if(!SH.lines[i])return;SH.li=i;SH.colour=SH.lines[i].colour;}
 /* rewrite one style+cut's quote lines in place, keeping their position in the quote */
 function replaceGroup(oldKeys,news){
@@ -7158,7 +7166,7 @@ function hlFallback(it){
     if(wb)o.push(wb+(it.warm.ins?(' \u00b7 '+it.warm.ins+(it.warm.gsm?(' '+it.warm.gsm):'')):'')+(it.warm.wp?(' \u00b7 '+it.warm.wp+' waterproof'):''));}
   if(it.csa)o.push(String(it.csa));
   if(it.dwoz||it.dwmat)o.push([it.dwoz?(it.dwoz+' oz'):'',it.dwmat||'',it.dwins?'insulated':''].filter(Boolean).join(' \u00b7 '));
-  if(!oneSize(it)){var m=itemSizes(it,'mens');if(m&&m.length>1)o.push('Sizes '+m[0]+'\u2013'+m[m.length-1]+(hasLadies(it)?' \u00b7 ladies\u2019 cut available':''));}
+  if(it.layer!=='promo'&&!oneSize(it)){var m=itemSizes(it,'mens');if(m&&m.length>1)o.push('Sizes '+m[0]+'\u2013'+m[m.length-1]+(hasLadies(it)?' \u00b7 ladies\u2019 cut available':''));}
   return o.slice(0,4);
 }
 function hlOf(it){return (it&&it.hl&&it.hl.length)?it.hl:hlFallback(it);}
@@ -7284,7 +7292,7 @@ function pdpCss(){
   ".iglbin img{display:block;width:100%;max-height:72vh;object-fit:contain;background:#111}"+
   ".iglbc{padding:12px 16px 14px;font-size:14px}.iglbc p{margin:0 0 6px}.iglbc a{font-weight:800;color:var(--a,#141821);text-decoration:none}"+
   ".iglbx{position:absolute;top:10px;right:10px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.92);font-size:15px;cursor:pointer}"+
-  "@media (min-width:700px){.igrow{grid-template-columns:repeat(6,minmax(0,1fr))}}@media (max-width:820px){.mclq input{font-size:16px}}";
+  "@media (min-width:700px){.igrow{grid-template-columns:repeat(6,minmax(0,1fr))}}@media (max-width:820px){.mclq input{font-size:16px}}@media (max-width:480px){.mclsz em,.mcladd i{display:none}.mcl{gap:8px;padding:8px}.mclsw{width:36px;height:36px}}";
   document.head.appendChild(s);}
 
 function openSheet(key,wantCol,fromKey){
@@ -8238,7 +8246,7 @@ function renderSheet(){
          THIS piece -- and the board is the secondary "keep browsing" path. Same add, same line,
          then straight into the request instead of back to the grid. */
       (canAdd
-        ? ('<button class="shaddbtn" id="shAdd"><span>'+(inQuote?'Update in my quote':'Add to my quote')+(nC>1?(' \u00b7 '+nC+' colours'):'')+'</span><span class="p">'+money(line)+'</span></button>')
+        ? ('<button class="shaddbtn" id="shAdd"><span>'+(inQuote?'Update my quote':'Add to my quote')+'</span><span class="p">'+money(line)+'</span></button>')
         : '<button class="shaddbtn" id="shAdd" disabled><span>Add '+moq()+'+ pieces</span><span class="p">'+money(line)+'</span></button>')+
       (trustOn()?('<div class="shtrust">'+trustRatingHtml('mini')+' · itemized quote · no payment now</div>')
                 :'<div class="shtrust">✓ Live pricing · exact quote · no obligation · no payment now</div>')+'</div>';
