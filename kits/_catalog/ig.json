@@ -1,111 +1,244 @@
 {
- "feed": "kw9h4cUWOzeEVuIfrSxU",
- "rule": "exact style only; k maps catalogue item key -> carousel index (0 = cover image); k:{} = reviewed, no exact catalogue product",
- "updated": "2026-12-07",
- "posts": {
-  "17968867085930217": {
-   "k": {
-    "cs_l00915": 0
-   }
-  },
-  "17865784875307142": {
-   "k": {}
-  },
-  "18055780253056823": {
-   "k": {}
-  },
-  "17986483667773566": {
-   "k": {
-    "st_highlandplaid": 0
-   }
-  },
-  "17890037802138763": {
-   "k": {
-    "nk_fzhoodie": 2
-   }
-  },
-  "18024377843299260": {
-   "k": {
-    "nk_pohoodie": 0
-   }
-  },
-  "18063372643757663": {
-   "k": {
-    "st_avalante": 0
-   }
-  },
-  "17878189365190371": {
-   "k": {
-    "ch_a18": 0
-   }
-  },
-  "18064069033735896": {
-   "k": {
-    "cs_f06606": 0
-   }
-  },
-  "18336865567179067": {
-   "k": {
-    "st_avalantevest": 0
-   }
-  },
-  "18058620823827124": {
-   "k": {
-    "freezer": 0
-   }
-  },
-  "18168402940310119": {
-   "k": {}
-  },
-  "17885547870053920": {
-   "k": {
-    "freezer": 0
-   }
-  },
-  "18043259890843838": {
-   "k": {}
-  },
-  "18038486776887363": {
-   "k": {}
-  },
-  "18005114666372133": {
-   "k": {
-    "cs_f06606": 0
-   }
-  },
-  "17948512826712428": {
-   "k": {}
-  },
-  "18066452947575153": {
-   "k": {}
-  },
-  "18008687414531391": {
-   "k": {}
-  },
-  "17989121846670776": {
-   "k": {
-    "cs_f06606": 0
-   }
-  },
-  "18029539166320874": {
-   "k": {}
-  },
-  "17981574623692729": {
-   "k": {}
-  },
-  "18091011742440974": {
-   "k": {
-    "cs_f06606": 0
-   }
-  },
-  "18348826330111260": {
-   "k": {}
-  },
-  "17933586607483558": {
-   "k": {}
-  },
-  "17934268114462439": {
-   "k": {}
-  }
- }
+"feed":"kw9h4cUWOzeEVuIfrSxU",
+"rule":"exact style only; k maps catalogue item key -> carousel index (0 = cover image); k:{} = reviewed, no exact catalogue product",
+"updated":"2026-12-07",
+"posts":{
+"17968867085930217":{
+"k":{
+"cs_l00915":0
+},
+"self":"DN5nuEejZkS"
+},
+"17865784875307142":{
+"k":{}
+},
+"18055780253056823":{
+"k":{}
+},
+"17986483667773566":{
+"k":{
+"st_highlandplaid":0
+},
+"self":"DDX9aApSGqN"
+},
+"17890037802138763":{
+"k":{
+"nk_fzhoodie":2
+},
+"self":"DDACmF2p30v"
+},
+"18024377843299260":{
+"k":{
+"nk_pohoodie":0
+},
+"self":"DC4D_oPx86X"
+},
+"18063372643757663":{
+"k":{
+"st_avalante":0
+},
+"self":"DCo7jMNpgZD"
+},
+"17878189365190371":{
+"k":{
+"ch_a18":0
+},
+"self":"DCb6A34pN2b"
+},
+"18064069033735896":{
+"k":{
+"cs_f06606":0
+},
+"self":"DB4F8ztJLNO"
+},
+"18336865567179067":{
+"k":{
+"st_avalantevest":0
+},
+"self":"DBtRBA5JCto"
+},
+"18058620823827124":{
+"k":{
+"freezer":0
+},
+"self":"DBq1kmipuE2"
+},
+"18168402940310119":{
+"k":{}
+},
+"17885547870053920":{
+"k":{
+"freezer":0
+},
+"self":"DBMFwLRprsa"
+},
+"18043259890843838":{
+"k":{}
+},
+"18038486776887363":{
+"k":{}
+},
+"18005114666372133":{
+"k":{
+"cs_f06606":0
+},
+"self":"C948t2XAGjy"
+},
+"17948512826712428":{
+"k":{}
+},
+"18066452947575153":{
+"k":{}
+},
+"18008687414531391":{
+"k":{}
+},
+"17989121846670776":{
+"k":{
+"cs_f06606":0
+},
+"self":"C9KsapRA7Fz"
+},
+"18029539166320874":{
+"k":{}
+},
+"17981574623692729":{
+"k":{}
+},
+"18091011742440974":{
+"k":{
+"cs_f06606":0
+}
+},
+"18348826330111260":{
+"k":{}
+},
+"17933586607483558":{
+"k":{}
+},
+"17934268114462439":{
+"k":{}
+},
+"DN5nuEejZkS":{
+"c":"Sherpa lined canvas vest @traininglocal598",
+"d":"2025-08-28T13:26:36",
+"im":{
+"1":"1d58b2cc"
+},
+"k":{
+"cs_l00915":0
+}
+},
+"DDX9aApSGqN":{
+"c":"Checkout these awesome flannel jackets we completed for @symmetrydrywall all comments",
+"d":"2024-12-09T22:27:59",
+"im":{
+"1":"1d58b2cc"
+},
+"k":{
+"st_highlandplaid":0
+}
+},
+"DDACmF2p30v":{
+"c":"Nike and Adidas hoodies completed for @brasfieldbuilders … great options for holiday gifts !!!",
+"d":"2024-11-30T15:31:33",
+"im":{
+"2":"1d58b2cc"
+},
+"k":{
+"nk_fzhoodie":1
+}
+},
+"DC4D_oPx86X":{
+"c":"When luxury meets comfort @osm_construction",
+"d":"2024-11-27T13:09:51",
+"im":{
+"1":"1d58b2cc"
+},
+"k":{
+"nk_pohoodie":0
+}
+},
+"DCo7jMNpgZD":{
+"c":"Layering never looked so good in these @stormtech1977 fleece jackets",
+"d":"2024-11-21T16:07:27",
+"im":{
+"1":"1d58b2cc"
+},
+"k":{
+"st_avalante":0
+}
+},
+"DCb6A34pN2b":{
+"c":"Toques on point @earthx_inc",
+"d":"2024-11-16T14:43:54",
+"im":{
+"1":"1d58b2cc"
+},
+"k":{
+"ch_a18":0
+}
+},
+"DB4F8ztJLNO":{
+"c":"Tone on tone truckers hats all completed for @terragon.sitecon",
+"d":"2024-11-02T16:55:33",
+"im":{
+"1":"1d58b2cc"
+},
+"k":{
+"cs_f06606":0
+}
+},
+"DBtRBA5JCto":{
+"c":"Time to dress for the weather conditions 🥶❄️",
+"d":"2024-10-29T12:00:36",
+"im":{
+"1":"1d58b2cc"
+},
+"k":{
+"st_avalantevest":0
+}
+},
+"DBq1kmipuE2":{
+"c":"Stay warm and stylish this fall/winter season in these custom branded freezer jackets by @wasipltd",
+"d":"2024-10-28T13:22:19",
+"im":{
+"1":"1d58b2cc"
+},
+"k":{
+"freezer":0
+}
+},
+"DBMFwLRprsa":{
+"c":"The perfect in between jacket !!",
+"d":"2024-10-16T14:47:15",
+"im":{
+"1":"1d58b2cc"
+},
+"k":{
+"freezer":0
+}
+},
+"C948t2XAGjy":{
+"c":"Family affair @jcl_1stopshop",
+"d":"2024-07-26T14:48:32",
+"im":{
+"1":"1d58b2cc"
+},
+"k":{
+"cs_f06606":0
+}
+},
+"C9KsapRA7Fz":{
+"c":"Summer style ✅",
+"d":"2024-07-08T15:41:02",
+"im":{
+"1":"1d58b2cc"
+},
+"k":{
+"cs_f06606":0
+}
+}
+},
+"self":"posts keyed by Instagram shortcode with im{} are self-hosted: photo kits/_catalog/ig/<code>_<n>.jpg at commit im[n]; k = item key -> photo index (0 = photo 1)"
 }
