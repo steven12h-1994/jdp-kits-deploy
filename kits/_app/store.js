@@ -1712,6 +1712,16 @@ function browseColour(key,item){
   return (hit&&hit.name===want)?want:(cols[0]||{}).name;
 }
 var BUCKETS={},TOTALS={},CATS=[],QURLT=null,VURLOK=false;
+/* CAMPAIGN PICKS (newsletter landings, Dec 2026): ?pk=key1,key2&pt=Title opens the aisle with exactly those styles
+   first, in that order -- the same lead on every CA and US store. Armed after the deep link is read; any move to
+   another aisle or shelf retires it. */
+var PKVIEW=null;
+function pkOn(){return !!(PKVIEW&&PKVIEW.keys.length&&!VIEW.q&&VIEW.sub==='all'&&VIEW.cat===PKVIEW.cat&&JVIEW==='shop'&&!giftViewOn());}
+function pkHtml(){if(!pkOn())return '';var ks=PKVIEW.keys.filter(function(k){return !!BYKEY[k];});if(!ks.length)return '';
+  return '<div class="subgrp pkgrp" style="border:2px solid var(--a);border-radius:14px;padding:14px 14px 6px;margin:0 0 22px">'+
+    '<div class="subhdrow"><h3 class="subhd">'+esc(PKVIEW.t)+' <span class="subn">'+ks.length+(ks.length===1?' style':' styles')+' \u00b7 your logo on every one</span></h3></div>'+
+    '<div class="menu">'+ks.map(menuCard).join('')+'</div></div>';}
+function pkRetire(){if(PKVIEW&&PKVIEW.armed)PKVIEW=null;}
 var SHORTCAT={tops:'Polos, Shirts & Tees',layers:'Fleece & Sweaters',outerwear:'Jackets',vests:'Vests',hivis:'Hi-Vis & Safety',golf:'Golf',carhartt:'Carhartt',headwear:'Headwear',bags:'Bags',bottoms:'Pants & Joggers',fr:'Flame-Resistant',accessories:'Accessories'};
 // Two brand worlds — how JDP sells: the jobsite crew and the front office / client-facing team.
 var AUD=[{id:'field',name:'Field & Crews',short:'Field & Crews',blurb:'CSA hi-vis, rugged workwear & hard-hat-ready layers built for the jobsite.',cats:['hivis','outerwear','vests','carhartt','fr','headwear','bags','bottoms']},
@@ -5883,6 +5893,7 @@ function renderGridCore(){
     else{var _st=inner.indexOf('<div class="menu">');if(_st>=0){var _need=Math.max(2,Math.min(grpPreviewN(),4))-1,_ix=[],_m,_rx=/<article class="mcard/g;_rx.lastIndex=_st;
       while((_m=_rx.exec(inner))&&_ix.length<=_need)_ix.push(_m.index);
       if(_ix.length>_need)inner=inner.slice(0,_ix[_need])+_nh+inner.slice(_ix[_need]);else inner=inner.replace(/<\/div>$/,_nh+'</div>');}}}}catch(e){}
+  try{var _pkh=pkHtml();if(_pkh){hd.insertAdjacentHTML('afterbegin',_pkh);wireCards('gridhd');}}catch(e){}
   grid.innerHTML=(VIEW.cat==='hivis'?hivisIntroHtml():'')+(VIEW.cat==='golf'?golfIntroHtml():'')+inner+moreCatsHtml();wireCards();wireAdvGo(grid);try{wireFam(grid);}catch(e){}
   var _gx=document.getElementById('golfX');if(_gx)_gx.addEventListener('click',function(){jdpTrack('golf_extras');openSourcing('');var nt=document.getElementById('coNote');
     if(nt&&!nt.value)nt.value='Golf extras we need (logo balls, towels, umbrellas, tee packs…):\nQuantity: \nEvent date: ';});
@@ -5962,6 +5973,9 @@ function applyViewLink(){
   }
   var sm=s.match(/[?&]sub=([^&#]*)/),cm=s.match(/[?&]cat=([^&#]*)/);
   var wantCat=cm?bslug(qdec(cm[1])):null,wantSub=sm?bslug(qdec(sm[1])):null;
+  try{var pkm=s.match(/[?&]pk=([^&#]*)/);if(pkm&&!wantSub){var _pks=qdec(pkm[1]).split(/[\s,]+/).filter(function(k){return k&&BYKEY[k];}).slice(0,12);
+    if(_pks.length){var ptm=s.match(/[?&]pt=([^&#]*)/);if(!wantCat)wantCat='outerwear';
+      for(var _pc in BUCKETS){if(bslug(_pc)===wantCat){PKVIEW={keys:_pks,t:(ptm?qdec(ptm[1]):'Our picks').slice(0,60),cat:_pc,armed:false};break;}}}}}catch(e){}
   if(wantCat==='ruggedwear'){wantCat='outerwear';wantSub=null;}   // the Rugged Wear aisle is gone (2026-10-13)
   if(wantSub==='fleece'&&(!wantCat||wantCat==='layers'))wantSub=bslug('Full-Zips & Fleece');
   if((wantSub==='winter-parkas'||wantSub==='hi-vis-jackets')&&(!wantCat||wantCat==='hivis'))wantSub=bslug('Hi-Vis Jackets & Parkas');   // merged 2026-11-22   // shelf renamed 2026-11-09
@@ -5972,7 +5986,7 @@ function applyViewLink(){
         if(bslug(sub2)===wantSub&&(BUCKETS[c][sub2]||[]).length){
           setCat(c,false);setSub(sub2);return true;}}}
   }
-  if(wantCat){for(c in BUCKETS){if(bslug(c)===wantCat){setCat(c,true);return true;}}}
+  if(wantCat){for(c in BUCKETS){if(bslug(c)===wantCat){setCat(c,true);if(PKVIEW&&VURLOK)PKVIEW.armed=true;return true;}}}
   return false;
 }
 /* THE ADDRESS BAR MUST MATCH WHAT YOU ARE LOOKING AT.
@@ -5993,6 +6007,7 @@ function viewUrl(){
   if(!VIEW.q&&!JBROWSE)return b;
   if(VIEW.q)return b+'?q='+encodeURIComponent(VIEW.q).replace(/%20/g,'+');
   if(VIEW.cat&&VIEW.sub&&VIEW.sub!=='all')return b+'?cat='+encodeURIComponent(VIEW.cat)+'&sub='+bslug(VIEW.sub);
+  if(VIEW.cat&&pkOn())return b+'?cat='+encodeURIComponent(VIEW.cat)+'&pk='+PKVIEW.keys.join(',')+'&pt='+encodeURIComponent(PKVIEW.t).replace(/%20/g,'+');
   if(VIEW.cat)return b+'?cat='+encodeURIComponent(VIEW.cat);
   return b;
 }
@@ -6053,12 +6068,13 @@ function scrollToResults(){
   var sticky=(tb?tb.offsetHeight:(hdr?hdr.offsetHeight:60))+(nav&&getComputedStyle(nav).position==='sticky'?nav.offsetHeight:0)+10;
   var y=window.pageYOffset+hd.getBoundingClientRect().top-sticky;
   window.scrollTo({top:Math.max(0,y),behavior:'smooth'});}
-function setSub(sub,noScroll){if(JBOOT){JBROWSE=true;JVIEW='shop';}VIEW.sub=sub;VIEW.fam=null;document.querySelectorAll('.schip').forEach(function(b){b.classList.toggle('on',b.dataset.sub===sub);});
+function setSub(sub,noScroll){pkRetire();if(JBOOT){JBROWSE=true;JVIEW='shop';}VIEW.sub=sub;VIEW.fam=null;document.querySelectorAll('.schip').forEach(function(b){b.classList.toggle('on',b.dataset.sub===sub);});
   /* The filter bars count what is ON SCREEN. They were only redrawn by setCat, so a shelf opened from a link or a chip
      kept the whole aisle's counts ("Black 84" on a 35-style shelf) and could keep an aisle-only budget band live. */
   try{renderFitbar();renderColbar();renderBandbar();renderWarmbar();renderSortbar();renderFilterUI();}catch(e){}
   renderGrid();syncViewUrl();if(!noScroll)scrollToResults();}
 function setCat(cat,doScroll){
+  pkRetire();
   /* Any move into the catalogue leaves the gift page. Without this a category pick from the
      Categories menu rendered the grid behind a hidden storefront and the buyer saw nothing move. */
   if(giftViewOn())setGiftView(false);
@@ -14098,7 +14114,7 @@ function go(cfg){
       JBOOT=1;
       if(!/[?&](b|board)=/.test(location.search)){try{applyViewLink();}catch(e){}}
       /* From here on, the address bar tracks the view. Not before -- see syncViewUrl. */
-      VURLOK=true;VHOME=VIEW.cat;VKEY=vKey();try{jvSync();}catch(e){}
+      VURLOK=true;if(PKVIEW)PKVIEW.armed=true;VHOME=VIEW.cat;VKEY=vKey();try{jvSync();}catch(e){}
       // Deep link: /kits/<slug>/?item=<key> (or #item=<key>) opens straight to that product. This MUST
       // run AFTER buildStore(). It used to fire synchronously, before the async ink probe resolved, so
       // the sheet opened against an unbuilt store and was wiped by the first render -- every ?item=
