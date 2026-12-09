@@ -7304,7 +7304,7 @@ function igHtml(it,where){
   return '<section class="igwrap ig-'+where+'" data-igk="'+esc(it.key)+'" data-igw="'+where+'"><div class="igh"><b>Real orders</b><span>'+igSub(nEx,N)+'</span>'+
       (N>1?'<button type="button" class="igall" data-igall="1">See all '+N+more+'<span aria-hidden="true"> \u2192</span></button>':'')+'</div>'+
     '<div class="igrow'+mos+'">'+show.map(function(x,i){
-      var ex=(i===8&&N>9)?'<span class="igmore9" data-igall="1">+'+(N-8)+more+'<small>See all</small></span>':'';
+      var ex=(i===8&&N>9)?'<span class="igmore9" data-igall="1">+'+(N-8)+'<small>See all</small></span>':'';
       return igTile(x,N,nEx,i===0?' igt0':'',i===0,ex);}).join('')+
       (N>3?'<button type="button" class="igend" data-igall="1"><b>'+N+more+'</b>See all real orders<span aria-hidden="true">\u2192</span></button>':'')+
     '</div></section>';}
