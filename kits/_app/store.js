@@ -7270,8 +7270,8 @@ function igHtml(it,where){
   var list=all.slice(0,12),sub=nEx?(N>nEx?'This style and similar, decorated by us':'This exact style, decorated by us'):'Similar styles, decorated by us';
   return '<section class="igwrap ig-'+where+'" data-igk="'+esc(it.key)+'" data-igw="'+where+'"><div class="igh"><b>Real orders</b><span>'+sub+'</span></div>'+
     '<div class="igrow">'+list.map(function(x){
-      return '<button type="button" class="igt" data-igp="'+esc(x.p.id)+'" data-igc="'+(x.ci||0)+'" aria-label="See this order">'+
-        ((!x.sim&&N>nEx)?'<i class="igx1">This style</i>':'')+
+      return '<button type="button" class="igt" data-igp="'+esc(x.p.id)+'" data-igc="'+(x.ci||0)+'" aria-label="'+(x.p._vid?'Play this order video':'See this order')+'">'+
+        ((!x.sim&&N>nEx)?'<i class="igx1">This style</i>':'')+(x.p._vid?'<i class="igplay" aria-hidden="true"></i>':'')+
         '<img src="'+esc(igImg(x.p,x.ci,'medium'))+'" onerror="this.parentNode.style.display=\'none\'" alt="'+esc((igCap(x.p.prunedCaption)||'Branded gear decorated by Just Deals Promotions').slice(0,90))+'" loading="lazy">'+
         '</button>';}).join('')+'</div></section>';}
 function igFill(){
@@ -7293,11 +7293,14 @@ function igOpen(id,ci){
         '<span class="iglbk">'+(ix+1)+' / '+L.length+'</span>';}
   var cap=igCap(p.prunedCaption),sim=(ix>=0&&L[ix].sim)||(!!p._x&&ix<0);
   el.innerHTML='<div class="iglbin"><button type="button" class="iglbx" data-igx="1" aria-label="Close">\u2715</button>'+
-    '<div class="iglbim"><img src="'+esc(igImg(p,ci,'large'))+'" alt="">'+nav+'</div>'+
+    '<div class="iglbim">'+(p._vid?('<video src="'+esc(p._vid)+'" poster="'+esc(igImg(p,ci,'large'))+'" controls autoplay muted loop playsinline webkit-playsinline preload="auto"></video>'):('<img src="'+esc(igImg(p,ci,'large'))+'" alt="">'))+nav+'</div>'+
     '<div class="iglbc"><span class="iglbt">Real order \u00b7 '+(sim?'similar style':'this style')+' \u00b7 decorated by Just Deals Promotions</span>'+(cap?('<p>'+esc(cap)+'</p>'):'')+
     '<a href="'+esc(p.permalink||('https://www.instagram.com/'+(IGU||'just_deals_promotions')+'/'))+'" target="_blank" rel="noopener">'+(p._x&&!p._x[4]?'More of our work on Instagram':'View on Instagram')+' \u2197</a></div></div>';
-  el.classList.add('on');}
-function igClose(){var el=document.getElementById('iglb');if(el)el.classList.remove('on');}
+  el.classList.add('on');
+  var vv=el.querySelector('video');if(vv){try{var pp=vv.play();if(pp&&pp.catch)pp.catch(function(){});}catch(e){}}}
+/* closing always stops the clip -- a hidden player must never keep playing sound */
+function igClose(){var el=document.getElementById('iglb');if(!el)return;el.classList.remove('on');
+  el.querySelectorAll('video').forEach(function(v){try{v.pause();v.removeAttribute('src');v.load();}catch(e){}});}
 /* ---- ROUND 26 (Steven, 2026-12-09): "Instead of exact SKU ... we can do similar styles decorated by us" ----
    The whole Instagram export (posts, reels and stories since 2015) was sorted by product type into
    igx/igs.json {sha, g:{<type>:[[id, colour, quality 1-3, yyyymm, shortcode?], ...]}}; photos live in igx/L (1080px) and igx/T
@@ -7335,7 +7338,10 @@ function igCol(name,hv){var s=String(name||'').toLowerCase();
   for(var i=0;i<IGCOLS.length;i++)if(new RegExp('\\b('+IGCOLS[i][1]+')').test(s))return IGCOLS[i][0];
   return '';}
 function igxPost(e){var id='x'+e[0];
-  return IGXP[id]||(IGXP[id]={id:id,_x:e,permalink:e[4]?('https://www.instagram.com/p/'+e[4]+'/'):'',prunedCaption:'',timestamp:String(e[3]||'')});}
+  if(IGXP[id])return IGXP[id];
+  /* round 26b: reels/story clips play in the viewer (igs.json vid list, clips pinned to commit vsha) */
+  var vu=(IGX&&IGX.vsha&&IGX.vid&&IGX.vid.indexOf(String(e[0]))>=0)?(IGCDN+IGX.vsha+'/igx/V/'+e[0]+'.mp4'):'';
+  return (IGXP[id]={id:id,_x:e,_vid:vu,permalink:e[4]?('https://www.instagram.com/p/'+e[4]+'/'):'',prunedCaption:'',timestamp:String(e[3]||'')});}
 function igSimilar(it,skip){
   if(!IGX||!IGX.g||!it)return [];
   var L=IGX.g[igGroup(it)];if(!L||!L.length)return [];
@@ -7520,7 +7526,9 @@ function pdpCss(){
   ".igmore{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:700;color:#5b6472;text-decoration:none}"+
   ".iglb{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;background:rgba(10,10,10,.78);padding:20px}"+
   ".iglb.on{display:flex}.iglbin{position:relative;max-width:min(560px,94vw);width:100%;background:#fff;border-radius:16px;overflow:hidden}"+
-  ".iglbin img{display:block;width:100%;max-height:72vh;object-fit:contain;background:#111}"+
+  ".iglbin img,.iglbin video{display:block;width:100%;max-height:72vh;object-fit:contain;background:#111}"+
+  ".igplay{position:absolute;left:50%;top:50%;z-index:2;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;background:rgba(20,20,20,.72);box-shadow:0 4px 14px -4px rgba(0,0,0,.5);pointer-events:none}"+
+  ".igplay:after{content:'';position:absolute;left:16px;top:12px;border-style:solid;border-width:9px 0 9px 14px;border-color:transparent transparent transparent #fff}"+
   ".iglbc{padding:12px 16px 14px;font-size:14px}.iglbc p{margin:0 0 6px}.iglbc a{font-weight:800;color:var(--a,#141821);text-decoration:none}"+
   ".iglbx{position:absolute;top:10px;right:10px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.92);font-size:15px;cursor:pointer}"+
   "@media (min-width:700px){.igrow{grid-template-columns:repeat(6,minmax(0,1fr))}}@media (max-width:820px){.mclq input{font-size:16px}}@media (max-width:480px){.mclsz em,.mcladd i{display:none}.mcl{gap:8px;padding:8px}.mclsw{width:36px;height:36px}}";
