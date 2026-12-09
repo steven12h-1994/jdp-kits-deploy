@@ -7092,15 +7092,28 @@ function wireDelegates(){
       openSheet(it.getAttribute('data-item'),null,it.getAttribute('data-from')||'');return;}
     var kh=e.target.closest('[data-khl]');
     if(kh){e.preventDefault();var d=document.getElementById('pdpD');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});jdpTrack('sheet_details');return;}
+    var iga=e.target.closest('[data-igall]');
+    if(iga){e.preventDefault();e.stopPropagation();r27Css();igGallery('all');return;}
+    var igf=e.target.closest('[data-iggf]');
+    if(igf){e.preventDefault();e.stopPropagation();igGallery(igf.getAttribute('data-iggf'));return;}
+    var igg=e.target.closest('#iggal');
+    if(igg&&(e.target===igg||e.target.closest('[data-iggx]'))){e.preventDefault();e.stopPropagation();igGalClose();return;}
     var ig=e.target.closest('[data-igp]');
     if(ig){e.preventDefault();e.stopPropagation();igOpen(ig.getAttribute('data-igp'),+ig.getAttribute('data-igc')||0);return;}
     var lb=e.target.closest('#iglb');
     if(lb&&(e.target===lb||e.target.closest('[data-igx]'))){e.preventDefault();e.stopPropagation();igClose();return;}
   });
   document.addEventListener('keydown',function(e){var lb=document.getElementById('iglb');
-    if(e.key==='Escape'&&lb&&lb.classList.contains('on')){e.stopImmediatePropagation();igClose();}
+    var gg=document.getElementById('iggal'),lbOn=lb&&lb.classList.contains('on');
+    if(e.key==='Escape'&&lbOn){e.stopImmediatePropagation();igClose();return;}
+    if(e.key==='Escape'&&gg&&gg.classList.contains('on')){e.stopImmediatePropagation();igGalClose();return;}
     if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&lb&&lb.classList.contains('on')){var nb=lb.querySelector(e.key==='ArrowLeft'?'.iglbp':'.iglbnx');if(nb){e.preventDefault();nb.click();}}},true);
 }
+var IGSW=null;
+document.addEventListener('touchstart',function(e){var t=e.target.closest&&e.target.closest('#iglb .iglbim');if(!t||e.touches.length!==1){IGSW=null;return;}
+  var r=t.getBoundingClientRect(),y=e.touches[0].clientY;IGSW=(e.target.tagName==='VIDEO'&&y>r.bottom-56)?null:{x:e.touches[0].clientX,y:y};},{passive:true});
+document.addEventListener('touchend',function(e){if(!IGSW)return;var c=e.changedTouches[0],dx=c.clientX-IGSW.x,dy=c.clientY-IGSW.y;IGSW=null;
+  if(Math.abs(dx)>50&&Math.abs(dy)<60){var lb=document.getElementById('iglb'),nb=lb&&lb.querySelector(dx<0?'.iglbnx':'.iglbp');if(nb)nb.click();}},{passive:true});
 function wireShare(root){wireDelegates();}
 /* Opening a component from a gift set used to be a one-way door: the sheet was replaced and the
    only route back was to close it and hunt for the kit again. FROMKEY remembers the set you came
@@ -7258,46 +7271,101 @@ function igMatches(it){
   var skip={};ex.forEach(function(x){skip[x.p.id]=1;});
   Object.keys(map).forEach(function(id){var e=map[id];if(e&&e.self&&skip[e.self])skip[id]=1;});
   var sm=igSimilar(it,skip),all=ex.concat(sm);all.more=!!sm.more;return all;}
-function igHtml(it,where){
-  if(!it)return '';
-  if(!IGF)return '<div class="igwait" data-igk="'+esc(it.key)+'" data-igw="'+where+'"></div>';
-  var all=igMatches(it)||[];if(!all.length)return '';
-  /* round 25: a badge ON the product photo, so the proof is seen before the price is read */
-  var nEx=all.filter(function(x){return !x.sim;}).length,N=all.length;
-  if(where==='B'){var f=all[0];
-    return '<button type="button" class="igbadge" data-igp="'+esc(f.p.id)+'" data-igc="'+(f.ci||0)+'" aria-label="See our real orders">'+IGCAM+
-      '<span>'+N+(all.more?'+':'')+(nEx?' real order':' similar order')+(N===1?'':'s')+'</span></button>';}
-  var list=all.slice(0,12),sub=nEx?(N>nEx?'This style and similar, decorated by us':'This exact style, decorated by us'):'Similar styles, decorated by us';
-  return '<section class="igwrap ig-'+where+'" data-igk="'+esc(it.key)+'" data-igw="'+where+'"><div class="igh"><b>Real orders</b><span>'+sub+'</span></div>'+
-    '<div class="igrow">'+list.map(function(x){
-      return '<button type="button" class="igt" data-igp="'+esc(x.p.id)+'" data-igc="'+(x.ci||0)+'" aria-label="'+(x.p._vid?'Play this order video':'See this order')+'">'+
-        ((!x.sim&&N>nEx)?'<i class="igx1">This style</i>':'')+(x.p._vid?'<i class="igplay" aria-hidden="true"></i>':'')+
-        '<img src="'+esc(igImg(x.p,x.ci,'medium'))+'" onerror="this.parentNode.style.display=\'none\'" alt="'+esc((igCap(x.p.prunedCaption)||'Branded gear decorated by Just Deals Promotions').slice(0,90))+'" loading="lazy">'+
-        '</button>';}).join('')+'</div></section>';}
 function igFill(){
   document.querySelectorAll('#sheet .igwait[data-igk]').forEach(function(w){
     var it=BYKEY[w.getAttribute('data-igk')];var h=igHtml(it,w.getAttribute('data-igw')||'d');
     if(h){var d=document.createElement('div');d.innerHTML=h;w.parentNode.replaceChild(d.firstChild||document.createTextNode(''),w);}else w.parentNode.removeChild(w);});}
+/* round 27 */
+/* ---- ROUND 27 (Steven, 2026-12-09): "not using the best pictures and videos ... could be presented better ... why limit to 4" ----
+   igs.json v2: e[2] is a 1-10 hero score graded by eye (stickers, blur and tiny logos score low); clips use their best frame as
+   the poster; vd {id:seconds}; vst [clips showing the logo being stitched]. Desktop shows a mosaic (big lead + 8, "+N" on the
+   last tile), phones a swipe row ending in a "See all" card; "See all" opens a grid of every match with All/Videos/This style. */
+function igDur(p){var d=(IGX&&IGX.vd&&p&&p._x)?IGX.vd[String(p._x[0])]:0;if(!d)return '';d=Math.max(1,Math.round(d));return Math.floor(d/60)+':'+('0'+d%60).slice(-2);}
+function igStitch(p){return !!(p&&p._x&&IGX&&IGX.vst&&IGX.vst.indexOf(String(p._x[0]))>=0);}
+function igTile(x,N,nEx,cls,big,extra){
+  var p=x.p,v=!!p._vid,d=v?igDur(p):'';
+  return '<button type="button" class="igt'+(cls||'')+'" data-igp="'+esc(p.id)+'" data-igc="'+(x.ci||0)+'"'+(v?' data-igv="'+esc(p._vid)+'"':'')+' aria-label="'+(v?'Play this order video':'See this order')+'">'+
+    ((!x.sim&&N>nEx)?'<i class="igx1">This style</i>':'')+
+    (v?('<i class="igplay" aria-hidden="true"></i>'+(d?'<i class="igdur">'+d+'</i>':'')):'')+
+    '<img src="'+esc(igImg(p,x.ci,big?'large':'medium'))+'" onerror="this.parentNode.style.display=\'none\'" alt="'+esc((igCap(p.prunedCaption)||'Branded gear decorated by Just Deals Promotions').slice(0,90))+'" loading="lazy" decoding="async">'+
+    (extra||'')+'</button>';}
+function igSub(nEx,N){return nEx?(N>nEx?'This style and similar, decorated by us':'This exact style, decorated by us'):'Similar styles, decorated by us';}
+function igHtml(it,where){
+  if(!it)return '';
+  if(!IGF)return '<div class="igwait" data-igk="'+esc(it.key)+'" data-igw="'+where+'"></div>';
+  var all=igMatches(it)||[];if(!all.length)return '';
+  /* round 25: a badge ON the product photo, so the proof is seen before the price is read; round 27: it opens the full grid */
+  var nEx=all.filter(function(x){return !x.sim;}).length,N=all.length,more=all.more?'+':'';
+  if(where==='B'){
+    return '<button type="button" class="igbadge" data-igall="1" aria-label="See our real orders">'+IGCAM+
+      '<span>'+N+more+(nEx?' real order':' similar order')+(N===1?'':'s')+'</span></button>';}
+  var show=all.slice(0,12),mos=N>=5?(N>=9?' igmos':' igmos igm5'):' igfew';
+  r27Css();setTimeout(igPrev,80);
+  return '<section class="igwrap ig-'+where+'" data-igk="'+esc(it.key)+'" data-igw="'+where+'"><div class="igh"><b>Real orders</b><span>'+igSub(nEx,N)+'</span>'+
+      (N>1?'<button type="button" class="igall" data-igall="1">See all '+N+more+'<span aria-hidden="true"> \u2192</span></button>':'')+'</div>'+
+    '<div class="igrow'+mos+'">'+show.map(function(x,i){
+      var ex=(i===8&&N>9)?'<span class="igmore9" data-igall="1">+'+(N-8)+'<small>See all</small></span>':'';
+      return igTile(x,N,nEx,i===0?' igt0':'',i===0,ex);}).join('')+
+      (N>3?'<button type="button" class="igend" data-igall="1"><b>'+N+more+'</b>See all real orders<span aria-hidden="true">\u2192</span></button>':'')+
+    '</div></section>';}
+/* the first clip in the strip plays silently while it is on screen (never with sound, never off screen, never on Save-Data) */
+var IGIO=null;
+function igPrev(){
+  try{if(!('IntersectionObserver' in window))return;
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    if(navigator.connection&&navigator.connection.saveData)return;
+    var t=document.querySelector('#sheet .ig-L .igt[data-igv]');if(!t||t._igo)return;t._igo=1;
+    if(!IGIO)IGIO=new IntersectionObserver(function(es){es.forEach(function(en){var b=en.target,v=b.querySelector('video.igpv');
+      if(en.isIntersecting&&en.intersectionRatio>=0.5){
+        if(!v){v=document.createElement('video');v.className='igpv';v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');
+          v.setAttribute('aria-hidden','true');v.preload='auto';v.src=b.getAttribute('data-igv');b.appendChild(v);}
+        try{var pp=v.play();if(pp&&pp.catch)pp.catch(function(){});}catch(e){}}
+      else if(v){try{v.pause();}catch(e){}}});},{threshold:[0,0.5]});
+    IGIO.observe(t);}catch(e){}}
+function igStopPrev(){document.querySelectorAll('video.igpv').forEach(function(v){try{v.pause();}catch(e){}});}
+var IGFLT='all';
+function igList(it,f){var all=(it&&igMatches(it))||[];f=f||'all';
+  return all.filter(function(x){return f==='all'||(f==='v'&&x.p._vid)||(f==='x'&&!x.sim);});}
+function igGallery(f){
+  var it=SHEETKEY&&BYKEY[SHEETKEY];if(!it)return;var all=igMatches(it)||[];if(!all.length)return;
+  IGFLT=f||'all';jdpTrack('ig_all',{k:SHEETKEY||'',f:IGFLT});igStopPrev();
+  var el=document.getElementById('iggal');
+  if(!el){el=document.createElement('div');el.id='iggal';el.className='iggal';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Real orders');document.body.appendChild(el);}
+  var nEx=all.filter(function(x){return !x.sim;}).length,N=all.length,nv=all.filter(function(x){return x.p._vid;}).length,more=all.more?'+':'';
+  var L=igList(it,IGFLT);
+  function chip(k,t,n){return '<button type="button" class="iggc'+(IGFLT===k?' on':'')+'" data-iggf="'+k+'">'+t+' <span>'+n+'</span></button>';}
+  var chips=(nv||(nEx&&nEx<N))?('<div class="iggcs">'+chip('all','All',N+more)+(nv?chip('v','Videos',nv):'')+((nEx&&nEx<N)?chip('x','This style',nEx):'')+'</div>'):'';
+  el.innerHTML='<div class="iggin"><div class="iggh"><div><b>Real orders</b><span>'+igSub(nEx,N)+' \u00b7 '+esc(it.name||'')+'</span></div>'+
+    '<button type="button" class="iggx" data-iggx="1" aria-label="Close">\u2715</button></div>'+chips+
+    '<div class="iggrid">'+L.map(function(x){return igTile(x,N,nEx,'',false,'');}).join('')+'</div>'+
+    '<div class="iggf"><a href="https://www.instagram.com/'+esc(IGU||'just_deals_promotions')+'/" target="_blank" rel="noopener">More of our work on Instagram \u2197</a></div></div>';
+  el.classList.add('on');var g=el.querySelector('.iggin');if(g)g.scrollTop=0;}
+function igGalClose(){var el=document.getElementById('iggal');if(el)el.classList.remove('on');IGFLT='all';}
 function igOpen(id,ci){
   var p=(IGF||[]).filter(function(x){return x.id===id;})[0]||IGXP[id];if(!p)return;
-  jdpTrack('ig_open',{k:SHEETKEY||''});
+  jdpTrack('ig_open',{k:SHEETKEY||''});igStopPrev();
   var el=document.getElementById('iglb');
   if(!el){el=document.createElement('div');el.id='iglb';el.className='iglb';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);}
-  /* step through every real order of THIS style without closing the photo */
-  var L=(SHEETKEY&&BYKEY[SHEETKEY])?(igMatches(BYKEY[SHEETKEY])||[]):[],ix=-1;
+  /* step through every real order of THIS style (or the gallery's current filter) without closing the photo */
+  var gal=document.getElementById('iggal'),gOn=gal&&gal.classList.contains('on');
+  var L=(SHEETKEY&&BYKEY[SHEETKEY])?igList(BYKEY[SHEETKEY],gOn?IGFLT:'all'):[],ix=-1;
   L.forEach(function(x,i){if(ix<0&&x.p.id===id&&(x.ci||0)===(ci||0))ix=i;});
   var nav='';
   if(L.length>1&&ix>=0){var pv=L[(ix-1+L.length)%L.length],nx=L[(ix+1)%L.length];
-    nav='<button type="button" class="iglbn iglbp" data-igp="'+esc(pv.p.id)+'" data-igc="'+(pv.ci||0)+'" aria-label="Previous photo">\u2039</button>'+
-        '<button type="button" class="iglbn iglbnx" data-igp="'+esc(nx.p.id)+'" data-igc="'+(nx.ci||0)+'" aria-label="Next photo">\u203a</button>'+
+    nav='<button type="button" class="iglbn iglbp" data-igp="'+esc(pv.p.id)+'" data-igc="'+(pv.ci||0)+'" aria-label="Previous">\u2039</button>'+
+        '<button type="button" class="iglbn iglbnx" data-igp="'+esc(nx.p.id)+'" data-igc="'+(nx.ci||0)+'" aria-label="Next">\u203a</button>'+
         '<span class="iglbk">'+(ix+1)+' / '+L.length+'</span>';}
   var cap=igCap(p.prunedCaption),sim=(ix>=0&&L[ix].sim)||(!!p._x&&ix<0);
+  var tag=p._vid&&igStitch(p)?'being stitched in our shop':(sim?'similar style':'this style');
   el.innerHTML='<div class="iglbin"><button type="button" class="iglbx" data-igx="1" aria-label="Close">\u2715</button>'+
     '<div class="iglbim">'+(p._vid?('<video src="'+esc(p._vid)+'" poster="'+esc(igImg(p,ci,'large'))+'" controls autoplay muted loop playsinline webkit-playsinline preload="auto"></video>'):('<img src="'+esc(igImg(p,ci,'large'))+'" alt="">'))+nav+'</div>'+
-    '<div class="iglbc"><span class="iglbt">Real order \u00b7 '+(sim?'similar style':'this style')+' \u00b7 decorated by Just Deals Promotions</span>'+(cap?('<p>'+esc(cap)+'</p>'):'')+
+    '<div class="iglbc"><span class="iglbt">Real order \u00b7 '+tag+' \u00b7 decorated by Just Deals Promotions</span>'+(cap?('<p>'+esc(cap)+'</p>'):'')+
     '<a href="'+esc(p.permalink||('https://www.instagram.com/'+(IGU||'just_deals_promotions')+'/'))+'" target="_blank" rel="noopener">'+(p._x&&!p._x[4]?'More of our work on Instagram':'View on Instagram')+' \u2197</a></div></div>';
   el.classList.add('on');
-  var vv=el.querySelector('video');if(vv){try{var pp=vv.play();if(pp&&pp.catch)pp.catch(function(){});}catch(e){}}}
+  var vv=el.querySelector('video');if(vv){try{var pp=vv.play();if(pp&&pp.catch)pp.catch(function(){});}catch(e){}}
+  /* preload the neighbours so the arrows feel instant */
+  if(L.length>1&&ix>=0)[L[(ix+1)%L.length],L[(ix-1+L.length)%L.length]].forEach(function(x){if(!x.p._vid){var im=new Image();im.src=igImg(x.p,x.ci,'large');}});}
+
 /* closing always stops the clip -- a hidden player must never keep playing sound */
 function igClose(){var el=document.getElementById('iglb');if(!el)return;el.classList.remove('on');
   el.querySelectorAll('video').forEach(function(v){try{v.pause();v.removeAttribute('src');v.load();}catch(e){}});}
@@ -7345,14 +7413,22 @@ function igxPost(e){var id='x'+e[0];
 function igSimilar(it,skip){
   if(!IGX||!IGX.g||!it)return [];
   var L=IGX.g[igGroup(it)];if(!L||!L.length)return [];
-  var k=bkey(it.key),hv=itemCategory(it)==='hivis';
+  var k=bkey(it.key),hv=itemCategory(it)==='hivis',v2=(+IGX.v||1)>=2;
   var col=igCol((SH&&SH.key&&bkey(SH.key)===k&&SH.colour)||((it.cols||[])[0]||{}).name,hv);
   var seed=7;for(var i=0;i<k.length;i++)seed=(seed*31+k.charCodeAt(i))%1000003;
-  var S=L.filter(function(e){return !skip[String(e[0])]&&!skip['x'+e[0]];}).map(function(e){
-      return {e:e,sc:(e[2]||1)*2+((col&&e[1]===col)?1.5:0),h:(parseInt(String(e[0]).slice(-7),10)*7919+seed)%1000003};})
+  /* round 27: e[2] is a 1-10 hero score (v2); old 2/3 grades map to 5/8. Its own colour adds 1.5. Ties shuffle per product. */
+  var S=L.filter(function(e){return !skip[String(e[0])]&&!skip['x'+e[0]];}).map(function(e){var q=v2?(+e[2]||1):((+e[2]||1)*3-1);
+      return {e:e,sc:Math.floor(q+((col&&e[1]===col)?1.5:0)),h:(parseInt(String(e[0]).slice(-7),10)*7919+seed)%1000003};})
     .sort(function(a,b){return (b.sc-a.sc)||(a.h-b.h);});
-  var out=S.slice(0,24).map(function(o){return {p:igxPost(o.e),ci:0,sim:1};});
-  out.more=S.length>24;return out;}
+  /* variety: one month's shoot (often the same order from 5 angles) must not fill the first tiles */
+  var pool=S.slice(0,160),pick=[],seen={};
+  while(pick.length<48&&pool.length){var bi=0,bv=-1e9;
+    for(var j=0;j<pool.length&&j<60;j++){var o=pool[j],v=o.sc-0.9*(seen[o.e[3]]||0)-j*0.001;if(v>bv){bv=v;bi=j;}}
+    var t=pool.splice(bi,1)[0];seen[t.e[3]]=(seen[t.e[3]]||0)+1;pick.push(t);}
+  var out=pick.map(function(o){return {p:igxPost(o.e),ci:0,sim:1,s:o.sc};});
+  /* a good clip moves up to the 3rd tile so moving proof is seen without digging */
+  for(var m=0;m<out.length;m++)if(out[m].p._vid){if(m>2&&out[m].s>=6){var vv=out.splice(m,1)[0];out.splice(2,0,vv);}break;}
+  out.more=S.length>48;return out;}
 /* ---- ROUND 25 helpers (product page simplification, Steven 2026-12-08) ---- */
 /* the logo setups as compact radio rows -- name, where, and the price difference; no paragraphs */
 function r5CfgHtml(cfgs,act){
@@ -7382,6 +7458,7 @@ function r5SizeRange(it){
 }
 /* internal #jdp_ tags are for us, not the customer */
 function igCap(s){return String(s||'').replace(/#jdp_?[A-Za-z0-9_]*/gi,'').replace(/[ \t]+\n/g,'\n').replace(/\s{3,}/g,'  ').trim();}
+function r27Css(){if(document.getElementById('jdpR27Css'))return;var s=document.createElement('style');s.id='jdpR27Css';s.textContent="html .igh{align-items:baseline}html .igall{margin-left:auto;padding:4px 0;border:0;background:none;font:inherit;font-size:13.5px;font-weight:800;color:var(--a,#141821);cursor:pointer;white-space:nowrap}html .igall:hover{text-decoration:underline}html .igwrap.ig-L .igrow{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 0 4px}html .igwrap.ig-L .igt{flex:0 0 38%;max-width:220px;scroll-snap-align:start;border-radius:12px;aspect-ratio:1/1}html .igwrap.ig-L .igt0{flex-basis:56%;max-width:320px}html .igend{flex:0 0 30%;max-width:170px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1.5px solid #e7e3dc;border-radius:12px;background:#faf8f4;font:inherit;font-size:13px;font-weight:700;color:#141414;cursor:pointer;text-align:center;padding:8px}html .igend b{font-size:24px;font-weight:900;line-height:1}html .igend span{font-size:18px;color:var(--a,#141821)}html .igdur{position:absolute;right:7px;bottom:7px;z-index:2;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:rgba(20,20,20,.75);border-radius:6px;padding:2px 6px;pointer-events:none}html .igt video.igpv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;pointer-events:none}html .igt video.igpv~.igplay{display:none}html .igt .igplay,html .igt .igx1,html .igt .igdur{z-index:3}html .igmore9{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(15,15,15,.58);color:#fff;font-size:26px;font-weight:900;line-height:1.05}html .igmore9 small{font-size:12.5px;font-weight:700;margin-top:4px}@media (min-width:700px){html .igwrap.ig-L .igrow.igmos,html .igwrap.ig-L .igrow.igfew{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;overflow:visible}html .igwrap.ig-L .igrow.igmos .igt,html .igwrap.ig-L .igrow.igfew .igt{flex:none;max-width:none;width:100%}html .igwrap.ig-L .igrow.igmos .igt0{grid-column:span 2;grid-row:span 2}html .igwrap.ig-L .igrow.igmos .igt:nth-child(n+10),html .igwrap.ig-L .igrow.igm5 .igt:nth-child(n+6),html .igwrap.ig-L .igrow.igfew .igt:nth-child(n+5),html .igwrap.ig-L .igend{display:none}html .igwrap.ig-L .igrow.igm5 .igt:nth-child(5) .igx1{display:none}}@media (max-width:699px){html .igmore9{display:none}}html .iggal{position:fixed;inset:0;z-index:2147482900;display:none;background:rgba(10,10,10,.6);padding:24px}html .iggal.on{display:block}html .iggin{max-width:1100px;height:100%;margin:0 auto;background:#fff;border-radius:18px;overflow:auto;overscroll-behavior:contain;padding:0 22px 22px}html .iggh{position:sticky;top:0;z-index:5;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 0 10px;background:#fff}html .iggh b{display:block;font-size:20px;font-weight:900;color:#141414}html .iggh span{font-size:13.5px;font-weight:600;color:#6b6458}html .iggx{flex:none;width:38px;height:38px;border:0;border-radius:50%;background:#f1efea;font-size:16px;cursor:pointer}html .iggcs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}html .iggc{padding:7px 14px;border:1.5px solid #e2ddd4;border-radius:999px;background:#fff;font:inherit;font-size:13.5px;font-weight:800;color:#141414;cursor:pointer}html .iggc span{font-weight:600;color:#8a8275}html .iggc.on{background:#141414;border-color:#141414;color:#fff}html .iggc.on span{color:#cfcac0}html .iggrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}html .iggrid .igt{border-radius:12px}html .iggf{padding:18px 0 4px;text-align:center}html .iggf a{font-weight:800;color:var(--a,#141821);text-decoration:none}@media (max-width:900px){html .iggrid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:600px){html .iggal{padding:0}html .iggin{border-radius:0;padding:0 12px 16px}html .iggrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}html .iggh b{font-size:18px}}@media (min-width:700px){html .iglbin{max-width:min(920px,94vw)}html .iglbin img,html .iglbin video{max-height:78vh}}html .iglbin img,html .iglbin video{touch-action:pan-y}@media (max-width:699px){html .igwrap.ig-L .igh span{order:3;flex-basis:100%;margin-top:-4px}}";document.head.appendChild(s);}
 var IGCAM='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 function r25Css(){
   if(document.getElementById('jdpR25Css'))return;
