@@ -1712,16 +1712,6 @@ function browseColour(key,item){
   return (hit&&hit.name===want)?want:(cols[0]||{}).name;
 }
 var BUCKETS={},TOTALS={},CATS=[],QURLT=null,VURLOK=false;
-/* CAMPAIGN PICKS (newsletter landings, Dec 2026): ?pk=key1,key2&pt=Title opens the aisle with exactly those styles
-   first, in that order -- the same lead on every CA and US store. Armed after the deep link is read; any move to
-   another aisle or shelf retires it. */
-var PKVIEW=null;
-function pkOn(){return !!(PKVIEW&&PKVIEW.keys.length&&!VIEW.q&&VIEW.sub==='all'&&VIEW.cat===PKVIEW.cat&&JVIEW==='shop'&&!giftViewOn());}
-function pkHtml(){if(!pkOn())return '';var ks=PKVIEW.keys.filter(function(k){return !!BYKEY[k];});if(!ks.length)return '';
-  return '<div class="subgrp pkgrp" style="border:2px solid var(--a);border-radius:14px;padding:14px 14px 6px;margin:0 0 22px">'+
-    '<div class="subhdrow"><h3 class="subhd">'+esc(PKVIEW.t)+' <span class="subn">'+ks.length+(ks.length===1?' style':' styles')+' \u00b7 your logo on every one</span></h3></div>'+
-    '<div class="menu">'+ks.map(menuCard).join('')+'</div></div>';}
-function pkRetire(){if(PKVIEW&&PKVIEW.armed)PKVIEW=null;}
 var SHORTCAT={tops:'Polos, Shirts & Tees',layers:'Fleece & Sweaters',outerwear:'Jackets',vests:'Vests',hivis:'Hi-Vis & Safety',golf:'Golf',carhartt:'Carhartt',headwear:'Headwear',bags:'Bags',bottoms:'Pants & Joggers',fr:'Flame-Resistant',accessories:'Accessories'};
 // Two brand worlds — how JDP sells: the jobsite crew and the front office / client-facing team.
 var AUD=[{id:'field',name:'Field & Crews',short:'Field & Crews',blurb:'CSA hi-vis, rugged workwear & hard-hat-ready layers built for the jobsite.',cats:['hivis','outerwear','vests','carhartt','fr','headwear','bags','bottoms']},
@@ -5893,7 +5883,6 @@ function renderGridCore(){
     else{var _st=inner.indexOf('<div class="menu">');if(_st>=0){var _need=Math.max(2,Math.min(grpPreviewN(),4))-1,_ix=[],_m,_rx=/<article class="mcard/g;_rx.lastIndex=_st;
       while((_m=_rx.exec(inner))&&_ix.length<=_need)_ix.push(_m.index);
       if(_ix.length>_need)inner=inner.slice(0,_ix[_need])+_nh+inner.slice(_ix[_need]);else inner=inner.replace(/<\/div>$/,_nh+'</div>');}}}}catch(e){}
-  try{var _pkh=pkHtml();if(_pkh){hd.insertAdjacentHTML('afterbegin',_pkh);wireCards('gridhd');}}catch(e){}
   grid.innerHTML=(VIEW.cat==='hivis'?hivisIntroHtml():'')+(VIEW.cat==='golf'?golfIntroHtml():'')+inner+moreCatsHtml();wireCards();wireAdvGo(grid);try{wireFam(grid);}catch(e){}
   var _gx=document.getElementById('golfX');if(_gx)_gx.addEventListener('click',function(){jdpTrack('golf_extras');openSourcing('');var nt=document.getElementById('coNote');
     if(nt&&!nt.value)nt.value='Golf extras we need (logo balls, towels, umbrellas, tee packs…):\nQuantity: \nEvent date: ';});
@@ -5973,9 +5962,6 @@ function applyViewLink(){
   }
   var sm=s.match(/[?&]sub=([^&#]*)/),cm=s.match(/[?&]cat=([^&#]*)/);
   var wantCat=cm?bslug(qdec(cm[1])):null,wantSub=sm?bslug(qdec(sm[1])):null;
-  try{var pkm=s.match(/[?&]pk=([^&#]*)/);if(pkm&&!wantSub){var _pks=qdec(pkm[1]).split(/[\s,]+/).filter(function(k){return k&&BYKEY[k];}).slice(0,12);
-    if(_pks.length){var ptm=s.match(/[?&]pt=([^&#]*)/);if(!wantCat)wantCat='outerwear';
-      for(var _pc in BUCKETS){if(bslug(_pc)===wantCat){PKVIEW={keys:_pks,t:(ptm?qdec(ptm[1]):'Our picks').slice(0,60),cat:_pc,armed:false};break;}}}}}catch(e){}
   if(wantCat==='ruggedwear'){wantCat='outerwear';wantSub=null;}   // the Rugged Wear aisle is gone (2026-10-13)
   if(wantSub==='fleece'&&(!wantCat||wantCat==='layers'))wantSub=bslug('Full-Zips & Fleece');
   if((wantSub==='winter-parkas'||wantSub==='hi-vis-jackets')&&(!wantCat||wantCat==='hivis'))wantSub=bslug('Hi-Vis Jackets & Parkas');   // merged 2026-11-22   // shelf renamed 2026-11-09
@@ -5986,7 +5972,7 @@ function applyViewLink(){
         if(bslug(sub2)===wantSub&&(BUCKETS[c][sub2]||[]).length){
           setCat(c,false);setSub(sub2);return true;}}}
   }
-  if(wantCat){for(c in BUCKETS){if(bslug(c)===wantCat){setCat(c,true);if(PKVIEW&&VURLOK)PKVIEW.armed=true;return true;}}}
+  if(wantCat){for(c in BUCKETS){if(bslug(c)===wantCat){setCat(c,true);return true;}}}
   return false;
 }
 /* THE ADDRESS BAR MUST MATCH WHAT YOU ARE LOOKING AT.
@@ -6007,7 +5993,6 @@ function viewUrl(){
   if(!VIEW.q&&!JBROWSE)return b;
   if(VIEW.q)return b+'?q='+encodeURIComponent(VIEW.q).replace(/%20/g,'+');
   if(VIEW.cat&&VIEW.sub&&VIEW.sub!=='all')return b+'?cat='+encodeURIComponent(VIEW.cat)+'&sub='+bslug(VIEW.sub);
-  if(VIEW.cat&&pkOn())return b+'?cat='+encodeURIComponent(VIEW.cat)+'&pk='+PKVIEW.keys.join(',')+'&pt='+encodeURIComponent(PKVIEW.t).replace(/%20/g,'+');
   if(VIEW.cat)return b+'?cat='+encodeURIComponent(VIEW.cat);
   return b;
 }
@@ -6068,13 +6053,12 @@ function scrollToResults(){
   var sticky=(tb?tb.offsetHeight:(hdr?hdr.offsetHeight:60))+(nav&&getComputedStyle(nav).position==='sticky'?nav.offsetHeight:0)+10;
   var y=window.pageYOffset+hd.getBoundingClientRect().top-sticky;
   window.scrollTo({top:Math.max(0,y),behavior:'smooth'});}
-function setSub(sub,noScroll){pkRetire();if(JBOOT){JBROWSE=true;JVIEW='shop';}VIEW.sub=sub;VIEW.fam=null;document.querySelectorAll('.schip').forEach(function(b){b.classList.toggle('on',b.dataset.sub===sub);});
+function setSub(sub,noScroll){if(JBOOT){JBROWSE=true;JVIEW='shop';}VIEW.sub=sub;VIEW.fam=null;document.querySelectorAll('.schip').forEach(function(b){b.classList.toggle('on',b.dataset.sub===sub);});
   /* The filter bars count what is ON SCREEN. They were only redrawn by setCat, so a shelf opened from a link or a chip
      kept the whole aisle's counts ("Black 84" on a 35-style shelf) and could keep an aisle-only budget band live. */
   try{renderFitbar();renderColbar();renderBandbar();renderWarmbar();renderSortbar();renderFilterUI();}catch(e){}
   renderGrid();syncViewUrl();if(!noScroll)scrollToResults();}
 function setCat(cat,doScroll){
-  pkRetire();
   /* Any move into the catalogue leaves the gift page. Without this a category pick from the
      Categories menu rendered the grid behind a hidden storefront and the buyer saw nothing move. */
   if(giftViewOn())setGiftView(false);
@@ -7127,7 +7111,8 @@ function wireBack(root){wireDelegates();}
       price break, so the live price falls as lines are added. Each colour is its own quote line
       (key, key@2, key@3 ... with #w for the ladies' cut), so the quote, PDF, boards and share links all
       read it with no new format.
-   3. REAL WORK -- our Instagram (self-hosted posts + Behold feed), EXACT STYLE ONLY (Steven, Dec 7 2026). The post->product map
+   3. REAL WORK -- our Instagram (self-hosted posts + Behold feed): exact style first, then SIMILAR styles from the full
+      export (round 26, Steven Dec 9 2026; replaced the Dec 7 exact-only rule -- see igSimilar()). The post->product map
       lives in its own file, kits/_catalog/ig.json ({posts:{<behold id>:{k:{<item key>:<carousel index>}}}}),
       so tagging a new post never rewrites the catalogue; CAT.ig is only the fallback. A product shows
       only posts tagged with its own key; no tagged post -> no section. Untagged posts show nowhere.
@@ -7216,7 +7201,7 @@ function igCode(u){var m=/instagram\.com\/(?:[^\/]+\/)?(?:p|reel|tv)\/([A-Za-z0-
 function igLoad(){
   if(IGP)return IGP;
   var feed=fetch('https://feeds.behold.so/'+igFeedId()).then(function(r){return r.json();}).catch(function(){return null;});
-  IGP=Promise.all([feed,igMapGet()]).then(function(a){var d=a[0];
+  IGP=Promise.all([feed,igMapGet(),igxGet()]).then(function(a){var d=a[0];IGX=(a[2]&&a[2].g)?a[2]:null;
     IGMAP=(a[1]&&a[1].posts)||(CAT&&CAT.ig&&CAT.ig.posts)||{};
     IGU=(d&&d.username)||'just_deals_promotions';
     var own=[],have={};
@@ -7227,6 +7212,7 @@ function igLoad(){
     return IGF;});
   return IGP;}
 function igImg(p,ci,sz){
+  if(p._x)return IGCDN+IGX.sha+'/igx/'+(sz==='large'?'L':'T')+'/'+p._x[0]+'.jpg';
   if(p._im){var n=String((ci||0)+1),v=p._im[n];if(!v){n=Object.keys(p._im).sort()[0];v=p._im[n];}
     return IGCDN+v+'/kits/_catalog/ig/'+p.id+'_'+n+(sz==='large'?'':'_t')+'.jpg';}
   var src=p;if(ci&&p.children&&p.children[ci-1])src=p.children[ci-1];
@@ -7252,19 +7238,24 @@ function igMatches(it){
   if(!IGF||!it)return null;
   var map=IGMAP||{},k=bkey(it.key),ex=[];
   IGF.forEach(function(p){var m=map[p.id],t=igTags(p),ci=(m&&m.k&&m.k[k]!=null)?m.k[k]:t[k];if(ci!=null)ex.push({p:p,ci:ci});});
-  return ex;}
+  /* round 26: similar styles we decorated follow the exact ones; a post already shown as exact never repeats */
+  var skip={};ex.forEach(function(x){skip[x.p.id]=1;});
+  Object.keys(map).forEach(function(id){var e=map[id];if(e&&e.self&&skip[e.self])skip[id]=1;});
+  var sm=igSimilar(it,skip),all=ex.concat(sm);all.more=!!sm.more;return all;}
 function igHtml(it,where){
   if(!it)return '';
   if(!IGF)return '<div class="igwait" data-igk="'+esc(it.key)+'" data-igw="'+where+'"></div>';
   var all=igMatches(it)||[];if(!all.length)return '';
   /* round 25: a badge ON the product photo, so the proof is seen before the price is read */
+  var nEx=all.filter(function(x){return !x.sim;}).length,N=all.length;
   if(where==='B'){var f=all[0];
-    return '<button type="button" class="igbadge" data-igp="'+esc(f.p.id)+'" data-igc="'+(f.ci||0)+'" aria-label="See our real orders of this style">'+IGCAM+
-      '<span>'+all.length+' real order'+(all.length===1?'':'s')+'</span></button>';}
-  var list=all.slice(0,8);
-  return '<section class="igwrap ig-'+where+'" data-igk="'+esc(it.key)+'" data-igw="'+where+'"><div class="igh"><b>Real orders</b><span>This exact style, decorated by us</span></div>'+
+    return '<button type="button" class="igbadge" data-igp="'+esc(f.p.id)+'" data-igc="'+(f.ci||0)+'" aria-label="See our real orders">'+IGCAM+
+      '<span>'+N+(all.more?'+':'')+(nEx?' real order':' similar order')+(N===1?'':'s')+'</span></button>';}
+  var list=all.slice(0,12),sub=nEx?(N>nEx?'This style and similar, decorated by us':'This exact style, decorated by us'):'Similar styles, decorated by us';
+  return '<section class="igwrap ig-'+where+'" data-igk="'+esc(it.key)+'" data-igw="'+where+'"><div class="igh"><b>Real orders</b><span>'+sub+'</span></div>'+
     '<div class="igrow">'+list.map(function(x){
       return '<button type="button" class="igt" data-igp="'+esc(x.p.id)+'" data-igc="'+(x.ci||0)+'" aria-label="See this order">'+
+        ((!x.sim&&N>nEx)?'<i class="igx1">This style</i>':'')+
         '<img src="'+esc(igImg(x.p,x.ci,'medium'))+'" onerror="this.parentNode.style.display=\'none\'" alt="'+esc((igCap(x.p.prunedCaption)||'Branded gear decorated by Just Deals Promotions').slice(0,90))+'" loading="lazy">'+
         '</button>';}).join('')+'</div></section>';}
 function igFill(){
@@ -7272,7 +7263,7 @@ function igFill(){
     var it=BYKEY[w.getAttribute('data-igk')];var h=igHtml(it,w.getAttribute('data-igw')||'d');
     if(h){var d=document.createElement('div');d.innerHTML=h;w.parentNode.replaceChild(d.firstChild||document.createTextNode(''),w);}else w.parentNode.removeChild(w);});}
 function igOpen(id,ci){
-  var p=(IGF||[]).filter(function(x){return x.id===id;})[0];if(!p)return;
+  var p=(IGF||[]).filter(function(x){return x.id===id;})[0]||IGXP[id];if(!p)return;
   jdpTrack('ig_open',{k:SHEETKEY||''});
   var el=document.getElementById('iglb');
   if(!el){el=document.createElement('div');el.id='iglb';el.className='iglb';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);}
@@ -7284,13 +7275,62 @@ function igOpen(id,ci){
     nav='<button type="button" class="iglbn iglbp" data-igp="'+esc(pv.p.id)+'" data-igc="'+(pv.ci||0)+'" aria-label="Previous photo">\u2039</button>'+
         '<button type="button" class="iglbn iglbnx" data-igp="'+esc(nx.p.id)+'" data-igc="'+(nx.ci||0)+'" aria-label="Next photo">\u203a</button>'+
         '<span class="iglbk">'+(ix+1)+' / '+L.length+'</span>';}
-  var cap=igCap(p.prunedCaption);
+  var cap=igCap(p.prunedCaption),sim=(ix>=0&&L[ix].sim)||(!!p._x&&ix<0);
   el.innerHTML='<div class="iglbin"><button type="button" class="iglbx" data-igx="1" aria-label="Close">\u2715</button>'+
     '<div class="iglbim"><img src="'+esc(igImg(p,ci,'large'))+'" alt="">'+nav+'</div>'+
-    '<div class="iglbc"><span class="iglbt">Real order \u00b7 decorated by Just Deals Promotions</span>'+(cap?('<p>'+esc(cap)+'</p>'):'')+
-    '<a href="'+esc(p.permalink||'#')+'" target="_blank" rel="noopener">View on Instagram \u2197</a></div></div>';
+    '<div class="iglbc"><span class="iglbt">Real order \u00b7 '+(sim?'similar style':'this style')+' \u00b7 decorated by Just Deals Promotions</span>'+(cap?('<p>'+esc(cap)+'</p>'):'')+
+    '<a href="'+esc(p.permalink||('https://www.instagram.com/'+(IGU||'just_deals_promotions')+'/'))+'" target="_blank" rel="noopener">'+(p._x&&!p._x[4]?'More of our work on Instagram':'View on Instagram')+' \u2197</a></div></div>';
   el.classList.add('on');}
 function igClose(){var el=document.getElementById('iglb');if(el)el.classList.remove('on');}
+/* ---- ROUND 26 (Steven, 2026-12-09): "Instead of exact SKU ... we can do similar styles decorated by us" ----
+   The whole Instagram export (posts, reels and stories since 2015) was sorted by product type into
+   igx/igs.json {sha, g:{<type>:[[id, colour, quality 1-3, yyyymm, shortcode?], ...]}}; photos live in igx/L (1080px) and igx/T
+   (thumbs) at repo root, OUTSIDE kits/ so the SiteGround mirror never copies them, served by raw.githubusercontent.com
+   pinned to commit `sha`. A product shows its exact posts first, then same-type photos: best quality and its own
+   colour first, and a stable per-product shuffle inside a quality band so neighbouring styles don't all show the same 12. */
+var IGX=null,IGXP={};
+function igxGet(){return fetch(IGCDN+'main/igx/igs.json').then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}
+function igGroup(it){
+  if(!it)return '';
+  var n=String(it.name||'').toLowerCase(),c=itemCategory(it),k=configKey(it);
+  if(it.layer==='promo'){var m=it.pmega||'',s=String(it.psub||'').toLowerCase();
+    if(/hard hat|head protection/.test(s))return 'hardhat';
+    var PM={drinkware:'drinkware',pens:'pen',notebooks:'notebook',tech:'tech',giftsets:'gift'};
+    if(PM[m])return PM[m];
+    if(/\bbags?\b|tote|crossbody|backpack/.test(s+' '+n))return 'bag';
+    return '';}
+  if(c==='hivis'){
+    if(k==='hivisvest')return 'hv_vest';
+    if(/\bpants?\b|\bbib\b|overall|coverall|trouser/.test(n))return 'hv_bottom';
+    if(/toque|beanie|\bknit\b/.test(n))return 'toque';
+    if(/\bcap\b|\bhat\b/.test(n))return 'cap';
+    if(k==='hivistee'||(/\bshirt\b|long.sleeve/.test(n)&&!/jacket|sweat|hood/.test(n)))return 'hv_tee';
+    if(/hood|sweat|crew|fleece|quarter|1\/4|pullover/.test(n)&&!/jacket|parka|bomber|coat/.test(n))return 'hv_hoodie';
+    return 'hv_jacket';}
+  if(c==='cap')return /beanie|toque|watch hat|\bknit\b|pom/.test(n)?'toque':'cap';
+  var G={outer:'jacket',vest:'vest',fleece:'hoodie',sweat:'hoodie',polo:'polo',tee:'tee',woven:'shirt',workshirt:'shirt',pant:'pant',coverall:'pant',shorts:'pant',bag:'bag'};
+  return G[c]||'';}
+var IGCOLS=[['black','black|jet|onyx'],['navy','navy|midnight'],['grey','grey|gray|charcoal|graphite|heather|dolphin|gunmetal|carbon|slate|silver|steel|granite|iron'],
+  ['white','white|ivory|cream'],['red','red|burgundy|maroon|cardinal|crimson|wine'],['blue','blue|royal|azure|cobalt|sky|teal|aqua|denim'],
+  ['green','green|olive|forest|kelly|moss|sage|camo'],['orange','orange'],['yellow','yellow|gold'],['pink','pink|fuchsia|magenta'],
+  ['purple','purple|violet'],['brown','brown|chocolate|coffee'],['tan','tan|khaki|stone|sand|beige|camel|wheat|natural']];
+function igCol(name,hv){var s=String(name||'').toLowerCase();
+  if(hv){if(/orange/.test(s))return 'hvorange';if(/yellow|lime|green/.test(s))return 'hvyellow';}
+  for(var i=0;i<IGCOLS.length;i++)if(new RegExp('\\b('+IGCOLS[i][1]+')').test(s))return IGCOLS[i][0];
+  return '';}
+function igxPost(e){var id='x'+e[0];
+  return IGXP[id]||(IGXP[id]={id:id,_x:e,permalink:e[4]?('https://www.instagram.com/p/'+e[4]+'/'):'',prunedCaption:'',timestamp:String(e[3]||'')});}
+function igSimilar(it,skip){
+  if(!IGX||!IGX.g||!it)return [];
+  var L=IGX.g[igGroup(it)];if(!L||!L.length)return [];
+  var k=bkey(it.key),hv=itemCategory(it)==='hivis';
+  var col=igCol((SH&&SH.key&&bkey(SH.key)===k&&SH.colour)||((it.cols||[])[0]||{}).name,hv);
+  var seed=7;for(var i=0;i<k.length;i++)seed=(seed*31+k.charCodeAt(i))%1000003;
+  var S=L.filter(function(e){return !skip[String(e[0])]&&!skip['x'+e[0]];}).map(function(e){
+      return {e:e,sc:(e[2]||1)*2+((col&&e[1]===col)?1.5:0),h:(parseInt(String(e[0]).slice(-7),10)*7919+seed)%1000003};})
+    .sort(function(a,b){return (b.sc-a.sc)||(a.h-b.h);});
+  var out=S.slice(0,24).map(function(o){return {p:igxPost(o.e),ci:0,sim:1};});
+  out.more=S.length>24;return out;}
 /* ---- ROUND 25 helpers (product page simplification, Steven 2026-12-08) ---- */
 /* the logo setups as compact radio rows -- name, where, and the price difference; no paragraphs */
 function r5CfgHtml(cfgs,act){
@@ -7459,6 +7499,7 @@ function pdpCss(){
   ".igrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}"+
   ".igt{position:relative;padding:0;border:0;border-radius:12px;overflow:hidden;aspect-ratio:1/1;background:#f1efea;cursor:zoom-in}"+
   ".igt img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}.igt:hover img{transform:scale(1.04)}"+
+  ".igx1{position:absolute;left:7px;top:7px;z-index:2;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#141414;border-radius:999px;padding:3px 8px;pointer-events:none}"+
   ".igb{position:absolute;left:6px;bottom:6px;padding:2px 8px;border-radius:999px;background:rgba(17,17,17,.82);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.02em}"+
   ".igmore{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:700;color:#5b6472;text-decoration:none}"+
   ".iglb{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;background:rgba(10,10,10,.78);padding:20px}"+
@@ -14057,7 +14098,7 @@ function go(cfg){
       JBOOT=1;
       if(!/[?&](b|board)=/.test(location.search)){try{applyViewLink();}catch(e){}}
       /* From here on, the address bar tracks the view. Not before -- see syncViewUrl. */
-      VURLOK=true;if(PKVIEW)PKVIEW.armed=true;VHOME=VIEW.cat;VKEY=vKey();try{jvSync();}catch(e){}
+      VURLOK=true;VHOME=VIEW.cat;VKEY=vKey();try{jvSync();}catch(e){}
       // Deep link: /kits/<slug>/?item=<key> (or #item=<key>) opens straight to that product. This MUST
       // run AFTER buildStore(). It used to fire synchronously, before the async ink probe resolved, so
       // the sheet opened against an unbuilt store and was wiped by the first render -- every ?item=
