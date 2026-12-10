@@ -264,10 +264,12 @@ function onEmail(){
   var em=$('work_email').value.trim().toLowerCase(),d=domainOf(em);
   if(!d||isFree(em)||!/\.[a-z]{2,}$/.test(d))return;
   if(!coTouched&&!$('company_name').value.trim())$('company_name').value=companyFromDomain(d);
-  if(typeof window.JDP_FS_logoPreview==='function'){try{window.JDP_FS_logoPreview(d,$('logoPrev'));}catch(e){}}
+  /* once per complete email domain (logo lookups are rate-limited per visitor) */
+  if(d!==lastLogoDomain&&typeof window.JDP_FS_logoPreview==='function'){lastLogoDomain=d;try{window.JDP_FS_logoPreview(d,$('logoPrev'));}catch(e){}}
 }
+var lastLogoDomain='',emailTimer=null;
 $('work_email').addEventListener('blur',onEmail);
-$('work_email').addEventListener('change',onEmail);
+$('work_email').addEventListener('input',function(){clearTimeout(emailTimer);emailTimer=setTimeout(onEmail,700);});
 
 var started=false;
 $('f1').addEventListener('input',function(){if(!started){started=true;siteTrack('start');}});
@@ -348,5 +350,7 @@ $('skip2').addEventListener('click',function(){finish(false);});
   });
 })();
 </script>
+<script src="store_preview.js" defer></script>
+<script src="logo_preview.js" defer></script>
 </body>
 </html>
