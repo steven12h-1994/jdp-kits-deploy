@@ -256,7 +256,7 @@ document.getElementById('fsForm').addEventListener('submit',async function(ev){
   try{fetch(LEAD_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(lead),keepalive:true}).catch(function(){});}catch(e){}
   var mail={Name:nm,Email:em,Company:co,Website:site,"What's coming up":coming||'(not given)','Team size':team||'(not given)',
     'CASL consent':'checked',Source:SOURCE+(ATTR.utm_source?(' · '+ATTR.utm_source+'/'+(ATTR.utm_medium||'')):''),
-    _replyto:em,_subject:(IS_TEST?'[TEST] ':'')+'🏪 Free store request — '+co+' · '+em,_template:'table',_captcha:'false'};
+    _replyto:em,_subject:(IS_TEST?'[TEST] ':'')+'🏪 Free-store request (copy) — '+co,_template:'table',_captcha:'false'};
   try{await fetch(FS,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(mail)});}catch(e){}
   try{
     if(window.fbq){fbq('init',window.JDP_PIXEL_ID,{em:em});
