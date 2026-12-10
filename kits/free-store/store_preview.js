@@ -17,8 +17,8 @@
   function go() {
     var wrap = document.getElementById('storePreview'), body = document.getElementById('storePreviewBody');
     if (!wrap || !body || body.querySelector('.jdp-ph')) return;
-    if (!document.getElementById('jdpSpCss')) {
-      var st = document.createElement('style'); st.id = 'jdpSpCss';
+    if (!document.getElementById('jdpPhCss')) {
+      var st = document.createElement('style'); st.id = 'jdpPhCss';
       st.textContent =
         '.jdp-ph{max-width:300px;margin:0 auto;text-align:center}' +
         '.jdp-ph .fr{position:relative;border-radius:34px;padding:9px;background:#111;box-shadow:0 18px 40px rgba(15,23,42,.18)}' +
