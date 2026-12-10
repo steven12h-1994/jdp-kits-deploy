@@ -8,7 +8,7 @@
 <meta property="og:title" content="Branded gear for your crew. Without the runaround.">
 <meta property="og:description" content="No sourcing, no chasing mockups, no waiting on quotes. Your logo on 30+ pieces, every price shown, in your inbox within the hour.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://justdealspromotions.com/kits/free-store/img/en2-hivis.webp">
+<meta property="og:image" content="https://justdealspromotions.com/kits/free-store/img/wall-01-earthx-crew.jpg">
 <meta name="theme-color" content="#0e0e0e">
 <link rel="canonical" href="https://justdealspromotions.com/kits/free-store/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='12' fill='%23111111'/%3E%3Ctext x='50' y='71' font-family='Arial Black,Arial' font-size='52' font-weight='900' text-anchor='middle' fill='%23cf8720'%3EJD%3C/text%3E%3C/svg%3E">
@@ -99,12 +99,15 @@ button.go:disabled{opacity:.6;cursor:default}
 .nohassle p{font-size:14.5px;color:var(--slate);line-height:1.45}
 .nohassle b{color:var(--ink)}
 .swipe{font-size:12px;font-weight:600;color:var(--mute);margin-left:6px}
-.pics{display:grid;grid-auto-flow:column;grid-auto-columns:84%;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -16px;padding:0 16px 4px;scroll-padding:0 16px}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pics::-webkit-scrollbar{display:none}
-.pics figure{position:relative;border-radius:14px;overflow:hidden;background:#ddd;aspect-ratio:4/5;scroll-snap-align:start}
+.pics figure{position:relative;border-radius:14px;overflow:hidden;background:#ddd;aspect-ratio:4/5}
+.pics figure.big{grid-column:1 / -1}
 .pics img{width:100%;height:100%;object-fit:cover;display:block}
-.pics figcaption{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 14px;font-size:13px;font-weight:500;color:rgba(255,255,255,.85);background:linear-gradient(transparent,rgba(0,0,0,.8));line-height:1.3}
-.pics figcaption b{display:block;font-size:21px;font-weight:800;color:#fff;letter-spacing:-.01em}
+.pics figcaption{position:absolute;left:0;right:0;bottom:0;padding:36px 10px 9px;font-size:11.5px;font-weight:500;color:rgba(255,255,255,.85);background:linear-gradient(transparent,rgba(0,0,0,.8));line-height:1.3}
+.pics figcaption b{display:block;font-size:15px;font-weight:800;color:#fff;letter-spacing:-.01em;line-height:1.2}
+.pics .big figcaption{padding:50px 16px 14px;font-size:13.5px}
+.pics .big figcaption b{font-size:22px}
 .orders h3{font-size:20px!important;letter-spacing:-.01em}
 .ca{margin-top:10px;font-size:14px;font-weight:700;color:var(--ink)}
 .caband{display:flex;gap:12px;align-items:center;background:#0e0e0e;color:#d6d0c4;border-radius:14px;padding:16px}
@@ -130,8 +133,6 @@ footer a{color:var(--mute)}
   .proof{text-align:left}
   .card{padding:24px 22px}
   .sticky{display:none}
-  .pics{grid-auto-columns:calc(50% - 4px);margin:0;padding:0 0 4px}
-  .swipe{display:inline}
 }
 </style>
 </head>
@@ -143,7 +144,7 @@ footer a{color:var(--mute)}
   <section>
     <h1>Branded gear for your crew. <b>Without the runaround.</b></h1>
     <p class="sub">Tell us your company. <strong>See your logo on 30+ real products, priced, within the hour.</strong></p>
-    <p class="ca">🍁 Canadian-owned since 1989 · Ships coast to coast</p>
+    <p class="ca">🍁 Canadian-owned · Ships coast to coast</p>
   </section>
 
   <section class="right">
@@ -221,28 +222,26 @@ footer a{color:var(--mute)}
   </section>
 
   <section class="orders">
-    <h3>Real orders. Real crews. <span class="swipe">swipe →</span></h3>
+    <h3>Real orders. Real crews.</h3>
     <div class="pics" id="orderStrip">
-      <figure><img src="img/order-earthx-crew.webp" alt="EarthX Environmental crew wearing branded hi-vis vests" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>EarthX Environmental</b>Crew hi-vis</figcaption></figure>
-      <figure><img src="img/order-hillsco.webp" alt="Orange quilted hi-vis jacket with the Hillsco logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>Hillsco</b>Hi-vis jacket</figcaption></figure>
-      <figure><img src="img/en2-hivis.webp" alt="Black winter hi-vis jacket with the EN2 logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>EN2</b>Winter hi-vis</figcaption></figure>
-      <figure><img src="img/order-consolidated-shotcrete.webp" alt="Grey hoodie with the Consolidated Shotcrete logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>Consolidated Shotcrete</b>Hoodies</figcaption></figure>
-      <figure><img src="img/order-conpump.webp" alt="Caps and toque with the ConPump Concrete Pumping logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>ConPump</b>Caps and toques</figcaption></figure>
-      <figure><img src="img/order-brasfield-hoodie.jpg" alt="Adidas hoodie with the Brasfield Builders logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>Brasfield Builders</b>Adidas hoodie</figcaption></figure>
-      <figure><img src="img/order-bluebrick.webp" alt="Navy hi-vis vest with the Bluebrick Masonry logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>Bluebrick Masonry</b>Hi-vis vest</figcaption></figure>
-      <figure><img src="img/order-trugroup.webp" alt="Yellow hoodie and cap with the TRU Group logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>TRU Group</b>Hoodie and cap</figcaption></figure>
-      <figure><img src="img/order-wasip-hivis.jpg" alt="Quilted hi-vis jacket with the WASIP logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>WASIP</b>Hi-vis jacket</figcaption></figure>
-      <figure><img src="img/order-westfraser.webp" alt="White hard hat with the West Fraser logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>West Fraser</b>Hard hats</figcaption></figure>
-      <figure><img src="img/symmetry-flannel.webp" alt="Sherpa plaid shirt jacket with the Symmetry Drywall logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>Symmetry Drywall</b>Sherpa flannel</figcaption></figure>
-      <figure><img src="img/order-ironstone.webp" alt="Orange hi-vis vest with the Ironstone Forming logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>Ironstone Forming</b>Hi-vis vest</figcaption></figure>
-      <figure><img src="img/order-miller-caps.jpg" alt="Snapback caps with the Miller Underground logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>Miller Underground</b>Caps</figcaption></figure>
-      <figure><img src="img/order-local598-vest.jpg" alt="Sherpa-lined work vest with the Training Local 598 logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>Training Local 598</b>Work vest</figcaption></figure>
+      <figure class="big"><img src="img/wall-01-earthx-crew-s.jpg" srcset="img/wall-01-earthx-crew-s.jpg 480w, img/wall-01-earthx-crew.jpg 864w" sizes="(min-width:900px) 560px, 92vw" alt="EarthX Environmental crew wearing branded hi-vis vests" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>EarthX Environmental</b>The whole crew, in hi-vis</figcaption></figure>
+      <figure><img src="img/wall-02-consolidated-shotcrete-s.jpg" srcset="img/wall-02-consolidated-shotcrete-s.jpg 480w, img/wall-02-consolidated-shotcrete.jpg 864w" sizes="(min-width:900px) 280px, 46vw" alt="Grey hoodie with the Consolidated Shotcrete logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>Consolidated Shotcrete</b>Hoodies</figcaption></figure>
+      <figure><img src="img/wall-03-hillsco-s.jpg" srcset="img/wall-03-hillsco-s.jpg 480w, img/wall-03-hillsco.jpg 864w" sizes="(min-width:900px) 280px, 46vw" alt="Orange quilted hi-vis jacket with the Hillsco logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>Hillsco</b>Hi-vis jacket</figcaption></figure>
+      <figure><img src="img/wall-04-westfraser-s.jpg" srcset="img/wall-04-westfraser-s.jpg 480w, img/wall-04-westfraser.jpg 864w" sizes="(min-width:900px) 280px, 46vw" alt="White hard hat with the West Fraser logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>West Fraser</b>Hard hats</figcaption></figure>
+      <figure><img src="img/wall-05-trugroup-s.jpg" srcset="img/wall-05-trugroup-s.jpg 480w, img/wall-05-trugroup.jpg 864w" sizes="(min-width:900px) 280px, 46vw" alt="Yellow hoodie and cap with the TRU Group logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>TRU Group</b>Hoodie and cap</figcaption></figure>
+      <figure><img src="img/wall-06-earthx-toques-s.jpg" srcset="img/wall-06-earthx-toques-s.jpg 480w, img/wall-06-earthx-toques.jpg 864w" sizes="(min-width:900px) 280px, 46vw" alt="Carhartt toques embroidered with the EarthX logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>EarthX</b>Carhartt toques</figcaption></figure>
+      <figure><img src="img/wall-07-local598-s.jpg" srcset="img/wall-07-local598-s.jpg 480w, img/wall-07-local598.jpg 864w" sizes="(min-width:900px) 280px, 46vw" alt="Sherpa-lined work vest with the Training Local 598 logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>Training Local 598</b>Work vest</figcaption></figure>
+      <figure><img src="img/wall-08-miller-s.jpg" srcset="img/wall-08-miller-s.jpg 480w, img/wall-08-miller.jpg 864w" sizes="(min-width:900px) 280px, 46vw" alt="Snapback caps with the Miller Underground logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>Miller Underground</b>Caps</figcaption></figure>
+      <figure><img src="img/wall-09-ironstone-s.jpg" srcset="img/wall-09-ironstone-s.jpg 480w, img/wall-09-ironstone.jpg 864w" sizes="(min-width:900px) 280px, 46vw" alt="Orange hi-vis vest with the Ironstone Forming logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>Ironstone Forming</b>Hi-vis vest</figcaption></figure>
+      <figure><img src="img/wall-10-jwh-s.jpg" srcset="img/wall-10-jwh-s.jpg 480w, img/wall-10-jwh.jpg 864w" sizes="(min-width:900px) 280px, 46vw" alt="Flexfit cap embroidered with the JWH Hydraulics logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>JWH Hydraulics</b>Flexfit cap</figcaption></figure>
+      <figure><img src="img/wall-11-symmetry-s.jpg" srcset="img/wall-11-symmetry-s.jpg 480w, img/wall-11-symmetry.jpg 864w" sizes="(min-width:900px) 280px, 46vw" alt="Sherpa plaid shirt jacket with the Symmetry Drywall logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>Symmetry Drywall</b>Sherpa flannel</figcaption></figure>
+      <figure class="big"><img src="img/wall-12-conpump-s.jpg" srcset="img/wall-12-conpump-s.jpg 480w, img/wall-12-conpump.jpg 864w" sizes="(min-width:900px) 560px, 92vw" alt="Caps and toque with the ConPump Concrete Pumping logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>ConPump</b>Caps and toques</figcaption></figure>
     </div>
   </section>
 
   <section class="caband">
     <span class="leaf">🍁</span>
-    <p><b>Canadian-owned since 1989.</b> We ship to crews in every province, from BC to Newfoundland.</p>
+    <p><b>Canadian-owned since 1989.</b> We ship branded gear to crews right across Canada.</p>
   </section>
 
   <section class="preview" id="storePreview" aria-label="What lands in your inbox">
@@ -393,7 +392,7 @@ $('skip2').addEventListener('click',function(){finish(false);});
   });
 })();
 </script>
-<script src="store_preview.js?v=2" defer></script>
+<script src="store_preview.js?v=3" defer></script>
 <script src="logo_preview.js" defer></script>
 </body>
 </html>
