@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Your free company store — Just Deals Promotions</title>
-<meta name="description" content="Tell us your company. We'll build you a free company store with your logo already on 30+ jackets, hoodies, hi-vis and hats, each priced. In your inbox within the hour.">
-<meta property="og:title" content="See your logo on your crew's gear — free company store">
-<meta property="og:description" content="Your logo on 30+ jackets, hoodies, hi-vis and hats, every price shown. In your inbox within the hour. Free, no commitment.">
+<title>Branded gear for your crew, without the runaround — Just Deals Promotions</title>
+<meta name="description" content="Quality branded jackets, hi-vis, hoodies and hats for your whole team. We source it, put your logo on it and price it. Your picks, with your logo, in your inbox within the hour. Free.">
+<meta property="og:title" content="Branded gear for your crew. Without the runaround.">
+<meta property="og:description" content="No sourcing, no chasing mockups, no waiting on quotes. Your logo on 30+ pieces, every price shown, in your inbox within the hour.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://justdealspromotions.com/kits/free-store/img/en2-hivis.webp">
 <meta name="theme-color" content="#0e0e0e">
@@ -92,8 +92,16 @@ button.go:disabled{opacity:.6;cursor:default}
 .preview{display:none}
 .preview.show{display:block}
 .preview h3,.orders h3{font-size:15px;font-weight:800;margin-bottom:8px}
-.pics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.pics figure{position:relative;border-radius:10px;overflow:hidden;background:#ddd;aspect-ratio:4/5}
+.nohassle{display:grid;gap:8px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.nohassle div{display:flex;gap:10px;align-items:flex-start}
+.nohassle .x{flex:0 0 22px;height:22px;border-radius:50%;background:#f3e1df;color:var(--err);font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.nohassle .x.ok{background:#e3f2e8;color:var(--ok);font-size:13px}
+.nohassle p{font-size:14.5px;color:var(--slate);line-height:1.45}
+.nohassle b{color:var(--ink)}
+.swipe{font-size:12px;font-weight:600;color:var(--mute);margin-left:6px}
+.pics{display:grid;grid-auto-flow:column;grid-auto-columns:42%;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -16px;padding:0 16px 4px;scroll-padding:0 16px}
+.pics::-webkit-scrollbar{display:none}
+.pics figure{position:relative;border-radius:10px;overflow:hidden;background:#ddd;aspect-ratio:4/5;scroll-snap-align:start}
 .pics img{width:100%;height:100%;object-fit:cover;display:block}
 .pics figcaption{position:absolute;left:0;right:0;bottom:0;padding:14px 7px 6px;font-size:10.5px;font-weight:600;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.72));line-height:1.25}
 .steps{display:grid;gap:10px}
@@ -113,6 +121,8 @@ footer a{color:var(--mute)}
   .proof{text-align:left}
   .card{padding:24px 22px}
   .sticky{display:none}
+  .pics{grid-auto-columns:calc(25% - 6px);margin:0;padding:0 0 4px}
+  .swipe{display:none}
 }
 </style>
 </head>
@@ -122,16 +132,16 @@ footer a{color:var(--mute)}
 
 <main class="wrap grid">
   <section>
-    <h1>See your logo on your <b>crew's gear.</b></h1>
-    <p class="sub">We'll build you a <strong>free company store</strong>: your logo on 30+ jackets, hoodies, hi-vis and hats, every price shown. <strong>In your inbox within the hour.</strong></p>
+    <h1>Branded gear for your crew. <b>Without the runaround.</b></h1>
+    <p class="sub">Jackets, hi-vis, hoodies and hats with your logo. Tell us your company and <strong>we'll show you your logo on 30+ real products, priced, within the hour.</strong></p>
   </section>
 
   <section class="right">
     <div class="card" id="fsCard">
       <!-- STEP 1: the lead -->
       <div class="step1" id="step1">
-        <h2>Get your free company store</h2>
-        <p class="hint">No logo file needed. We find it.</p>
+        <h2>See your logo on the gear</h2>
+        <p class="hint">Free, no commitment. In your inbox within the hour.</p>
         <form id="f1" novalidate>
           <div class="f">
             <label class="l" for="work_email">Work email</label>
@@ -145,14 +155,14 @@ footer a{color:var(--mute)}
           </div>
           <div id="logoPrev" aria-live="polite"></div>
           <div class="hp" aria-hidden="true"><input type="text" name="_honey" id="_honey" tabindex="-1" autocomplete="off"></div>
-          <button class="go" type="submit" id="go1">Build my free store →</button>
-          <p class="fine"><b>Free</b> · No commitment · Real prices</p>
+          <button class="go" type="submit" id="go1">Show me my logo on the gear →</button>
+          <p class="fine">No logo file needed. We find it.</p>
         </form>
       </div>
 
       <!-- STEP 2: details (already a lead) -->
       <div class="step2" id="step2">
-        <div class="s2top"><div class="ck">✓</div><p><b>We're building your store<span id="s2co"></span>.</b> Two quick taps so it fits your team:</p></div>
+        <div class="s2top"><div class="ck">✓</div><p><b>Putting your logo on the gear<span id="s2co"></span>.</b> Two quick taps so the picks fit your team:</p></div>
         <form id="f2" novalidate>
           <div class="f">
             <label class="l" for="full_name">Your name</label>
@@ -187,23 +197,30 @@ footer a{color:var(--mute)}
 
       <div class="done" id="done" role="status" aria-live="polite">
         <div class="ck">✓</div>
-        <h2>Your company store is being built.</h2>
-        <p>It'll be in your inbox within the hour, with your logo on the gear and every price shown.</p>
+        <h2>Your gear is on its way.</h2>
+        <p>Within the hour you'll get an email with your logo on 30+ pieces and every price shown. Pick what works. We send a free proof before anything is made.</p>
         <a href="/kits/demo/">See an example store while you wait →</a>
       </div>
     </div>
   </section>
 
-  <p class="proof">Stores and orders for <b>EarthX · EN2 · Symmetry · Brasfield · Terragon</b><br>Family-owned in Toronto since 1989</p>
+  <section class="nohassle">
+    <div><span class="x">✕</span><p><b>No hunting for products.</b> Carhartt, Stormtech, Nike, Adidas and more.</p></div>
+    <div><span class="x">✕</span><p><b>No waiting on mockups.</b> Your logo's already on every item.</p></div>
+    <div><span class="x">✕</span><p><b>No chasing quotes.</b> Every item priced at 12, 48 and 144 pieces.</p></div>
+    <div><span class="x ok">✓</span><p><b>One vendor</b> for your crew, supervisors and office.</p></div>
+  </section>
+
+  <p class="proof">Gear for <b>EarthX · EN2 · Symmetry · Brasfield · Terragon</b><br>Family-owned in Toronto since 1989</p>
 
   <section class="preview" id="storePreview" aria-label="What lands in your inbox">
-    <h3>This is what lands in your inbox</h3>
+    <h3>What lands in your inbox</h3>
     <div id="storePreviewBody"></div>
   </section>
 
   <section class="orders">
-    <h3>Real orders, real logos</h3>
-    <div class="pics">
+    <h3>Real orders for real crews <span class="swipe">swipe →</span></h3>
+    <div class="pics" id="orderStrip">
       <figure><img src="img/earthx-toques.webp" alt="Carhartt toques embroidered with the EarthX Environmental logo" loading="lazy" decoding="async"><figcaption>Carhartt toques · EarthX</figcaption></figure>
       <figure><img src="img/en2-hivis.webp" alt="Black winter hi-vis jacket with the EN2 logo" loading="lazy" decoding="async"><figcaption>Winter hi-vis · EN2</figcaption></figure>
       <figure><img src="img/symmetry-flannel.webp" alt="Sherpa plaid shirt jacket with the Symmetry Drywall logo" loading="lazy" decoding="async"><figcaption>Sherpa flannel · Symmetry</figcaption></figure>
@@ -211,13 +228,13 @@ footer a{color:var(--mute)}
   </section>
 
   <section class="steps">
-    <div><b>1</b><span><strong>Tell us your company.</strong> No logo file needed. We find it.</span></div>
-    <div><b>2</b><span><strong>We build your store.</strong> Your logo on 30+ pieces, prices shown at 12, 48 and 144 pieces.</span></div>
-    <div><b>3</b><span><strong>Pick what works.</strong> Free digital proof before anything is made.</span></div>
+    <div><b>1</b><span><strong>Tell us your company.</strong> 20 seconds. No logo file needed.</span></div>
+    <div><b>2</b><span><strong>See your logo on the gear, priced.</strong> 30+ real products, within the hour.</span></div>
+    <div><b>3</b><span><strong>Pick what works.</strong> Free proof before anything is made. No commitment.</span></div>
   </section>
 </main>
 <footer>© 2026 Just Deals Promotions Inc. · <a href="/kits/privacy-policy/">Privacy</a></footer>
-<div class="sticky" id="sticky"><button type="button" id="stickyBtn">Build my free store →</button></div>
+<div class="sticky" id="sticky"><button type="button" id="stickyBtn">Show me my logo on the gear →</button></div>
 
 <script>
 /* ONE lead per visitor: step 1 posts the lead (this starts the store build). Step 2 posts again with the
