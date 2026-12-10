@@ -1,17 +1,14 @@
 /* JDP free-store demo v2 (Studio, Dec 10 2026). Phone-first.
-   Real phone-width screenshots of the live Just Deals Promotions store (/kits/just-deals-promotions/),
+   Three real phone-width screenshots of the live Just Deals Promotions store (/kits/just-deals-promotions/),
    shown inside a phone frame as a native swipe carousel (CSS scroll-snap; no opacity cross-fades,
    no layout shift, ~180 KB total). Auto-advances every 3.6 s with a smooth scroll, stops for good
    once the visitor touches it, pauses off-screen / in a hidden tab, respects reduced-motion.
    Fills #storePreviewBody and shows #storePreview. Images: /kits/free-store/img/demo_*.webp (585x800). */
 (function () {
   var S = [
-    ['img/demo_1_home.webp', 'Your own store, with your logo up top'],
-    ['img/demo_2_logo.webp', 'Every item already shows your logo'],
-    ['img/demo_3_item.webp', 'Tap any item for colours and details'],
-    ['img/demo_4_prices.webp', 'Priced at 12, 48 and 144. No chasing quotes'],
-    ['img/demo_5_hivis.webp', 'Hi-vis, jackets, hoodies, hats and bags'],
-    ['img/demo_6_quote.webp', 'One quote to send the boss. Free proof first']
+    ['img/demo_3_item.webp', 'Your logo, already on the gear'],
+    ['img/demo_4_prices.webp', 'Every item priced at 12, 48 and 144'],
+    ['img/demo_6_quote.webp', 'One quote. Free proof before anything is made']
   ];
   var LIVE = '/kits/just-deals-promotions/';
   function go() {
@@ -35,7 +32,7 @@
     }
     var box = document.createElement('div'); box.className = 'jdp-ph';
     box.innerHTML = '<div class="fr"><div class="tr" tabindex="0" aria-label="Sample store screens, swipe to browse">' +
-      S.map(function (s, i) { return '<div class="sl"><img src="' + s[0] + '" width="585" height="800" decoding="async"' + (i > 1 ? ' loading="lazy"' : '') + ' alt="' + s[1] + '"></div>'; }).join('') +
+      S.map(function (s, i) { return '<div class="sl"><img src="' + s[0] + '" width="585" height="800" decoding="async"' + '' + ' alt="' + s[1] + '"></div>'; }).join('') +
       '</div></div><div class="cap" aria-live="polite"></div><div class="dots">' +
       S.map(function (s, i) { return '<button type="button" aria-label="Screen ' + (i + 1) + '"></button>'; }).join('') +
       '</div><a class="lk" href="' + LIVE + '" target="_blank" rel="noopener">Open the sample store</a>';
@@ -51,7 +48,7 @@
     mark(0);
     if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { vis = e[0].isIntersecting; }, { threshold: .4 }).observe(tr);
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) stopped = true;
-    setInterval(function () { if (!stopped && vis && !document.hidden) to((cur + 1) % S.length); }, 3600);
+    setInterval(function () { if (!stopped && vis && !document.hidden) to((cur + 1) % S.length); }, 4000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
