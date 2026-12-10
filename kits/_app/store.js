@@ -9018,9 +9018,52 @@ function jdpTrack(e,x){
     try{if(navigator.webdriver||/HeadlessChrome|Browserbase/i.test(navigator.userAgent))p.i=1;}catch(_){}   // automated browsers are never a lead
     if(JDP_QL_EV[e])jdpQuoteLines(p);
     if(jdpStaff())p.i=1;                                 // our own visits never score as a lead
+    jdpPx(e,p);                                          // Meta Pixel funnel events (2026-12-10)
     var body=JSON.stringify(p),url=apiBase()+'/events.php';
     if(navigator.sendBeacon){navigator.sendBeacon(url,new Blob([body],{type:'text/plain'}));}
     else{fetch(url,{method:'POST',body:body,keepalive:true,headers:{'Content-Type':'text/plain'}}).catch(function(){});}
+  }catch(err){}
+}
+/* ---- META PIXEL (2026-12-10, Content & Ads engine) ----------------------------------------------
+   Dataset 1155074774046153 "JDP Website + Stores" (same Pixel as justdealspromotions.com). Four custom events, named
+   for the funnel the ads optimise on:  StoreViewed -> QuoteBuilt -> QuoteShared -> QuoteRequested.
+   Rides on jdpTrack, so it inherits every exclusion the leads dashboard already trusts: no kit, CFG.notrack, staff
+   browsers (?jdpstaff=1 / opened the dashboard), automated/headless browsers. Test and staging kits (zz-*, jdp-zz-*,
+   *sigtest*, kit-flow-e2e-test, acc-preview) never load it. No advanced matching: no name, email or contact token
+   goes to Meta (jdpCt strips ?c= from the address bar before the Pixel initialises). CFG.nopixel turns it off per
+   store; CFG.meta_pixel overrides the id. eventID is stable per event so a later server-side copy can dedupe. */
+var JDP_PX_ID='1155074774046153',JDP_PX_ON=null,JDP_PX_SEEN={};
+var JDP_PX_BUILT={add:1,sheet_quote:1,program_quote:1,gift_quote:1,band_quote:1,board_quote:1,xp_add:1,ga_add:1,ga_addbox:1,ca_add:1,ca_done:1,program_adopt:1,quote_view:1};
+var JDP_PX_SHARE={quote_share:'link',quote_forward:'forward',quote_pdf:'pdf',program_share:'program'};
+function jdpPxOn(){
+  if(JDP_PX_ON!==null)return JDP_PX_ON;JDP_PX_ON=false;
+  try{var kit=jdpKit();if(!kit||(CFG&&(CFG.notrack||CFG.nopixel)))return false;
+    if(/^(jdp-)?zz|sigtest|^kit-flow-e2e-test$|^acc-preview$/.test(kit))return false;
+    if(jdpStaff())return false;
+    if(navigator.webdriver||/HeadlessChrome|Browserbase/i.test(navigator.userAgent))return false;
+    var id=String((CFG&&CFG.meta_pixel)||JDP_PX_ID);if(!/^\d{10,20}$/.test(id))return false;
+    if(!window.fbq){(function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments);};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;
+      s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s);})(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');}
+    window.fbq('init',id);window.fbq('track','PageView');
+    JDP_PX_ON=true;
+  }catch(e){JDP_PX_ON=false;}
+  return JDP_PX_ON;
+}
+function jdpPxOnce(key){var s='jdp_px_'+key+'_'+jdpKit();if(JDP_PX_SEEN[s])return false;JDP_PX_SEEN[s]=1;
+  try{if(sessionStorage.getItem(s))return false;sessionStorage.setItem(s,'1');}catch(e){}return true;}
+function jdpPxSend(name,data,uniq){
+  try{if(!jdpPxOn())return;var d=data||{};d.content_category='company_store';
+    window.fbq('trackCustom',name,d,{eventID:name+'.'+jdpDid()+'.'+jdpSid()+(uniq?'.'+uniq:'')});}catch(e){}
+}
+function jdpPxVal(){var o={currency:(typeof isUS==='function'&&isUS())?'USD':'CAD'};
+  try{var n=cartCount();if(n)o.num_items=n;var t=cartSubtotal();if(t>0)o.value=Math.round(t*100)/100;}catch(e){}return o;}
+function jdpPx(e,p){
+  try{if(p&&p.i)return;
+    if(e==='view'){if(jdpPxOnce('sv'))jdpPxSend('StoreViewed',{});return;}
+    if(JDP_PX_BUILT[e]){if(cartCount()>0&&jdpPxOnce('qb'))jdpPxSend('QuoteBuilt',jdpPxVal());return;}
+    if(JDP_PX_SHARE[e]){if(jdpPxOnce('qs_'+e)){var v=jdpPxVal();v.method=JDP_PX_SHARE[e];jdpPxSend('QuoteShared',v,e);}return;}
+    if(e==='sent'){var r=jdpPxVal();r.source=String((p&&p.src)||'store').slice(0,24);jdpPxSend('QuoteRequested',r,Date.now().toString(36));return;}
   }catch(err){}
 }
 /* Staff traffic (Steven, 2026-10-14 leads dashboard): a browser that has opened kits/_dash/ (same origin) or any store
