@@ -6,7 +6,7 @@
 <title>Your free company store — Just Deals Promotions</title>
 <meta name="description" content="Tell us your company. We'll build you a free company store with your logo already on 30+ jackets, hoodies, hi-vis and hats, each priced. In your inbox within the hour.">
 <meta property="og:title" content="See your logo on your crew's gear — free company store">
-<meta property="og:description" content="Your logo already on 30+ jackets, hoodies, hi-vis and hats, each priced. In your inbox within the hour. Free, no commitment.">
+<meta property="og:description" content="Your logo on 30+ jackets, hoodies, hi-vis and hats, every price shown. In your inbox within the hour. Free, no commitment.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://justdealspromotions.com/kits/free-store/img/en2-hivis.webp">
 <meta name="theme-color" content="#0e0e0e">
@@ -32,35 +32,29 @@
 })();
 </script>
 <style>
-:root{--gold:#cf8720;--gold-dk:#9a6115;--ink:#141414;--slate:#55524c;--mute:#7c776e;--line:#e4e1db;--bg:#f4f3f0;--err:#c0392b}
+:root{--gold:#cf8720;--gold-dk:#9a6115;--ink:#141414;--slate:#55524c;--mute:#7c776e;--line:#e4e1db;--bg:#f4f3f0;--err:#c0392b;--ok:#1f8a4c}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
 body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;font-size:16px;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
 .top{background:#0e0e0e}
-.top .wrap{display:flex;align-items:center;gap:10px;height:56px}
-.top img{width:30px;height:30px;object-fit:contain}
-.top span{color:#fff;font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:15px}
+.top .wrap{display:flex;align-items:center;gap:10px;height:52px}
+.top img{width:28px;height:28px;object-fit:contain}
+.top span{color:#fff;font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:14px}
 .top em{margin-left:auto;color:#b9b3a8;font-style:normal;font-size:12px}
-.grid{display:grid;grid-template-columns:1fr;gap:18px;padding-top:16px;padding-bottom:40px;align-content:start}
-.pics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.pics figure{position:relative;border-radius:10px;overflow:hidden;background:#ddd;aspect-ratio:4/5}
-.pics img{width:100%;height:100%;object-fit:cover;display:block}
-.pics figcaption{position:absolute;left:0;right:0;bottom:0;padding:14px 7px 6px;font-size:10.5px;font-weight:600;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.72));line-height:1.25}
-h1{font-size:clamp(28px,7.4vw,44px);line-height:1.08;letter-spacing:-.025em;font-weight:900}
+.grid{display:grid;grid-template-columns:1fr;gap:16px;padding-top:14px;padding-bottom:96px;align-content:start}
+h1{font-size:clamp(27px,7.2vw,44px);line-height:1.07;letter-spacing:-.025em;font-weight:900}
 h1 b{color:var(--gold)}
-.sub{margin-top:10px;color:var(--slate);font-size:16.5px}
+.sub{margin-top:8px;color:var(--slate);font-size:16px}
 .sub strong{color:var(--ink)}
-.ticks{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13.5px;color:var(--slate);font-weight:600}
-.ticks span::before{content:"✓ ";color:#1f8a4c;font-weight:800}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 18px;box-shadow:0 1px 2px rgba(20,20,20,.05),0 18px 40px -22px rgba(20,20,20,.24)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 16px;box-shadow:0 1px 2px rgba(20,20,20,.05),0 18px 40px -22px rgba(20,20,20,.24);scroll-margin-top:12px}
 .card h2{font-size:18px;font-weight:800;letter-spacing:-.01em}
 .card .hint{font-size:13px;color:var(--mute);margin-top:2px}
-form{margin-top:14px}
-.f{margin-bottom:12px}
+form{margin-top:12px}
+.f{margin-bottom:11px}
 label.l{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
 label.l i{font-style:normal;font-weight:500;color:var(--mute)}
-input[type=text],input[type=email]{width:100%;min-width:0;height:50px;border:1.5px solid var(--line);border-radius:10px;padding:0 14px;font:inherit;font-size:16px;color:var(--ink);background:#fff;transition:border-color .15s}
+input[type=text],input[type=email]{width:100%;min-width:0;height:52px;border:1.5px solid var(--line);border-radius:10px;padding:0 14px;font:inherit;font-size:16px;color:var(--ink);background:#fff;transition:border-color .15s}
 input:focus{outline:none;border-color:var(--gold)}
 input.bad{border-color:var(--err)}
 .msg{font-size:13px;color:var(--err);margin-top:5px;display:none}
@@ -68,35 +62,57 @@ input.bad{border-color:var(--err)}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
 .chips label{position:relative}
 .chips input{position:absolute;opacity:0;pointer-events:none}
-.chips span{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:999px;font-size:14.5px;font-weight:600;color:var(--ink);background:#fff;cursor:pointer;user-select:none;transition:all .12s}
+.chips span{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:999px;font-size:14.5px;font-weight:600;background:#fff;cursor:pointer;user-select:none;transition:all .12s}
 .chips input:checked+span{border-color:var(--ink);background:var(--ink);color:#fff}
 .chips input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
 .caslnote{font-size:12.5px;color:var(--mute);margin:2px 0 8px}.caslnote a{color:var(--gold-dk)}
-.consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--slate);margin:4px 0 14px;cursor:pointer}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--ink);margin:4px 0 14px;cursor:pointer}
 .consent input{width:22px;height:22px;flex:0 0 22px;margin-top:1px;accent-color:var(--ink)}
-.consent a{color:var(--gold-dk)}
 button.go{width:100%;min-height:56px;border:0;border-radius:12px;background:var(--gold);color:#111;font:inherit;font-size:17px;font-weight:800;cursor:pointer;transition:background .15s}
 button.go:hover{background:#dd9530}
 button.go:disabled{opacity:.6;cursor:default}
-.fine{text-align:center;font-size:12.5px;color:var(--mute);margin-top:10px}
+.fine{text-align:center;font-size:12.5px;color:var(--mute);margin-top:9px}
+.fine b{color:var(--slate);font-weight:600}
+.skip{display:block;width:100%;text-align:center;background:none;border:0;font:inherit;font-size:13.5px;color:var(--mute);text-decoration:underline;min-height:44px;cursor:pointer;margin-top:4px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.done{display:none;text-align:center;padding:10px 4px}
-.done .ck{width:58px;height:58px;border-radius:50%;background:#1f8a4c;color:#fff;font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:4px auto 12px}
+#logoPrev{display:none;margin:2px 0 12px}
+#logoPrev.show{display:block}
+.s2top{display:flex;gap:10px;align-items:flex-start;background:#eef7f1;border:1px solid #cfe8d8;border-radius:12px;padding:12px;margin-bottom:12px}
+.s2top .ck{flex:0 0 26px;height:26px;border-radius:50%;background:var(--ok);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:15px}
+.s2top p{font-size:14px;color:#1d3b2a}
+.s2top b{color:#0f2a1b}
+.step2,.done{display:none}
+.done{text-align:center;padding:8px 4px}
+.done .ck{width:58px;height:58px;border-radius:50%;background:var(--ok);color:#fff;font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:4px auto 12px}
 .done h2{font-size:22px}
 .done p{color:var(--slate);margin-top:8px}
-.done a{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;color:var(--gold-dk);font-weight:700}
-.steps{display:grid;gap:10px;margin-top:4px}
+.done a{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;color:var(--gold-dk);font-weight:700}
+.proof{font-size:13px;color:var(--slate);text-align:center;line-height:1.55}
+.proof b{color:var(--ink);font-weight:700}
+.preview{display:none}
+.preview.show{display:block}
+.preview h3,.orders h3{font-size:15px;font-weight:800;margin-bottom:8px}
+.pics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pics figure{position:relative;border-radius:10px;overflow:hidden;background:#ddd;aspect-ratio:4/5}
+.pics img{width:100%;height:100%;object-fit:cover;display:block}
+.pics figcaption{position:absolute;left:0;right:0;bottom:0;padding:14px 7px 6px;font-size:10.5px;font-weight:600;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.72));line-height:1.25}
+.steps{display:grid;gap:10px}
 .steps div{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;color:var(--slate)}
 .steps b{flex:0 0 28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}
 .steps strong{color:var(--ink)}
-.trust{font-size:13px;color:var(--mute);margin-top:14px}
+.trust{font-size:13px;color:var(--mute)}
 footer{text-align:center;font-size:12px;color:var(--mute);padding:0 16px 28px}
 footer a{color:var(--mute)}
+.sticky{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(244,243,240,.96);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .2s;z-index:20}
+.sticky.show{transform:none}
+.sticky button{width:100%;min-height:52px;border:0;border-radius:12px;background:var(--gold);color:#111;font:inherit;font-size:16.5px;font-weight:800;cursor:pointer}
 @media(min-width:900px){
-  .grid{grid-template-columns:1.05fr .95fr;gap:28px 36px;padding-top:36px;padding-bottom:56px;align-items:start;grid-template-rows:auto 1fr}
-  .left{grid-column:1}.right{grid-column:2;grid-row:1 / span 2;position:sticky;top:20px}
-  .pics{gap:8px}.pics figcaption{font-size:12px}
-  .card{padding:26px 24px}
+  .grid{grid-template-columns:1.05fr .95fr;gap:24px 40px;padding-top:36px;padding-bottom:56px;align-items:start}
+  .grid>*{grid-column:1}
+  .grid>.right{grid-column:2;grid-row:1 / span 6;position:sticky;top:20px}
+  .proof{text-align:left}
+  .card{padding:24px 22px}
+  .sticky{display:none}
 }
 </style>
 </head>
@@ -105,35 +121,45 @@ footer a{color:var(--mute)}
 <header class="top"><div class="wrap"><img src="/assets/jdp-mark.png" alt="Just Deals Promotions"><span>Just Deals</span><em>Toronto · since 1989</em></div></header>
 
 <main class="wrap grid">
-  <section class="left">
+  <section>
     <h1>See your logo on your <b>crew's gear.</b></h1>
-    <p class="sub">Tell us your company. We'll build you a <strong>free company store</strong> with your logo already on 30+ jackets, hoodies, hi-vis and hats, each priced. <strong>In your inbox within the hour.</strong></p>
-    <div class="ticks"><span>Free</span><span>No commitment</span><span>Real prices</span></div>
+    <p class="sub">We'll build you a <strong>free company store</strong>: your logo on 30+ jackets, hoodies, hi-vis and hats, every price shown. <strong>In your inbox within the hour.</strong></p>
   </section>
 
   <section class="right">
-    <div class="card">
-      <div id="formWrap">
+    <div class="card" id="fsCard">
+      <!-- STEP 1: the lead -->
+      <div class="step1" id="step1">
         <h2>Get your free company store</h2>
-        <p class="hint">We pull your logo from your company website.</p>
-        <form id="fsForm" novalidate>
+        <p class="hint">No logo file needed. We find it.</p>
+        <form id="f1" novalidate>
           <div class="f">
             <label class="l" for="work_email">Work email</label>
-            <input type="email" id="work_email" name="work_email" autocomplete="email" inputmode="email" placeholder="you@yourcompany.ca" required>
+            <input type="email" id="work_email" name="work_email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="you@yourcompany.ca" required>
             <div class="msg" id="emailMsg"></div>
-          </div>
-          <div class="f">
-            <label class="l" for="full_name">Full name</label>
-            <input type="text" id="full_name" name="full_name" autocomplete="name" placeholder="First and last name" required>
-            <div class="msg" id="nameMsg">Please add your name.</div>
           </div>
           <div class="f">
             <label class="l" for="company_name">Company</label>
             <input type="text" id="company_name" name="company_name" autocomplete="organization" placeholder="Company name" required>
             <div class="msg" id="coMsg">Please add your company.</div>
           </div>
+          <div id="logoPrev" aria-live="polite"></div>
+          <div class="hp" aria-hidden="true"><input type="text" name="_honey" id="_honey" tabindex="-1" autocomplete="off"></div>
+          <button class="go" type="submit" id="go1">Build my free store →</button>
+          <p class="fine"><b>Free</b> · No commitment · Real prices</p>
+        </form>
+      </div>
+
+      <!-- STEP 2: details (already a lead) -->
+      <div class="step2" id="step2">
+        <div class="s2top"><div class="ck">✓</div><p><b>We're building your store<span id="s2co"></span>.</b> Two quick taps so it fits your team:</p></div>
+        <form id="f2" novalidate>
           <div class="f">
-            <label class="l">What's coming up? <i>(optional)</i></label>
+            <label class="l" for="full_name">Your name</label>
+            <input type="text" id="full_name" name="full_name" autocomplete="name" placeholder="First and last name">
+          </div>
+          <div class="f">
+            <label class="l">What's coming up?</label>
             <div class="chips">
               <label><input type="radio" name="whats_coming_up" value="new hires"><span>New hires</span></label>
               <label><input type="radio" name="whats_coming_up" value="crew gear"><span>Crew gear</span></label>
@@ -143,7 +169,7 @@ footer a{color:var(--mute)}
             </div>
           </div>
           <div class="f">
-            <label class="l">How many people on your team? <i>(optional)</i></label>
+            <label class="l">How many people on your team?</label>
             <div class="chips">
               <label><input type="radio" name="team_size" value="1-10"><span>1–10</span></label>
               <label><input type="radio" name="team_size" value="11-50"><span>11–50</span></label>
@@ -153,121 +179,174 @@ footer a{color:var(--mute)}
           </div>
           <p class="caslnote">Just Deals Promotions will email you your company store and follow up about it. You can unsubscribe at any time. <a href="/kits/privacy-policy/" target="_blank" rel="noopener">Privacy policy</a></p>
           <label class="consent"><input type="checkbox" id="casl_consent" name="casl_consent" value="checked"><span>Yes, email me my company store and follow-ups from Just Deals Promotions.</span></label>
-          <div class="msg" id="caslMsg" style="margin:-8px 0 12px">Please tick the box so we can email you the store.</div>
-          <div class="hp" aria-hidden="true"><input type="text" name="_honey" id="_honey" tabindex="-1" autocomplete="off"></div>
-          <button class="go" type="submit" id="goBtn">Build my free store →</button>
-          <p class="fine">Takes 20 seconds. No payment, no obligation.</p>
+          <div class="msg" id="caslMsg" style="margin:-8px 0 12px">Please tick the box, or tap "Skip" below.</div>
+          <button class="go" type="submit" id="go2">Finish →</button>
+          <button class="skip" type="button" id="skip2">Skip, just send my store</button>
         </form>
       </div>
+
       <div class="done" id="done" role="status" aria-live="polite">
         <div class="ck">✓</div>
         <h2>Your company store is being built.</h2>
         <p>It'll be in your inbox within the hour, with your logo on the gear and every price shown.</p>
-        <a href="/kits/demo/" id="demoLink">See an example store while you wait →</a>
+        <a href="/kits/demo/">See an example store while you wait →</a>
       </div>
     </div>
   </section>
 
-  <section class="left">
+  <p class="proof">Stores and orders for <b>EarthX · EN2 · Symmetry · Brasfield · Terragon</b><br>Family-owned in Toronto since 1989</p>
+
+  <section class="preview" id="storePreview" aria-label="What lands in your inbox">
+    <h3>This is what lands in your inbox</h3>
+    <div id="storePreviewBody"></div>
+  </section>
+
+  <section class="orders">
+    <h3>Real orders, real logos</h3>
     <div class="pics">
-      <figure><img src="img/earthx-toques.webp" alt="Carhartt toques embroidered with the EarthX Environmental logo" loading="eager" decoding="async"><figcaption>Carhartt toques · EarthX</figcaption></figure>
-      <figure><img src="img/en2-hivis.webp" alt="Black winter hi-vis jacket with the EN2 logo" loading="eager" decoding="async"><figcaption>Winter hi-vis · EN2</figcaption></figure>
+      <figure><img src="img/earthx-toques.webp" alt="Carhartt toques embroidered with the EarthX Environmental logo" loading="lazy" decoding="async"><figcaption>Carhartt toques · EarthX</figcaption></figure>
+      <figure><img src="img/en2-hivis.webp" alt="Black winter hi-vis jacket with the EN2 logo" loading="lazy" decoding="async"><figcaption>Winter hi-vis · EN2</figcaption></figure>
       <figure><img src="img/symmetry-flannel.webp" alt="Sherpa plaid shirt jacket with the Symmetry Drywall logo" loading="lazy" decoding="async"><figcaption>Sherpa flannel · Symmetry</figcaption></figure>
     </div>
-    <div class="steps" style="margin-top:18px">
-      <div><b>1</b><span><strong>Tell us your company.</strong> We grab your logo from your website.</span></div>
-      <div><b>2</b><span><strong>We build your store.</strong> Your logo on 30+ pieces, priced at 12, 48 and 144.</span></div>
-      <div><b>3</b><span><strong>Pick what works.</strong> Free digital proof before anything is made.</span></div>
-    </div>
-    <p class="trust">Real orders shown. Family-owned in Toronto since 1989, outfitting crews, supervisors and office teams across Canada.</p>
+  </section>
+
+  <section class="steps">
+    <div><b>1</b><span><strong>Tell us your company.</strong> No logo file needed. We find it.</span></div>
+    <div><b>2</b><span><strong>We build your store.</strong> Your logo on 30+ pieces, prices shown at 12, 48 and 144 pieces.</span></div>
+    <div><b>3</b><span><strong>Pick what works.</strong> Free digital proof before anything is made.</span></div>
   </section>
 </main>
 <footer>© 2026 Just Deals Promotions Inc. · <a href="/kits/privacy-policy/">Privacy</a></footer>
+<div class="sticky" id="sticky"><button type="button" id="stickyBtn">Build my free store →</button></div>
 
 <script>
-/* Where a submission goes. ONE webhook post per lead (a second post would create a second Airtable row).
-   LEAD_ENDPOINT = the JDP website lead intake (same path as the homepage forms). Swap this one line if
-   Ops moves free-store leads to another route. FS = email copy to Steven's inbox. */
-var LEAD_ENDPOINT='https://hyperagent.com/api/webhooks/cms69ljxt0kod08adokdar5i6/receive';
+/* ONE lead per visitor: step 1 posts the lead (this starts the store build). Step 2 posts again with the
+   SAME event_id and step:2; the pipeline only fills in the existing lead (never a second store/email).
+   LEAD_ENDPOINT = Ops' Make free-store route. No Content-Type header -> text/plain, no CORS preflight. */
+var LEAD_ENDPOINT='https://hook.us2.make.com/bl9aboo8dvddndyckerm51y1rbe63a0o';
 var FS='https://formsubmit.co/ajax/steven@justdealspromotions.com';
 var SOURCE='website_free_store';
 var IS_TEST=/[?&]test=1\b/.test(location.search);
-
 var FREEMAIL_SET=('gmail.com googlemail.com yahoo.com yahoo.ca ymail.com rocketmail.com hotmail.com hotmail.ca outlook.com outlook.ca live.com live.ca msn.com aol.com icloud.com me.com mac.com protonmail.com proton.me pm.me gmx.com gmx.net mail.com yandex.com zoho.com shaw.ca telus.net rogers.com bell.net sympatico.ca videotron.ca cogeco.ca eastlink.ca sasktel.net mts.net primus.ca bellnet.ca').split(' ');
-var FREEMAIL={test:function(em){return FREEMAIL_SET.indexOf((em.split('@')[1]||'').toLowerCase())>-1;}};
+function domainOf(em){return ((em||'').split('@')[1]||'').toLowerCase().trim().replace(/^www\./,'');}
+function isFree(em){return FREEMAIL_SET.indexOf(domainOf(em))>-1;}
 
-/* UTM / click ids: keep what we landed with for this session, and pass it with the lead. */
 var ATTR=(function(){
   var keys=['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid','gclid'],a={};
   try{a=JSON.parse(sessionStorage.getItem('jdp_fs_attr')||'{}');}catch(e){}
-  var q=new URLSearchParams(location.search),got=false;
-  keys.forEach(function(k){var v=q.get(k);if(v){a[k]=v.slice(0,200);got=true;}});
+  var q=new URLSearchParams(location.search);
+  keys.forEach(function(k){var v=q.get(k);if(v)a[k]=v.slice(0,200);});
   if(!a.landing_ref&&document.referrer)a.landing_ref=document.referrer.slice(0,200);
-  if(got||!a.first_seen){a.first_seen=a.first_seen||new Date().toISOString();}
   try{sessionStorage.setItem('jdp_fs_attr',JSON.stringify(a));}catch(e){}
   return a;
 })();
-
 var SID=(function(){try{var k='jdp_site_sid',v=sessionStorage.getItem(k);if(!v){v=Math.random().toString(36).slice(2,10);sessionStorage.setItem(k,v);}return v;}catch(e){return 'nosess';}})();
 function siteTrack(e,x){
   if(IS_TEST)return;
   try{var p={kit:'demo',e:'site_fs_'+e,sid:SID};if(x)for(var k in x)p[k]=x[k];
-    var b=JSON.stringify(p);
-    if(navigator.sendBeacon)navigator.sendBeacon('/kits/_api/events.php',new Blob([b],{type:'text/plain'}));}catch(err){}
+    if(navigator.sendBeacon)navigator.sendBeacon('/kits/_api/events.php',new Blob([JSON.stringify(p)],{type:'text/plain'}));}catch(err){}
 }
 siteTrack('view',{src:ATTR.utm_source||'',med:ATTR.utm_medium||'',w:window.innerWidth});
 
+function $(id){return document.getElementById(id);}
 function val(n){var el=document.querySelector('[name="'+n+'"]:checked');return el?el.value:'';}
-function show(id,on,txt){var m=document.getElementById(id);if(txt)m.textContent=txt;m.classList.toggle('show',!!on);}
-function siteFromEmail(em){var d=(em.split('@')[1]||'').toLowerCase().trim();return d?('https://'+d.replace(/^www\./,'')):'';}
+function show(id,on,txt){var m=$(id);if(txt)m.textContent=txt;m.classList.toggle('show',!!on);}
+function post(obj){try{fetch(LEAD_ENDPOINT,{method:'POST',body:JSON.stringify(obj),keepalive:true}).catch(function(){});}catch(e){}}
+function companyFromDomain(d){
+  var root=(d||'').split('.')[0]||'';if(!root)return '';
+  return root.replace(/[-_]+/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase();});
+}
+
+/* company auto-fill from the email domain (editable); a hook for a live logo preview */
+var coTouched=false;
+$('company_name').addEventListener('input',function(){coTouched=true;});
+function onEmail(){
+  var em=$('work_email').value.trim().toLowerCase(),d=domainOf(em);
+  if(!d||isFree(em)||!/\.[a-z]{2,}$/.test(d))return;
+  if(!coTouched&&!$('company_name').value.trim())$('company_name').value=companyFromDomain(d);
+  if(typeof window.JDP_FS_logoPreview==='function'){try{window.JDP_FS_logoPreview(d,$('logoPrev'));}catch(e){}}
+}
+$('work_email').addEventListener('blur',onEmail);
+$('work_email').addEventListener('change',onEmail);
 
 var started=false;
-document.getElementById('fsForm').addEventListener('input',function(){if(!started){started=true;siteTrack('start');}});
+$('f1').addEventListener('input',function(){if(!started){started=true;siteTrack('start');}});
 
-document.getElementById('fsForm').addEventListener('submit',async function(ev){
-  ev.preventDefault();
-  if(document.getElementById('_honey').value)return;
-  var emEl=document.getElementById('work_email'),nmEl=document.getElementById('full_name'),coEl=document.getElementById('company_name');
-  var em=emEl.value.trim().toLowerCase(),nm=nmEl.value.trim(),co=coEl.value.trim(),ok=true,first=null;
-  var emBad=!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em)?'Please enter a valid email.':(FREEMAIL.test(em)?'Please use your work email, so we can put your company logo on the gear.':'');
-  emEl.classList.toggle('bad',!!emBad);show('emailMsg',emBad,emBad);if(emBad){ok=false;first=first||emEl;}
-  nmEl.classList.toggle('bad',!nm);show('nameMsg',!nm);if(!nm){ok=false;first=first||nmEl;}
-  coEl.classList.toggle('bad',!co);show('coMsg',!co);if(!co){ok=false;first=first||coEl;}
-  var casl=document.getElementById('casl_consent').checked;show('caslMsg',!casl);if(!casl){ok=false;first=first||document.getElementById('casl_consent');}
-  if(!ok){try{first.focus();}catch(e){}siteTrack('invalid',{email:emBad?1:0});return;}
-
-  var btn=document.getElementById('goBtn');btn.disabled=true;btn.textContent='Sending…';
-  var coming=val('whats_coming_up'),team=val('team_size'),site=siteFromEmail(em);
-  var parts=[];if(coming)parts.push("What's coming up: "+coming);if(team)parts.push('Team size: '+team);
-  var notes=parts.join(' · ');
-  var eventId='fslead_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);
-  var lead={
-    /* keys the website intake already reads */
-    name:nm,companyName:co,companyWebsite:site,website:site,email:em,products:'',
-    notes:notes?('What they need: '+notes):'',status:'pending',scope:'all',country:'CA',
-    /* same keys as the Meta lead form */
-    full_name:nm,work_email:em,company_name:co,whats_coming_up:coming,team_size:team,casl_consent:'checked',
-    source:SOURCE,form:'free-store',page:location.origin+location.pathname,event_id:eventId,
+var LEAD=null;
+function base(){
+  return {source:SOURCE,form:'free-store',page:location.origin+location.pathname,
     utm_source:ATTR.utm_source||'',utm_medium:ATTR.utm_medium||'',utm_campaign:ATTR.utm_campaign||'',
     utm_content:ATTR.utm_content||'',utm_term:ATTR.utm_term||'',fbclid:ATTR.fbclid||'',gclid:ATTR.gclid||'',
-    referrer:ATTR.landing_ref||'',test:IS_TEST,submittedAt:new Date().toISOString(),
-    airtable:{base:'appCYDBvfvfaLfzyi',table:'tbl3ctjDqg6nyQDao'}
-  };
-  try{fetch(LEAD_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(lead),keepalive:true}).catch(function(){});}catch(e){}
-  var mail={Name:nm,Email:em,Company:co,Website:site,"What's coming up":coming||'(not given)','Team size':team||'(not given)',
-    'CASL consent':'checked',Source:SOURCE+(ATTR.utm_source?(' · '+ATTR.utm_source+'/'+(ATTR.utm_medium||'')):''),
+    referrer:ATTR.landing_ref||'',test:IS_TEST,submittedAt:new Date().toISOString()};
+}
+
+$('f1').addEventListener('submit',async function(ev){
+  ev.preventDefault();
+  if($('_honey').value)return;
+  var emEl=$('work_email'),coEl=$('company_name');
+  onEmail();
+  var em=emEl.value.trim().toLowerCase(),co=coEl.value.trim(),first=null;
+  var emBad=!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em)?'Please enter a valid email.':(isFree(em)?'Please use your work email, so we can put your company logo on the gear.':'');
+  emEl.classList.toggle('bad',!!emBad);show('emailMsg',emBad,emBad);if(emBad)first=emEl;
+  coEl.classList.toggle('bad',!co);show('coMsg',!co);if(!co)first=first||coEl;
+  if(first){try{first.focus();}catch(e){}siteTrack('invalid',{email:emBad?1:0});return;}
+
+  var btn=$('go1');btn.disabled=true;btn.textContent='Sending…';
+  var d=domainOf(em),site='https://'+d;
+  var eventId='fslead_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);
+  LEAD={em:em,co:co,site:site,eventId:eventId};
+  var p=base();
+  Object.assign(p,{step:1,event_id:eventId,
+    name:'',companyName:co,companyWebsite:site,website:site,email:em,products:'',notes:'',status:'pending',scope:'all',country:'CA',
+    full_name:'',work_email:em,company_name:co,whats_coming_up:'',team_size:'',casl_consent:'',
+    airtable:{base:'appCYDBvfvfaLfzyi',table:'tbl3ctjDqg6nyQDao'}});
+  post(p);
+  var mail={Email:em,Company:co,Website:site,Source:SOURCE+(ATTR.utm_source?(' · '+ATTR.utm_source+'/'+(ATTR.utm_medium||'')):''),
     _replyto:em,_subject:(IS_TEST?'[TEST] ':'')+'🏪 Free-store request (copy) — '+co,_template:'table',_captcha:'false'};
-  try{await fetch(FS,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(mail)});}catch(e){}
-  try{
-    if(window.fbq){fbq('init',window.JDP_PIXEL_ID,{em:em});
-      fbq('track','Lead',{content_name:'Free company store',content_category:SOURCE,currency:'CAD',value:0},{eventID:eventId});}
-  }catch(e){}
-  siteTrack('capture',{coming:coming?1:0,team:team||'',src:ATTR.utm_source||''});
+  if(!IS_TEST)try{fetch(FS,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(mail),keepalive:true}).catch(function(){});}catch(e){}
+  try{if(window.fbq){fbq('init',window.JDP_PIXEL_ID,{em:em});
+    fbq('track','Lead',{content_name:'Free company store',content_category:SOURCE,currency:'CAD',value:0},{eventID:eventId});}}catch(e){}
+  siteTrack('capture',{src:ATTR.utm_source||''});
   try{localStorage.setItem('jdp_lead_email',em);localStorage.setItem('jdp_exit_v1','converted');}catch(e){}
-  document.getElementById('formWrap').style.display='none';
-  document.getElementById('done').style.display='block';
-  try{document.querySelector('.card').scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}
+  $('s2co').textContent=co?(' for '+co):'';
+  $('step1').style.display='none';$('step2').style.display='block';
+  try{$('fsCard').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}
 });
+
+function finish(withDetails){
+  if(withDetails&&LEAD){
+    var nm=$('full_name').value.trim(),coming=val('whats_coming_up'),team=val('team_size');
+    var parts=[];if(coming)parts.push("What's coming up: "+coming);if(team)parts.push('Team size: '+team);
+    var p=base();
+    Object.assign(p,{step:2,event_id:LEAD.eventId,
+      name:nm,companyName:LEAD.co,companyWebsite:LEAD.site,website:LEAD.site,email:LEAD.em,
+      notes:parts.length?('What they need: '+parts.join(' · ')):'',
+      full_name:nm,work_email:LEAD.em,company_name:LEAD.co,whats_coming_up:coming,team_size:team,casl_consent:'checked'});
+    post(p);
+    siteTrack('details',{name:nm?1:0,coming:coming?1:0,team:team||''});
+  }else{siteTrack('skip');}
+  $('step2').style.display='none';$('done').style.display='block';
+}
+$('f2').addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var casl=$('casl_consent').checked;show('caslMsg',!casl);
+  if(!casl){try{$('casl_consent').focus();}catch(e){}return;}
+  finish(true);
+});
+$('skip2').addEventListener('click',function(){finish(false);});
+
+/* sticky CTA on phones while the form is off screen and no lead yet */
+(function(){
+  var st=$('sticky'),card=$('fsCard');if(!('IntersectionObserver' in window))return;
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){
+    st.classList.toggle('show',!e.isIntersecting&&!LEAD);
+  });},{threshold:0.15});
+  io.observe(card);
+  $('stickyBtn').addEventListener('click',function(){
+    siteTrack('sticky');card.scrollIntoView({behavior:'smooth',block:'start'});
+    setTimeout(function(){try{$('work_email').focus({preventScroll:true});}catch(e){}},450);
+  });
+})();
 </script>
 </body>
 </html>
