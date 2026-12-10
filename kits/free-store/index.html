@@ -42,7 +42,7 @@ body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:
 .top img{width:30px;height:30px;object-fit:contain}
 .top span{color:#fff;font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:15px}
 .top em{margin-left:auto;color:#b9b3a8;font-style:normal;font-size:12px}
-.grid{display:grid;grid-template-columns:1fr;gap:18px;padding:16px 0 40px}
+.grid{display:grid;grid-template-columns:1fr;gap:18px;padding-top:16px;padding-bottom:40px;align-content:start}
 .pics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .pics figure{position:relative;border-radius:10px;overflow:hidden;background:#ddd;aspect-ratio:4/5}
 .pics img{width:100%;height:100%;object-fit:cover;display:block}
@@ -92,7 +92,7 @@ button.go:disabled{opacity:.6;cursor:default}
 footer{text-align:center;font-size:12px;color:var(--mute);padding:0 16px 28px}
 footer a{color:var(--mute)}
 @media(min-width:900px){
-  .grid{grid-template-columns:1.05fr .95fr;gap:36px;padding:36px 0 56px;align-items:start}
+  .grid{grid-template-columns:1.05fr .95fr;gap:28px 36px;padding-top:36px;padding-bottom:56px;align-items:start;grid-template-rows:auto 1fr}
   .left{grid-column:1}.right{grid-column:2;grid-row:1 / span 2;position:sticky;top:20px}
   .pics{gap:8px}.pics figcaption{font-size:12px}
   .card{padding:26px 24px}
