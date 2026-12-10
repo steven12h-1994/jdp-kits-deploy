@@ -6,7 +6,7 @@
 <title>Branded gear for your crew, without the runaround — Just Deals Promotions</title>
 <meta name="description" content="Quality branded jackets, hi-vis, hoodies and hats for your whole team. We source it, put your logo on it and price it. Your picks, with your logo, in your inbox within the hour. Free.">
 <meta property="og:title" content="Branded gear for your crew. Without the runaround.">
-<meta property="og:description" content="No sourcing, no chasing mockups, no waiting on quotes. Your logo on 30+ pieces, every price shown, in your inbox within the hour.">
+<meta property="og:description" content="Pick the gear you like from real orders. We put your logo on it and price it. Free, in your inbox within the hour. Canadian-owned since 1989.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://justdealspromotions.com/kits/free-store/img/wall-01-earthx-crew.jpg">
 <meta name="theme-color" content="#0e0e0e">
@@ -34,26 +34,58 @@
 <style>
 :root{--gold:#cf8720;--gold-dk:#9a6115;--ink:#141414;--slate:#55524c;--mute:#7c776e;--line:#e4e1db;--bg:#f4f3f0;--err:#c0392b;--ok:#1f8a4c}
 *{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;font-size:16px;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
-.top{background:#0e0e0e}
-.top .wrap{display:flex;align-items:center;gap:10px;height:52px}
+img{display:block;max-width:100%}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+.top{background:#0e0e0e;position:relative;z-index:2}
+.top .wrap{display:flex;align-items:center;gap:10px;height:50px}
 .top img{width:28px;height:28px;object-fit:contain}
 .top span{color:#fff;font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:14px}
-.top em{margin-left:auto;color:#b9b3a8;font-style:normal;font-size:12px}
-.grid{display:grid;grid-template-columns:1fr;gap:16px;padding-top:14px;padding-bottom:96px;align-content:start}
-h1{font-size:clamp(27px,7.2vw,44px);line-height:1.07;letter-spacing:-.025em;font-weight:900}
-h1 b{color:var(--gold)}
-.sub{margin-top:8px;color:var(--slate);font-size:16px}
-.sub strong{color:var(--ink)}
+.top em{margin-left:auto;color:#d6d0c4;font-style:normal;font-size:12px;font-weight:600}
+/* hero */
+.hero{position:relative;background:#111;color:#fff;overflow:hidden}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;opacity:.95}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.15) 30%,rgba(0,0,0,.82) 68%,rgba(0,0,0,.92) 100%)}
+.hero .wrap{position:relative;z-index:1;padding-top:150px;padding-bottom:20px}
+.hero .tag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.02em;background:rgba(255,255,255,.14);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);padding:4px 9px;border-radius:999px;margin-bottom:10px}
+h1{font-size:clamp(29px,7.6vw,48px);line-height:1.05;letter-spacing:-.03em;font-weight:900}
+h1 b{color:#f2a63a}
+.hero p.sub{margin-top:10px;font-size:16.5px;color:#e9e5dd;max-width:560px}
+.hero p.sub strong{color:#fff}
+.trust{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;font-weight:600;color:#e9e5dd}
+.trust .st{color:#f5b301;letter-spacing:1px}
+.hero .cta{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin-top:16px;border-radius:12px;background:var(--gold);color:#111;font-weight:800;font-size:17px;text-decoration:none}
+/* layout */
+.main{display:grid;grid-template-columns:1fr;gap:22px;padding-top:20px;padding-bottom:110px}
+h2.sec{font-size:22px;line-height:1.15;font-weight:900;letter-spacing:-.02em}
+p.sec{font-size:14.5px;color:var(--slate);margin-top:4px}
+/* gallery */
+.tabs{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 12px;padding:0 16px;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;min-height:42px;padding:0 15px;border:1.5px solid var(--line);border-radius:999px;background:#fff;font:inherit;font-size:14.5px;font-weight:700;color:var(--ink);cursor:pointer}
+.tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gal button{position:relative;display:block;padding:0;border:0;border-radius:12px;overflow:hidden;background:#ddd;aspect-ratio:4/5;cursor:pointer;font:inherit;text-align:left;outline-offset:2px}
+.gal img{width:100%;height:100%;object-fit:cover}
+.gal .nm{position:absolute;left:0;right:0;bottom:0;padding:26px 9px 8px;font-size:12px;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gal .want{position:absolute;top:8px;right:8px;font-size:11.5px;font-weight:800;background:rgba(255,255,255,.94);color:#111;border-radius:999px;padding:5px 9px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.gal button.sel{box-shadow:0 0 0 3px var(--gold)}
+.gal button.sel .want{background:var(--gold);color:#111}
+.more{display:block;width:100%;min-height:48px;margin-top:10px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer}
+/* form card */
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 16px;box-shadow:0 1px 2px rgba(20,20,20,.05),0 18px 40px -22px rgba(20,20,20,.24);scroll-margin-top:12px}
-.card h2{font-size:18px;font-weight:800;letter-spacing:-.01em}
-.card .hint{font-size:13px;color:var(--mute);margin-top:2px}
+.card h2{font-size:20px;font-weight:900;letter-spacing:-.015em;line-height:1.2}
+.card .hint{font-size:13.5px;color:var(--mute);margin-top:3px}
+.pick{display:none;align-items:center;gap:10px;margin-top:12px;padding:8px;border:1.5px solid var(--gold);border-radius:12px;background:#fdf6ea}
+.pick.show{display:flex}
+.pick img{width:48px;height:60px;object-fit:cover;border-radius:7px;flex:0 0 48px}
+.pick p{font-size:13.5px;line-height:1.35;flex:1}
+.pick p b{display:block;font-size:14.5px}
+.pick button{background:none;border:0;font:inherit;font-size:13px;color:var(--gold-dk);font-weight:700;text-decoration:underline;min-height:44px;padding:0 4px;cursor:pointer}
 form{margin-top:12px}
 .f{margin-bottom:11px}
 label.l{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
-label.l i{font-style:normal;font-weight:500;color:var(--mute)}
 input[type=text],input[type=email]{width:100%;min-width:0;height:52px;border:1.5px solid var(--line);border-radius:10px;padding:0 14px;font:inherit;font-size:16px;color:var(--ink);background:#fff;transition:border-color .15s}
 input:focus{outline:none;border-color:var(--gold)}
 input.bad{border-color:var(--err)}
@@ -72,7 +104,6 @@ button.go{width:100%;min-height:56px;border:0;border-radius:12px;background:var(
 button.go:hover{background:#dd9530}
 button.go:disabled{opacity:.6;cursor:default}
 .fine{text-align:center;font-size:12.5px;color:var(--mute);margin-top:9px}
-.fine b{color:var(--slate);font-weight:600}
 .skip{display:block;width:100%;text-align:center;background:none;border:0;font:inherit;font-size:13.5px;color:var(--mute);text-decoration:underline;min-height:44px;cursor:pointer;margin-top:4px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 #logoPrev{display:none;margin:2px 0 12px}
@@ -87,72 +118,69 @@ button.go:disabled{opacity:.6;cursor:default}
 .done h2{font-size:22px}
 .done p{color:var(--slate);margin-top:8px}
 .done a{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;color:var(--gold-dk);font-weight:700}
-.proof{font-size:13px;color:var(--slate);text-align:center;line-height:1.55}
-.proof b{color:var(--ink);font-weight:700}
-.preview{display:none}
-.preview.show{display:block}
-.preview h3,.orders h3{font-size:15px;font-weight:800;margin-bottom:8px}
-.nohassle{display:grid;gap:8px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
-.nohassle div{display:flex;gap:10px;align-items:flex-start}
-.nohassle .x{flex:0 0 22px;height:22px;border-radius:50%;background:#f3e1df;color:var(--err);font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:1px}
-.nohassle .x.ok{background:#e3f2e8;color:var(--ok);font-size:13px}
-.nohassle p{font-size:14.5px;color:var(--slate);line-height:1.45}
-.nohassle b{color:var(--ink)}
-.swipe{font-size:12px;font-weight:600;color:var(--mute);margin-left:6px}
-.pics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pics::-webkit-scrollbar{display:none}
-.pics figure{position:relative;border-radius:14px;overflow:hidden;background:#ddd;aspect-ratio:4/5}
-.pics figure.big{grid-column:1 / -1}
-.pics img{width:100%;height:100%;object-fit:cover;display:block}
-.pics figcaption{position:absolute;left:0;right:0;bottom:0;padding:36px 10px 9px;font-size:11.5px;font-weight:500;color:rgba(255,255,255,.85);background:linear-gradient(transparent,rgba(0,0,0,.8));line-height:1.3}
-.pics figcaption b{display:block;font-size:15px;font-weight:800;color:#fff;letter-spacing:-.01em;line-height:1.2}
-.pics .big figcaption{padding:50px 16px 14px;font-size:13.5px}
-.pics .big figcaption b{font-size:22px}
-.orders h3{font-size:20px!important;letter-spacing:-.01em}
-.ca{margin-top:10px;font-size:14px;font-weight:700;color:var(--ink)}
-.caband{display:flex;gap:12px;align-items:center;background:#0e0e0e;color:#d6d0c4;border-radius:14px;padding:16px}
-.caband .leaf{font-size:28px;line-height:1}
-.caband p{font-size:15px;line-height:1.4}
-.caband b{color:#fff}
-.nohassle{grid-template-columns:1fr}
-.nohassle p{font-size:15px}
-.steps{display:grid;gap:10px}
-.steps div{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;color:var(--slate)}
-.steps b{flex:0 0 28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}
-.steps strong{color:var(--ink)}
-.trust{font-size:13px;color:var(--mute)}
+/* inbox preview */
+.inbox{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.inbox figure{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 6px 8px;text-align:center}
+.inbox img{width:100%;aspect-ratio:585/800;object-fit:cover;object-position:top;border-radius:7px;background:#eee}
+.inbox figcaption{font-size:12px;font-weight:700;line-height:1.25;margin-top:6px}
+.inbox figcaption span{display:block;font-weight:500;color:var(--mute)}
+/* reasons */
+.why{display:grid;gap:10px;background:#0e0e0e;color:#d6d0c4;border-radius:16px;padding:18px 16px}
+.why div{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;line-height:1.4}
+.why i{font-style:normal;font-size:20px;line-height:1.1;flex:0 0 26px;text-align:center}
+.why b{color:#fff;display:block;font-size:15.5px}
+.brands{font-size:12.5px;color:var(--mute);text-align:center}
+.endcta{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:12px;background:var(--gold);color:#111;font-weight:800;font-size:17px;text-decoration:none}
 footer{text-align:center;font-size:12px;color:var(--mute);padding:0 16px 28px}
 footer a{color:var(--mute)}
-.sticky{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(244,243,240,.96);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .2s;z-index:20}
+.sticky{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(244,243,240,.97);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .2s;z-index:20}
 .sticky.show{transform:none}
-.sticky button{width:100%;min-height:52px;border:0;border-radius:12px;background:var(--gold);color:#111;font:inherit;font-size:16.5px;font-weight:800;cursor:pointer}
-@media(min-width:900px){
-  .grid{grid-template-columns:1.05fr .95fr;gap:24px 40px;padding-top:36px;padding-bottom:56px;align-items:start}
-  .grid>*{grid-column:1}
-  .grid>.right{grid-column:2;grid-row:1 / span 6;position:sticky;top:20px}
-  .proof{text-align:left}
-  .card{padding:24px 22px}
+.sticky img{display:none;width:44px;height:52px;object-fit:cover;border-radius:7px;flex:0 0 44px}
+.sticky.has img{display:block}
+.sticky button{flex:1;min-height:52px;border:0;border-radius:12px;background:var(--gold);color:#111;font:inherit;font-size:16.5px;font-weight:800;cursor:pointer}
+@media(min-width:700px){.gal{grid-template-columns:repeat(3,1fr)}.inbox{max-width:560px}}
+@media(min-width:960px){
+  .hero .wrap{padding-top:230px;padding-bottom:36px}
+  .hero .cta{display:none}
+  .main{grid-template-columns:1fr 380px;gap:24px 40px;align-items:start;padding-top:32px;padding-bottom:60px}
+  .main>*{grid-column:1}
+  .main>.side{grid-column:2;grid-row:1 / span 5;position:sticky;top:18px}
+  .tabs{margin-left:0;margin-right:0;padding:0;flex-wrap:wrap}
   .sticky{display:none}
 }
 </style>
 </head>
 <body>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1155074774046153&ev=PageView&noscript=1"></noscript>
-<header class="top"><div class="wrap"><img src="/assets/jdp-mark.png" alt="Just Deals Promotions"><span>Just Deals</span><em>🍁 Canadian-owned · since 1989</em></div></header>
+<header class="top"><div class="wrap"><img src="/assets/jdp-mark.png" alt="Just Deals Promotions"><span>Just Deals</span><em>🍁 Canadian-owned since 1989</em></div></header>
 
-<main class="wrap grid">
-  <section>
+<section class="hero">
+  <img src="img/wall-01-earthx-crew-s.jpg" srcset="img/wall-01-earthx-crew-s.jpg 480w, img/wall-01-earthx-crew.jpg 864w" sizes="100vw" alt="EarthX Environmental crew in their branded hi-vis vests" fetchpriority="high">
+  <div class="wrap">
+    <span class="tag">EarthX Environmental crew, in their gear from us</span>
     <h1>Branded gear for your crew. <b>Without the runaround.</b></h1>
-    <p class="sub">Tell us your company. <strong>See your logo on 30+ real products, priced, within the hour.</strong></p>
-    <p class="ca">🍁 Canadian-owned · Ships coast to coast</p>
+    <p class="sub">Pick what you like below. <strong>We'll show you your logo on it, priced, within the hour.</strong> Free.</p>
+    <div class="trust"><span><span class="st">★★★★★</span> 4.9 on Google</span><span>🍁 Canadian-owned</span><span>🚚 Ships across Canada</span></div>
+    <a class="cta" href="#gallery" id="heroCta">See real orders →</a>
+  </div>
+</section>
+
+<main class="wrap main">
+  <section id="gallery" style="scroll-margin-top:10px">
+    <h2 class="sec">Real orders. Tap the one you want.</h2>
+    <p class="sec">Every photo is a real customer order. We'll put your logo on it.</p>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="gal" id="gal"></div>
+    <button class="more" type="button" id="more">Show more</button>
   </section>
 
-  <section class="right">
+  <section class="side">
     <div class="card" id="fsCard">
       <!-- STEP 1: the lead -->
       <div class="step1" id="step1">
-        <h2>See your logo on the gear</h2>
-        <p class="hint">Free. In your inbox within the hour.</p>
+        <h2 id="cardH">See your logo on the gear</h2>
+        <p class="hint">Free. Your logo on 30+ real products, every price shown, in your inbox within the hour.</p>
+        <div class="pick" id="pick"><img id="pickImg" alt=""><p><b id="pickT">Hi-vis</b><span id="pickN">like this one</span></p><button type="button" id="pickX">Change</button></div>
         <form id="f1" novalidate>
           <div class="f">
             <label class="l" for="work_email">Work email</label>
@@ -167,10 +195,9 @@ footer a{color:var(--mute)}
           <div id="logoPrev" aria-live="polite"></div>
           <div class="hp" aria-hidden="true"><input type="text" name="_honey" id="_honey" tabindex="-1" autocomplete="off"></div>
           <button class="go" type="submit" id="go1">Show me my logo on the gear →</button>
-          <p class="fine">No logo file needed. We find it.</p>
+          <p class="fine">No logo file needed. We find it. No commitment.</p>
         </form>
       </div>
-
       <!-- STEP 2: details (already a lead) -->
       <div class="step2" id="step2">
         <div class="s2top"><div class="ck">✓</div><p><b>Putting your logo on the gear<span id="s2co"></span>.</b> Two quick taps so the picks fit your team:</p></div>
@@ -215,50 +242,31 @@ footer a{color:var(--mute)}
     </div>
   </section>
 
-  <section class="nohassle">
-    <div><span class="x">✕</span><p><b>No hunting for products</b></p></div>
-    <div><span class="x">✕</span><p><b>No waiting on mockups</b></p></div>
-    <div><span class="x">✕</span><p><b>No chasing quotes</b></p></div>
-  </section>
-
-  <section class="orders">
-    <h3>Real orders. Real crews.</h3>
-    <div class="pics" id="orderStrip">
-      <figure class="big"><img src="img/wall-01-earthx-crew-s.jpg" srcset="img/wall-01-earthx-crew-s.jpg 480w, img/wall-01-earthx-crew.jpg 864w" sizes="(min-width:900px) 560px, 92vw" alt="EarthX Environmental crew wearing branded hi-vis vests" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>EarthX Environmental</b>The whole crew, in hi-vis</figcaption></figure>
-      <figure><img src="img/wall-02-consolidated-shotcrete-s.jpg" srcset="img/wall-02-consolidated-shotcrete-s.jpg 480w, img/wall-02-consolidated-shotcrete.jpg 864w" sizes="(min-width:900px) 280px, 46vw" alt="Grey hoodie with the Consolidated Shotcrete logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>Consolidated Shotcrete</b>Hoodies</figcaption></figure>
-      <figure><img src="img/wall-03-hillsco-s.jpg" srcset="img/wall-03-hillsco-s.jpg 480w, img/wall-03-hillsco.jpg 864w" sizes="(min-width:900px) 280px, 46vw" alt="Orange quilted hi-vis jacket with the Hillsco logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>Hillsco</b>Hi-vis jacket</figcaption></figure>
-      <figure><img src="img/wall-04-westfraser-s.jpg" srcset="img/wall-04-westfraser-s.jpg 480w, img/wall-04-westfraser.jpg 864w" sizes="(min-width:900px) 280px, 46vw" alt="White hard hat with the West Fraser logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>West Fraser</b>Hard hats</figcaption></figure>
-      <figure><img src="img/wall-05-trugroup-s.jpg" srcset="img/wall-05-trugroup-s.jpg 480w, img/wall-05-trugroup.jpg 864w" sizes="(min-width:900px) 280px, 46vw" alt="Yellow hoodie and cap with the TRU Group logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>TRU Group</b>Hoodie and cap</figcaption></figure>
-      <figure><img src="img/wall-06-earthx-toques-s.jpg" srcset="img/wall-06-earthx-toques-s.jpg 480w, img/wall-06-earthx-toques.jpg 864w" sizes="(min-width:900px) 280px, 46vw" alt="Carhartt toques embroidered with the EarthX logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>EarthX</b>Carhartt toques</figcaption></figure>
-      <figure><img src="img/wall-07-local598-s.jpg" srcset="img/wall-07-local598-s.jpg 480w, img/wall-07-local598.jpg 864w" sizes="(min-width:900px) 280px, 46vw" alt="Sherpa-lined work vest with the Training Local 598 logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>Training Local 598</b>Work vest</figcaption></figure>
-      <figure><img src="img/wall-08-miller-s.jpg" srcset="img/wall-08-miller-s.jpg 480w, img/wall-08-miller.jpg 864w" sizes="(min-width:900px) 280px, 46vw" alt="Snapback caps with the Miller Underground logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>Miller Underground</b>Caps</figcaption></figure>
-      <figure><img src="img/wall-09-ironstone-s.jpg" srcset="img/wall-09-ironstone-s.jpg 480w, img/wall-09-ironstone.jpg 864w" sizes="(min-width:900px) 280px, 46vw" alt="Orange hi-vis vest with the Ironstone Forming logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>Ironstone Forming</b>Hi-vis vest</figcaption></figure>
-      <figure><img src="img/wall-10-jwh-s.jpg" srcset="img/wall-10-jwh-s.jpg 480w, img/wall-10-jwh.jpg 864w" sizes="(min-width:900px) 280px, 46vw" alt="Flexfit cap embroidered with the JWH Hydraulics logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>JWH Hydraulics</b>Flexfit cap</figcaption></figure>
-      <figure><img src="img/wall-11-symmetry-s.jpg" srcset="img/wall-11-symmetry-s.jpg 480w, img/wall-11-symmetry.jpg 864w" sizes="(min-width:900px) 280px, 46vw" alt="Sherpa plaid shirt jacket with the Symmetry Drywall logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>Symmetry Drywall</b>Sherpa flannel</figcaption></figure>
-      <figure class="big"><img src="img/wall-12-conpump-s.jpg" srcset="img/wall-12-conpump-s.jpg 480w, img/wall-12-conpump.jpg 864w" sizes="(min-width:900px) 560px, 92vw" alt="Caps and toque with the ConPump Concrete Pumping logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>ConPump</b>Caps and toques</figcaption></figure>
+  <section>
+    <h2 class="sec">What lands in your inbox</h2>
+    <div class="inbox">
+      <figure><img src="img/demo_3_item.webp" alt="Store item page showing the logo on a jacket" loading="lazy"><figcaption>Your logo on it<span>30+ real products</span></figcaption></figure>
+      <figure><img src="img/demo_4_prices.webp" alt="Price tiers at 12, 48 and 144 pieces" loading="lazy"><figcaption>Every price shown<span>at 12, 48 &amp; 144</span></figcaption></figure>
+      <figure><img src="img/demo_6_quote.webp" alt="Quote page with free proof" loading="lazy"><figcaption>One quote<span>free proof first</span></figcaption></figure>
     </div>
   </section>
 
-  <section class="caband">
-    <span class="leaf">🍁</span>
-    <p><b>Canadian-owned since 1989.</b> We ship branded gear to crews right across Canada.</p>
+  <section class="why">
+    <div><i>🍁</i><p><b>Canadian-owned since 1989</b>Family business in Toronto, shipping to crews right across Canada.</p></div>
+    <div><i>⚡</i><p><b>No runaround</b>No hunting for products, no waiting on mockups, no chasing quotes.</p></div>
+    <div><i>✓</i><p><b>See it before you pay</b>Free digital proof before anything is made.</p></div>
   </section>
 
-  <section class="preview" id="storePreview" aria-label="What lands in your inbox">
-    <h3>What lands in your inbox</h3>
-    <div id="storePreviewBody"></div>
-  </section>
-
-
-  <section class="steps">
-    <div><b>1</b><span><strong>Tell us your company.</strong></span></div>
-    <div><b>2</b><span><strong>See your logo on the gear, priced.</strong></span></div>
-    <div><b>3</b><span><strong>Pick what works.</strong> Free proof first.</span></div>
-  </section>
+  <p class="brands">Carhartt · Stormtech · Nike · Adidas · CX2 · and more</p>
+  <a class="endcta" href="#fsCard" id="endCta">Show me my logo on the gear →</a>
 </main>
 <footer>© 2026 Just Deals Promotions Inc. · <a href="/kits/privacy-policy/">Privacy</a></footer>
-<div class="sticky" id="sticky"><button type="button" id="stickyBtn">Show me my logo on the gear →</button></div>
+<div class="sticky" id="sticky"><img id="stickyImg" alt=""><button type="button" id="stickyBtn">Show me my logo on the gear →</button></div>
 
+<script>
+var GAL={"top":[["../img/wall-01-earthx-crew","EarthX Environmental","crew",""],["../img/wall-03-hillsco","Hillsco","hivis",""],["../img/wall-11-symmetry","Symmetry Drywall","jackets",""],["../img/wall-02-consolidated-shotcrete","Consolidated Shotcrete","hoodies",""],["../img/wall-04-westfraser","West Fraser","hats",""],["polos_tees-01-iohimprovement","@iohimprovement","polos_tees","17884548055071992"],["crew-01-renokrew","@renokrew","crew","17890505995041095"],["hivis-01-maple-is-pumping-the-six","@maple_is_pumping_the_six","hivis","17859086530220893"],["../img/wall-07-local598","Training Local 598","jackets",""],["../img/wall-05-trugroup","TRU Group","hoodies",""],["../img/wall-08-miller","Miller Underground","hats",""],["polos_tees-02-ebady-he-finish-carpentry","@ebady_he_finish_carpentry","polos_tees","17930269792079975"],["crew-02-dgrconcreteforming","@dgrconcreteforming","crew","17872039186754194"],["hivis-02-madisonhomes","@madisonhomes","hivis","17882508973004284"],["jackets-01-nickdisavino","Premier Concrete Contractors","jackets","17868268273023396"],["hoodies-01-macneilconstruction","@macneilconstruction","hoodies","17880162721061405"],["../img/wall-12-conpump","ConPump","hats",""],["polos_tees-03-peygranlevelingsystem","@peygranlevelingsystem","polos_tees","17878731799122355"]],"hivis":[["../img/wall-03-hillsco","Hillsco","hivis",""],["hivis-01-maple-is-pumping-the-six","@maple_is_pumping_the_six","hivis","17859086530220893"],["hivis-02-madisonhomes","@madisonhomes","hivis","17882508973004284"],["../img/wall-09-ironstone","Ironstone Forming","hivis",""],["hivis-03-turnkeyshoring-fernando","@turnkeyshoring","hivis","17853068419189010"],["hivis-04-klimerplatforms","@klimerplatforms","hivis","17878758532106337"],["hivis-05-warriortrucks","@warriortrucks","hivis","17862420325269949"],["hivis-06-npmtoronto","@npmtoronto","hivis","17870700964079407"],["hivis-07-teamfloatservice","@teamfloatservice","hivis","17852150125261786"],["hivis-08-oaktownpaving","@oaktownpaving","hivis","17871538861291524"],["hivis-09-baseform-con","@baseform_con","hivis","17986672345021894"],["hivis-10-mlemporioproperties","@mlemporioproperties","hivis","18151262629050499"],["hivis-11-jclgroupinc","@jclgroupinc","hivis","17852162623148924"]],"jackets":[["../img/wall-11-symmetry","Symmetry Drywall","jackets",""],["../img/wall-07-local598","Training Local 598","jackets",""],["jackets-01-nickdisavino","Premier Concrete Contractors","jackets","17868268273023396"],["jackets-02-gmrpaintingtoronto","@gmrpaintingtoronto","jackets","17878703380090374"],["jackets-03-johnjnjdean","@johnjnjdean","jackets","17912157100031547"],["jackets-04-kreitmaker-","@kreitmaker_","jackets","17996961445003911"],["jackets-05-mpaprecast","@mpaprecast","jackets","17923075141124621"],["jackets-06-strong-base-interlock","@strong.base.interlock","jackets","17974315741163872"],["jackets-07-antoniogalluzzo","@antoniogalluzzo","jackets","17970840886195902"],["jackets-08-sunnysidewindows","@sunnysidewindows","jackets","18047098795022848"],["jackets-09-rootscanada","Sanscon Construction","jackets","17887751236149870"]],"hoodies":[["../img/wall-02-consolidated-shotcrete","Consolidated Shotcrete","hoodies",""],["../img/wall-05-trugroup","TRU Group","hoodies",""],["hoodies-01-macneilconstruction","@macneilconstruction","hoodies","17880162721061405"],["hoodies-02-david-rdconst","@david_rdconst","hoodies","17871890080053496"],["hoodies-03-ampcon-electric","@ampcon_electric","hoodies","17881517545066899"],["hoodies-04-tubro-contracting-ltd","@tubro_contracting_ltd","hoodies","17888499697142461"],["hoodies-05-davel-con","@davel_con","hoodies","17900142148010134"],["hoodies-06-jclgroupinc","@jclgroupinc","hoodies","17966457331165029"],["hoodies-07-premiertire","@premiertire","hoodies","17861370151079942"],["hoodies-08-paianocontractinginc","@paianocontractinginc","hoodies","18002620795153875"],["hoodies-09-metroinfrastructure","@metroinfrastructure","hoodies","17929157362097142"],["hoodies-10-smartdoors","@smartdoors","hoodies","17906606608040257"],["hoodies-11-rickdefrancesco","@rickdefrancesco","hoodies","17900611399041127"],["hoodies-12-platterz","@platterz","hoodies","17904185410098079"],["hoodies-13-mickconstvoghel","@mickconstvoghel","hoodies","17886116857117374"]],"hats":[["../img/wall-04-westfraser","West Fraser","hats",""],["../img/wall-08-miller","Miller Underground","hats",""],["../img/wall-12-conpump","ConPump","hats",""],["../img/wall-06-earthx-toques","EarthX","hats",""],["hats-01-maple-is-pumping-the-six","@maple_is_pumping_the_six","hats","17856377005167966"],["hats-02-premier-roofing","@premier.roofing","hats","17892641698061183"],["hats-03-renokrew","@renokrew","hats","17866818163106915"],["hats-04-dlussotile","@dlussotile","hats","17854306897146280"],["hats-05-whitaker-construction","@whitaker_construction","hats","17877127225190882"],["hats-06-alpharenovation","@alpharenovation","hats","17876700409089624"],["hats-07-ultrahomeproducts-inc","@ultrahomeproducts.inc","hats","17880686416058825"],["hats-08-core-pumping","@core.pumping","hats","17873030260761037"],["hats-09-caliberautoltd","@caliberautoltd","hats","17889256090027267"],["hats-10-devrondevelopments","@devrondevelopments","hats","17905543672897451"],["hats-11-vertexconstruction","@vertexconstruction","hats","17882206450040755"],["hats-12-turnbull-masonry","@turnbull_masonry","hats","17884782886003045"],["hats-13-jclgroupinc","@jclgroupinc","hats","17899460476153349"],["hats-14-robbaroni","Barnell Contracting","hats","17888256199052556"]],"polos_tees":[["polos_tees-01-iohimprovement","@iohimprovement","polos_tees","17884548055071992"],["polos_tees-02-ebady-he-finish-carpentry","@ebady_he_finish_carpentry","polos_tees","17930269792079975"],["polos_tees-03-peygranlevelingsystem","@peygranlevelingsystem","polos_tees","17878731799122355"],["polos_tees-04-yngdevelopments","@yngdevelopments","polos_tees","17887799494037354"],["polos_tees-05-allcanadianmasonry","@allcanadianmasonry","polos_tees","17875238518065937"],["polos_tees-06-nikegolf","@mjrcontractors","polos_tees","17933898961022039"],["polos_tees-07-renokrew","@renokrew","polos_tees","17924110495165639"],["polos_tees-08-cecchinigroup","@cecchinigroup","polos_tees","17889134032087897"],["polos_tees-09-dancelete","@dancelete","polos_tees","17931001336187318"]],"crew":[["../img/wall-01-earthx-crew","EarthX Environmental","crew",""],["crew-01-renokrew","@renokrew","crew","17890505995041095"],["crew-02-dgrconcreteforming","@dgrconcreteforming","crew","17872039186754194"],["crew-03-canadian-electric","@canadian_electric","crew","17887472662125814"],["crew-04-evabuilddesign","@evabuilddesign","crew","17885938471142763"],["crew-05-greenwininc","@greenwininc","crew","17874443812109920"]]};
+var GTABS=[["top", "Top picks"], ["hivis", "Hi-vis"], ["jackets", "Jackets"], ["hoodies", "Hoodies"], ["hats", "Hats"], ["polos_tees", "Polos & tees"], ["crew", "Crews"]];
+</script>
 <script>
 /* ONE lead per visitor: step 1 posts the lead (this starts the store build). Step 2 posts again with the
    SAME event_id and step:2; the pipeline only fills in the existing lead (never a second store/email).
@@ -343,17 +351,18 @@ $('f1').addEventListener('submit',async function(ev){
   Object.assign(p,{step:1,event_id:eventId,
     name:'',companyName:co,companyWebsite:site,website:site,email:em,products:'',notes:'',status:'pending',scope:'all',country:'CA',
     full_name:'',work_email:em,company_name:co,whats_coming_up:'',team_size:'',casl_consent:'',
+    wants_product:PICK?PICK.v:'',wants_product_ig:PICK?PICK.ig:'',wants_product_img:PICK?PICK.img:'',
     airtable:{base:'appCYDBvfvfaLfzyi',table:'tbl3ctjDqg6nyQDao'}});
   post(p);
   var mail={Email:em,Company:co,Website:site,Source:SOURCE+(ATTR.utm_source?(' · '+ATTR.utm_source+'/'+(ATTR.utm_medium||'')):''),
-    _replyto:em,_subject:(IS_TEST?'[TEST] ':'')+'🏪 Free-store request (copy) — '+co,_template:'table',_captcha:'false'};
+    Wants:PICK?PICK.v:'',_replyto:em,_subject:(IS_TEST?'[TEST] ':'')+'🏪 Free-store request (copy) — '+co,_template:'table',_captcha:'false'};
   if(!IS_TEST)try{fetch(FS,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(mail),keepalive:true}).catch(function(){});}catch(e){}
   try{if(window.fbq){fbq('init',window.JDP_PIXEL_ID,{em:em});
     fbq('track','Lead',{content_name:'Free company store',content_category:SOURCE,currency:'CAD',value:0},{eventID:eventId});}}catch(e){}
-  siteTrack('capture',{src:ATTR.utm_source||''});
+  siteTrack('capture',{src:ATTR.utm_source||'',pick:PICK?PICK.t:''});
   try{localStorage.setItem('jdp_lead_email',em);localStorage.setItem('jdp_exit_v1','converted');}catch(e){}
   $('s2co').textContent=co?(' for '+co):'';
-  $('step1').style.display='none';$('step2').style.display='block';
+  $('step1').style.display='none';$('step2').style.display='block';try{window.JDP_FS_upd&&window.JDP_FS_upd();}catch(e){}
   try{$('fsCard').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}
 });
 
@@ -365,7 +374,8 @@ function finish(withDetails){
     Object.assign(p,{step:2,event_id:LEAD.eventId,
       name:nm,companyName:LEAD.co,companyWebsite:LEAD.site,website:LEAD.site,email:LEAD.em,
       notes:parts.length?('What they need: '+parts.join(' · ')):'',
-      full_name:nm,work_email:LEAD.em,company_name:LEAD.co,whats_coming_up:coming,team_size:team,casl_consent:'checked'});
+      full_name:nm,work_email:LEAD.em,company_name:LEAD.co,whats_coming_up:coming,team_size:team,casl_consent:'checked',
+      wants_product:PICK?PICK.v:'',wants_product_ig:PICK?PICK.ig:'',wants_product_img:PICK?PICK.img:''});
     post(p);
     siteTrack('details',{name:nm?1:0,coming:coming?1:0,team:team||''});
   }else{siteTrack('skip');}
@@ -379,20 +389,64 @@ $('f2').addEventListener('submit',function(ev){
 });
 $('skip2').addEventListener('click',function(){finish(false);});
 
-/* sticky CTA on phones while the form is off screen and no lead yet */
+/* ---------- "I want that" gallery ---------- */
+var PICK=null;
+var TLABEL={hivis:'hi-vis',jackets:'jackets',hoodies:'hoodies',hats:'hats',polos_tees:'polos & tees',crew:'crew gear'};
+var TNICE={hivis:'Hi-vis',jackets:'Jacket',hoodies:'Hoodie',hats:'Hat',polos_tees:'Polo / tee',crew:'Crew gear'};
+var curTab='top',shown=6;
+function src(f,big){return f.indexOf('../img/')===0?(f.slice(3)+(big?'.jpg':'-s.jpg')):('g/'+f+(big?'.jpg':'-s.jpg'));}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function renderTabs(){
+  $('tabs').innerHTML=GTABS.map(function(t){return '<button type="button" role="tab" data-t="'+t[0]+'" class="'+(t[0]===curTab?'on':'')+'" aria-selected="'+(t[0]===curTab)+'">'+esc(t[1])+'</button>';}).join('');
+}
+function renderGal(){
+  var L=GAL[curTab]||[],n=Math.min(shown,L.length);
+  $('gal').innerHTML=L.slice(0,n).map(function(it,k){
+    var on=PICK&&PICK.f===it[0];
+    return '<button type="button" data-k="'+k+'" class="'+(on?'sel':'')+'" aria-label="I want this: '+esc(TNICE[it[2]]+' for '+it[1])+'">'+
+      '<img src="'+src(it[0])+'" srcset="'+src(it[0])+' 432w, '+src(it[0],1)+' 864w" sizes="(min-width:960px) 200px, (min-width:700px) 31vw, 47vw" alt="'+esc(TNICE[it[2]]+' with the '+it[1]+' logo')+'" loading="lazy" decoding="async" width="432" height="540">'+
+      '<span class="want">'+(on?'✓ Picked':'I want this')+'</span><span class="nm">'+esc(it[1])+'</span></button>';
+  }).join('');
+  $('more').style.display=L.length>n?'block':'none';
+  $('more').textContent='Show '+Math.min(6,L.length-n)+' more';
+}
+$('tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;curTab=b.getAttribute('data-t');shown=6;renderTabs();renderGal();siteTrack('tab',{t:curTab});});
+$('more').addEventListener('click',function(){shown+=6;renderGal();siteTrack('more',{t:curTab});});
+function setPick(it){
+  if(!it){PICK=null;$('pick').classList.remove('show');$('cardH').textContent='See your logo on the gear';$('sticky').classList.remove('has');$('stickyBtn').textContent='Show me my logo on the gear →';renderGal();return;}
+  var img=location.origin+'/kits/free-store/'+src(it[0],1);
+  PICK={f:it[0],t:it[2],ig:it[3]||'',img:img,v:TLABEL[it[2]]+' — like '+it[1]};
+  $('pickImg').src=src(it[0]);$('pickT').textContent=TNICE[it[2]]+' like this';$('pickN').textContent='As made for '+it[1]+'. With your logo.';
+  $('pick').classList.add('show');$('cardH').textContent='Get this with your logo';
+  $('stickyImg').src=src(it[0]);$('sticky').classList.add('has');$('stickyBtn').textContent='Get this with my logo →';
+  renderGal();
+}
+$('gal').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;var it=(GAL[curTab]||[])[+b.getAttribute('data-k')];if(!it)return;
+  setPick(it);siteTrack('pick',{t:it[2]});
+  try{if(window.fbq)fbq('trackCustom','GalleryPick',{product:it[2]});}catch(err){}
+  if(!LEAD)goForm();
+});
+$('pickX').addEventListener('click',function(){setPick(null);try{$('gallery').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}});
+function goForm(){
+  var card=$('fsCard');try{card.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){card.scrollIntoView();}
+  setTimeout(function(){try{if(!LEAD&&!$('work_email').value)$('work_email').focus({preventScroll:true});}catch(e){}},500);
+}
+['endCta'].forEach(function(id){$(id).addEventListener('click',function(e){e.preventDefault();siteTrack('endcta');goForm();});});
+$('heroCta').addEventListener('click',function(){siteTrack('herocta');});
+renderTabs();renderGal();
+
+/* sticky CTA on phones: after the hero, while the form is off screen and no lead yet */
 (function(){
-  var st=$('sticky'),card=$('fsCard');if(!('IntersectionObserver' in window))return;
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){
-    st.classList.toggle('show',!e.isIntersecting&&!LEAD);
-  });},{threshold:0.15});
-  io.observe(card);
-  $('stickyBtn').addEventListener('click',function(){
-    siteTrack('sticky');card.scrollIntoView({behavior:'smooth',block:'start'});
-    setTimeout(function(){try{$('work_email').focus({preventScroll:true});}catch(e){}},450);
-  });
+  var st=$('sticky'),card=$('fsCard'),hero=document.querySelector('.hero');if(!('IntersectionObserver' in window))return;
+  var cardVis=false,heroVis=true;
+  function upd(){st.classList.toggle('show',!cardVis&&!heroVis&&!LEAD);}
+  new IntersectionObserver(function(es){cardVis=es[0].isIntersecting;upd();},{threshold:0.15}).observe(card);
+  new IntersectionObserver(function(es){heroVis=es[0].isIntersecting;upd();},{threshold:0.35}).observe(hero);
+  $('stickyBtn').addEventListener('click',function(){siteTrack('sticky',{pick:PICK?1:0});goForm();});
+  window.JDP_FS_upd=upd;
 })();
 </script>
-<script src="store_preview.js?v=3" defer></script>
 <script src="logo_preview.js" defer></script>
 </body>
 </html>
