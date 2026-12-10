@@ -71,6 +71,7 @@ input.bad{border-color:var(--err)}
 .chips span{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:999px;font-size:14.5px;font-weight:600;color:var(--ink);background:#fff;cursor:pointer;user-select:none;transition:all .12s}
 .chips input:checked+span{border-color:var(--ink);background:var(--ink);color:#fff}
 .chips input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+.caslnote{font-size:12.5px;color:var(--mute);margin:2px 0 8px}.caslnote a{color:var(--gold-dk)}
 .consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--slate);margin:4px 0 14px;cursor:pointer}
 .consent input{width:22px;height:22px;flex:0 0 22px;margin-top:1px;accent-color:var(--ink)}
 .consent a{color:var(--gold-dk)}
@@ -150,7 +151,8 @@ footer a{color:var(--mute)}
               <label><input type="radio" name="team_size" value="200+"><span>200+</span></label>
             </div>
           </div>
-          <label class="consent"><input type="checkbox" id="casl_consent" name="casl_consent" value="checked"><span>Yes, Just Deals Promotions can email me my company store and follow-ups about it. I can unsubscribe at any time. <a href="/kits/privacy-policy/" target="_blank" rel="noopener">Privacy policy</a></span></label>
+          <p class="caslnote">Just Deals Promotions will email you your company store and follow up about it. You can unsubscribe at any time. <a href="/kits/privacy-policy/" target="_blank" rel="noopener">Privacy policy</a></p>
+          <label class="consent"><input type="checkbox" id="casl_consent" name="casl_consent" value="checked"><span>Yes, email me my company store and follow-ups from Just Deals Promotions.</span></label>
           <div class="msg" id="caslMsg" style="margin:-8px 0 12px">Please tick the box so we can email you the store.</div>
           <div class="hp" aria-hidden="true"><input type="text" name="_honey" id="_honey" tabindex="-1" autocomplete="off"></div>
           <button class="go" type="submit" id="goBtn">Build my free store →</button>
