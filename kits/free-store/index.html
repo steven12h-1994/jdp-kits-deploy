@@ -99,11 +99,20 @@ button.go:disabled{opacity:.6;cursor:default}
 .nohassle p{font-size:14.5px;color:var(--slate);line-height:1.45}
 .nohassle b{color:var(--ink)}
 .swipe{font-size:12px;font-weight:600;color:var(--mute);margin-left:6px}
-.pics{display:grid;grid-auto-flow:column;grid-auto-columns:42%;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -16px;padding:0 16px 4px;scroll-padding:0 16px}
+.pics{display:grid;grid-auto-flow:column;grid-auto-columns:84%;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -16px;padding:0 16px 4px;scroll-padding:0 16px}
 .pics::-webkit-scrollbar{display:none}
-.pics figure{position:relative;border-radius:10px;overflow:hidden;background:#ddd;aspect-ratio:4/5;scroll-snap-align:start}
+.pics figure{position:relative;border-radius:14px;overflow:hidden;background:#ddd;aspect-ratio:4/5;scroll-snap-align:start}
 .pics img{width:100%;height:100%;object-fit:cover;display:block}
-.pics figcaption{position:absolute;left:0;right:0;bottom:0;padding:14px 7px 6px;font-size:10.5px;font-weight:600;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.72));line-height:1.25}
+.pics figcaption{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 14px;font-size:13px;font-weight:500;color:rgba(255,255,255,.85);background:linear-gradient(transparent,rgba(0,0,0,.8));line-height:1.3}
+.pics figcaption b{display:block;font-size:21px;font-weight:800;color:#fff;letter-spacing:-.01em}
+.orders h3{font-size:20px!important;letter-spacing:-.01em}
+.ca{margin-top:10px;font-size:14px;font-weight:700;color:var(--ink)}
+.caband{display:flex;gap:12px;align-items:center;background:#0e0e0e;color:#d6d0c4;border-radius:14px;padding:16px}
+.caband .leaf{font-size:28px;line-height:1}
+.caband p{font-size:15px;line-height:1.4}
+.caband b{color:#fff}
+.nohassle{grid-template-columns:1fr}
+.nohassle p{font-size:15px}
 .steps{display:grid;gap:10px}
 .steps div{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;color:var(--slate)}
 .steps b{flex:0 0 28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}
@@ -121,19 +130,20 @@ footer a{color:var(--mute)}
   .proof{text-align:left}
   .card{padding:24px 22px}
   .sticky{display:none}
-  .pics{grid-auto-columns:calc(25% - 6px);margin:0;padding:0 0 4px}
-  .swipe{display:none}
+  .pics{grid-auto-columns:calc(50% - 4px);margin:0;padding:0 0 4px}
+  .swipe{display:inline}
 }
 </style>
 </head>
 <body>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1155074774046153&ev=PageView&noscript=1"></noscript>
-<header class="top"><div class="wrap"><img src="/assets/jdp-mark.png" alt="Just Deals Promotions"><span>Just Deals</span><em>Toronto · since 1989</em></div></header>
+<header class="top"><div class="wrap"><img src="/assets/jdp-mark.png" alt="Just Deals Promotions"><span>Just Deals</span><em>🍁 Canadian-owned · since 1989</em></div></header>
 
 <main class="wrap grid">
   <section>
     <h1>Branded gear for your crew. <b>Without the runaround.</b></h1>
-    <p class="sub">Jackets, hi-vis, hoodies and hats with your logo. Tell us your company and <strong>we'll show you your logo on 30+ real products, priced, within the hour.</strong></p>
+    <p class="sub">Tell us your company. <strong>See your logo on 30+ real products, priced, within the hour.</strong></p>
+    <p class="ca">🍁 Canadian-owned since 1989 · Ships coast to coast</p>
   </section>
 
   <section class="right">
@@ -199,47 +209,52 @@ footer a{color:var(--mute)}
         <div class="ck">✓</div>
         <h2>Your gear is on its way.</h2>
         <p>Within the hour you'll get an email with your logo on 30+ pieces and every price shown. Pick what works. We send a free proof before anything is made.</p>
-        <a href="/kits/demo/">See an example store while you wait →</a>
+        <a href="/kits/just-deals-promotions/">See a sample store while you wait →</a>
       </div>
     </div>
   </section>
 
   <section class="nohassle">
-    <div><span class="x">✕</span><p><b>No hunting for products.</b> Carhartt, Stormtech, Nike, Adidas and more.</p></div>
-    <div><span class="x">✕</span><p><b>No waiting on mockups.</b> Your logo's already on every item.</p></div>
-    <div><span class="x">✕</span><p><b>No chasing quotes.</b> Every item priced at 12, 48 and 144 pieces.</p></div>
-    <div><span class="x ok">✓</span><p><b>One vendor</b> for your crew, supervisors and office.</p></div>
+    <div><span class="x">✕</span><p><b>No hunting for products</b></p></div>
+    <div><span class="x">✕</span><p><b>No waiting on mockups</b></p></div>
+    <div><span class="x">✕</span><p><b>No chasing quotes</b></p></div>
   </section>
 
-  <p class="proof">Gear for <b>EarthX · EN2 · Symmetry · Brasfield · Terragon</b><br>Family-owned in Toronto since 1989</p>
+  <section class="orders">
+    <h3>Real orders. Real crews. <span class="swipe">swipe →</span></h3>
+    <div class="pics" id="orderStrip">
+      <figure><img src="img/order-earthx-crew.webp" alt="EarthX Environmental crew wearing branded hi-vis vests" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>EarthX Environmental</b>Crew hi-vis</figcaption></figure>
+      <figure><img src="img/order-hillsco.webp" alt="Orange quilted hi-vis jacket with the Hillsco logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>Hillsco</b>Hi-vis jacket</figcaption></figure>
+      <figure><img src="img/en2-hivis.webp" alt="Black winter hi-vis jacket with the EN2 logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>EN2</b>Winter hi-vis</figcaption></figure>
+      <figure><img src="img/order-consolidated-shotcrete.webp" alt="Grey hoodie with the Consolidated Shotcrete logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>Consolidated Shotcrete</b>Hoodies</figcaption></figure>
+      <figure><img src="img/order-conpump.webp" alt="Caps and toque with the ConPump Concrete Pumping logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>ConPump</b>Caps and toques</figcaption></figure>
+      <figure><img src="img/order-brasfield-hoodie.jpg" alt="Adidas hoodie with the Brasfield Builders logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>Brasfield Builders</b>Adidas hoodie</figcaption></figure>
+      <figure><img src="img/order-bluebrick.webp" alt="Navy hi-vis vest with the Bluebrick Masonry logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>Bluebrick Masonry</b>Hi-vis vest</figcaption></figure>
+      <figure><img src="img/order-trugroup.webp" alt="Yellow hoodie and cap with the TRU Group logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>TRU Group</b>Hoodie and cap</figcaption></figure>
+      <figure><img src="img/order-wasip-hivis.jpg" alt="Quilted hi-vis jacket with the WASIP logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>WASIP</b>Hi-vis jacket</figcaption></figure>
+      <figure><img src="img/order-westfraser.webp" alt="White hard hat with the West Fraser logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>West Fraser</b>Hard hats</figcaption></figure>
+      <figure><img src="img/symmetry-flannel.webp" alt="Sherpa plaid shirt jacket with the Symmetry Drywall logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>Symmetry Drywall</b>Sherpa flannel</figcaption></figure>
+      <figure><img src="img/order-ironstone.webp" alt="Orange hi-vis vest with the Ironstone Forming logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>Ironstone Forming</b>Hi-vis vest</figcaption></figure>
+      <figure><img src="img/order-miller-caps.jpg" alt="Snapback caps with the Miller Underground logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>Miller Underground</b>Caps</figcaption></figure>
+      <figure><img src="img/order-local598-vest.jpg" alt="Sherpa-lined work vest with the Training Local 598 logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption><b>Training Local 598</b>Work vest</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="caband">
+    <span class="leaf">🍁</span>
+    <p><b>Canadian-owned since 1989.</b> We ship to crews in every province, from BC to Newfoundland.</p>
+  </section>
 
   <section class="preview" id="storePreview" aria-label="What lands in your inbox">
     <h3>What lands in your inbox</h3>
     <div id="storePreviewBody"></div>
   </section>
 
-  <section class="orders">
-    <h3>Real orders for real crews <span class="swipe">swipe →</span></h3>
-    <div class="pics" id="orderStrip">
-      <figure><img src="img/en2-hivis.webp" alt="Black winter hi-vis jacket with the EN2 logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption>Winter hi-vis · EN2</figcaption></figure>
-      <figure><img src="img/order-brasfield-hoodie.jpg" alt="Adidas hoodie with the Brasfield Builders logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption>Adidas hoodie · Brasfield</figcaption></figure>
-      <figure><img src="img/order-miller-caps.jpg" alt="Snapback caps with the Miller Underground logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption>Caps · Miller Underground</figcaption></figure>
-      <figure><img src="img/earthx-toques.webp" alt="Carhartt toques embroidered with the EarthX Environmental logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption>Carhartt toques · EarthX</figcaption></figure>
-      <figure><img src="img/order-wasip-hivis.jpg" alt="Quilted hi-vis jacket with the WASIP logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption>Hi-vis jacket · WASIP</figcaption></figure>
-      <figure><img src="img/order-local598-vest.jpg" alt="Sherpa-lined work vest with the Training Local 598 logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption>Work vest · Local 598</figcaption></figure>
-      <figure><img src="img/symmetry-flannel.webp" alt="Sherpa plaid shirt jacket with the Symmetry Drywall logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption>Sherpa flannel · Symmetry</figcaption></figure>
-      <figure><img src="img/order-terragon-cap.jpg" alt="Tone-on-tone trucker cap with the Terragon logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption>Trucker cap · Terragon</figcaption></figure>
-      <figure><img src="img/order-registon-bottles.jpg" alt="Insulated bottles engraved with the Registon logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption>Bottles · Registon</figcaption></figure>
-      <figure><img src="img/order-jwh-cap.jpg" alt="Flexfit cap embroidered with the JWH Hydraulics logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption>Flexfit cap · JWH Hydraulics</figcaption></figure>
-      <figure><img src="img/order-centennial-tee.jpg" alt="T-shirt printed with the Centennial Sweeping logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption>Tees · Centennial Sweeping</figcaption></figure>
-      <figure><img src="img/order-jcl-caps.jpg" alt="Trucker caps with the JCL logo" loading="lazy" decoding="async" width="864" height="1080"><figcaption>Trucker caps · JCL</figcaption></figure>
-    </div>
-  </section>
 
   <section class="steps">
-    <div><b>1</b><span><strong>Tell us your company.</strong> 20 seconds. No logo file needed.</span></div>
-    <div><b>2</b><span><strong>See your logo on the gear, priced.</strong> 30+ real products, within the hour.</span></div>
-    <div><b>3</b><span><strong>Pick what works.</strong> Free proof before anything is made. No commitment.</span></div>
+    <div><b>1</b><span><strong>Tell us your company.</strong></span></div>
+    <div><b>2</b><span><strong>See your logo on the gear, priced.</strong></span></div>
+    <div><b>3</b><span><strong>Pick what works.</strong> Free proof first.</span></div>
   </section>
 </main>
 <footer>© 2026 Just Deals Promotions Inc. · <a href="/kits/privacy-policy/">Privacy</a></footer>
