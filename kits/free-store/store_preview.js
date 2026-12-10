@@ -20,7 +20,7 @@
     if (!document.getElementById('jdpPhCss')) {
       var st = document.createElement('style'); st.id = 'jdpPhCss';
       st.textContent =
-        '.jdp-ph{max-width:300px;margin:0 auto;text-align:center}' +
+        '.jdp-ph{max-width:280px;margin:0 auto;text-align:center}' +
         '.jdp-ph .fr{position:relative;border-radius:34px;padding:9px;background:#111;box-shadow:0 18px 40px rgba(15,23,42,.18)}' +
         '.jdp-ph .tr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:26px;background:#fff;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}' +
         '.jdp-ph .tr::-webkit-scrollbar{display:none}' +
