@@ -166,3 +166,7 @@
     show(href);return false;
   };
 })();
+
+/* v8: new logo B site icon (root file keeps the old data-URI icon until re-uploaded) */
+(function(){try{var h=document.head;[].slice.call(h.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]')).forEach(function(l){if(!/\/img\/brand\//.test(l.href))l.parentNode.removeChild(l);});
+if(!h.querySelector('link[href*="/img/brand/jdp-avatar-jd.svg"]')){var a=document.createElement('link');a.rel='icon';a.type='image/svg+xml';a.href='/kits/home/img/brand/jdp-avatar-jd.svg';h.appendChild(a);var b=document.createElement('link');b.rel='apple-touch-icon';b.href='/kits/home/img/brand/apple-touch-icon.png';h.appendChild(b);}}catch(e){}})();

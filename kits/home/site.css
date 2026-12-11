@@ -422,3 +422,12 @@ footer .foot-bot{border-color:#e9e7e2!important;color:#8a867e!important}
 .mq-ind-cat::after{display:none}
 .mq-ind-cat .mq-ov{color:var(--ink)}
 .ps-list.ps-12 button{font-size:15px}
+/* v8: new logo B wordmark (Dec 11 2026). Overrides the old root markup until the root file is re-uploaded with .brand-v2 */
+.brand{position:relative}
+.brand:not(.brand-v2) .logo{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%)}
+.brand:not(.brand-v2)>span{display:none!important}
+.brand:not(.brand-v2)::before{content:"";display:block;width:200px;height:33px;background:url(/kits/home/img/brand/jdp-wordmark-full-colour.svg) left center/contain no-repeat}
+footer .brand:not(.brand-v2)::before{width:180px;height:30px}
+.brand-v2 .wm{display:block;height:33px;width:auto}
+footer .brand-v2 .wm{height:30px}
+@media(max-width:640px){.brand:not(.brand-v2)::before{width:168px;height:28px}.brand-v2 .wm{height:28px}}
