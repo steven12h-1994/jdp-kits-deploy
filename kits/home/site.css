@@ -414,3 +414,10 @@ footer .foot-bot{border-color:#e9e7e2!important;color:#8a867e!important}
 }
 @media(prefers-reduced-motion:reduce){.mq-track.in .mq{animation:none}}
 @media(min-width:760px){.wf-ps .ps-list.ps-12{left:auto;right:0}}
+/* v7: catalog-pick cards (segments with no tagged orders yet) */
+.mq-pick .mq-media{background:#f4f3f0}
+.mq-pick img{object-fit:contain!important;padding:12%;mix-blend-mode:multiply}
+.mq-ind-cat{background:linear-gradient(160deg,#2a2a2a,#111)}
+.mq-ind-cat img{object-fit:contain;padding:14% 14% 34%;filter:drop-shadow(0 20px 30px rgba(0,0,0,.5))}
+.mq-ind-cat::after{background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.6))}
+.ps-list.ps-12 button{font-size:15px}

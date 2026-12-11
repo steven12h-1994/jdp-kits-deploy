@@ -21,11 +21,12 @@
   /* industry switcher: "What [concrete forming teams] love about Just Deals" swaps the sliding row to
      that industry's real customer orders. Data: /kits/home/icps.json (12 industries, company + photo). */
   var ICPS=null;
-  function isrc(x){return isC(x)?IMG+x+'.webp':IMG+'icp/'+x+'.webp';}
+  function isrc(x){return x.c?'/kits/_catalog/img/'+x.img+'.jpg':(isC(x.img)?IMG+x.img+'.webp':IMG+'icp/'+x.img+'.webp');}
+  function ialt(x){return esc(x.c?x.n+' from our catalog':'Branded gear made for '+x.n);}
   function icards(g,hid){
-    var it=g.items,ti=hid?' tabindex="-1"':'';
-    var h='<figure class="mq mq-ind"><img src="'+isrc(it[0].img)+'" alt="'+esc('Branded gear made for '+it[0].n)+'" loading="lazy" decoding="async"><div class="mq-ov"><span>'+esc(it[0].n)+'</span><b>'+esc(g.ind)+'</b><i>Real orders from our customers</i></div></figure>';
-    for(var k=1;k<it.length;k++){var x=it[k];h+='<figure class="mq mq-co"><div class="mq-media"><img src="'+isrc(x.img)+'" alt="'+esc('Branded gear made for '+x.n)+'" loading="lazy" decoding="async"></div><figcaption><b>'+esc(x.n)+'</b>'+(x.k?'<span>'+esc(x.k)+'</span>':'')+'</figcaption></figure>';}
+    var it=g.items,ti=hid?' tabindex="-1"':'',cat=!!g.cat,f=it[0];
+    var h='<figure class="mq mq-ind'+(cat?' mq-ind-cat':'')+'"><img src="'+isrc(f)+'" alt="'+ialt(f)+'" loading="lazy" decoding="async"><div class="mq-ov">'+(cat?'':'<span>'+esc(f.n)+'</span>')+'<b>'+esc(g.ind)+'</b><i>'+(cat?'Popular picks from our catalog':'Completed customer orders')+'</i></div></figure>';
+    for(var k=cat?0:1;k<it.length;k++){var x=it[k];h+='<figure class="mq mq-co'+(x.c?' mq-pick':'')+'"><div class="mq-media"><img src="'+isrc(x)+'" alt="'+ialt(x)+'" loading="lazy" decoding="async"></div><figcaption><b>'+esc(x.n)+'</b>'+(x.k?'<span>'+esc(x.k)+'</span>':'')+'</figcaption></figure>';}
     h+='<a class="mq mq-you" href="/kits/demo/"'+ti+'><div class="mq-media"><span class="mq-plus">+</span><span class="mq-yl">Your logo here</span></div><figcaption><b>Your company next</b><span>Browse the Catalog &rarr;</span></figcaption></a>';
     return h;
   }
@@ -41,7 +42,7 @@
       if(mq.getAttribute('data-p')===String(n))return;
       mq.classList.add('swap');
       setTimeout(function(){mq.innerHTML=itrack(d[n]);mq.setAttribute('data-p',String(n));mq.style.animation='none';void mq.offsetWidth;mq.style.animation='';mq.classList.remove('swap');mq.classList.add('in');setTimeout(function(){mq.classList.remove('in');},900);},230);
-      try{sessionStorage.setItem('jdp_icp',String(n));}catch(e){}
+      try{sessionStorage.setItem('jdp_icp2',String(n));}catch(e){}
       track('industry',{p:d[n].ind,how:how||'pick'});
     });
   }
@@ -50,10 +51,10 @@
     psList.addEventListener('click',function(e){var b=e.target.closest('button[data-p]');if(!b)return;psToggle(false);showIcp(+b.getAttribute('data-p'));});
     document.addEventListener('click',function(e){if(!e.target.closest('.ps'))psToggle(false);});
     document.addEventListener('keydown',function(e){if(e.key==='Escape')psToggle(false);});
-    var saved=null;try{saved=sessionStorage.getItem('jdp_icp');}catch(e){}
+    var saved=null;try{saved=sessionStorage.getItem('jdp_icp2');}catch(e){}
     var q=(location.search.match(/[?&]ind=(\d+)/)||[])[1];
     if(q!=null)showIcp(+q,'url');else if(saved&&saved!=='0')showIcp(+saved,'return');
-    else icpGet().then(function(d){if(d&&d[0]&&mq.getAttribute('data-p')==='0'){/* refresh if the data changed since the page was built */var c=mq.querySelectorAll('.mq-set:first-child .mq').length;if(c!==d[0].items.length+1)mq.innerHTML=itrack(d[0]);}});
+    else icpGet().then(function(d){if(d&&d[0]&&mq.getAttribute('data-p')==='0'){/* refresh if the data changed since the page was built */var c=mq.querySelectorAll('.mq-set:first-child .mq').length;if(c!==d[0].items.length+(d[0].cat?2:1))mq.innerHTML=itrack(d[0]);}});
   }
 
   /* customers carousel */
