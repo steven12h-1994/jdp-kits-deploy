@@ -124,7 +124,8 @@ h3,h4{letter-spacing:-.02em;line-height:1.15;font-weight:750}
 }
 @media(max-width:600px){
   .hero .wrap{padding:36px 20px 40px;row-gap:30px}
-  .hero h1{font-size:clamp(40px,11.6vw,54px);margin:16px 0 16px}
+  .hero h1{font-size:clamp(38px,11.4vw,50px);margin:16px 0 16px;max-width:none}
+  .hero-brands{display:none}
   .hero .lead{font-size:16.5px;margin-bottom:20px}
   .hero-go{flex-direction:column;align-items:stretch;gap:10px}.hero-go .btn{width:100%}
   .hero-pill{font-size:10.5px;padding:7px 12px}
