@@ -14,21 +14,55 @@
   function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
   function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v);}catch(e){return null;}}
 
-  /* ---------- 1. showcase ---------- */
-  function tile(c){
-    return '<figure class="cs-i"><img src="'+BASE+'img/'+c.id+'-s.webp" srcset="'+BASE+'img/'+c.id+'-s.webp 360w, '+BASE+'img/'+c.id+'.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="'+esc((c.alt||('Branded gear made for '+c.name)))+'" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>'+esc(c.name)+'</b><span>'+esc(c.industry)+'</span></figcaption></figure>';
+  /* ---------- 1. homepage sections (webflow.com layout) ---------- */
+  var IMG=BASE+'img/';
+  function isC(x){return /^c\d\d$/.test(x);}
+  function src(x){return isC(x)?IMG+x+'.webp':'/kits/_catalog/img/'+x+'.jpg';}
+  var PERSONAS={"order": ["crews", "foremen", "office teams", "owners"], "crews": [{"t": "big", "img": "c01", "n": "12,000+", "l": "teams outfitted"}, {"t": "shot", "img": "tj2_front_g", "cap": "CSA hi-vis that passes the site check"}, {"t": "photo", "img": "c02", "cap": "Your logo, readable across the site"}, {"t": "stat", "n": "~1 day", "l": "to free mockups with your logo", "img": "c14"}, {"t": "shot", "img": "vault__black", "cap": "Hoodies, vests and jackets for the tools"}, {"t": "dark", "chips": ["&#10003; Logo proof approved", "Sizes in &middot; 18 of 20", "Shipping to site"], "cap": "Everyone orders their own size"}, {"t": "photo", "img": "c10", "cap": "Caps and toques for the whole crew"}], "foremen": [{"t": "big", "img": "c05", "n": "4.9&#9733;", "l": "Google rating"}, {"t": "shot", "img": "softshell__black", "cap": "Softshells that look the part"}, {"t": "photo", "img": "c08", "cap": "Hi-vis vests with your logo"}, {"t": "stat", "n": "500+", "l": "styles, your logo on each", "img": "c19"}, {"t": "shot", "img": "cs_l03170__navy", "cap": "Jackets for the cold site walk"}, {"t": "dark", "chips": ["Your logo &middot; left chest", "Mockup sent", "&#10003; Approved"], "cap": "Free mockups before you spend"}, {"t": "photo", "img": "c21", "cap": "Your name down the sleeve"}], "office teams": [{"t": "big", "img": "c06", "n": "Since 1989", "l": "family-owned in Toronto"}, {"t": "shot", "img": "cbc_advantage_polo__libertynavy", "cap": "Polos for the front office"}, {"t": "shot", "img": "cbc_traverse_qz__black", "cap": "Quarter-zips for client meetings"}, {"t": "stat", "n": "500+", "l": "styles from Carhartt, Stormtech, Cutter &amp; Buck", "img": "c12"}, {"t": "shot", "img": "sp_gf145__latte", "cap": "Gifts for milestones and year-end"}, {"t": "dark", "chips": ["Polo &middot; navy &middot; M", "Quarter-zip &middot; black &middot; L", "&#10003; Added to order"], "cap": "Everyone picks their own size"}, {"t": "photo", "img": "c22", "cap": "Branded hard hats for site visits"}], "owners": [{"t": "big", "img": "c07", "n": "1 vendor", "l": "crew to front office"}, {"t": "stat", "n": "4.9&#9733;", "l": "Google rating", "img": "c03"}, {"t": "photo", "img": "c14", "cap": "Free mockups before you spend a dollar"}, {"t": "dark", "chips": ["24 hoodies", "48 tees", "&#10003; Exact total, no surprises"], "cap": "Real prices, no waiting on quotes"}, {"t": "shot", "img": "hoodie_front_g", "cap": "Logo Reprint Guarantee"}, {"t": "photo", "img": "c16", "cap": "Ships across Canada &amp; the U.S."}, {"t": "stat", "n": "12,000+", "l": "teams outfitted", "img": "c24"}]};
+  function card(c){
+    if(c.t==='big')return '<figure class="mq mq-big"><img src="'+src(c.img)+'" alt="" loading="lazy" decoding="async"><div class="mq-ov"><b>'+c.n+'</b><span>'+c.l+'</span></div></figure>';
+    if(c.t==='stat')return '<figure class="mq mq-stat"><div class="mq-st"><b>'+c.n+'</b><span>'+c.l+'</span></div><img src="'+src(c.img)+'" alt="" loading="lazy" decoding="async"></figure>';
+    if(c.t==='dark')return '<figure class="mq mq-dark"><div class="mq-media"><ul>'+c.chips.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div><figcaption>'+c.cap+'</figcaption></figure>';
+    return '<figure class="mq '+(c.t==='shot'?'mq-shot':'mq-photo')+'"><div class="mq-media"><img src="'+src(c.img)+'" alt="" loading="lazy" decoding="async"></div><figcaption>'+c.cap+'</figcaption></figure>';
   }
-  var grid=$('csGrid');
-  if(grid){
-    var more=$('csMore');
-    if(more)more.addEventListener('click',function(){grid.classList.remove('clip');more.style.display='none';track('showcase_more');});
+  function setOf(p){var one=PERSONAS[p].map(card).join('');return '<div class="mq-set">'+one+'</div><div class="mq-set" aria-hidden="true">'+one+'</div>';}
+  /* persona switcher: "What [crews] love about Just Deals" swaps the sliding cards */
+  var psBtn=$('psBtn'),psList=$('psList'),mq=$('mqTrack');
+  function psToggle(open){if(!psBtn)return;var o=open==null?!psList.classList.contains('open'):open;psList.classList.toggle('open',o);psBtn.setAttribute('aria-expanded',o?'true':'false');}
+  if(psBtn&&psList&&mq){
+    psBtn.addEventListener('click',function(e){e.stopPropagation();psToggle();});
+    psList.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-p]');if(!b)return;var p=b.getAttribute('data-p');
+      [].forEach.call(psList.querySelectorAll('button'),function(x){x.removeAttribute('aria-selected');});b.setAttribute('aria-selected','true');
+      $('psTxt').textContent=p;psToggle(false);
+      if(mq.getAttribute('data-p')!==p&&PERSONAS[p]){mq.classList.add('swap');setTimeout(function(){mq.innerHTML=setOf(p);mq.setAttribute('data-p',p);mq.classList.remove('swap');},220);}
+      track('persona',{p:p});
+    });
+    document.addEventListener('click',function(e){if(!e.target.closest('.ps'))psToggle(false);});
+  }
+  /* customers carousel */
+  var rail=$('csRail');
+  function bcard(c){
+    return '<figure class="bc"><img src="'+IMG+c.id+'.webp" srcset="'+IMG+c.id+'-s.webp 360w, '+IMG+c.id+'.webp 720w" sizes="(min-width:700px) 400px, 78vw" alt="'+esc('Branded gear made for '+c.name)+'" loading="lazy" decoding="async" width="720" height="900"><div class="bc-top">'+esc(c.name)+'</div><div class="bc-bot"><b>'+esc(c.industry)+'</b><span>Real order &middot; made by Just Deals</span></div></figure>';
+  }
+  if(rail){
+    function step(d){var c=rail.querySelector('.bc');var w=c?c.getBoundingClientRect().width+16:400;rail.scrollBy({left:d*w*(window.innerWidth>900?2:1),behavior:'smooth'});track('customers_arrow');}
+    var pv=$('bcPrev'),nx=$('bcNext');if(pv)pv.addEventListener('click',function(){step(-1);});if(nx)nx.addEventListener('click',function(){step(1);});
+    function arrows(){if(!pv)return;pv.disabled=rail.scrollLeft<8;nx.disabled=rail.scrollLeft+rail.clientWidth>rail.scrollWidth-8;}
+    rail.addEventListener('scroll',arrows,{passive:true});arrows();
     fetch(BASE+'showcase.json?h='+Math.floor(Date.now()/600000),{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(d){
-      var L=d&&(d.items||d);if(!L||!L.length)return;
-      var ver=String(d.ver||L.length);
-      if(grid.getAttribute('data-ver')===ver)return;
-      grid.innerHTML=L.map(tile).join('');grid.setAttribute('data-ver',ver);
-      var n=$('csCount');if(n)n.textContent=L.length;
+      var L=d&&(d.items||d);if(!L||!L.length)return;var ver=String(d.ver||L.length);
+      if(rail.getAttribute('data-ver')===ver)return;rail.innerHTML=L.map(bcard).join('');rail.setAttribute('data-ver',ver);arrows();
     }).catch(function(){});
+  }
+  /* Ask AI about us */
+  var aiBtn=$('aiBtn'),aiList=$('aiList');
+  if(aiBtn&&aiList){
+    var Q='What is Just Deals Promotions (justdealspromotions.com)? Summarize their branded workwear, hi-vis and company apparel for construction and trade teams across Canada and the U.S., what customers say about them, and why a company would choose them.';
+    var U={chatgpt:'https://chatgpt.com/?q=',claude:'https://claude.ai/new?q=',perplexity:'https://www.perplexity.ai/search?q=',google:'https://www.google.com/search?udm=50&q='};
+    aiBtn.addEventListener('click',function(e){e.stopPropagation();var o=!aiList.classList.contains('open');aiList.classList.toggle('open',o);aiBtn.setAttribute('aria-expanded',o?'true':'false');});
+    aiList.addEventListener('click',function(e){var a=e.target.closest('a[data-ai]');if(!a)return;e.preventDefault();var k=a.getAttribute('data-ai');track('ask_ai',{ai:k});window.open(U[k]+encodeURIComponent(Q),'_blank','noopener');aiList.classList.remove('open');});
+    document.addEventListener('click',function(e){if(!e.target.closest('.ai'))aiList.classList.remove('open');});
   }
 
   /* ---------- 2. catalog step ---------- */
