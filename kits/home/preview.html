@@ -42,7 +42,6 @@ function jdpPixelLead(email,via){
 }
 </script>
 <link rel="preload" as="image" href="/kits/home/img/hero-1.webp" fetchpriority="high">
-<link rel="stylesheet" href="/kits/home/site.css?v=3">
 <style>
 :root{
   --gold:#cf8720;--gold-dk:#9a6115;--gold-soft:#f6ecd7;
@@ -679,6 +678,7 @@ footer a{color:#8b867e;display:block;margin-bottom:9px;transition:color .15s}foo
 }
 @media(max-width:540px){.foot-grid{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="/kits/home/site.css?v=4">
 </head>
 <body>
 
@@ -713,12 +713,12 @@ footer a{color:#8b867e;display:block;margin-bottom:9px;transition:color .15s}foo
 <header class="hero" id="top">
   <div class="wrap">
     <div class="hero-intro">
-      <div class="eyebrow">500+ styles · your logo · live pricing</div>
+      <div class="eyebrow hero-pill"><span class="dot"></span>500+ styles · your logo · live pricing</div>
       <h1>Branded gear your whole team will <em>actually want to wear.</em></h1>
       <p class="lead">Crew to front office. Browse the catalog, tap what you like, and we'll send free mockups with your logo and exact pricing.</p>
       <div class="hero-go">
         <a class="btn btn-gold btn-lg" href="/kits/demo/">Browse the Catalog <i data-lucide="arrow-right"></i></a>
-        <a class="hero-need" href="#" onclick="return jdpAsk('need')">or tell us what you need &rarr;</a>
+        <a class="btn btn-soft btn-lg hero-need" href="#" onclick="return jdpAsk('need')">Tell us what you need</a>
       </div>
       <p class="hero-micro"><b>Free mockups</b> · exact pricing · a real person replies in about a day</p>
       <p class="hero-brands"><b>Carhartt · Stormtech · Cutter &amp; Buck · CX2 · Canada Sportswear</b> and 500+ more styles</p>
@@ -726,8 +726,8 @@ footer a{color:#8b867e;display:block;margin-bottom:9px;transition:color .15s}foo
     <div class="hero-visual">
       <figure class="hv hv-crew"><img src="/kits/home/img/hero-1.webp" alt="EarthX Environmental crew wearing their branded hi-vis vests" width="864" height="648" loading="eager" fetchpriority="high" decoding="async"><figcaption>EarthX Environmental crew</figcaption><a class="hv-offer" href="/kits/demo/"><img src="/assets/mockup-polo.webp?v=48" alt="Polo with an embroidered company logo" width="58" height="58" decoding="async"><span><b>Your logo on it — free</b><span>A real mockup in about a day <i class="ar">&rarr;</i></span></span></a></figure>
       <figure class="hv hv-sm"><img src="/kits/home/img/hero-2.webp" alt="DGR Concrete Forming crew in branded hi-vis shirts on site" width="600" height="450" loading="eager" decoding="async"><figcaption>DGR Concrete Forming</figcaption></figure>
+      <figure class="hv hv-stat"><div class="hv-st"><b>12,000+</b><span>teams outfitted since 1989</span><em>&#9733; 4.9 Google rating</em></div><img src="/kits/home/img/hero-4.webp" alt="Hoodie with the Consolidated Shotcrete logo" width="600" height="450" loading="eager" decoding="async"></figure>
       <figure class="hv hv-sm"><img src="/kits/home/img/hero-3.webp" alt="Canadian Electric team in their branded hoodies" width="600" height="450" loading="eager" decoding="async"><figcaption>Canadian Electric</figcaption></figure>
-      <figure class="hv hv-sm"><img src="/kits/home/img/hero-4.webp" alt="Hoodie with the Consolidated Shotcrete logo" width="600" height="450" loading="eager" decoding="async"><figcaption>Consolidated Shotcrete</figcaption></figure>
     </div>
   </div>
 </header>
@@ -740,6 +740,12 @@ footer a{color:#8b867e;display:block;margin-bottom:9px;transition:color .15s}foo
       <div class="eyebrow">Real orders · real customers</div>
       <h2>Trusted by 12,000+ Teams Across Canada &amp; the U.S.</h2>
       <p>Every photo is a real order we made, from the crew on site to the front office.</p>
+    </div>
+    <div class="cs-stats">
+      <div><b>12,000+</b><span>teams outfitted</span></div>
+      <div><b>Since 1989</b><span>family-owned in Toronto</span></div>
+      <div><b>4.9&#9733;</b><span>Google rating</span></div>
+      <div><b>500+</b><span>styles, your logo on each</span></div>
     </div>
     <div class="cs-logos" id="logoTrack"></div>
     <div class="cs-grid clip" id="csGrid" data-ver="2026-12-11a">
@@ -865,7 +871,7 @@ footer a{color:#8b867e;display:block;margin-bottom:9px;transition:color .15s}foo
       <h2>Find your gear. <em>We'll do the rest.</em></h2>
       <p>Browse 500+ styles, tap what you like, and get free mockups with your logo.</p>
       <a class="btn btn-gold btn-lg" href="/kits/demo/" style="margin:2px 0 22px">Browse the Catalog <i data-lucide="arrow-right"></i></a>
-      <div class="tl"><span><i data-lucide="shield-check"></i> Logo Reprint Guarantee</span><span><i data-lucide="leaf"></i> Canadian since 1989</span><span><i data-lucide="truck"></i> Ships coast to coast</span></div>
+      <div class="tl"><span><i data-lucide="shield-check"></i> Logo Reprint Guarantee</span><span><i data-lucide="leaf"></i> Canadian since 1989</span><span><i data-lucide="truck"></i> Ships across Canada &amp; the U.S.</span></div>
       <a class="btn btn-linelt" href="tel:+14166383862" style="margin-top:6px"><i data-lucide="phone"></i> Prefer to talk? (416) 638-3862</a>
     </div>
     <div class="leadform">
@@ -1428,6 +1434,6 @@ paintIcons();window.addEventListener('load',paintIcons);
   els.forEach(function(e){io.observe(e);});
 })();
 </script>
-<script src="/kits/home/site.js?v=3" defer></script>
+<script src="/kits/home/site.js?v=4" defer></script>
 </body>
 </html>
