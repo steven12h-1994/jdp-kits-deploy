@@ -78,21 +78,21 @@ h3,h4{letter-spacing:-.02em;line-height:1.15;font-weight:750}
 .hero{background:#fff;color:var(--ink)}
 .hero::before{top:auto;bottom:0;left:0;right:0;width:auto;height:62%;background-image:radial-gradient(rgba(20,20,20,.13) 1px,transparent 1.3px);background-size:18px 18px;
   -webkit-mask-image:linear-gradient(180deg,transparent,#000 40%,#000 70%,transparent);mask-image:linear-gradient(180deg,transparent,#000 40%,#000 70%,transparent);opacity:.7}
-.hero .wrap{grid-template-columns:1fr;grid-template-areas:"intro" "visual";row-gap:clamp(36px,5vw,64px);padding:clamp(56px,7vw,104px) 24px clamp(48px,6vw,88px)}
+.hero .wrap{grid-template-columns:1fr;grid-template-areas:"intro" "visual";row-gap:clamp(32px,4vw,52px);padding:clamp(40px,5vw,72px) 24px clamp(48px,6vw,88px)}
 .hero-intro{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:48px;align-items:end;
   grid-template-areas:"pill pill" "h1 h1" "lead micro" "go brands"}
 .hero-intro>.eyebrow{grid-area:pill}.hero h1{grid-area:h1}.hero .lead{grid-area:lead}.hero-go{grid-area:go}.hero-micro{grid-area:micro}.hero-brands{grid-area:brands}
 .hero-pill{justify-self:start;display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;
   color:var(--ink)!important;font-size:12px;letter-spacing:.08em;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .hero-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(207,135,32,.18)}
-.hero h1{color:var(--ink);font-size:clamp(42px,7.2vw,92px);letter-spacing:-.045em;line-height:.98;margin:22px 0 22px;max-width:13.5ch}
+.hero h1{color:var(--ink);font-size:clamp(42px,6.3vw,82px);letter-spacing:-.045em;line-height:.98;margin:20px 0 22px;max-width:16.5ch}
 .hero h1 em{color:var(--gold)}
 .hero .lead{color:#4a4741;font-size:clamp(17px,1.5vw,19px);line-height:1.5;max-width:31em;margin:0 0 26px}
 .hero-go{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .hero-need.btn{color:var(--ink);border:0;padding:17px 26px}
 .hero-micro,.hero-brands{text-align:right;color:#6b675f;font-size:14px;margin:0}
 .hero-micro{margin-bottom:26px;align-self:end}.hero-micro b{color:var(--ink)}
-.hero-brands{align-self:center;max-width:330px;line-height:1.5}.hero-brands b{color:var(--ink);font-weight:600}
+.hero-brands{align-self:center;justify-self:end;max-width:340px;line-height:1.5}.hero-brands b{color:var(--ink);font-weight:600}
 /* photo row */
 .hero-visual{grid-template-columns:2fr 1fr 1fr 1fr;gap:14px;height:clamp(300px,31vw,420px)}
 .hero-visual .hv,.hero-visual .hv-crew{grid-column:auto;border-radius:var(--r);box-shadow:0 30px 60px -36px rgba(20,20,20,.45)}
