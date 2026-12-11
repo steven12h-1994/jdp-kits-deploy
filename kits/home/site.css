@@ -426,8 +426,15 @@ footer .foot-bot{border-color:#e9e7e2!important;color:#8a867e!important}
 .brand{position:relative}
 .brand:not(.brand-v2) .logo{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%)}
 .brand:not(.brand-v2)>span{display:none!important}
-.brand:not(.brand-v2)::before{content:"";display:block;width:200px;height:33px;background:url(/kits/home/img/brand/jdp-wordmark-full-colour.svg) left center/contain no-repeat}
+.brand:not(.brand-v2)::before{content:"";display:block;width:200px;height:33px;background:url(/kits/home/img/brand/wh-lockup.svg) left center/contain no-repeat}
 footer .brand:not(.brand-v2)::before{width:180px;height:30px}
 .brand-v2 .wm{display:block;height:33px;width:auto}
 footer .brand-v2 .wm{height:30px}
 @media(max-width:640px){.brand:not(.brand-v2)::before{width:168px;height:28px}.brand-v2 .wm{height:28px}}
+
+/* v10: Workhorse lockup (approved Dec 11 2026), aspect 8:1 */
+.brand:not(.brand-v2)::before{width:240px;height:30px}
+footer .brand:not(.brand-v2)::before{width:208px;height:26px}
+.brand-v2 .wm{height:30px}
+footer .brand-v2 .wm{height:26px}
+@media(max-width:640px){.brand:not(.brand-v2)::before{width:200px;height:25px}.brand-v2 .wm{height:25px}}
