@@ -49,7 +49,7 @@
       '<div class="lg-msg" id="lgEmMsg"></div>'+
       '<input type="text" id="lgCo" placeholder="Company name" autocomplete="organization" aria-label="Company name"><div class="lg-msg" id="lgCoMsg">Please add your company.</div>'+
       '<div id="lgLogo" aria-live="polite"></div><div class="lg-hp" aria-hidden="true"><input type="text" id="lgHoney" tabindex="-1" autocomplete="off"></div>'+
-      '<button class="lg-go" type="submit" id="lgGo">Send me my store &amp; open the catalog</button></form>'+
+      '<button class="lg-go" type="submit" id="lgGo">Email my store Send me my store &amp; open the catalogamp; open catalog</button></form>'+
       '<button class="lg-skip" type="button" id="lgSkip">No thanks, just browse the catalog</button>'+
       '<p class="lg-fine">Just Deals Promotions will email you your company store and follow up about it. You can unsubscribe at any time. <a href="/kits/privacy-policy/" target="_blank" rel="noopener">Privacy</a></p></div></div>';
     document.body.appendChild(m);
