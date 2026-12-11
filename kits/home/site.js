@@ -26,7 +26,7 @@
   function icards(g,hid){
     var it=g.items,ti=hid?' tabindex="-1"':'',cat=!!g.cat,f=it[0];
     var h='<figure class="mq mq-ind'+(cat?' mq-ind-cat':'')+'"><img src="'+isrc(f)+'" alt="'+ialt(f)+'" loading="lazy" decoding="async"><div class="mq-ov">'+(cat?'':'<span>'+esc(f.n)+'</span>')+'<b>'+esc(g.ind)+'</b><i>'+(cat?'Popular picks from our catalog':'Completed customer orders')+'</i></div></figure>';
-    for(var k=cat?0:1;k<it.length;k++){var x=it[k];h+='<figure class="mq mq-co'+(x.c?' mq-pick':'')+'"><div class="mq-media"><img src="'+isrc(x)+'" alt="'+ialt(x)+'" loading="lazy" decoding="async"></div><figcaption><b>'+esc(x.n)+'</b>'+(x.k?'<span>'+esc(x.k)+'</span>':'')+'</figcaption></figure>';}
+    for(var k=1;k<it.length;k++){var x=it[k];h+='<figure class="mq mq-co'+(x.c?' mq-pick':'')+'"><div class="mq-media"><img src="'+isrc(x)+'" alt="'+ialt(x)+'" loading="lazy" decoding="async"></div><figcaption><b>'+esc(x.n)+'</b>'+(x.k?'<span>'+esc(x.k)+'</span>':'')+'</figcaption></figure>';}
     h+='<a class="mq mq-you" href="/kits/demo/"'+ti+'><div class="mq-media"><span class="mq-plus">+</span><span class="mq-yl">Your logo here</span></div><figcaption><b>Your company next</b><span>Browse the Catalog &rarr;</span></figcaption></a>';
     return h;
   }
@@ -38,7 +38,7 @@
     icpGet().then(function(d){
       if(!d||!d[n]||!mq)return;
       [].forEach.call(psList.querySelectorAll('button'),function(x){x.toggleAttribute('aria-selected',x.getAttribute('data-p')===String(n));});
-      $('psTxt').textContent=d[n].p;
+      $('psTxt').textContent=d[n].p;var pre=$('psPre');if(pre)pre.textContent=d[n].cat?'Popular picks for':'Recent orders for';
       if(mq.getAttribute('data-p')===String(n))return;
       mq.classList.add('swap');
       setTimeout(function(){mq.innerHTML=itrack(d[n]);mq.setAttribute('data-p',String(n));mq.style.animation='none';void mq.offsetWidth;mq.style.animation='';mq.classList.remove('swap');mq.classList.add('in');setTimeout(function(){mq.classList.remove('in');},900);},230);
