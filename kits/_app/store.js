@@ -3,6 +3,9 @@
    one-screen item customiser (colour → logo finish → quantity), a cart, and a one-tap copy-to-email quote.
    Choices persist on the device (localStorage). Deployed once at /kits/_app/store.js. */
 (function(){
+/*JDP_WWW: the catalogue, logo and quote endpoints live on the bare domain; a www page can't fetch them (CORS),
+  so every kit hops www -> bare before anything loads (Instagram bio link, Dec 11 2026). */
+if(location.hostname==="www.justdealspromotions.com"){location.replace("https://justdealspromotions.com"+location.pathname+location.search+location.hash);return;}
 document.documentElement.classList.add('js','r11');
 var CATALOG_BASE="https://justdealspromotions.com/kits/_catalog";
 var CFG,CAT,CATVER='',BYKEY={},CART={},SLUG=(location.pathname.split('/').filter(Boolean).pop()||'kit');
