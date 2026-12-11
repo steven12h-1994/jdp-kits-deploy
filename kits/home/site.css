@@ -413,3 +413,4 @@ footer .foot-bot{border-color:#e9e7e2!important;color:#8a867e!important}
   .ps-list.ps-12{position:fixed;left:12px;right:12px;top:auto;bottom:12px;max-height:70vh;min-width:0}
 }
 @media(prefers-reduced-motion:reduce){.mq-track.in .mq{animation:none}}
+@media(min-width:760px){.wf-ps .ps-list.ps-12{left:auto;right:0}}
