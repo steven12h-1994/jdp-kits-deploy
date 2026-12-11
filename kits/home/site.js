@@ -18,28 +18,44 @@
   var IMG=BASE+'img/';
   function isC(x){return /^c\d\d$/.test(x);}
   function src(x){return isC(x)?IMG+x+'.webp':'/kits/_catalog/img/'+x+'.jpg';}
-  var PERSONAS={"order": ["crews", "foremen", "office teams", "owners"], "crews": [{"t": "big", "img": "c01", "n": "12,000+", "l": "teams outfitted"}, {"t": "shot", "img": "tj2_front_g", "cap": "CSA hi-vis that passes the site check"}, {"t": "photo", "img": "c02", "cap": "Your logo, readable across the site"}, {"t": "stat", "n": "~1 day", "l": "to free mockups with your logo", "img": "c14"}, {"t": "shot", "img": "vault__black", "cap": "Hoodies, vests and jackets for the tools"}, {"t": "dark", "chips": ["&#10003; Logo proof approved", "Sizes in &middot; 18 of 20", "Shipping to site"], "cap": "Everyone orders their own size"}, {"t": "photo", "img": "c10", "cap": "Caps and toques for the whole crew"}], "foremen": [{"t": "big", "img": "c05", "n": "4.9&#9733;", "l": "Google rating"}, {"t": "shot", "img": "softshell__black", "cap": "Softshells that look the part"}, {"t": "photo", "img": "c08", "cap": "Hi-vis vests with your logo"}, {"t": "stat", "n": "500+", "l": "styles, your logo on each", "img": "c19"}, {"t": "shot", "img": "cs_l03170__navy", "cap": "Jackets for the cold site walk"}, {"t": "dark", "chips": ["Your logo &middot; left chest", "Mockup sent", "&#10003; Approved"], "cap": "Free mockups before you spend"}, {"t": "photo", "img": "c21", "cap": "Your name down the sleeve"}], "office teams": [{"t": "big", "img": "c06", "n": "Since 1989", "l": "family-owned in Toronto"}, {"t": "shot", "img": "cbc_advantage_polo__libertynavy", "cap": "Polos for the front office"}, {"t": "shot", "img": "cbc_traverse_qz__black", "cap": "Quarter-zips for client meetings"}, {"t": "stat", "n": "500+", "l": "styles from Carhartt, Stormtech, Cutter &amp; Buck", "img": "c12"}, {"t": "shot", "img": "sp_gf145__latte", "cap": "Gifts for milestones and year-end"}, {"t": "dark", "chips": ["Polo &middot; navy &middot; M", "Quarter-zip &middot; black &middot; L", "&#10003; Added to order"], "cap": "Everyone picks their own size"}, {"t": "photo", "img": "c22", "cap": "Branded hard hats for site visits"}], "owners": [{"t": "big", "img": "c07", "n": "1 vendor", "l": "crew to front office"}, {"t": "stat", "n": "4.9&#9733;", "l": "Google rating", "img": "c03"}, {"t": "photo", "img": "c14", "cap": "Free mockups before you spend a dollar"}, {"t": "dark", "chips": ["24 hoodies", "48 tees", "&#10003; Exact total, no surprises"], "cap": "Real prices, no waiting on quotes"}, {"t": "shot", "img": "hoodie_front_g", "cap": "Logo Reprint Guarantee"}, {"t": "photo", "img": "c16", "cap": "Ships across Canada &amp; the U.S."}, {"t": "stat", "n": "12,000+", "l": "teams outfitted", "img": "c24"}]};
-  function card(c){
-    if(c.t==='big')return '<figure class="mq mq-big"><img src="'+src(c.img)+'" alt="" loading="lazy" decoding="async"><div class="mq-ov"><b>'+c.n+'</b><span>'+c.l+'</span></div></figure>';
-    if(c.t==='stat')return '<figure class="mq mq-stat"><div class="mq-st"><b>'+c.n+'</b><span>'+c.l+'</span></div><img src="'+src(c.img)+'" alt="" loading="lazy" decoding="async"></figure>';
-    if(c.t==='dark')return '<figure class="mq mq-dark"><div class="mq-media"><ul>'+c.chips.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div><figcaption>'+c.cap+'</figcaption></figure>';
-    return '<figure class="mq '+(c.t==='shot'?'mq-shot':'mq-photo')+'"><div class="mq-media"><img src="'+src(c.img)+'" alt="" loading="lazy" decoding="async"></div><figcaption>'+c.cap+'</figcaption></figure>';
+  /* industry switcher: "What [concrete forming teams] love about Just Deals" swaps the sliding row to
+     that industry's real customer orders. Data: /kits/home/icps.json (12 industries, company + photo). */
+  var ICPS=null;
+  function isrc(x){return isC(x)?IMG+x+'.webp':IMG+'icp/'+x+'.webp';}
+  function icards(g,hid){
+    var it=g.items,ti=hid?' tabindex="-1"':'';
+    var h='<figure class="mq mq-ind"><img src="'+isrc(it[0].img)+'" alt="'+esc('Branded gear made for '+it[0].n)+'" loading="lazy" decoding="async"><div class="mq-ov"><span>'+esc(it[0].n)+'</span><b>'+esc(g.ind)+'</b><i>Real orders from our customers</i></div></figure>';
+    for(var k=1;k<it.length;k++){var x=it[k];h+='<figure class="mq mq-co"><div class="mq-media"><img src="'+isrc(x.img)+'" alt="'+esc('Branded gear made for '+x.n)+'" loading="lazy" decoding="async"></div><figcaption><b>'+esc(x.n)+'</b>'+(x.k?'<span>'+esc(x.k)+'</span>':'')+'</figcaption></figure>';}
+    h+='<a class="mq mq-you" href="/kits/demo/"'+ti+'><div class="mq-media"><span class="mq-plus">+</span><span class="mq-yl">Your logo here</span></div><figcaption><b>Your company next</b><span>Browse the Catalog &rarr;</span></figcaption></a>';
+    return h;
   }
-  function setOf(p){var one=PERSONAS[p].map(card).join('');return '<div class="mq-set">'+one+'</div><div class="mq-set" aria-hidden="true">'+one+'</div>';}
-  /* persona switcher: "What [crews] love about Just Deals" swaps the sliding cards */
+  function itrack(g){return '<div class="mq-set">'+icards(g)+'</div><div class="mq-set" aria-hidden="true">'+icards(g,1)+'</div>';}
+  function icpGet(){return ICPS?Promise.resolve(ICPS):fetch(BASE+'icps.json?h='+Math.floor(Date.now()/600000),{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(d){ICPS=d;return d;}).catch(function(){return null;});}
   var psBtn=$('psBtn'),psList=$('psList'),mq=$('mqTrack');
-  function psToggle(open){if(!psBtn)return;var o=open==null?!psList.classList.contains('open'):open;psList.classList.toggle('open',o);psBtn.setAttribute('aria-expanded',o?'true':'false');}
+  function psToggle(open){if(!psBtn)return;var o=open==null?!psList.classList.contains('open'):open;psList.classList.toggle('open',o);psBtn.setAttribute('aria-expanded',o?'true':'false');if(o)icpGet();}
+  function showIcp(n,how){
+    icpGet().then(function(d){
+      if(!d||!d[n]||!mq)return;
+      [].forEach.call(psList.querySelectorAll('button'),function(x){x.toggleAttribute('aria-selected',x.getAttribute('data-p')===String(n));});
+      $('psTxt').textContent=d[n].p;
+      if(mq.getAttribute('data-p')===String(n))return;
+      mq.classList.add('swap');
+      setTimeout(function(){mq.innerHTML=itrack(d[n]);mq.setAttribute('data-p',String(n));mq.style.animation='none';void mq.offsetWidth;mq.style.animation='';mq.classList.remove('swap');mq.classList.add('in');setTimeout(function(){mq.classList.remove('in');},900);},230);
+      try{sessionStorage.setItem('jdp_icp',String(n));}catch(e){}
+      track('industry',{p:d[n].ind,how:how||'pick'});
+    });
+  }
   if(psBtn&&psList&&mq){
     psBtn.addEventListener('click',function(e){e.stopPropagation();psToggle();});
-    psList.addEventListener('click',function(e){
-      var b=e.target.closest('button[data-p]');if(!b)return;var p=b.getAttribute('data-p');
-      [].forEach.call(psList.querySelectorAll('button'),function(x){x.removeAttribute('aria-selected');});b.setAttribute('aria-selected','true');
-      $('psTxt').textContent=p;psToggle(false);
-      if(mq.getAttribute('data-p')!==p&&PERSONAS[p]){mq.classList.add('swap');setTimeout(function(){mq.innerHTML=setOf(p);mq.setAttribute('data-p',p);mq.classList.remove('swap');},220);}
-      track('persona',{p:p});
-    });
+    psList.addEventListener('click',function(e){var b=e.target.closest('button[data-p]');if(!b)return;psToggle(false);showIcp(+b.getAttribute('data-p'));});
     document.addEventListener('click',function(e){if(!e.target.closest('.ps'))psToggle(false);});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')psToggle(false);});
+    var saved=null;try{saved=sessionStorage.getItem('jdp_icp');}catch(e){}
+    var q=(location.search.match(/[?&]ind=(\d+)/)||[])[1];
+    if(q!=null)showIcp(+q,'url');else if(saved&&saved!=='0')showIcp(+saved,'return');
+    else icpGet().then(function(d){if(d&&d[0]&&mq.getAttribute('data-p')==='0'){/* refresh if the data changed since the page was built */var c=mq.querySelectorAll('.mq-set:first-child .mq').length;if(c!==d[0].items.length+1)mq.innerHTML=itrack(d[0]);}});
   }
+
   /* customers carousel */
   var rail=$('csRail');
   function bcard(c){
