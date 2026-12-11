@@ -48,3 +48,4 @@
 .lg-pts li:before{content:"✓ ";color:var(--gold,#cf8720)}
 .lg-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 @media(max-width:520px){.lg-modal{align-items:flex-end;padding:0}.lg-card{max-width:none;border-radius:16px 16px 0 0;max-height:94vh}.lg-bd{padding:18px 16px calc(14px + env(safe-area-inset-bottom))}.lg-bd h2{font-size:23px}}
+.hero-visual .hv-sm figcaption{white-space:normal;right:8px;line-height:1.25}
