@@ -1188,7 +1188,7 @@ function incHtml(it,decos,mode){
    because the site does not publish its terms. Update the numbers here, in ONE place, when they move. */
 var JDP_TRUST={
   phone:'(416) 638-3862', tel:'+14166383862', email:'steven@justdealspromotions.com',
-  rating:4.8, reviews:38, reviewsUrl:'https://maps.google.com/?cid=2410870944395279026',
+  rating:4.9, reviews:37, reviewsUrl:'https://maps.google.com/?cid=2410870944395279026',
   since:1989, teams:'12,847+', reply:'about 1 business day'
 };
 function trustOn(){return !(CFG&&CFG.trust===false);}                 /* a store can opt out */
