@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Just Deals Promotions — Branded Gear & Company Apparel for Canadian Teams</title>
+<meta name="description" content="Outfit your whole team — field crews and client-facing/office staff — with branded gear, hi-vis, premium apparel and gifts. Tell us your company and we'll send expert picks, real logo mockups and exact pricing — free. Family-owned in Toronto since 1989.">
+<meta property="og:title" content="Just Deals Promotions — Branded Gear for Canadian Teams">
+<meta property="og:description" content="Your logo on premium apparel, hi-vis, workwear and gifts — for field crews and client-facing/office teams alike. Expert picks, real mockups and pricing, free. Family-owned in Toronto since 1989.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='12' fill='%23111111'/%3E%3Ctext x='50' y='71' font-family='Arial Black,Arial' font-size='52' font-weight='900' text-anchor='middle' fill='%23cf8720'%3EJD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://justdealspromotions.com","name":"Just Deals Promotions","url":"https://justdealspromotions.com","telephone":"+1-416-638-3862","email":"steven@justdealspromotions.com","foundingDate":"1989","priceRange":"$$","description":"Branded gear and company apparel for Canadian teams — field crews and client-facing/office staff. Hi-vis, workwear, premium brands and gifts. Expert picks, real logo mockups and pricing. Family-owned in Toronto since 1989.","address":{"@type":"PostalAddress","streetAddress":"4490 Chesswood Drive, Unit 6","addressLocality":"Toronto","addressRegion":"ON","addressCountry":"CA"},"areaServed":{"@type":"Country","name":"Canada"},"sameAs":["https://instagram.com/just_deals_promotions"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<script>if(location.hostname==='www.justdealspromotions.com')location.replace('https://justdealspromotions.com'+location.pathname+location.search+location.hash);document.documentElement.classList.add('js');</script>
+<!-- Meta Pixel (dataset 1155074774046153 "JDP Website + Stores"). Skipped for staff (?jdpstaff=1 once per browser) and automated browsers so our own visits never train the ads. -->
+<script>
+(function(){
+  var staff=false;
+  try{
+    if(/[?&]jdpstaff=1\b/.test(location.search)){localStorage.setItem('jdp_staff','1');}
+    staff=localStorage.getItem('jdp_staff')==='1'||navigator.webdriver===true;
+  }catch(e){}
+  window.JDP_PIXEL_ID='1155074774046153';
+  if(staff){window.fbq=function(){};return;}
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init',window.JDP_PIXEL_ID);
+  fbq('track','PageView');
+})();
+/* Lead event for every form that sends us a work email. The email is passed as advanced matching
+   (the Pixel hashes it in the browser before sending) and eventID lets a later server event dedupe. */
+function jdpPixelLead(email,via){
+  try{
+    if(!window.fbq)return;
+    var em=String(email||'').trim().toLowerCase();
+    if(em)fbq('init',window.JDP_PIXEL_ID,{em:em});
+    fbq('track','Lead',{content_name:String(via||'Website'),content_category:'Website form',currency:'CAD',value:0},
+        {eventID:'lead_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8)});
+  }catch(e){}
+}
+</script>
+<link rel="preload" as="image" href="/kits/home/img/hero-1.webp" fetchpriority="high">
+<link rel="stylesheet" href="/kits/home/site.css?v=1">
+<style>
+:root{
+  --gold:#cf8720;--gold-dk:#9a6115;--gold-soft:#f6ecd7;
+  --ink:#141414;--black:#0e0e0e;--panel:#131313;
+  --slate:#55524c;--slate2:#7c776e;--mute:#9a958c;
+  --line:#e4e1db;--line2:#eeece7;--paper:#ffffff;--bg:#f4f3f0;--bg2:#eceae5;
+  --hv:#ef6c1a;
+  --shadow:0 1px 2px rgba(20,20,20,.05),0 18px 40px -22px rgba(20,20,20,.24);
+  --shadow-sm:0 1px 2px rgba(20,20,20,.06),0 8px 20px -14px rgba(20,20,20,.2);
+  --maxw:1200px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:clip}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--paper);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip;max-width:100%}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+h1,h2,h3,h4{font-family:'Oswald',Arial,sans-serif;text-transform:uppercase;font-weight:700;line-height:1.02;letter-spacing:.005em;color:var(--ink)}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+.eyebrow{font-family:'Inter';font-weight:800;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-dk)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-family:'Inter';font-weight:800;text-transform:uppercase;letter-spacing:.045em;font-size:13.5px;border-radius:3px;padding:15px 24px;border:0;cursor:pointer;transition:transform .14s,background .14s,color .14s,box-shadow .14s;min-height:52px;white-space:normal;text-align:center;line-height:1.16}
+.btn svg{width:17px;height:17px}
+.btn-gold{background:var(--gold);color:#1a1408}
+.btn-gold:hover{background:#e29a2c;transform:translateY(-1px)}
+.btn-dark{background:var(--ink);color:#fff}.btn-dark:hover{background:#000;transform:translateY(-1px)}
+.btn-line{background:transparent;color:var(--ink);border:1.6px solid var(--ink)}.btn-line:hover{background:var(--ink);color:#fff}
+.btn-linelt{background:transparent;color:#fff;border:1.6px solid rgba(255,255,255,.4)}.btn-linelt:hover{background:#fff;color:var(--ink);border-color:#fff}
+
+
+
+/* TOPBAR */
+.topbar{background:var(--ink);color:#e8e6e1;text-align:center;font-size:12.5px;font-weight:600;padding:9px 16px;letter-spacing:.02em}
+.topbar b{color:#fff}.topbar .amb{color:var(--gold)}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:saturate(160%) blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.brand{display:flex;align-items:center;gap:11px}
+.brand .logo{width:46px;height:46px;object-fit:contain;display:block;flex:0 0 auto}
+.brand .bw{font-family:'Oswald';text-transform:uppercase;font-weight:700;font-size:20px;letter-spacing:.02em;color:var(--ink);line-height:1}
+.brand small{display:block;font-family:'Inter';font-size:9px;letter-spacing:.2em;color:var(--mute);font-weight:700;margin-top:3px}
+.nav-links{display:flex;gap:26px;align-items:center}
+.nav-links a{font-family:'Inter';font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--slate);transition:color .15s}
+.nav-links a:hover{color:var(--ink)}
+.nav-right{display:flex;align-items:center;gap:14px}
+.nav-phone{font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;letter-spacing:.02em}
+.navcta{font-size:12px;padding:13px 18px;min-height:44px}
+@media(max-width:1120px){.nav-links{display:none}.nav-phone span{display:none}}
+
+/* HERO */
+.hero{background:var(--panel);color:#fff;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;top:-30%;right:-10%;width:60%;height:160%;background:radial-gradient(closest-side,rgba(224,161,21,.14),transparent 70%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.02fr .98fr;grid-template-areas:"intro visual";column-gap:clamp(32px,5vw,58px);align-items:center;padding:clamp(44px,5vw,72px) 24px}
+.hero-intro{grid-area:intro;max-width:600px}
+.hero .eyebrow{color:var(--gold)}
+.hero h1{color:#fff;font-size:clamp(33px,4.6vw,58px);margin:14px 0 16px;letter-spacing:.004em;overflow-wrap:break-word}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero .lead{font-size:16.5px;color:#c9c6c0;max-width:34em;margin-bottom:22px}
+.btn-lg{padding:17px 30px;font-size:14.5px;min-height:58px}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:26px}
+/* hero: the ask needs zero clicks -- the field is right there */
+.hero-ask{display:flex;gap:10px;flex-wrap:wrap;max-width:580px;margin-bottom:14px}
+.hero-ask input{flex:1 1 250px;min-width:0;min-height:58px;font-family:inherit;font-size:16px;padding:0 18px;
+  border:1.6px solid rgba(255,255,255,.22);border-radius:4px;background:#fff;color:var(--ink)}
+.hero-ask input:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 3px rgba(224,161,21,.3)}
+.hero-ask .btn{flex:0 0 auto}
+.hero-alt{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;margin-bottom:26px}
+.hero-alt .btn{min-height:48px;padding:12px 20px;font-size:13px}
+.hero-alt .btn i{width:16px;height:16px}
+.hero-need{font-family:'Inter';font-size:14px;color:#d8d4cc;border-bottom:1px solid rgba(255,255,255,.3);padding-bottom:1px}
+.hero-need:hover{color:#fff;border-color:#fff}
+/* optional "tell us what you need" -- a quiet line until someone wants it */
+.need{margin:0 0 11px;text-align:left}
+.need>summary{list-style:none;cursor:pointer;font-family:'Inter';font-size:13px;font-weight:700;color:var(--slate);padding:4px 0;display:inline-block}
+.need>summary::-webkit-details-marker{display:none}
+.need>summary:before{content:"+ ";color:var(--gold-dk);font-weight:800}
+.need[open]>summary:before{content:"\2212  "}
+.need>summary i{font-style:normal;font-weight:600;color:var(--slate2);margin-left:3px}
+.need textarea,.ty-need textarea{width:100%;font-family:inherit;font-size:15px;line-height:1.45;padding:12px 14px;
+  border:1.5px solid var(--line);border-radius:4px;background:var(--bg);resize:vertical;min-height:84px;margin-top:8px;color:var(--ink)}
+.need textarea:focus,.ty-need textarea:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 3px rgba(224,161,21,.18);background:#fff}
+.xi-card .need.first{margin-bottom:12px}
+.xi-card .need.first>summary{display:none}
+.xi-card .need.first textarea{margin-top:0}
+/* thank-you: a head start, optional, after the email is already safe */
+.ty-need{text-align:left;margin:0 0 18px}
+.ty-need label{display:block;font-family:'Inter';font-size:13.5px;color:var(--slate);line-height:1.45}
+.ty-need label b{color:var(--ink)}
+.ty-need label i{font-style:normal;color:var(--slate2)}
+.ty-need .btn{margin-top:10px}
+.ty-need-done{display:none;font-family:'Inter';font-weight:700;font-size:14px;color:var(--gold-dk);margin:0 0 18px}
+.cx-need{font-family:'Inter';font-size:13px;color:#d8d4cc;border-bottom:1px solid rgba(255,255,255,.3);padding-bottom:1px;white-space:nowrap}
+.cx-need:hover{color:#fff;border-color:#fff}
+.cx-bar.done .cx-need{display:none}
+@media(max-width:640px){
+  .hero-ask{max-width:none}
+  .hero-ask input,.hero-ask .btn{flex:1 1 100%;width:100%;justify-content:center}
+  .hero-alt{gap:12px 16px}
+}
+.hero-checks{list-style:none;display:grid;gap:10px;margin:0}
+.hero-checks li{display:flex;align-items:center;gap:10px;font-family:'Inter';font-weight:600;font-size:14.5px;color:#e7e4de}
+.hero-checks svg{width:18px;height:18px;color:var(--gold);flex:0 0 auto}
+.hero-visual{grid-area:visual;position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.hero-visual .hv{position:relative;margin:0;overflow:hidden;border-radius:12px;background:#222;box-shadow:0 26px 60px -28px rgba(0,0,0,.75)}
+.hero-visual .hv>img{display:block;width:100%;height:auto;object-fit:cover;border-radius:0;box-shadow:none;background:none}
+.hero-visual .hv-crew{grid-column:1/-1;border-radius:14px}
+.hero-visual .hv-crew>img{aspect-ratio:4/3;object-position:center 48%;transform:scale(1.001);animation:hvzoom 18s ease-out both}
+@keyframes hvzoom{from{transform:scale(1.07)}to{transform:scale(1.001)}}
+@media(prefers-reduced-motion:reduce){.hero-visual .hv-crew>img{animation:none}}
+.hero-visual .hv-sm>img{aspect-ratio:4/3}
+.hero-visual .hv-ware>img{object-position:center 28%}
+.hero-visual .hv-golf>img{object-position:center 30%}
+.hero-visual .hv-office>img{object-position:center 20%}
+.hero-visual .hv-sm{transition:transform .2s}
+.hero-visual .hv-sm:hover{transform:translateY(-3px)}
+.hero-visual .hv figcaption{position:absolute;left:10px;bottom:9px;right:auto;font-family:'Inter';font-weight:800;font-size:10.5px;letter-spacing:.07em;
+  text-transform:uppercase;color:#fff;background:rgba(14,14,14,.66);padding:5px 9px;border-radius:999px;backdrop-filter:blur(4px);white-space:nowrap}
+.hero-visual .hv-crew figcaption{left:auto;right:14px;top:14px;bottom:auto;font-size:11px;padding:6px 11px}
+.hero-visual .hv::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.28));pointer-events:none}
+/* the offer, shown not told: a real mockup floating on the lead photo */
+.hv-offer{position:absolute;left:16px;bottom:16px;z-index:2;display:flex;align-items:center;gap:12px;background:#fff;color:var(--ink);
+  border-radius:12px;padding:9px 16px 9px 9px;box-shadow:0 18px 40px -14px rgba(0,0,0,.55);text-decoration:none;max-width:calc(100% - 32px);
+  animation:hvrise .7s .35s cubic-bezier(.2,.8,.3,1) both}
+@keyframes hvrise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero-visual .hv-offer img{display:block;width:58px;height:58px;aspect-ratio:1/1;object-fit:cover;object-position:center 22%;border-radius:8px;background:#f4f3f0;flex:0 0 auto}
+.hv-offer b{display:block;font-family:'Oswald';text-transform:uppercase;font-size:16px;letter-spacing:.01em;line-height:1.1}
+.hv-offer span{display:block;font-family:'Inter';font-size:12.5px;color:var(--slate);margin-top:2px}
+.hv-offer i.ar{font-style:normal;font-weight:800;color:var(--gold-dk);margin-left:2px}
+.hv-offer:hover{box-shadow:0 22px 46px -14px rgba(0,0,0,.6)}
+/* left column */
+.hero-brands{font-family:'Inter';font-size:12.5px;color:#9d998f;margin:18px 0 0;letter-spacing:.01em}
+.hero-brands b{color:#d8d4cc;font-weight:700;letter-spacing:.02em}
+@media(max-width:900px){
+  .hero-visual{gap:8px}
+  .hero-visual .hv-crew>img{aspect-ratio:16/11}
+  .hero-visual .hv figcaption{font-size:9.5px;padding:4px 7px;left:6px;bottom:6px}
+  .hero-visual .hv-crew figcaption{right:10px;top:10px;left:auto;bottom:auto}
+  .hero-visual .hv-sm figcaption{white-space:normal;right:6px;font-size:8.5px;letter-spacing:.04em;line-height:1.2;border-radius:6px;padding:4px 6px}
+  .hv-offer{left:10px;bottom:10px;padding:7px 12px 7px 7px;gap:9px}
+  .hero-visual .hv-offer img{width:44px;height:44px}
+  .hv-offer b{font-size:13.5px}.hv-offer span{font-size:11px}
+}
+/* the one main CTA */
+.hero-go{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;margin-bottom:16px}
+.hero-go .btn-lg{min-height:62px;padding:18px 34px;font-size:15.5px}
+.hero-micro{font-family:'Inter';font-size:13.5px;color:#b9b5ae;margin:0}
+.hero-micro b{color:#e7e4de;font-weight:700}
+@media(max-width:640px){.hero-go .btn-lg{width:100%;justify-content:center}}
+@media(max-width:640px){.topbar .amb,.topbar .amb-sep{display:none}}
+.caflag{display:inline-block;width:1.55em;height:.775em;vertical-align:-.06em;margin-right:.45em;border-radius:1.5px;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+/* programs */
+.pg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.pg-card{display:flex;flex-direction:column;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;
+  cursor:pointer;font:inherit;color:inherit;padding:0;transition:border-color .15s,box-shadow .15s,transform .15s}
+.pg-card:hover{border-color:var(--gold);box-shadow:var(--shadow);transform:translateY(-3px)}
+.pg-pics{display:grid;grid-template-columns:1fr 1fr;gap:0;background:#f4f3f0;padding:6px;overflow:hidden;align-content:start}
+.pg-pics img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;padding:8%;mix-blend-mode:multiply;background:transparent;min-width:0}
+.pg-bd{padding:16px 16px 18px;display:flex;flex-direction:column;flex:1}
+.pg-bd .pg-h{display:block;font-family:'Oswald';text-transform:uppercase;letter-spacing:.01em;font-weight:700;font-size:19px;margin:0 0 6px;line-height:1.15;color:var(--ink)}
+.pg-bd .pg-p{display:block;font-family:'Inter';font-size:13.5px;color:var(--slate);margin:0 0 14px;line-height:1.45;flex:1}
+.pg-go{font-family:'Inter';font-weight:800;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--gold-dk)}
+.pg-card:hover .pg-go{text-decoration:underline}
+.pg-cta{text-align:center;margin-top:30px}
+@media(max-width:1000px){.pg-grid{grid-template-columns:1fr 1fr}}
+/* phone: one clean row per program -- picture left, name + action right */
+@media(max-width:620px){
+  .pg-grid{grid-template-columns:1fr;gap:10px}
+  .pg-card{flex-direction:row;align-items:stretch}
+  .pg-card:hover{transform:none}
+  .pg-pics{flex:0 0 118px;width:118px;padding:4px;align-self:center}
+  .pg-pics img{padding:6%}
+  .pg-bd{padding:13px 14px 13px 14px;justify-content:center;min-width:0}
+  .pg-bd .pg-h{font-size:17px;margin-bottom:4px}
+  .pg-bd .pg-p{font-size:13px;margin:0 0 8px;flex:0 0 auto}
+  .pg-go{font-size:11.5px}
+}
+.sec-cta{text-align:center;margin-top:30px}
+
+/* FORM (on dark panel) */
+.leadform{background:#fff;border-radius:6px;padding:22px 20px;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.leadform h3{font-size:22px;color:var(--ink);margin-bottom:4px}
+.leadform .fsub{font-family:'Inter';font-size:13.5px;color:var(--slate2);margin-bottom:15px}
+.leadform input{width:100%;font-family:inherit;font-size:15px;padding:13px 14px;border:1.5px solid var(--line);border-radius:4px;margin-bottom:11px;background:var(--bg);transition:border-color .15s,box-shadow .15s,background .15s}
+.leadform input:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 3px rgba(224,161,21,.18);background:#fff}
+.leadform .btn{width:100%;font-size:13px}
+.form-gets{list-style:none;margin:0 0 14px;padding:12px 14px;background:var(--gold-soft);border:1px solid #ecdcae;border-radius:6px;display:grid;gap:8px}
+.form-gets li{display:flex;align-items:flex-start;gap:8px;font-family:'Inter';font-size:13px;color:var(--ink);line-height:1.35}
+.form-gets li b{font-weight:800}
+.form-gets svg{width:15px;height:15px;color:var(--gold-dk);flex:0 0 auto;margin-top:1px}
+.leadfoot{font-family:'Inter';font-size:12px;color:var(--slate2);text-align:center;margin-top:11px;display:flex;align-items:center;justify-content:center;gap:6px}
+
+
+
+
+
+
+
+
+/* SECTIONS */
+section{padding:78px 0}
+section,#request,#top{scroll-margin-top:80px}
+.sec-head{max-width:760px;margin:0 auto 44px;text-align:center}
+.sec-head h2{font-size:clamp(30px,4vw,50px);margin:12px 0 12px}
+.sec-head p{font-family:'Inter';color:var(--slate);font-size:16.5px}
+.bg{background:var(--bg)}
+
+/* HERO TRUST BAR (client logos, in-hero so it reads immediately) */
+.hero-foot{position:relative;max-width:var(--maxw);margin:0 auto;padding:0 24px 30px}
+.hero-trust{display:flex;align-items:center;gap:14px 24px;flex-wrap:wrap;padding-top:24px;border-top:1px solid rgba(255,255,255,.13)}
+.ht-lab{font-family:'Inter';font-weight:700;font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:rgba(255,255,255,.62);white-space:nowrap}
+.ht-logos{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ht-logos img{height:23px;width:auto;object-fit:contain;background:#fff;border-radius:6px;padding:8px 12px;box-shadow:0 3px 10px rgba(0,0,0,.22)}
+@media(max-width:900px){.hero-foot{padding:0 22px 28px}.hero-trust{gap:12px 16px}}
+@media(max-width:520px){.ht-lab{white-space:normal;font-size:11px}.ht-logos{gap:8px}.ht-logos img{height:19px;padding:7px 10px}}
+
+/* HOW IT WORKS */
+.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:stretch}
+
+
+
+
+
+
+
+.xi-alt{margin-top:11px;text-align:center;font-family:'Inter';font-size:12.5px;color:var(--slate2)}
+.xi-alt a{color:var(--slate);font-weight:700;border-bottom:1px solid rgba(30,41,59,.25);padding-bottom:1px}
+.xi-alt a:hover{color:var(--ink);border-color:var(--ink)}
+
+
+
+
+
+
+
+
+@media(max-width:760px){
+  
+  
+  
+  
+  
+  
+  
+            /* the button says it; the sentence costs a row */
+  
+}
+.cx-modal{position:fixed;inset:0;z-index:1200;display:none;background:rgba(15,17,20,.72);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);padding:22px}
+.cx-modal.show{display:flex;align-items:center;justify-content:center}
+.cx-card{background:#fff;border-radius:12px;width:100%;max-width:1320px;height:100%;max-height:960px;
+  display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.cx-top{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.cx-top .cx-tx{flex:1 1 auto;font-family:'Inter';font-size:13px;color:var(--slate);line-height:1.35}
+.cx-top .cx-tx b{color:var(--ink);font-weight:800}
+.cx-x{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;background:#f4f3f0;border:1px solid var(--line);
+  border-radius:999px;padding:7px 13px 7px 11px;font-family:'Inter';font-weight:700;font-size:12.5px;color:var(--ink);cursor:pointer}
+.cx-x:hover{background:#ecebe7}
+.cx-frame{flex:1 1 auto;position:relative;background:#f4f3f0}
+.cx-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.cx-load{position:absolute;inset:0;display:grid;place-items:center;font-family:'Inter';font-size:13.5px;color:var(--slate2)}
+.cx-bar{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;
+  padding:13px 18px;background:#141414;color:#fff}
+.cx-bar .cx-btx{font-family:'Inter';font-size:14px;line-height:1.35;color:#d8d4cc}
+.cx-bar .cx-btx b{color:#fff;font-weight:800}
+.cx-form{display:flex;gap:8px;align-items:center}
+.cx-form input{width:270px;font-family:inherit;font-size:15px;padding:12px 14px;border:1.5px solid #3a3a3a;
+  border-radius:4px;background:#fff;color:var(--ink)}
+.cx-form input:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 3px rgba(224,161,21,.25)}
+.cx-form .btn{white-space:nowrap}
+.cx-mbtn{display:none}
+.cx-done{display:none;font-family:'Inter';font-weight:700;font-size:14px;color:#fff}
+.cx-bar.done .cx-btx,.cx-bar.done .cx-form,.cx-bar.done .cx-mbtn{display:none}
+.cx-bar.done .cx-done{display:block}
+@media(max-width:760px){
+  .cx-modal{padding:0}
+  .cx-card{max-width:none;max-height:none;border-radius:0}
+  .cx-top{padding:8px 10px 8px 14px}
+  .cx-top .cx-tx .cxL{display:none}
+  .cx-bar{padding:10px 12px;gap:8px}
+  .cx-bar .cx-btx,.cx-form{display:none}
+  .cx-mbtn{display:flex;width:100%;justify-content:center}
+}
+.gw-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:6px}
+.gw-tile{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);
+  border-radius:8px;overflow:hidden;transition:border-color .15s,box-shadow .15s,transform .15s}
+.gw-tile:hover{border-color:var(--gold);box-shadow:var(--shadow-sm);transform:translateY(-2px)}
+.gw-pic{display:block;background:#f4f3f0;overflow:hidden}
+.gw-pic img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;padding:10%;mix-blend-mode:multiply;transition:transform .25s}
+.gw-tile:hover .gw-pic img{transform:scale(1.04)}
+.gw-name{display:block;padding:12px 34px 13px 14px;font-family:'Inter';font-weight:800;font-size:14px;color:var(--ink);line-height:1.25}
+.gw-go{position:absolute;right:13px;bottom:12px;font-weight:800;color:var(--gold-dk);transition:transform .15s}
+.gw-tile:hover .gw-go{transform:translateX(3px)}
+.gw-cta{text-align:center;margin-top:30px}
+.gw-alt{margin-top:13px;font-family:'Inter';font-size:13.5px;color:var(--slate2)}
+.gw-alt a{color:var(--slate);font-weight:700;border-bottom:1px solid rgba(30,41,59,.25);padding-bottom:1px}
+.gw-alt a:hover{color:var(--ink);border-color:var(--ink)}
+@media(max-width:1000px){.gw-grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:760px){.gw-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .gw-name{font-size:13px;padding:10px 28px 11px 11px}.gw-go{right:10px;bottom:10px}
+  .gw-cta .btn{width:100%;justify-content:center}}
+.how-see{display:inline-flex;align-items:center;gap:7px;margin-top:14px;font-family:'Inter';
+  font-weight:800;font-size:12.5px;letter-spacing:.02em;color:var(--gold-dk);
+  border-bottom:1.5px solid rgba(207,135,32,.42);padding-bottom:2px}
+.how-see:hover{border-color:var(--gold)}
+.how-see i{width:15px;height:15px}
+.ty-next{font-size:14px;color:var(--slate);margin-top:-2px}
+.ty-next b{color:var(--ink);font-weight:800}
+.how-alt{margin-top:14px;font-family:'Inter';font-size:13.5px}
+.how-alt a{color:var(--slate);border-bottom:1px solid rgba(30,41,59,.22);padding-bottom:1px}
+.how-alt a:hover{color:var(--ink);border-color:var(--ink)}
+.how-step{position:relative;background:#fff;border:1px solid var(--line);border-radius:10px;padding:32px 26px 26px;box-shadow:var(--shadow-sm)}
+.how-step .how-n{position:absolute;top:-17px;left:26px;width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--gold);font-family:'Oswald';font-weight:700;font-size:18px;display:grid;place-items:center}
+.how-step svg{width:30px;height:30px;color:var(--gold-dk);margin-bottom:10px}
+.how-step h3{font-size:19px;margin:4px 0 8px}
+.how-step p{font-family:'Inter';font-size:14.5px;color:var(--slate);line-height:1.55;margin:0}
+@media(max-width:820px){.how-grid{grid-template-columns:1fr;gap:26px}}
+/* WHO WE OUTFIT */
+.who-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.who-card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;transition:border-color .15s,box-shadow .15s,transform .15s}
+.who-card:hover{border-color:#cfcbc2;box-shadow:var(--shadow);transform:translateY(-3px)}
+.who-img{position:relative;aspect-ratio:3/2;overflow:hidden;background:var(--bg2)}
+.who-img img{width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.who-bd{padding:22px 24px 26px}
+.who-bd h3{font-size:23px;margin:0 0 8px}
+.who-bd p{font-family:'Inter';font-size:14.5px;color:var(--slate);margin:0 0 14px;line-height:1.5}
+.who-go{font-family:'Inter';font-weight:800;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--gold-dk);display:inline-flex;align-items:center;gap:6px}
+.who-go svg{width:15px;height:15px}
+.who-card:hover .who-go{gap:10px}
+@media(max-width:760px){.who-grid{grid-template-columns:1fr}}
+.ind-lab{text-align:center;font-family:'Inter';font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--slate2);font-weight:800;margin-top:44px}
+.ind-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:18px}
+.ind{display:inline-flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:11px 18px;font-family:'Inter';font-weight:700;font-size:13.5px;color:var(--ink)}
+.ind svg{width:17px;height:17px;color:var(--gold-dk)}
+@media(max-width:640px){.ind-row{gap:9px}.ind{padding:10px 14px;font-size:12.5px}.ind svg{width:15px;height:15px}}
+
+/* PROOF — show the actual deliverable */
+.proof{background:var(--bg)}
+.proof-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;max-width:840px;margin:0 auto}
+.proof-shot{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.proof-shot img{width:100%;aspect-ratio:1/1;object-fit:cover;background:#fff;display:block}
+.proof-shot figcaption{font-family:'Inter';font-size:13.5px;color:var(--slate);padding:13px 15px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.proof-shot .tag{font-family:'Inter';font-weight:800;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-dk);background:var(--gold-soft);border:1px solid #ecdcae;border-radius:4px;padding:3px 7px}
+.proof-gets{list-style:none;display:flex;justify-content:center;flex-wrap:wrap;gap:14px 28px;max-width:900px;margin:32px auto 0;padding:0}
+.proof-gets li{display:flex;align-items:center;gap:9px;font-family:'Inter';font-weight:600;font-size:15px;color:var(--ink)}
+.proof-gets svg{width:18px;height:18px;color:var(--gold-dk);flex:0 0 auto}
+.proof-assure{max-width:730px;margin:22px auto 0;text-align:left;font-family:'Inter';font-size:14px;color:var(--slate);display:flex;align-items:flex-start;gap:10px;justify-content:center;line-height:1.5;background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 18px}
+.proof-assure b{color:var(--ink)}
+.proof-assure svg{width:19px;height:19px;color:var(--gold-dk);flex:0 0 auto;margin-top:1px}
+@media(max-width:640px){.proof-grid{grid-template-columns:1fr;max-width:420px}.proof-gets{flex-direction:column;align-items:flex-start;gap:11px;width:max-content;margin-left:auto;margin-right:auto}}
+/* before → after transformation */
+.ba{display:flex;align-items:center;justify-content:center;gap:16px;max-width:840px;margin:0 auto;flex-wrap:wrap}
+.ba-item{flex:1 1 300px;max-width:360px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.ba-item img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#fff}
+.ba-item figcaption{font-family:'Inter';font-size:13.5px;color:var(--slate);padding:12px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ba-item .tag{font-family:'Inter';font-weight:800;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-dk);background:var(--gold-soft);border:1px solid #ecdcae;border-radius:4px;padding:3px 7px}
+.ba-arrow{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--gold-dk);font-family:'Inter';font-weight:800;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
+.ba-arrow svg{width:36px;height:36px}
+.ba-more{display:flex;align-items:center;gap:16px;max-width:640px;margin:26px auto 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.ba-more img{width:84px;height:84px;object-fit:contain;background:#fff;border-radius:8px;flex:0 0 auto;border:1px solid var(--line2)}
+.ba-more p{font-family:'Inter';font-size:14px;color:var(--slate);margin:0;line-height:1.5}
+.ba-more b{color:var(--ink)}
+@media(max-width:640px){.ba-arrow{transform:rotate(90deg);margin:2px 0}.ba-item{flex-basis:100%;max-width:340px}.ba-more{flex-direction:column;text-align:center}}
+/* INSTAGRAM */
+.ig{background:var(--bg)}
+.ig-handle{display:inline-flex;align-items:center;gap:8px;font-family:'Inter';font-weight:800;font-size:14px;margin-top:8px;color:var(--ink);letter-spacing:.02em}
+.ig-foot{text-align:center;margin-top:30px}
+
+/* CATALOG */
+
+
+
+
+
+/* pick-your-side toggle (Field & Crew / Office & Client) */
+
+
+
+
+
+
+.who-badge{position:absolute;top:12px;left:12px;font-family:'Inter';font-weight:800;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#1a1408;background:var(--gold);padding:5px 11px;border-radius:4px}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* QUICK-VIEW */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* KIT BAR */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* OpenTable-style relative price tier ($ = value → $$$$ = premium; no dollar amounts shown) */
+
+
+
+
+
+
+
+
+
+
+
+
+/* ============ INSTANT LOGO PREVIEW ============
+   The site promises "see your logo on the gear" everywhere and then defers it behind an email and
+   a one-business-day wait. This makes it instant and self-serve. Placement uses the SAME normalized
+   coordinates the client kit engine uses (place.cx / .cy = logo centre as a % of the photo,
+   place.wf = logo width as a % of the photo), so the homepage preview and the real proposal agree.
+   The logo is read with FileReader and never leaves the browser. */
+/* Box is measured per card in JS, NOT a fixed inset: the product photos are a mix of 1000x1000,
+   1000x1250 and 697x1045, so object-fit:contain letterboxes most of them. A fixed inset assumed
+   square and threw the logo ~25px sideways on a 274px card. Hidden until fitted so it never
+   flashes in the wrong spot. */
+
+
+
+              /* box computed in JS */
+
+
+/* the upload strip that sits above the catalog */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* long label / short label — CSS picks one so a rotate doesn't need a re-render */
+
+@media(max-width:640px){
+  
+  
+  
+  /* loaded: stay a wrapping ROW, not one control per row */
+  
+  
+  
+  
+  
+  
+  
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* BENEFITS */
+.ben-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.ben{background:#fff;border:1px solid var(--line);border-radius:8px;padding:26px 22px}
+.ben-ic{width:46px;height:46px;border-radius:8px;background:var(--gold-soft);color:var(--gold-dk);display:grid;place-items:center;margin-bottom:15px}
+.ben-ic svg{width:23px;height:23px}
+.ben-n{font-family:'Oswald';font-weight:700;font-size:36px;color:var(--gold-dk);line-height:1;margin-bottom:7px;letter-spacing:.01em}
+.ben h3{font-size:18px;margin:0 0 8px}
+.ben p{font-family:'Inter';font-size:13.5px;color:var(--slate);margin:0;line-height:1.5}
+.ben .src{color:var(--mute);font-size:11.5px}
+.ben-src{text-align:center;font-family:'Inter';font-size:11.5px;color:var(--mute);margin-top:20px;letter-spacing:.02em}
+@media(max-width:900px){.ben-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.ben-grid{grid-template-columns:1fr}}
+
+/* FINAL */
+.final{background:var(--ink);color:#fff}
+.final-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(30px,5vw,56px);align-items:center}
+.final-copy{max-width:560px}
+.final h2{color:#fff;font-size:clamp(30px,3.6vw,46px);margin-bottom:14px}
+.final h2 em{font-style:normal;color:var(--gold)}
+.final p{font-family:'Inter';color:#c4c1bb;font-size:16.5px;margin:0 0 20px}
+.final .tl{margin:0 0 16px;color:#8f8b83;font-size:12.5px;font-family:'Inter';display:flex;gap:20px;flex-wrap:wrap;align-items:center;letter-spacing:.02em}
+.final .tl span{display:inline-flex;align-items:center;gap:7px}.final .tl svg{width:15px;height:15px;color:var(--gold)}
+.final .leadform{max-width:460px;width:100%}
+@media(max-width:820px){.final-grid{grid-template-columns:1fr;gap:24px}}
+
+/* FOOTER */
+footer{background:var(--black);color:#a7a29a;padding:56px 0 28px;font-family:'Inter';font-size:14px}
+.foot-grid{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;gap:34px}
+footer h4{color:#fff;font-family:'Inter';font-weight:800;font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:15px}
+footer a{color:#8b867e;display:block;margin-bottom:9px;transition:color .15s}footer a:hover{color:var(--gold)}
+.foot-brand .brand .logo{width:38px;height:38px}
+.foot-brand .bw{color:#fff}
+.foot-brand p{color:#8b867e;max-width:30em;margin-top:12px}
+.foot-bot{border-top:1px solid #262421;margin-top:40px;padding-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:#615c54;font-size:12px}
+
+/* MOBILE STICKY CTA */
+.mbar{position:fixed;left:0;right:0;bottom:0;z-index:55;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 14px;display:none;gap:10px;align-items:center;box-shadow:0 -8px 24px -16px rgba(20,20,20,.3)}
+.mbar .btn{flex:1;font-size:12px;padding:14px 12px}
+.mbar a.call{width:50px;height:50px;border-radius:4px;border:1.5px solid var(--line);display:grid;place-items:center;flex:0 0 auto;color:var(--ink)}
+
+/* THANK YOU MODAL */
+.ty-modal{position:fixed;inset:0;z-index:1350;background:rgba(14,14,14,.66);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:24px}
+.ty-modal.show{display:flex}
+.ty-card{position:relative;background:#fff;border-radius:8px;max-width:440px;width:100%;padding:40px 32px;text-align:center;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);animation:pop .3s cubic-bezier(.2,.8,.3,1)}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
+.ty-card .check{width:60px;height:60px;border-radius:50%;background:var(--gold-soft);color:var(--gold-dk);font-size:30px;display:grid;place-items:center;margin:0 auto 16px;font-weight:700}
+.ty-card h2{font-size:26px;margin-bottom:10px}.ty-card h2 .gold{color:var(--gold-dk)}
+.ty-card p{font-family:'Inter';color:var(--slate);font-size:14.5px;margin-bottom:20px}
+.ty-card .close{position:absolute;top:14px;right:17px;background:0;border:0;font-size:26px;color:var(--mute);cursor:pointer;line-height:1}
+.ty-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* EXIT-INTENT POPUP */
+.xi-modal{position:fixed;inset:0;z-index:1300;background:rgba(14,14,14,.66);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:24px}
+.xi-modal.show{display:flex}
+.xi-card{position:relative;background:#fff;border-radius:8px;max-width:460px;width:100%;padding:34px 30px 28px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);animation:pop .3s cubic-bezier(.2,.8,.3,1)}
+.xi-card .close{position:absolute;top:12px;right:16px;background:0;border:0;font-size:26px;color:var(--mute);cursor:pointer;line-height:1}
+.xi-badge{display:inline-flex;align-items:center;gap:6px;background:var(--gold-soft);color:var(--gold-dk);font-family:'Inter';font-weight:800;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:6px 12px;border-radius:999px;margin-bottom:13px}
+.xi-card h2{font-size:27px;margin-bottom:9px}.xi-card h2 .gold{color:var(--gold-dk)}
+.xi-card p{font-family:'Inter';color:var(--slate);font-size:14.5px;margin-bottom:16px;line-height:1.5}
+.xi-card input{width:100%;font-family:inherit;font-size:15px;padding:13px 14px;border:1.5px solid var(--line);border-radius:4px;margin-bottom:11px;background:var(--bg)}
+.xi-card input:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 3px rgba(224,161,21,.18);background:#fff}
+.xi-card .btn{width:100%;font-size:13px}
+@media(max-width:640px){
+  .xi-modal{align-items:flex-start;padding:14px 14px 14px}
+  .xi-card{padding:26px 20px 22px;margin-top:8px}
+  .xi-card h2{font-size:22px;line-height:1.15}
+  .xi-card p{font-size:13.5px;margin-bottom:13px}
+}
+
+/* TOAST */
+.qb-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);z-index:140;background:var(--ink);color:#fff;font-weight:700;font-size:13.5px;padding:12px 20px;border-radius:4px;box-shadow:0 14px 34px -12px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.qb-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* MOBILE NAV */
+.menu-btn{display:none;width:46px;height:46px;border:1.5px solid var(--line);border-radius:4px;background:#fff;align-items:center;justify-content:center;cursor:pointer;color:var(--ink)}
+.mnav{display:none;position:fixed;top:57px;left:0;right:0;z-index:59;background:#fff;border-bottom:1px solid var(--line);padding:8px 18px 16px;box-shadow:0 16px 34px -14px rgba(20,20,20,.28);flex-direction:column}
+.mnav.open{display:flex}
+.mnav a{padding:14px 6px;font-family:'Inter';font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink);border-bottom:1px solid var(--line2)}
+.mnav a.btn{margin-top:12px;color:#1a1408}
+@media(max-width:1120px){.menu-btn{display:inline-flex}.nav-right .navcta{display:none}}
+
+/* REVEAL */
+.js .reveal{opacity:0;transform:translateY(20px);transition:opacity .6s cubic-bezier(.2,.7,.3,1),transform .6s cubic-bezier(.2,.7,.3,1)}
+.js .reveal.in{opacity:1;transform:none}
+
+/* RESPONSIVE HERO + LAYOUT */
+@media(max-width:900px){
+  .hero .wrap{grid-template-columns:1fr;grid-template-areas:"intro" "visual";row-gap:26px;padding:32px 22px 34px}
+  .hero-intro{max-width:100%}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .mbar{display:flex}
+  body{padding-bottom:72px}
+  
+}
+@media(max-width:540px){.foot-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar"><svg class="caflag" viewBox="0 0 9600 4800" role="img" aria-label="Canadian flag"><path fill="#d52b1e" d="m0 0h2400l99 99h4602l99-99h2400v4800h-2400l-99-99h-4602l-99 99H0z"/><path fill="#fff" d="m2400 0h4800v4800h-4800zm2490 4430-45-863a95 95 0 0 1 111-98l859 151-116-320a65 65 0 0 1 20-73l941-762-212-99a65 65 0 0 1-34-79l186-572-542 115a65 65 0 0 1-73-38l-105-247-423 454a65 65 0 0 1-111-57l204-1052-327 189a65 65 0 0 1-91-27l-332-652-332 652a65 65 0 0 1-91 27l-327-189 204 1052a65 65 0 0 1-111 57l-423-454-105 247a65 65 0 0 1-73 38l-542-115 186 572a65 65 0 0 1-34 79l-212 99 941 762a65 65 0 0 1 20 73l-116 320 859-151a95 95 0 0 1 111 98l-45 863z"/></svg><b>Family-owned in Toronto since 1989</b><span class="amb-sep"> &nbsp;·&nbsp; </span><span class="amb">Branded gear for teams across Canada &amp; the U.S.</span></div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><img class="logo" src="/assets/jdp-mark.png" alt="Just Deals Promotions logo"><span><span class="bw">Just Deals</span><small>PROMOTIONS · CANADA</small></span></a>
+    <div class="nav-links">
+      <a href="#programs">Programs</a>
+      <a href="#catalog">Categories</a>
+      <a href="#customers">Our work</a>
+    </div>
+    <div class="nav-right">
+      <a class="nav-phone" href="tel:+14166383862"><i data-lucide="phone"></i><span>(416) 638-3862</span></a>
+      <a class="btn btn-gold navcta" href="/kits/demo/">Browse the Catalog</a>
+      <button class="menu-btn" aria-label="Open menu" onclick="document.getElementById('mnav').classList.toggle('open')"><i data-lucide="menu"></i></button>
+    </div>
+  </div>
+</nav>
+<div class="mnav" id="mnav" onclick="if(event.target.tagName==='A')this.classList.remove('open')">
+  <a href="#programs">Programs</a>
+  <a href="#catalog">Categories</a>
+  <a href="#customers">Our work</a>
+  <a href="tel:+14166383862">Call (416) 638-3862</a>
+  <a class="btn btn-gold" href="/kits/demo/">Browse the Catalog</a>
+</div>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-intro">
+      <div class="eyebrow">500+ styles · your logo · live pricing</div>
+      <h1>Branded gear your whole team will <em>actually want to wear.</em></h1>
+      <p class="lead">Crew to front office. Browse the catalog, tap what you like, and we'll send free mockups with your logo and exact pricing.</p>
+      <div class="hero-go">
+        <a class="btn btn-gold btn-lg" href="/kits/demo/">Browse the Catalog <i data-lucide="arrow-right"></i></a>
+        <a class="hero-need" href="#" onclick="return jdpAsk('need')">or tell us what you need &rarr;</a>
+      </div>
+      <p class="hero-micro"><b>Free mockups</b> · exact pricing · a real person replies in about a day</p>
+      <p class="hero-brands"><b>Carhartt · Stormtech · Cutter &amp; Buck · CX2 · Canada Sportswear</b> and 500+ more styles</p>
+    </div>
+    <div class="hero-visual">
+      <figure class="hv hv-crew"><img src="/kits/home/img/hero-1.webp" alt="EarthX Environmental crew wearing their branded hi-vis vests" width="864" height="648" loading="eager" fetchpriority="high" decoding="async"><figcaption>EarthX Environmental crew</figcaption><a class="hv-offer" href="/kits/demo/"><img src="/assets/mockup-polo.webp?v=48" alt="Polo with an embroidered company logo" width="58" height="58" decoding="async"><span><b>Your logo on it — free</b><span>A real mockup in about a day <i class="ar">&rarr;</i></span></span></a></figure>
+      <figure class="hv hv-sm"><img src="/kits/home/img/hero-2.webp" alt="DGR Concrete Forming crew in branded hi-vis shirts on site" width="600" height="450" loading="eager" decoding="async"><figcaption>DGR Concrete Forming</figcaption></figure>
+      <figure class="hv hv-sm"><img src="/kits/home/img/hero-3.webp" alt="Canadian Electric team in their branded hoodies" width="600" height="450" loading="eager" decoding="async"><figcaption>Canadian Electric</figcaption></figure>
+      <figure class="hv hv-sm"><img src="/kits/home/img/hero-4.webp" alt="Hoodie with the Consolidated Shotcrete logo" width="600" height="450" loading="eager" decoding="async"><figcaption>Consolidated Shotcrete</figcaption></figure>
+    </div>
+  </div>
+</header>
+
+<!-- CUSTOMER SHOWCASE: real orders (photos from the JDP Instagram archive / Drive). Images + data live in
+     /kits/home/ (showcase.json), so new orders can be added without touching this file. -->
+<section class="cs" id="customers">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Real orders · real customers</div>
+      <h2>Trusted by 12,000+ Teams Across Canada &amp; the U.S.</h2>
+      <p>Every photo is a real order we made, from the crew on site to the front office.</p>
+    </div>
+    <div class="cs-logos" id="logoTrack"></div>
+    <div class="cs-grid clip" id="csGrid" data-ver="2026-12-11a">
+<figure class="cs-i"><img src="/kits/home/img/c01-s.webp" srcset="/kits/home/img/c01-s.webp 360w, /kits/home/img/c01.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for EarthX Environmental" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>EarthX Environmental</b><span>Environmental services</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c02-s.webp" srcset="/kits/home/img/c02-s.webp 360w, /kits/home/img/c02.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for DGR Concrete Forming" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>DGR Concrete Forming</b><span>Concrete forming</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c03-s.webp" srcset="/kits/home/img/c03-s.webp 360w, /kits/home/img/c03.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for Consolidated Shotcrete" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>Consolidated Shotcrete</b><span>Shotcrete & concrete</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c04-s.webp" srcset="/kits/home/img/c04-s.webp 360w, /kits/home/img/c04.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for Warrior Transport" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>Warrior Transport</b><span>Trucking & hauling</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c05-s.webp" srcset="/kits/home/img/c05-s.webp 360w, /kits/home/img/c05.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for Canadian Electric" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>Canadian Electric</b><span>Electrical contracting</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c06-s.webp" srcset="/kits/home/img/c06-s.webp 360w, /kits/home/img/c06.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for West Fraser Developments" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>West Fraser Developments</b><span>Real estate development</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c07-s.webp" srcset="/kits/home/img/c07-s.webp 360w, /kits/home/img/c07.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for MacNeil Construction" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>MacNeil Construction</b><span>Construction</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c08-s.webp" srcset="/kits/home/img/c08-s.webp 360w, /kits/home/img/c08.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for Ironstone Forming" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>Ironstone Forming</b><span>Concrete forming</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c09-s.webp" srcset="/kits/home/img/c09-s.webp 360w, /kits/home/img/c09.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for Klimer Platforms" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>Klimer Platforms</b><span>Construction equipment</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c10-s.webp" srcset="/kits/home/img/c10-s.webp 360w, /kits/home/img/c10.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for ConPump" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>ConPump</b><span>Concrete pumping</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c11-s.webp" srcset="/kits/home/img/c11-s.webp 360w, /kits/home/img/c11.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for Renokrew" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>Renokrew</b><span>Renovation</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c12-s.webp" srcset="/kits/home/img/c12-s.webp 360w, /kits/home/img/c12.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for TRU Group" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>TRU Group</b><span>Construction</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c13-s.webp" srcset="/kits/home/img/c13-s.webp 360w, /kits/home/img/c13.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for Oaktown Paving" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>Oaktown Paving</b><span>Paving</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c14-s.webp" srcset="/kits/home/img/c14-s.webp 360w, /kits/home/img/c14.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for Miller Underground" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>Miller Underground</b><span>Underground utilities</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c15-s.webp" srcset="/kits/home/img/c15-s.webp 360w, /kits/home/img/c15.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for JCL Group" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>JCL Group</b><span>Concrete & aggregates</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c16-s.webp" srcset="/kits/home/img/c16-s.webp 360w, /kits/home/img/c16.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for Training Local 598" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>Training Local 598</b><span>Skilled trades union</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c17-s.webp" srcset="/kits/home/img/c17-s.webp 360w, /kits/home/img/c17.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for Core Concrete Pumping" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>Core Concrete Pumping</b><span>Concrete pumping</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c18-s.webp" srcset="/kits/home/img/c18-s.webp 360w, /kits/home/img/c18.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for Premier Concrete Contractors" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>Premier Concrete Contractors</b><span>Concrete contracting</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c19-s.webp" srcset="/kits/home/img/c19-s.webp 360w, /kits/home/img/c19.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for Turnkey Site Solutions" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>Turnkey Site Solutions</b><span>Shoring & excavation</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c20-s.webp" srcset="/kits/home/img/c20-s.webp 360w, /kits/home/img/c20.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for Symmetry Drywall" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>Symmetry Drywall</b><span>Drywall</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c21-s.webp" srcset="/kits/home/img/c21-s.webp 360w, /kits/home/img/c21.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for Metro Infrastructure" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>Metro Infrastructure</b><span>Utilities & excavation</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c22-s.webp" srcset="/kits/home/img/c22-s.webp 360w, /kits/home/img/c22.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for Devron Developments" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>Devron Developments</b><span>Construction & development</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c23-s.webp" srcset="/kits/home/img/c23-s.webp 360w, /kits/home/img/c23.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for Kreitmaker" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>Kreitmaker</b><span>Concrete & masonry</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c24-s.webp" srcset="/kits/home/img/c24-s.webp 360w, /kits/home/img/c24.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for JWH Hydraulics" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>JWH Hydraulics</b><span>Hydraulics</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c25-s.webp" srcset="/kits/home/img/c25-s.webp 360w, /kits/home/img/c25.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for Turnbull Masonry" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>Turnbull Masonry</b><span>Masonry</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c26-s.webp" srcset="/kits/home/img/c26-s.webp 360w, /kits/home/img/c26.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for Strong Base Interlock" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>Strong Base Interlock</b><span>Landscaping & interlock</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c27-s.webp" srcset="/kits/home/img/c27-s.webp 360w, /kits/home/img/c27.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for Premier Roofing" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>Premier Roofing</b><span>Roofing</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c28-s.webp" srcset="/kits/home/img/c28-s.webp 360w, /kits/home/img/c28.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for Sanscon Construction" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>Sanscon Construction</b><span>Construction</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c29-s.webp" srcset="/kits/home/img/c29-s.webp 360w, /kits/home/img/c29.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for Alpha Renovation" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>Alpha Renovation</b><span>Renovation</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c30-s.webp" srcset="/kits/home/img/c30-s.webp 360w, /kits/home/img/c30.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for All Canadian Masonry" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>All Canadian Masonry</b><span>Masonry</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c31-s.webp" srcset="/kits/home/img/c31-s.webp 360w, /kits/home/img/c31.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for Whitaker Construction" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>Whitaker Construction</b><span>Home building</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c32-s.webp" srcset="/kits/home/img/c32-s.webp 360w, /kits/home/img/c32.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for Ampcon Electric" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>Ampcon Electric</b><span>Electrical contracting</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c33-s.webp" srcset="/kits/home/img/c33-s.webp 360w, /kits/home/img/c33.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for Barnell Contracting" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>Barnell Contracting</b><span>General contracting</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c34-s.webp" srcset="/kits/home/img/c34-s.webp 360w, /kits/home/img/c34.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for GMR Painting" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>GMR Painting</b><span>Painting contractor</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c35-s.webp" srcset="/kits/home/img/c35-s.webp 360w, /kits/home/img/c35.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for Sunnyside Windows" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>Sunnyside Windows</b><span>Window cleaning</span></figcaption></figure>
+<figure class="cs-i"><img src="/kits/home/img/c36-s.webp" srcset="/kits/home/img/c36-s.webp 360w, /kits/home/img/c36.webp 720w" sizes="(min-width:1100px) 190px, (min-width:700px) 24vw, 47vw" alt="Branded gear made for Pumping the 6ix" loading="lazy" decoding="async" width="360" height="450"><figcaption><b>Pumping the 6ix</b><span>Concrete pumping</span></figcaption></figure>
+    </div>
+    <button class="cs-more" type="button" id="csMore">See all <span id="csCount">36</span> orders</button>
+    <div class="cs-foot">
+      <a class="btn btn-gold btn-lg" href="/kits/demo/">Browse the Catalog <i data-lucide="arrow-right"></i></a>
+      <a class="ig-l" href="https://instagram.com/just_deals_promotions/" target="_blank" rel="noopener">More on Instagram @just_deals_promotions &rarr;</a>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">How it works</div>
+      <h2>Browse. Tap. Get your mockups.</h2>
+    </div>
+    <div class="how-grid reveal">
+      <div class="how-step"><span class="how-n">1</span><i data-lucide="mouse-pointer-click"></i><h3>Browse the catalog</h3><p>500+ styles, each showing your logo and its live price.</p></div>
+      <div class="how-step"><span class="how-n">2</span><i data-lucide="mail"></i><h3>Tap what you like</h3><p>Add your work email — we send free mockups and exact pricing, usually in a day.</p></div>
+      <div class="how-step"><span class="how-n">3</span><i data-lucide="store"></i><h3>Get your team store</h3><p>Everyone orders their own sizes. Ships across Canada &amp; the U.S.</p></div>
+    </div>
+    <div class="sec-cta reveal"><a class="btn btn-gold btn-lg" href="/kits/demo/">Browse the Catalog <i data-lucide="arrow-right"></i></a></div>
+  </div>
+</section>
+
+<!-- PROGRAMS: ready-made bundles. Each opens the email ask for that program, the same as inside the store. -->
+<section class="who bg" id="programs">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Ready-made programs</div>
+      <h2>Start with a program.</h2>
+      <p>Pick one — we'll send it back with your logo on every piece and exact pricing.</p>
+    </div>
+    <div class="pg-grid reveal"><a class="pg-card" href="#" onclick="return jdpAsk('program','Crew Uniform Program')"><span class="pg-pics"><img src="/kits/_catalog/img/vault__black.jpg" alt="" loading="lazy" decoding="async"><img src="/kits/_catalog/img/chill__navy.jpg" alt="" loading="lazy" decoding="async"><img src="/kits/_catalog/img/softshell__black.jpg" alt="" loading="lazy" decoding="async"><img src="/kits/_catalog/img/cs_l03170__navy.jpg" alt="" loading="lazy" decoding="async"></span><span class="pg-bd"><b class="pg-h">Crew Uniform Program</b><span class="pg-p">Hoodie, vest and two jackets for the crew on the tools.</span><span class="pg-go">Get it with your logo &rarr;</span></span></a><a class="pg-card" href="#" onclick="return jdpAsk('program','CSA Hi-Vis Program')"><span class="pg-pics"><img src="/kits/_catalog/img/hoodie_front_g.jpg" alt="" loading="lazy" decoding="async"><img src="/kits/_catalog/img/tj2_front_g.jpg" alt="" loading="lazy" decoding="async"><img src="/kits/_catalog/img/tp1_front_g.jpg" alt="" loading="lazy" decoding="async"><img src="/kits/_catalog/img/tt4_front_g.jpg" alt="" loading="lazy" decoding="async"></span><span class="pg-bd"><b class="pg-h">CSA Hi-Vis Program</b><span class="pg-p">Site-legal hi-vis from the first cold morning to deep winter.</span><span class="pg-go">Get it with your logo &rarr;</span></span></a><a class="pg-card" href="#" onclick="return jdpAsk('program','Premium · In Front of the Client')"><span class="pg-pics"><img src="/kits/_catalog/img/vest__black.jpg" alt="" loading="lazy" decoding="async"><img src="/kits/_catalog/img/cbc_traverse_qz__black.jpg" alt="" loading="lazy" decoding="async"><img src="/kits/_catalog/img/st_cruise__black.jpg" alt="" loading="lazy" decoding="async"><img src="/kits/_catalog/img/cbc_advantage_polo__libertynavy.jpg" alt="" loading="lazy" decoding="async"></span><span class="pg-bd"><b class="pg-h">Premium · In Front of the Client</b><span class="pg-p">For sales, management and anyone meeting customers.</span><span class="pg-go">Get it with your logo &rarr;</span></span></a><a class="pg-card" href="#" onclick="return jdpAsk('gifts','Employee Gifts')"><span class="pg-pics"><img src="/kits/_catalog/img/sp_gf145__latte.jpg" alt="" loading="lazy" decoding="async"><img src="/kits/_catalog/img/sp_gf148__red.jpg" alt="" loading="lazy" decoding="async"><img src="/kits/_catalog/img/sp_gf151__evergreen.jpg" alt="" loading="lazy" decoding="async"><img src="/kits/_catalog/img/sp_bb194_g0.jpg" alt="" loading="lazy" decoding="async"></span><span class="pg-bd"><b class="pg-h">Employee Gifts</b><span class="pg-p">Onboarding, milestones and the year-end thank-you.</span><span class="pg-go">Get it with your logo &rarr;</span></span></a></div>
+    <div class="pg-cta reveal"><a class="btn btn-gold btn-lg" href="/kits/demo/">Browse the Catalog <i data-lucide="arrow-right"></i></a></div>
+  </div>
+</section>
+
+<!-- CATALOG — the catalog is the live team store. The homepage used to carry its own copy of the
+     catalog (a hand-synced classifier, its own grid and cart). The store is the better catalog --
+     programs, live pricing, budget filters, gifts -- so this section is now a gateway into it and
+     every tile opens that aisle of the store directly. -->
+<section id="catalog" class="gw">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">The catalog · 500+ styles</div>
+      <h2>Or jump into an aisle.</h2>
+    </div>
+    <div class="gw-grid reveal"><a class="gw-tile" href="/kits/demo/?cat=tops"><span class="gw-pic"><img src="/kits/_catalog/img/c3_88181__acidgreen.jpg" alt="" loading="lazy" decoding="async"></span><span class="gw-name">Polos &amp; Shirts</span><span class="gw-go" aria-hidden="true">&rarr;</span></a><a class="gw-tile" href="/kits/demo/?cat=layers"><span class="gw-pic"><img src="/kits/_catalog/img/crew__black.jpg" alt="" loading="lazy" decoding="async"></span><span class="gw-name">Fleece &amp; Sweaters</span><span class="gw-go" aria-hidden="true">&rarr;</span></a><a class="gw-tile" href="/kits/demo/?cat=outerwear"><span class="gw-pic"><img src="/kits/_catalog/img/st_highlandshacket__black.jpg" alt="" loading="lazy" decoding="async"></span><span class="gw-name">Jackets</span><span class="gw-go" aria-hidden="true">&rarr;</span></a><a class="gw-tile" href="/kits/demo/?cat=vests"><span class="gw-pic"><img src="/kits/_catalog/img/ch_104277__carharttbrown.jpg" alt="" loading="lazy" decoding="async"></span><span class="gw-name">Vests</span><span class="gw-go" aria-hidden="true">&rarr;</span></a><a class="gw-tile" href="/kits/demo/?cat=ruggedwear"><span class="gw-pic"><img src="/kits/_catalog/img/shirt__sand.jpg" alt="" loading="lazy" decoding="async"></span><span class="gw-name">Rugged Wear</span><span class="gw-go" aria-hidden="true">&rarr;</span></a><a class="gw-tile" href="/kits/demo/?cat=hivis"><span class="gw-pic"><img src="/kits/_catalog/img/tee_front_g.jpg" alt="" loading="lazy" decoding="async"></span><span class="gw-name">Hi-Vis &amp; Safety</span><span class="gw-go" aria-hidden="true">&rarr;</span></a><a class="gw-tile" href="/kits/demo/?cat=carhartt"><span class="gw-pic"><img src="/kits/_catalog/img/ch_k87__carbonheather.jpg" alt="" loading="lazy" decoding="async"></span><span class="gw-name">Carhartt</span><span class="gw-go" aria-hidden="true">&rarr;</span></a><a class="gw-tile" href="/kits/demo/?cat=headwear"><span class="gw-pic"><img src="/kits/_catalog/img/at_recyfive__black.jpg" alt="" loading="lazy" decoding="async"></span><span class="gw-name">Headwear</span><span class="gw-go" aria-hidden="true">&rarr;</span></a><a class="gw-tile" href="/kits/demo/?cat=bottoms"><span class="gw-pic"><img src="/kits/_catalog/img/cs_p00595__ashgrey.jpg" alt="" loading="lazy" decoding="async"></span><span class="gw-name">Pants &amp; Joggers</span><span class="gw-go" aria-hidden="true">&rarr;</span></a><a class="gw-tile" href="/kits/demo/?cat=accessories"><span class="gw-pic"><img src="/kits/_catalog/img/sp_bg126__black.jpg" alt="" loading="lazy" decoding="async"></span><span class="gw-name">Accessories &amp; Gifts</span><span class="gw-go" aria-hidden="true">&rarr;</span></a></div>
+    <div class="gw-cta reveal">
+      <a class="btn btn-gold btn-lg" href="/kits/demo/">Browse the Catalog <i data-lucide="arrow-right"></i></a>
+    </div>
+  </div>
+</section>
+
+<!-- PROOF — see the actual deliverable -->
+<section class="proof">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">See it first · free</div>
+      <h2>Your logo on the gear, before you spend a dollar.</h2>
+    </div>
+    <div class="ba reveal">
+      <figure class="ba-item">
+        <img src="/assets/polo-blank.webp?v=48" alt="A blank company polo" loading="lazy">
+        <figcaption>Your gear — blank</figcaption>
+      </figure>
+      <div class="ba-arrow"><i data-lucide="arrow-right"></i><span>your logo added</span></div>
+      <figure class="ba-item">
+        <img src="/assets/mockup-polo.webp?v=48" alt="The same polo with an embroidered company logo — example mockup" loading="lazy">
+        <figcaption><span class="tag">Example mockup</span> Your logo, embroidered — free</figcaption>
+      </figure>
+    </div>
+    <div class="sec-cta reveal"><a class="btn btn-gold btn-lg" href="/kits/demo/">Browse the Catalog <i data-lucide="arrow-right"></i></a></div>
+  </div>
+</section>
+
+
+<!-- REQUEST (single conversion step) -->
+<section class="final" id="request">
+  <div class="wrap final-grid">
+    <div class="final-copy">
+      <div class="eyebrow" style="color:var(--gold)">Free · No obligation</div>
+      <h2>Find your gear. <em>We'll do the rest.</em></h2>
+      <p>Browse 500+ styles, tap what you like, and get free mockups with your logo.</p>
+      <a class="btn btn-gold btn-lg" href="/kits/demo/" style="margin:2px 0 22px">Browse the Catalog <i data-lucide="arrow-right"></i></a>
+      <div class="tl"><span><i data-lucide="shield-check"></i> Logo Reprint Guarantee</span><span><i data-lucide="leaf"></i> Canadian since 1989</span><span><i data-lucide="truck"></i> Ships coast to coast</span></div>
+      <a class="btn btn-linelt" href="tel:+14166383862" style="margin-top:6px"><i data-lucide="phone"></i> Prefer to talk? (416) 638-3862</a>
+    </div>
+    <div class="leadform">
+      <form id="quoteForm" onsubmit="return submitQuote(event)">
+        <h3>Rather we send ideas?</h3>
+        <div class="fsub">Just your work email. We'll reply with a lineup for your team, mockups and exact pricing.</div>
+        <input type="email" id="qEmail" placeholder="Work email" required aria-label="Work email"
+               autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <details class="need" id="qNeedWrap"><summary>Tell us what you need <i>optional</i></summary>
+          <textarea id="qNeed" rows="3" aria-label="What you need (optional)" placeholder="e.g. 40 hi-vis vests for the crew + polos for the office, needed by November"></textarea></details>
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+        <button type="submit" class="btn btn-dark" id="quoteBtn">Send me ideas <i data-lucide="arrow-right"></i></button>
+        <div class="leadfoot"><i data-lucide="check-circle-2" style="width:14px;height:14px;color:var(--gold-dk)"></i> Free · No obligation · A real person replies, usually within 1 business day</div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="#top"><img class="logo" src="/assets/jdp-mark.png" alt="Just Deals Promotions logo"><span class="bw" style="font-family:Oswald;text-transform:uppercase;font-size:20px;letter-spacing:.02em">Just Deals</span></a>
+        <p>Branded gear and company apparel for Canadian teams — field crews to front office. Hi-vis, workwear, premium brands and gifts. Your logo, expert picks, real mockups and pricing. Family-owned in Toronto since 1989.</p>
+        <p style="margin-top:14px"><a href="https://maps.google.com/?q=4490+Chesswood+Drive+Unit+6+Toronto+Ontario" target="_blank" rel="noopener">📍 4490 Chesswood Drive, Unit 6, Toronto, ON</a><a href="tel:+14166383862">📞 (416) 638-3862</a><a href="mailto:steven@justdealspromotions.com">✉️ steven@justdealspromotions.com</a><a href="https://instagram.com/just_deals_promotions/" target="_blank" rel="noopener">📷 @just_deals_promotions</a></p>
+      </div>
+      <div><h4>Gear</h4><a href="/kits/demo/?cat=tops">Company Apparel</a><a href="/kits/demo/?cat=hivis">Job-site &amp; Hi-Vis</a><a href="/kits/demo/?cat=outerwear">Jackets &amp; Outerwear</a><a href="/kits/demo/?cat=accessories">Accessories</a></div>
+      <div><h4>Company</h4><a href="#customers">Our work</a><a href="/kits/demo/">Browse gear</a><a href="#request">Get started</a></div>
+      <div><h4>Get in touch</h4><a href="https://instagram.com/just_deals_promotions/" target="_blank" rel="noopener">Instagram</a><a href="tel:+14166383862">(416) 638-3862</a><a href="#" onclick="return jdpAsk('need')">Tell us what you need</a></div>
+    </div>
+    <div class="foot-bot">
+      <span>© 2026 Just Deals Promotions Inc. · Toronto, Ontario · Est. 1989</span>
+      <span><svg class="caflag" viewBox="0 0 9600 4800" role="img" aria-label="Canadian flag"><path fill="#d52b1e" d="m0 0h2400l99 99h4602l99-99h2400v4800h-2400l-99-99h-4602l-99 99H0z"/><path fill="#fff" d="m2400 0h4800v4800h-4800zm2490 4430-45-863a95 95 0 0 1 111-98l859 151-116-320a65 65 0 0 1 20-73l941-762-212-99a65 65 0 0 1-34-79l186-572-542 115a65 65 0 0 1-73-38l-105-247-423 454a65 65 0 0 1-111-57l204-1052-327 189a65 65 0 0 1-91-27l-332-652-332 652a65 65 0 0 1-91 27l-327-189 204 1052a65 65 0 0 1-111 57l-423-454-105 247a65 65 0 0 1-73 38l-542-115 186 572a65 65 0 0 1-34 79l-212 99 941 762a65 65 0 0 1 20 73l-116 320 859-151a95 95 0 0 1 111 98l-45 863z"/></svg>Proudly Canadian · Family owned since 1989</span>
+    </div>
+  </div>
+</footer>
+
+<!-- MOBILE STICKY CTA -->
+<div class="mbar">
+  <a class="call" href="tel:+14166383862" aria-label="Call"><i data-lucide="phone"></i></a>
+  <a class="btn btn-gold" href="/kits/demo/">Browse the Catalog</a>
+</div>
+
+<!-- THANK YOU MODAL -->
+<div class="ty-modal" id="thankYouModal" role="dialog" aria-modal="true" onclick="if(event.target===this)hideThankYou()">
+  <div class="ty-card">
+    <button class="close" type="button" aria-label="Close" onclick="hideThankYou()">×</button>
+    <div class="check">✓</div>
+    <h2>Got it — your <span class="gold">ideas, mockups &amp; pricing</span> are on the way.</h2>
+    <p>We'll email you expert picks, real logo mockups and exact pricing. Talk soon!</p>
+    <form class="ty-need" id="tyNeed" onsubmit="return tyNeedSubmit(event)">
+      <label for="tyNeedTx"><b>Give us a head start</b> <i>(optional)</i> — what's it for, roughly how many, and when?</label>
+      <textarea id="tyNeedTx" rows="3" placeholder="e.g. 25 crew hoodies + 10 office polos before our December event"></textarea>
+      <button class="btn btn-dark" type="submit" id="tyNeedBtn">Send</button>
+    </form>
+    <div class="ty-need-done" id="tyNeedDone">&#10003; Thanks — that helps us get it right.</div>
+    <p class="ty-next"><b>While you wait —</b> take a look inside a live team store, built exactly like yours will be.</p>
+    <div class="ty-actions">
+      <a class="btn btn-gold" href="/kits/demo/" onclick="hideThankYou()"><i data-lucide="store"></i> See a live store</a>
+      <a class="btn btn-dark" href="https://instagram.com/just_deals_promotions/" target="_blank" rel="noopener"><i data-lucide="instagram"></i> See our work</a>
+      <button class="btn btn-line" type="button" onclick="hideThankYou()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- LIVE CATALOG, EMBEDDED: "Browse the catalog" opens the real team store here, framed by the main
+     site's own email ask. The store stays exactly as it is (Steven, Sep 11: no CTA or form ON the demo);
+     the ask lives in THIS page's bar, and inside the frame every "pick this item" control is routed to
+     it, because item picking is no longer the goal -- the work email is. src is set on open only. -->
+<div class="cx-modal" id="cxModal" role="dialog" aria-modal="true" aria-labelledby="cxTx">
+  <div class="cx-card">
+    <div class="cx-top">
+      <div class="cx-tx" id="cxTx"><b>The live catalog.</b> <span class="cxL">Every piece shows where your logo goes and its price at your quantity.</span></div>
+      <button type="button" class="cx-x" onclick="cxClose()" aria-label="Close the catalog">&times; <span>Close</span></button>
+    </div>
+    <div class="cx-frame">
+      <div class="cx-load" id="cxLoad">Loading the live catalog…</div>
+      <iframe id="cxFrame" title="Just Deals live catalog" onload="cxLoaded()"></iframe>
+    </div>
+    <div class="cx-bar" id="cxBar">
+      <div class="cx-btx"><b>Want this with your logo?</b> Free ideas, mockups &amp; exact pricing.</div>
+      <form class="cx-form" id="cxForm" onsubmit="return cxSubmit(event)">
+        <input type="email" id="cxEmail" placeholder="Work email" required aria-label="Work email"
+               autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
+        <button type="submit" class="btn btn-gold" id="cxBtn">Get it free <i data-lucide="arrow-right"></i></button>
+      </form>
+      <button type="button" class="btn btn-gold cx-mbtn" onclick="jdpAsk('cta')">Get free ideas, mockups &amp; pricing <i data-lucide="arrow-right"></i></button>
+      <a class="cx-need" href="#" onclick="return jdpAsk('need')">or tell us what you need</a>
+      <div class="cx-done">&#10003; Got it — your ideas, mockups &amp; pricing are on the way.</div>
+    </div>
+  </div>
+</div>
+
+<!-- EXIT-INTENT POPUP -->
+<div class="xi-modal" id="xiModal" role="dialog" aria-modal="true" aria-labelledby="xiTitle" onclick="if(event.target===this)xiClose()">
+  <div class="xi-card">
+    <button class="close" type="button" aria-label="Close" onclick="xiClose()">×</button>
+    <div class="xi-badge">★ Free · No obligation</div>
+    <h2 id="xiTitle">Not sure where to start? <span class="gold">We'll send ideas.</span></h2>
+    <p id="xiSub">Give us your work email and we'll put together a recommended lineup for your crew, your office or both — with your logo on every piece and exact pricing. Free, and no obligation.</p>
+    <form id="xiForm" onsubmit="return submitExit(event)">
+      <input type="email" id="xiEmail" placeholder="Work email" required aria-label="Work email"
+             autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off"
+             spellcheck="false" enterkeyhint="send">
+      <details class="need" id="xiNeedWrap"><summary>Tell us what you need <i>optional</i></summary>
+        <textarea id="xiNeed" rows="3" aria-label="What you need (optional)" placeholder="e.g. 40 hi-vis vests for the crew + polos for the office, needed by November"></textarea></details>
+      <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+      <button type="submit" class="btn btn-gold" id="xiBtn">Send my ideas, mockups &amp; pricing <i data-lucide="arrow-right"></i></button>
+      <div class="leadfoot"><i data-lucide="check-circle-2" style="width:14px;height:14px;color:var(--gold-dk)"></i> A real person replies — usually within 1 business day. No spam.</div>
+      <div class="xi-alt" id="xiAlt">Not ready? <a href="/kits/demo/" onclick="xiClose()">Browse the catalog first &rarr;</a></div>
+    </form>
+  </div>
+</div>
+
+<div class="qb-toast" id="pcToast"></div>
+
+<!-- Behold Instagram widget loader -->
+<!-- Lucide icons -->
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+<script>
+/* ---------- helpers ---------- */
+var FS='https://formsubmit.co/ajax/steven@justdealspromotions.com';
+/* Lead → Airtable (base appCYDBvfvfaLfzyi · table tbl3ctjDqg6nyQDao) via the JDP Lead Intake
+   Hyperagent webhook, which creates the record with status=pending, scope=all, country=CA + company website.
+   Endpoint is an unguessable random URL and accepts unauthenticated calls (a browser-embedded secret
+   would be readable in page source, so it provides no real protection). */
+var LEAD_HOOK='https://hyperagent.com/api/webhooks/cms69ljxt0kod08adokdar5i6/receive';
+function sendLead(name,company,site,email,products,notes){
+  if(!LEAD_HOOK)return;  /* no endpoint configured yet — leads still arrive by email */
+  var body={name:name||'',companyName:company||'',companyWebsite:site||'',website:site||'',email:email||'',
+    products:products||'',notes:notes?('What they need: '+notes):'',status:'pending',scope:'all',country:'CA',
+    source:'Website',submittedAt:new Date().toISOString(),
+    airtable:{base:'appCYDBvfvfaLfzyi',table:'tbl3ctjDqg6nyQDao'}};
+  try{fetch(LEAD_HOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true}).catch(function(){});}catch(e){}
+}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function toastMsg(m){var t=document.getElementById('pcToast');if(!t)return;t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show');},1800);}
+
+/* ---------- CLIENT LOGOS (static) ---------- */
+var LOGO_BASE='https://justdealspromotions.com/assets/clients/';
+var LOGOS=[
+ {f:'mattr.svg',a:'Mattr (TSX: MATR)'},{f:'sercon.svg',a:'Sercon Construction'},
+ {f:'madison.svg',a:'Madison Group'},{f:'cortel.png',a:'Cortel Group'},
+ {f:'skygrid.jpg',a:'SKYGRiD Construction'},{f:'shiplake.png',a:'Shiplake Properties'},
+ {f:'gio.png',a:'Gio Contracting'},{f:'elements.png',a:'Elements Engineering'}
+];
+(function(){
+  var row=LOGOS.map(function(l){return '<img src="'+LOGO_BASE+l.f+'" alt="'+l.a+'" title="'+l.a+'" loading="eager" decoding="async" onerror="this.remove()">';}).join('');
+  var t=document.getElementById('logoTrack');if(t)t.innerHTML=row;
+})();
+
+/* All "Get Free Mockups & Pricing" links point at #request (the single request form near the end).
+   Smooth-scroll to it and focus the first field so the one conversion step is unmistakable. */
+(function initRequestCTAs(){
+  document.addEventListener('click',function(e){
+    var a=e.target.closest?e.target.closest('a[href="#request"]'):null; if(!a)return;
+    e.preventDefault();
+    xiShow('cta');            /* synchronous, still inside the click -- keyboard opens on tap 1 */
+  });
+})();
+
+/* ---------- THE EMAIL ASK, WHEREVER IT IS ASKED ----------
+   Every CTA used to smooth-scroll to #request and then focus the field in a 560ms setTimeout.
+   Two things were wrong with that. On desktop it sent a ready buyer on a long trip down a very
+   long page. On iOS a focus() called from a timer is DETACHED FROM THE USER GESTURE, so Safari
+   refuses to raise the keyboard -- the page scrolled and then just sat there waiting for a second
+   tap on the field. So: no journey. The same one-field ask opens in place, and the input is
+   focused SYNCHRONOUSLY inside the click handler, which is what makes the keyboard appear on the
+   first tap. */
+var XICOPY={
+  cta:{h:'Get your free <span class="gold">ideas, mockups &amp; pricing.</span>',
+       p:'Just your work email — that\'s it. We\'ll send a recommended lineup for your team, your logo on every piece, and exact pricing for your quantities.',
+       alt:false},
+  auto:{h:'Not sure where to start? <span class="gold">We\'ll send ideas.</span>',
+        p:'Give us your work email and we\'ll put together a recommended lineup for your crew, your office or both — with your logo on every piece and exact pricing. Free, and no obligation.',
+        alt:true}
+};
+/* Asks raised from INSIDE the embedded catalog. `label` is the product or program they reached for,
+   so the ask is about the thing they wanted, and it rides into the lead as `products`. */
+XICOPY.item={h:'Get this with <span class="gold">your logo on it.</span>',
+  p:function(l){return (l?'<b>'+esc(l)+'</b> — just':'Just')+' your work email. We\'ll send a mockup of your logo on it, exact pricing for your quantity, and ideas for the rest of your team.';},
+  btn:'Send my mockup &amp; pricing',alt:false};
+XICOPY.program={h:function(l){return 'Get the '+esc(l)+' <span class="gold">with your logo.</span>';},
+  p:'Just your work email. We\'ll send the whole program with your logo on every piece, exact pricing for your team, and any swaps we\'d suggest.',
+  btn:'Send me the program',alt:false};
+XICOPY.gifts={h:'Employee gifts <span class="gold">with your logo.</span>',
+  p:'Just your work email. We\'ll send gift ideas that fit your budget, with your logo on them and exact pricing.',
+  btn:'Send me gift ideas',alt:false};
+XICOPY.samples={h:'See and feel it first. <span class="gold">We\'ll bring samples.</span>',
+  p:'Just your work email. We\'ll set up a time to bring the gear to you — plus a mockup of your logo and exact pricing.',
+  btn:'Book my sample visit',alt:false};
+XICOPY.need={h:'Tell us what you need. <span class="gold">We\'ll put it together.</span>',
+  p:'A sentence is plenty — what it\'s for, roughly how many, and when. Add your work email and we\'ll reply with ideas, mockups and exact pricing.',
+  btn:'Send it over',alt:false,need:true};
+XICOPY.browse={h:'Seeing gear you like? <span class="gold">We\'ll put it together.</span>',
+  p:'Just your work email. We\'ll send a lineup built around what you\'ve been looking at — your logo on every piece and exact pricing.',
+  btn:'Send my ideas &amp; pricing',alt:false};
+var XIVIA={cta:'CTA button',auto:'Popup',item:'Catalog — product',program:'Catalog — program',
+  samples:'Catalog — sample visit',gifts:'Gifts',browse:'Catalog — browsing',bar:'Catalog bar',
+  need:'Tell us what you need',hero:'Hero',form:'Website form'};
+var XIMODE='auto', XIPRODUCT='';
+function xiShow(mode,label){
+  var m=document.getElementById('xiModal'); if(!m)return false;
+  XIMODE=XICOPY[mode]?mode:'auto';
+  XIPRODUCT=label||'';
+  siteTrack('ask_open',{mode:XIMODE,inCatalog:cxIsOpen()?1:0});
+  var c=XICOPY[XIMODE];
+  var h=document.getElementById('xiTitle'), sub=document.getElementById('xiSub'), alt=document.getElementById('xiAlt');
+  if(h)h.innerHTML=(typeof c.h==='function')?c.h(label||'this'):c.h;
+  if(sub)sub.innerHTML=(typeof c.p==='function')?c.p(label||''):c.p;
+  /* inside the catalog there is nothing to "browse first" -- they are already browsing */
+  if(cxIsOpen())c={h:c.h,p:c.p,btn:c.btn,need:c.need,alt:false};
+  /* Offering "not ready?" to someone who just clicked Get pricing talks them back out of it. */
+  if(alt)alt.style.display=c.alt?'':'none';
+  m.classList.add('show'); document.body.style.overflow='hidden';
+  /* Any open, deliberate or automatic, pauses the auto popup so nobody gets nagged twice. */
+  try{localStorage.setItem('jdp_exit_seen_v1',String(Date.now()));}catch(e){}
+  /* submitExit sets the button to "Sending…" and disables it, and never put it back. A visitor who
+     had already converted and then clicked any CTA again met a dead, disabled button. Reset on
+     every open: a control must never be able to do nothing. */
+  var btn=document.getElementById('xiBtn');
+  if(btn){btn.disabled=false;btn.innerHTML=(c.btn||'Send my ideas, mockups &amp; pricing')+' <i data-lucide="arrow-right"></i>';}
+  var em=document.getElementById('xiEmail');
+  /* someone who already gave their email and asks about a SECOND item shouldn't retype it */
+  if(em)em.value=leadEmail();
+  /* "tell us what you need": optional everywhere; in need mode it leads, above the email */
+  var nw=document.getElementById('xiNeedWrap'), nt=document.getElementById('xiNeed'), focusEl=em;
+  if(nw&&nt&&em){
+    nt.value='';
+    if(c.need){ em.parentNode.insertBefore(nw,em); nw.open=true; nw.classList.add('first'); focusEl=nt; }
+    else{ em.parentNode.insertBefore(nw,em.nextSibling); nw.open=false; nw.classList.remove('first'); }
+  }
+  if(focusEl){ try{focusEl.focus({preventScroll:true});}catch(e){try{focusEl.focus();}catch(e2){}} }
+  if(window.lucide)lucide.createIcons();
+  return false;
+}
+
+/* ---------- THE LIVE CATALOG, EMBEDDED ----------
+   Every browse link opens the real team store in a frame on THIS page, so a visitor never leaves the
+   site that holds the email ask. Inside the frame, the controls that pick an item -- the card heart,
+   "Add to board", program cards, "Build your board", the boards / quote rail, sample visits -- are
+   intercepted and turned into the email ask for the thing they reached for. Item picking is not the
+   goal any more; the work email is. The store itself is untouched (same origin, so this page can reach
+   into its document); opened directly at /kits/demo/ it still behaves exactly as before. */
+/* Homepage funnel events, written to the same log the store uses (/kits/_api/events.php), under the
+   demo kit with a site_ prefix so they read apart from store events. Fire-and-forget; never blocks. */
+var SITE_SID=(function(){try{var k='jdp_site_sid',v=sessionStorage.getItem(k);if(!v){v=Math.random().toString(36).slice(2,10);sessionStorage.setItem(k,v);}return v;}catch(e){return 'nosess';}})();
+function siteTrack(e,x){
+  try{
+    var p={kit:'demo',e:'site_'+e,sid:SITE_SID};if(x)for(var k in x)p[k]=x[k];
+    var body=JSON.stringify(p),url='/kits/_api/events.php';
+    if(navigator.sendBeacon)navigator.sendBeacon(url,new Blob([body],{type:'text/plain'}));
+    else fetch(url,{method:'POST',body:body,keepalive:true,headers:{'Content-Type':'text/plain'}}).catch(function(){});
+  }catch(err){}
+}
+siteTrack('view',{ref:(document.referrer||'').slice(0,120),w:window.innerWidth});
+var CX={src:'',views:0,nudged:false,open:false};
+function cxIsOpen(){return CX.open;}
+function cxOpen(href){
+  var m=document.getElementById('cxModal'), f=document.getElementById('cxFrame'); if(!m||!f)return false;
+  var want=href||'/kits/demo/';
+  if(CX.src!==want){CX.src=want;var l=document.getElementById('cxLoad');if(l)l.style.display='';f.setAttribute('src',want);}
+  m.classList.add('show'); document.body.style.overflow='hidden'; CX.open=true;
+  siteTrack('catalog_open',{href:want});
+  /* the phone's back button should close the catalog, not leave the site */
+  try{if(!(history.state&&history.state.cx))history.pushState({cx:1},'');}catch(e){}
+  try{if(leadEmail()&&localStorage.getItem('jdp_exit_v1')==='converted')document.getElementById('cxBar').classList.add('done');}catch(e){}
+  if(window.lucide)lucide.createIcons();
+  return false;
+}
+function cxHide(){
+  var m=document.getElementById('cxModal'); if(!m)return;
+  m.classList.remove('show'); CX.open=false;
+  if(!document.getElementById('xiModal').classList.contains('show'))document.body.style.overflow='';
+}
+function cxClose(){ if(history.state&&history.state.cx){history.back();} else cxHide(); }
+window.addEventListener('popstate',function(){ if(CX.open)cxHide(); });
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&CX.open&&!document.getElementById('xiModal').classList.contains('show'))cxClose();
+});
+/* every link into the store opens it here (a modified click still opens a real tab) */
+document.addEventListener('click',function(e){
+  var a=e.target.closest?e.target.closest('a[href^="/kits/demo/"]'):null; if(!a)return;
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button>0)return;
+  e.preventDefault();
+  var xi=document.getElementById('xiModal'); if(xi&&xi.classList.contains('show'))xiClose();
+  cxOpen(a.getAttribute('href'));
+});
+/* the ask, raised from anywhere -- including from inside the frame */
+function jdpAsk(kind,label){ xiShow(kind||'cta',label||''); return false; }
+async function cxSubmit(e){
+  e.preventDefault();
+  var inp=document.getElementById('cxEmail'), btn=document.getElementById('cxBtn');
+  var email=(inp.value||'').trim();
+  if(!email||email.indexOf('@')<1){try{inp.focus();}catch(_){}return false;}
+  btn.disabled=true;btn.textContent='Sending…';
+  await captureEmail(email,XIVIA.bar,'');
+  btn.disabled=false;btn.innerHTML='Send it to me <i data-lucide="arrow-right"></i>';
+  showThankYou();
+  return false;
+}
+function cxText(el,sel){var n=el&&el.querySelector(sel);return n?(n.textContent||'').replace(/\s+/g,' ').trim():'';}
+function cxLoaded(){
+  var l=document.getElementById('cxLoad'); if(l)l.style.display='none';
+  var f=document.getElementById('cxFrame'), d, w;
+  try{d=f.contentDocument; w=f.contentWindow;}catch(e){return;}
+  if(!d||!d.documentElement||d.__jdp)return;
+  d.__jdp=1;
+  /* 1. hide the picking chrome: boards, quote, share, card hearts, the board bar and its toast */
+  var st=d.createElement('style'); st.id='jdpEmbedCSS';
+  st.textContent='#tbBoards,.railb[data-rail="boards"],.railb[data-rail="quote"],.railb[data-rail="share"],'+
+    '#sharev,.madd,.cbar,#cbar,.toast,#toast,#cart,#addedp,#jhelp{display:none!important}';
+  (d.head||d.documentElement).appendChild(st);
+  /* 2. every picking control becomes the ask for what they reached for */
+  /* Keep this list in step with the store. On 2026-09-25 another session added #shQuote ("Get a free
+     mockup of this", the PRIMARY button on apparel), an "added" panel (#adGo/#adBoard), #bQuote,
+     #hnAsk and #faqAsk. None were listed here, so for two days the main apparel button in this embed
+     added the item to the demo's SHARED server board and opened a checkout this page hides: the click
+     did nothing a visitor could see. The safety net in the observer below now catches anything this
+     list misses. */
+  var ROUTES=[
+    ['#shQuote,#shAdd',function(t){return ['item',cxText(d.getElementById('sheet'),'h2')];}],
+    ['#kitAdd',function(t){return ['program',cxText(d.getElementById('sheet'),'h2')];}],
+    /* Gifts is a program like the others: entering it asks for the email (Steven, 2026-10-04) */
+    ['#gfEntry,.railb[data-rail="gifts"]',function(){return ['gifts','Employee Gifts'];}],
+    ['#hnAsk,#faqAsk,#jhAsk',function(){return ['need',''];}],
+    ['.madd',function(t){return ['item',cxText(t.closest('.mcard'),'h3')];}],
+    ['[data-reco]',function(t){return ['program',cxText(t,'b')];}],
+    ['[data-samp]',function(){return ['samples',''];}],
+    ['#whyCta,#tbBoards,#openCart,#openCart2,.cbarbtn,#toastView,.railb[data-rail="boards"],.railb[data-rail="quote"],'+
+     '#adGo,#adBoard,#bQuote,#addPicks,#emptyAddRec,.pkadd,.ceadd',
+      function(){return ['cta',''];}]
+  ];
+  d.addEventListener('click',function(e){
+    if(!e.target||!e.target.closest)return;
+    for(var i=0;i<ROUTES.length;i++){
+      var t=e.target.closest(ROUTES[i][0]); if(!t)continue;
+      e.preventDefault(); e.stopPropagation(); if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+      var r=ROUTES[i][1](t); jdpAsk(r[0],r[1]); return;
+    }
+  },true);
+  /* 3. say what those buttons now do. The sheet re-renders on every colour/size change, so relabel
+     on mutation rather than once. */
+  var relabel=function(){
+    var q=d.getElementById('shQuote'), a=d.getElementById('shAdd');
+    /* apparel shows BOTH buttons and they now do the same thing -- keep one, the clearer one */
+    if(q&&!q.__jdp){q.__jdp=1;q.innerHTML='Get a free mockup with your logo →';}
+    if(a&&q&&a.style.display!=='none')a.style.display='none';
+    if(a&&!a.__jdp){a.__jdp=1;a.innerHTML='Get this with your logo — free →';}
+    var y=d.getElementById('whyCta');
+    if(y&&!y.__jdp){y.__jdp=1;y.textContent='Get ideas, mockups & exact pricing →';}
+    var hs=d.querySelector('.hero .herosub');
+    if(hs&&!hs.__jdp){hs.__jdp=1;hs.textContent='This is the store we build for your company — your logo on every piece, live pricing at your quantity. Tap anything you like and we\u2019ll send it back with your logo on it, free.';}
+  };
+  /* 4. a gentle nudge after the third product they close -- once, and never over an open product */
+  var sheet=d.getElementById('sheet'), wasOn=false;
+  var mo=new (w.MutationObserver||MutationObserver)(function(){
+    relabel();
+    var cart=d.getElementById('cart'), added=d.getElementById('addedp');
+    var opened=(cart&&cart.classList.contains('on'))||(added&&added.classList.contains('on'));
+    if(opened&&!CX.net){
+      CX.net=1; setTimeout(function(){CX.net=0;},1500);
+      try{var ov=d.getElementById('ov');if(ov)ov.click();}catch(e){}
+      siteTrack('net_catch');
+      if(CX.open&&!document.getElementById('xiModal').classList.contains('show'))jdpAsk('cta');
+    }
+    var sh=d.getElementById('sheet'); if(!sh)return;
+    var on=sh.classList.contains('on');
+    if(on&&!wasOn)CX.views++;
+    if(!on&&wasOn&&CX.views>=2&&!CX.nudged){
+      var done=false;try{done=localStorage.getItem('jdp_exit_v1')==='converted';}catch(e){}
+      if(!done){CX.nudged=true;siteTrack('nudge');setTimeout(function(){if(CX.open)jdpAsk('browse');},450);}
+    }
+    wasOn=on;
+  });
+  mo.observe(d.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+  relabel();
+}
+
+/* ---------- WORK-EMAIL DERIVATION ----------
+   Asking for the website separately is a second field for data the work email already carries:
+   ops@northgatemech.ca IS northgatemech.ca. Freemail domains are excluded so a personal address
+   never becomes a company called "Gmail". */
+var FREEMAIL={'gmail.com':1,'googlemail.com':1,'yahoo.com':1,'yahoo.ca':1,'ymail.com':1,'hotmail.com':1,
+  'hotmail.ca':1,'outlook.com':1,'live.com':1,'live.ca':1,'msn.com':1,'aol.com':1,'icloud.com':1,'me.com':1,
+  'mac.com':1,'protonmail.com':1,'proton.me':1,'gmx.com':1,'mail.com':1,'yandex.com':1,'zoho.com':1,
+  'rogers.com':1,'sympatico.ca':1,'bell.net':1,'bellnet.ca':1,'shaw.ca':1,'telus.net':1,'videotron.ca':1,
+  'cogeco.ca':1,'eastlink.ca':1,'xplornet.com':1};
+function siteFromEmail(email){
+  var m=/^[^@\s]+@([^@\s]+\.[a-z]{2,})$/i.exec((email||'').trim());
+  if(!m)return '';
+  var d=m[1].toLowerCase().replace(/^www\./,'');
+  return FREEMAIL[d]?'':d;
+}
+/* A personal reply needs a name, and the form no longer asks for one. j.smith@acme.com gives us
+   "J Smith"; info@ / ops@ / sales@ are ROLE inboxes and must stay blank rather than produce a
+   lead addressed to "Dear Ops". */
+var ROLEBOX={info:1,ops:1,operations:1,sales:1,admin:1,office:1,accounts:1,accounting:1,ap:1,ar:1,
+  hello:1,contact:1,enquiries:1,inquiries:1,purchasing:1,procurement:1,buyer:1,hr:1,payroll:1,
+  safety:1,service:1,orders:1,estimating:1,estimates:1,quotes:1,shop:1,warehouse:1,dispatch:1,
+  team:1,mail:1,email:1,general:1,reception:1,front:1,billing:1,support:1,help:1,marketing:1};
+function nameFromEmail(email){
+  var m=/^([^@\s]+)@/.exec((email||'').trim()); if(!m)return '';
+  var local=m[1].toLowerCase().replace(/\d+$/,'');
+  if(ROLEBOX[local.replace(/[._-]/g,'')])return '';
+  var parts=local.split(/[._-]+/).filter(function(x){return x&&!ROLEBOX[x];});
+  if(!parts.length)return '';
+  /* keep a leading initial rather than dropping it: j.smith is "J. Smith", not "Smith" */
+  return parts.map(function(x){
+    return x.length===1 ? x.toUpperCase()+'.' : x.charAt(0).toUpperCase()+x.slice(1);
+  }).join(' ');
+}
+function companyFromSite(site){
+  var base=(site||'').replace(/^https?:\/\//i,'').replace(/^www\./i,'').split('/')[0].split('.')[0];
+  if(!base)return '';
+  return base.replace(/[-_]+/g,' ').replace(/\b[a-z]/g,function(c){return c.toUpperCase();});
+}
+/* ---------- REQUEST FORM ---------- */
+async function submitQuote(e){
+  e.preventDefault();
+  var btn=document.getElementById('quoteBtn');
+  var email=document.getElementById('qEmail').value.trim();
+  if(document.querySelector('#quoteForm [name=_honey]').value)return false;
+  if(!email)return false;
+  btn.innerHTML='Sending…';btn.disabled=true;
+  await captureEmail(email,XIVIA.form,'',((document.getElementById('qNeed')||{}).value||''));
+  document.getElementById('quoteForm').reset();
+  var w=document.getElementById('qNeedWrap'); if(w)w.open=false;
+  btn.innerHTML='Send me ideas <i data-lucide="arrow-right"></i>';btn.disabled=false;
+  showThankYou();
+  if(window.lucide)lucide.createIcons();
+  return false;
+}
+async function heroSubmit(e){
+  e.preventDefault();
+  var inp=document.getElementById('heroEmail'), btn=document.getElementById('heroBtn');
+  var email=(inp.value||'').trim();
+  if(document.querySelector('#heroForm [name=_honey]').value)return false;
+  if(!email||email.indexOf('@')<1){try{inp.focus();}catch(_){}return false;}
+  btn.disabled=true;btn.textContent='Sending…';
+  await captureEmail(email,XIVIA.hero,'','');
+  inp.value='';btn.disabled=false;btn.innerHTML='Get free ideas &amp; pricing <i data-lucide="arrow-right"></i>';
+  showThankYou();
+  if(window.lucide)lucide.createIcons();
+  return false;
+}
+/* The head start goes to the inbox ONLY. A second webhook post would create a second Airtable row
+   for the same lead, because the intake agent creates a record per post. */
+async function tyNeedSubmit(e){
+  e.preventDefault();
+  var t=document.getElementById('tyNeedTx'), txt=(t.value||'').trim();
+  if(!txt){try{t.focus();}catch(_){}return false;}
+  var em=(JDP_LAST&&JDP_LAST.email)||leadEmail();
+  var b=document.getElementById('tyNeedBtn'); b.disabled=true; b.textContent='Sending…';
+  var payload={Email:em,Needs:txt,Message:'Follow-up to the lead they just submitted — what they need: '+txt,
+    Source:'Website — head start (follow-up to a lead)',_replyto:em,
+    _subject:'↪ '+em+' told us what they need',_template:'table',_captcha:'false'};
+  try{await fetch(FS,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});}catch(er){}
+  if(JDP_LAST)JDP_LAST.need=txt;
+  siteTrack('head_start');
+  document.getElementById('tyNeed').style.display='none';
+  document.getElementById('tyNeedDone').style.display='block';
+  return false;
+}
+
+function showThankYou(){
+  var m=document.getElementById('thankYouModal');if(!m)return;
+  /* only ask for a head start if they didn't already tell us what they need */
+  var f=document.getElementById('tyNeed'),d=document.getElementById('tyNeedDone'),t=document.getElementById('tyNeedTx');
+  var had=!!(JDP_LAST&&JDP_LAST.need);
+  if(f){f.style.display=had?'none':'';var b=document.getElementById('tyNeedBtn');if(b){b.disabled=false;b.textContent='Send';}}
+  if(t)t.value=''; if(d)d.style.display='none';
+  m.classList.add('show');document.body.style.overflow='hidden';
+}
+function hideThankYou(){var m=document.getElementById('thankYouModal');if(m){m.classList.remove('show');if(!cxIsOpen())document.body.style.overflow='';}}
+
+/* ---------- LEAD CAPTURE POPUP ----------
+   It used to write 'shown' to localStorage on first display and then check for ANY value, so it
+   fired exactly once per browser, forever. A visitor who dismissed it on their first visit never
+   saw the offer again. Now only a CONVERSION is permanent; a dismissal cools off for 6 hours.
+   Triggers: exit intent (desktop), 40% scroll, or 25s on the page -- so it still fires for someone
+   who reads without scrolling and never moves toward the tab bar. */
+(function(){
+  var KEY='jdp_exit_v1', SEEN='jdp_exit_seen_v1', COOLDOWN=6*60*60*1000;
+  var shown=false, armed=false;
+  var m=document.getElementById('xiModal'); if(!m)return;
+  function converted(){try{return localStorage.getItem(KEY)==='converted';}catch(e){return false;}}
+  function cooling(){try{var t=+localStorage.getItem(SEEN)||0;return (Date.now()-t)<COOLDOWN;}catch(e){return false;}}
+  /* Never interrupt someone who is already engaged or already converting. */
+  function busy(){
+    var ty=document.getElementById('thankYouModal'), qv=document.getElementById('qvModal');
+    if(ty&&ty.classList.contains('show'))return true;
+    if(qv&&qv.classList.contains('show'))return true;          /* mid product view */
+    if(cxIsOpen())return true;                                  /* browsing the catalog: its own nudge */
+    var rq=document.getElementById('request');
+    if(rq&&rq.getBoundingClientRect().top<window.innerHeight*0.8)return true;  /* at the form */
+    return false;
+  }
+  function openXi(){
+    if(shown||!armed||converted()||cooling()||busy())return;
+    shown=true;
+    xiShow('auto');           /* xiShow records the cooldown stamp */
+  }
+  window.xiClose=function(){m.classList.remove('show');if(!cxIsOpen())document.body.style.overflow='';};
+  setTimeout(function(){armed=true;},3000);       /* not instantly -- let the catalog land first */
+  setTimeout(function(){openXi();},25000);        /* dwell: reads a while, never scrolls or leaves */
+  document.addEventListener('mouseout',function(e){ // desktop exit intent
+    if(e.clientY<=0 && !e.relatedTarget && !e.toElement)openXi();
+  });
+  window.addEventListener('scroll',function(){
+    var docH=document.body.scrollHeight-window.innerHeight;
+    if(docH>0 && (window.scrollY/docH)>0.4)openXi();
+  },{passive:true});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.classList.contains('show'))window.xiClose();});
+})();
+function leadEmail(){try{return localStorage.getItem('jdp_lead_email')||'';}catch(e){return '';}}
+var JDP_LAST=null;
+async function captureEmail(email,via,product,need){
+  need=(need||'').trim();
+  var site=siteFromEmail(email);                 /* one field asked, three derived */
+  var company=companyFromSite(site);
+  var name=nameFromEmail(email);
+  var wants=(product?('Interested in: '+product+'. '):'')+(need?('What they need: '+need+'. '):'')+'Wants ideas, mockups & pricing.';
+  var payload={Name:(name||'(not provided)'),Email:email,Company:(company||'(not provided)'),
+    Website:(site||'(freemail — ask for website)'),Products:(product||'(none — wants recommendations)'),
+    Needs:(need||'(not given)'),
+    Message:via+' — '+wants,
+    Source:'Website — '+via+' (ideas, mockups & pricing)',_replyto:email,
+    _subject:'🏷️ New Ideas/Mockup Lead ('+via+') — '+email+(company?' · '+company:'')+(product?' · '+product:''),
+    _template:'table',_captcha:'false'};
+  sendLead(name,company,site,email,product||'',need);
+  JDP_LAST={email:email,need:need};
+  siteTrack('capture',{via:via,need:need?1:0,product:product?1:0,freemail:site?0:1});
+  try{await fetch(FS,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});}catch(er){}
+  try{localStorage.setItem('jdp_exit_v1','converted');localStorage.setItem('jdp_lead_email',email);}catch(er){}
+  var bar=document.getElementById('cxBar'); if(bar)bar.classList.add('done');
+}
+async function submitExit(e){
+  e.preventDefault();
+  var btn=document.getElementById('xiBtn');
+  var email=document.getElementById('xiEmail').value.trim();
+  if(document.querySelector('#xiForm [name=_honey]').value)return false;
+  if(!email)return false;
+  btn.innerHTML='Sending…';btn.disabled=true;
+  var need=((document.getElementById('xiNeed')||{}).value||'');
+  await captureEmail(email,XIVIA[XIMODE]||'Popup',XIPRODUCT,need);
+  window.xiClose();showThankYou();
+  return false;
+}
+
+/* ---------- ICONS + REVEAL ---------- */
+function paintIcons(){if(window.lucide)lucide.createIcons();}
+paintIcons();window.addEventListener('load',paintIcons);
+(function(){
+  var els=document.querySelectorAll('.reveal');
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in');});return;}
+  var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);}});},{threshold:.12,rootMargin:'0px 0px -8% 0px'});
+  els.forEach(function(e){io.observe(e);});
+})();
+</script>
+<script src="/kits/home/site.js?v=1" defer></script>
+</body>
+</html>
