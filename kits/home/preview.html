@@ -678,7 +678,7 @@ footer a{color:#8b867e;display:block;margin-bottom:9px;transition:color .15s}foo
 }
 @media(max-width:540px){.foot-grid{grid-template-columns:1fr}}
 </style>
-<link rel="stylesheet" href="/kits/home/site.css?v=10">
+<link rel="stylesheet" href="/kits/home/site.css?v=11">
 </head>
 <body>
 
@@ -914,11 +914,19 @@ var FS='https://formsubmit.co/ajax/steven@justdealspromotions.com';
    Endpoint is an unguessable random URL and accepts unauthenticated calls (a browser-embedded secret
    would be readable in page source, so it provides no real protection). */
 var LEAD_HOOK='https://hyperagent.com/api/webhooks/cms69ljxt0kod08adokdar5i6/receive';
+/* first-touch campaign tags (utm_*, fbclid): kept 30 days so a lead is credited to Instagram, ads, email etc. even after the visitor browses around */
+function JDP_UTM(){var K='jdp_utm',keys=['utm_source','utm_medium','utm_campaign','utm_content','fbclid'],q=new URLSearchParams(location.search),o={},hit=false;
+  keys.forEach(function(k){var v=q.get(k);if(v){o[k]=v.slice(0,120);hit=true;}});
+  try{if(hit){o.t=Date.now();localStorage.setItem(K,JSON.stringify(o));}else{var s=JSON.parse(localStorage.getItem(K)||'null');if(s&&Date.now()-(s.t||0)<2592e6)o=s;}}catch(e){}
+  keys.forEach(function(k){o[k]=o[k]||'';});delete o.t;o.referrer=(document.referrer||'').slice(0,200);return o;}
+window.JDP_UTM=JDP_UTM;try{JDP_UTM();}catch(e){}
 function sendLead(name,company,site,email,products,notes){
   if(!LEAD_HOOK)return;  /* no endpoint configured yet — leads still arrive by email */
+  var U=JDP_UTM();
   var body={name:name||'',companyName:company||'',companyWebsite:site||'',website:site||'',email:email||'',
     products:products||'',notes:notes?('What they need: '+notes):'',status:'pending',scope:'all',country:'CA',
     source:'Website',submittedAt:new Date().toISOString(),
+    utm_source:U.utm_source,utm_medium:U.utm_medium,utm_campaign:U.utm_campaign,utm_content:U.utm_content,fbclid:U.fbclid,referrer:U.referrer,
     airtable:{base:'appCYDBvfvfaLfzyi',table:'tbl3ctjDqg6nyQDao'}};
   try{fetch(LEAD_HOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true}).catch(function(){});}catch(e){}
 }
@@ -1314,8 +1322,8 @@ async function captureEmail(email,via,product,need){
     Website:(site||'(freemail — ask for website)'),Products:(product||'(none — wants recommendations)'),
     Needs:(need||'(not given)'),
     Message:via+' — '+wants,
-    Source:'Website — '+via+' (ideas, mockups & pricing)',_replyto:email,
-    _subject:'🏷️ New Ideas/Mockup Lead ('+via+') — '+email+(company?' · '+company:'')+(product?' · '+product:''),
+    Source:'Website — '+via+' (ideas, mockups & pricing)'+(JDP_UTM().utm_source?(' · '+JDP_UTM().utm_source):''),_replyto:email,
+    _subject:'🏷️ New Ideas/Mockup request ('+via+') — '+email+(company?' · '+company:'')+(product?' · '+product:''),
     _template:'table',_captcha:'false'};
   sendLead(name,company,site,email,product||'',need);
   JDP_LAST={email:email,need:need};
@@ -1347,6 +1355,6 @@ paintIcons();window.addEventListener('load',paintIcons);
   els.forEach(function(e){io.observe(e);});
 })();
 </script>
-<script src="/kits/home/site.js?v=10" defer></script>
+<script src="/kits/home/site.js?v=11" defer></script>
 </body>
 </html>

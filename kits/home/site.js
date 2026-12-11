@@ -142,12 +142,15 @@
     if(bad||!co){try{(bad?$('lgEmail'):$('lgCo')).focus();}catch(err){}track('catalog_step_invalid',{email:bad?1:0});return;}
     var btn=$('lgGo');btn.disabled=true;btn.textContent='Sending…';
     var site='https://'+d,eventId='hplead_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);
-    var q=new URLSearchParams(location.search);
+    var q=new URLSearchParams(location.search),U=(typeof window.JDP_UTM==='function')?window.JDP_UTM():null;
+    if(!U){U={};['utm_source','utm_medium','utm_campaign','utm_content','fbclid'].forEach(function(k){U[k]=q.get(k)||'';});
+      try{var st=JSON.parse(localStorage.getItem('jdp_utm')||'null');if(st&&!U.utm_source&&Date.now()-(st.t||0)<2592e6)['utm_source','utm_medium','utm_campaign','utm_content','fbclid'].forEach(function(k){U[k]=st[k]||'';});
+        else if(U.utm_source){var o={t:Date.now()};['utm_source','utm_medium','utm_campaign','utm_content','fbclid'].forEach(function(k){o[k]=U[k];});localStorage.setItem('jdp_utm',JSON.stringify(o));}}catch(e){}}
     var p={source:'website_free_store',form:'homepage-catalog',page:location.origin+location.pathname,step:1,event_id:eventId,
       name:'',companyName:co,companyWebsite:site,website:site,email:em,products:'',notes:'Asked from the homepage, before opening the catalog',
       status:'pending',scope:'all',country:'CA',full_name:'',work_email:em,company_name:co,whats_coming_up:'',team_size:'',casl_consent:'',
-      wants_product:'',utm_source:q.get('utm_source')||'',utm_medium:q.get('utm_medium')||'',utm_campaign:q.get('utm_campaign')||'',
-      utm_content:q.get('utm_content')||'',fbclid:q.get('fbclid')||'',referrer:(document.referrer||'').slice(0,200),
+      wants_product:'',utm_source:U.utm_source||'',utm_medium:U.utm_medium||'',utm_campaign:U.utm_campaign||'',
+      utm_content:U.utm_content||'',fbclid:U.fbclid||'',referrer:(document.referrer||'').slice(0,200),
       test:IS_TEST,submittedAt:new Date().toISOString(),airtable:{base:'appCYDBvfvfaLfzyi',table:'tbl3ctjDqg6nyQDao'}};
     try{fetch(LEAD_ENDPOINT,{method:'POST',body:JSON.stringify(p),keepalive:true}).catch(function(){});}catch(err){}
     if(!IS_TEST){try{fetch(FS,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},keepalive:true,
