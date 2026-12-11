@@ -368,3 +368,4 @@ footer .foot-bot{border-color:#e9e7e2!important;color:#8a867e!important}
   .wf-form{padding:20px}
   .up-g{gap:22px 14px}.up-t{font-size:17px;min-height:0;margin:6px 0 12px}.up-lab{font-size:14px}
 }
+.wf-made .wf-giant{font-size:clamp(32px,10vw,112px);padding:0 16px}
