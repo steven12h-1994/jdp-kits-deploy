@@ -173,3 +173,45 @@
 /* v8: new logo B site icon (root file keeps the old data-URI icon until re-uploaded) */
 (function(){try{var h=document.head;[].slice.call(h.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]')).forEach(function(l){if(!/\/img\/brand\/wh-/.test(l.href))l.parentNode.removeChild(l);});
 if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.createElement('link');a.rel='icon';a.type='image/svg+xml';a.href='/kits/home/img/brand/wh-symbol.svg';h.appendChild(a);var b=document.createElement('link');b.rel='apple-touch-icon';b.href='/kits/home/img/brand/wh-apple-touch.png';h.appendChild(b);}}catch(e){}})();
+
+/* v12: social-media arrivals (Dec 13 2026). Visitors from Instagram / Facebook / LinkedIn / TikTok land from a
+   bio link on a phone, cold, after seeing a customer's gear. Give them message match + proof above the fold,
+   keep "Browse the Catalog" as the one action, and credit every lead path to the network they came from. */
+(function(){try{
+  var q=new URLSearchParams(location.search),src=(q.get('utm_source')||'').toLowerCase(),ref=(document.referrer||'').toLowerCase(),net='';
+  var M={instagram:'Instagram',ig:'Instagram',facebook:'Facebook',fb:'Facebook',linkedin:'LinkedIn',tiktok:'TikTok',youtube:'YouTube'};
+  if(M[src])net=M[src];
+  else if(/instagram\.com/.test(ref))net='Instagram';else if(/facebook\.com|fb\.com|fb\.me/.test(ref))net='Facebook';
+  else if(/linkedin\.com|lnkd\.in/.test(ref))net='LinkedIn';else if(/tiktok\.com/.test(ref))net='TikTok';
+  if(!net){try{net=sessionStorage.getItem('jdp_social')||'';}catch(e){}}
+  if(!net)return;
+  try{sessionStorage.setItem('jdp_social',net);}catch(e){}
+  /* attribution for visitors whose referrer says social but whose link had no tags */
+  try{if(!src&&!localStorage.getItem('jdp_utm'))localStorage.setItem('jdp_utm',JSON.stringify({utm_source:net.toLowerCase(),utm_medium:'social',utm_campaign:'referrer',utm_content:'',fbclid:'',t:Date.now()}));}catch(e){}
+  var U={};try{U=JSON.parse(localStorage.getItem('jdp_utm')||'{}');}catch(e){}
+  var tag={utm_source:U.utm_source||net.toLowerCase(),utm_medium:U.utm_medium||'social',utm_campaign:U.utm_campaign||''};
+  /* every funnel event and every lead carries the network (root sendLead/siteTrack are globals) */
+  if(typeof window.siteTrack==='function'&&!window.siteTrack._soc){var st=window.siteTrack;window.siteTrack=function(e,x){x=x||{};x.src=x.src||tag.utm_source;return st(e,x);};window.siteTrack._soc=1;}
+  if(typeof window.sendLead==='function'&&!window.sendLead._soc){var sl=window.sendLead;window.sendLead=function(n,c,s,em,p,no){
+      var nf=window.fetch;window.fetch=function(u,o){try{if(o&&typeof o.body==='string'&&/webhooks\//.test(String(u))){var b=JSON.parse(o.body);if(!b.utm_source){for(var k in tag)b[k]=tag[k];b.source='Website · '+net;o.body=JSON.stringify(b);}}}catch(e){}return nf.apply(this,arguments);};
+      try{return sl.apply(this,arguments);}finally{window.fetch=nf;}};window.sendLead._soc=1;}
+  try{window.siteTrack&&window.siteTrack('social_arrival',{net:net,w:window.innerWidth});}catch(e){}
+  /* message match: the first lines they read say where they came from */
+  var tb=document.querySelector('.topbar .amb');if(tb)tb.textContent='Welcome from '+net+' 👋';
+  var sub=document.querySelector('.wf-hero .wf-sub');
+  if(sub)sub.textContent='You saw the gear on '+net+'. Now see your logo on 500+ styles, free.';
+  /* proof directly under the main button, so it's above the fold on a phone */
+  var btns=document.querySelector('.wf-hero .wf-btns');
+  if(btns&&!document.getElementById('socProof')){
+    var P=['c05','c01','c02','c07','c14'],d=document.createElement('a');d.id='socProof';d.className='soc-proof';d.href='#wfPs';
+    d.innerHTML='<span class="soc-av">'+P.map(function(p){return '<img src="/kits/home/img/'+p+'-s.webp" alt="" width="40" height="40" decoding="async">';}).join('')+'</span>'+
+      '<span class="soc-tx"><b>4.9★ on Google</b> · 12,000+ teams outfitted since 1989</span>';
+    d.addEventListener('click',function(e){e.preventDefault();var t=document.getElementById('mqWrap')||document.getElementById('wfPs');if(t)t.scrollIntoView({behavior:'smooth',block:'center'});window.siteTrack&&window.siteTrack('social_proof_tap',{});});
+    btns.parentNode.insertBefore(d,btns.nextSibling);
+  }
+  /* catalogue pop-up: same ask, one line that matches their arrival */
+  var lgw=setInterval(function(){var s=document.querySelector('#lgModal .lg-sub');if(!s)return;clearInterval(lgw);
+    if(!document.getElementById('lgSoc')){var b=document.createElement('p');b.id='lgSoc';b.className='lg-soc';b.textContent='👋 Thanks for coming over from '+net+'.';s.parentNode.insertBefore(b,s.previousSibling);}},400);
+  setTimeout(function(){clearInterval(lgw);},120000);
+  document.documentElement.classList.add('from-social');
+}catch(e){}})();

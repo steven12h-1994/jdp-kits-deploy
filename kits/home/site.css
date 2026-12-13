@@ -438,3 +438,11 @@ footer .brand:not(.brand-v2)::before{width:208px;height:26px}
 .brand-v2 .wm{height:30px}
 footer .brand-v2 .wm{height:26px}
 @media(max-width:640px){.brand:not(.brand-v2)::before{width:200px;height:25px}.brand-v2 .wm{height:25px}}
+/* v12: social arrivals */
+.soc-proof{display:flex;align-items:center;gap:10px;margin-top:16px;color:#5d5a53;font-size:13.5px;line-height:1.3;text-decoration:none}
+.soc-av{display:flex;flex:0 0 auto}
+.soc-av img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #fff;margin-left:-9px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.soc-av img:first-child{margin-left:0}
+.soc-tx b{color:var(--ink);font-weight:700}
+.lg-soc{margin:0 0 6px;font-size:13px;font-weight:700;color:#a86c10}
+@media(max-width:640px){.from-social .wf-hero h1{font-size:clamp(34px,10vw,44px)}.soc-proof{margin-top:14px;font-size:13px}}
