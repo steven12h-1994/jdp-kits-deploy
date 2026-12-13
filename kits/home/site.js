@@ -214,4 +214,13 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     if(!document.getElementById('lgSoc')){var b=document.createElement('p');b.id='lgSoc';b.className='lg-soc';b.textContent='👋 Thanks for coming over from '+net+'.';s.parentNode.insertBefore(b,s.previousSibling);}},400);
   setTimeout(function(){clearInterval(lgw);},120000);
   document.documentElement.classList.add('from-social');
+  /* browse first, ask at the moment of intent: social visitors skip the pre-catalog pop-up. The catalog still asks
+     for the work email when they tap an item ("Get a free mockup") and in its bottom bar. */
+  try{if(!sessionStorage.getItem('jdp_cat_step'))sessionStorage.setItem('jdp_cat_step','skipped');}catch(e){}
+}catch(e){}})();
+
+/* ?go=catalog opens the catalogue straight away (bio links, ads); the homepage stays behind it as proof */
+(function(){try{var q=new URLSearchParams(location.search);if(q.get('go')!=='catalog')return;
+  var n=0,t=setInterval(function(){n++;if(typeof window.cxOpen==='function'&&document.getElementById('cxModal')){clearInterval(t);
+    try{window.siteTrack&&window.siteTrack('direct_catalog',{});}catch(e){}window.cxOpen('/kits/demo/');}else if(n>40)clearInterval(t);},150);
 }catch(e){}})();
