@@ -236,7 +236,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   function flag(){if(flagSrc){var f=flagSrc.cloneNode(true);f.setAttribute('aria-hidden','true');f.removeAttribute('role');return f;}var s=document.createElement('span');s.textContent='\uD83C\uDDE8\uD83C\uDDE6';return s;}
   /* signature beside the logo (never inside it) */
   var br=document.querySelector('.nav .brand');
-  if(br&&!document.getElementById('navSig')){var g=document.createElement('a');g.id='navSig';g.className='nav-sig';g.href='#top';g.setAttribute('aria-label',LINE);
+  if(br&&!document.getElementById('navSig')){var g=document.createElement('a');g.id='navSig';g.className='nav-sig';g.href='#top';g.setAttribute('aria-label',LINE);g.title=LINE;
     g.appendChild(flag());var t=document.createElement('span');t.className='nav-sig-tx';t.innerHTML='Built for<br>Canada\u2019s Workforce';g.appendChild(t);br.parentNode.insertBefore(g,br.nextSibling);}
   /* one flag up top: the signature carries it, so the top bar drops its own */
   document.documentElement.classList.add('ca-sig');
