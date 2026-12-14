@@ -231,7 +231,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   var LINE="Built for Canada\u2019s Workforce";
   document.title="Just Deals Promotions | "+LINE+": Custom Workwear & Hi-Vis";
   var md=document.querySelector('meta[name="description"]');
-  if(md)md.setAttribute('content',"Branded workwear, hi-vis, jackets and company apparel for Canadian companies, from the field to the front office. See any item with your logo. 12,000+ teams outfitted since 1989.");
+  if(md)md.setAttribute('content',"Branded workwear, hi-vis, jackets and company apparel for teams across Canada & the U.S., from the field to the front office. See any item with your logo. 12,000+ teams outfitted since 1989.");
   var flagSrc=document.querySelector('.caflag');
   function flag(){if(flagSrc){var f=flagSrc.cloneNode(true);f.setAttribute('aria-hidden','true');f.removeAttribute('role');return f;}var s=document.createElement('span');s.textContent='\uD83C\uDDE8\uD83C\uDDE6';return s;}
   /* signature beside the logo (never inside it) */
