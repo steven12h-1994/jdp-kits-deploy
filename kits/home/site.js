@@ -224,3 +224,40 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   var n=0,t=setInterval(function(){n++;if(typeof window.cxOpen==='function'&&document.getElementById('cxModal')){clearInterval(t);
     try{window.siteTrack&&window.siteTrack('direct_catalog',{});}catch(e){}window.cxOpen('/kits/demo/');}else if(n>40)clearInterval(t);},150);
 }catch(e){}})();
+
+/* v13: "Built for Canada's Workforce" + Canadian flag signature (Steven, Dec 14 2026). Root file gets the same copy at
+   the next SiteGround upload; this block applies it to the live root now. */
+(function(){try{
+  var LINE="Built for Canada\u2019s Workforce";
+  document.title="Just Deals Promotions | "+LINE+": Custom Workwear & Hi-Vis";
+  var md=document.querySelector('meta[name="description"]');
+  if(md)md.setAttribute('content',"Branded workwear, hi-vis, jackets and company apparel for Canadian companies, from the field to the front office. See any item with your logo. 12,000+ teams outfitted since 1989.");
+  var flagSrc=document.querySelector('.caflag');
+  function flag(){if(flagSrc){var f=flagSrc.cloneNode(true);f.setAttribute('aria-hidden','true');f.removeAttribute('role');return f;}var s=document.createElement('span');s.textContent='\uD83C\uDDE8\uD83C\uDDE6';return s;}
+  /* signature beside the logo (never inside it) */
+  var br=document.querySelector('.nav .brand');
+  if(br&&!document.getElementById('navSig')){var g=document.createElement('a');g.id='navSig';g.className='nav-sig';g.href='#top';g.setAttribute('aria-label',LINE);
+    g.appendChild(flag());var t=document.createElement('span');t.className='nav-sig-tx';t.innerHTML='Built for<br>Canada\u2019s Workforce';g.appendChild(t);br.parentNode.insertBefore(g,br.nextSibling);}
+  /* one flag up top: the signature carries it, so the top bar drops its own */
+  var tbf=document.querySelector('.topbar .caflag');if(tbf)tbf.style.display='none';
+  /* hero */
+  var h1=document.querySelector('.wf-hero h1');if(h1)h1.textContent=LINE+'.';
+  var sub=document.querySelector('.wf-hero .wf-sub');
+  if(sub&&!document.documentElement.classList.contains('from-social'))sub.textContent='Workwear, hi-vis and company apparel with your logo, for every crew from the field to the front office.';
+  /* proof under the main button for every visitor (social visitors already have it) */
+  var btns=document.querySelector('.wf-hero .wf-btns');
+  if(btns&&!document.getElementById('socProof')){
+    var P=['c05','c01','c02','c07','c14'],d=document.createElement('a');d.id='socProof';d.className='soc-proof';d.href='#wfPs';
+    d.innerHTML='<span class="soc-av">'+P.map(function(p){return '<img src="/kits/home/img/'+p+'-s.webp" alt="" width="40" height="40" decoding="async">';}).join('')+'</span>'+
+      '<span class="soc-tx"><b>4.9\u2605 on Google</b> \u00b7 12,000+ teams outfitted since 1989</span>';
+    d.addEventListener('click',function(e){e.preventDefault();var x=document.getElementById('mqWrap')||document.getElementById('wfPs');if(x)x.scrollIntoView({behavior:'smooth',block:'center'});window.siteTrack&&window.siteTrack('proof_tap',{});});
+    btns.parentNode.insertBefore(d,btns.nextSibling);
+  }
+  /* footer */
+  var fb=document.querySelector('footer .foot-brand p');
+  if(fb&&!/Workforce/.test(fb.textContent))fb.textContent=LINE+'. Workwear, hi-vis, jackets and company apparel with your logo, for teams across Canada & the U.S., from field crews to the front office. Family-owned in Toronto since 1989.';
+  var fbt=document.querySelector('footer .foot-bot');
+  if(fbt){var sp=fbt.querySelectorAll('span'),last=sp[sp.length-1];
+    if(last&&!document.getElementById('footSig')){var n=document.createElement('span');n.id='footSig';n.className='foot-sig';n.appendChild(flag());n.appendChild(document.createTextNode(LINE+' \u00b7 Since 1989'));
+      if(last.querySelector('.caflag'))last.parentNode.replaceChild(n,last);else fbt.appendChild(n);}}
+}catch(e){}})();
