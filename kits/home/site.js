@@ -1,3 +1,11 @@
+/* v14: short campaign links (Dec 16 2026). justdealspromotions.com/linkedin (root 301) and the no-login backstop
+   justdealspromotions.com/?li both become the tracked LinkedIn showcase URL before anything else reads the query.
+   ?p=<post> becomes utm_content so each showcase can be compared. */
+(function(){try{var q=new URLSearchParams(location.search);if(!q.has('li')||q.get('utm_source'))return;
+  var p=(q.get('p')||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,40);q.delete('li');q.delete('p');
+  q.set('utm_source','linkedin');q.set('utm_medium','social');q.set('utm_campaign','showcase');if(p)q.set('utm_content',p);if(!q.has('go'))q.set('go','catalog');
+  history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash);
+}catch(e){}})();
 /* JDP homepage add-ons (JDP Website Manager). Served from /kits/home/ so they can change without a root deploy.
    1) Customer showcase: static markup in the page; refreshed from showcase.json when that has newer orders.
    2) Catalog step: before the catalog opens, offer the catalog with the visitor's own logo on it (work email
