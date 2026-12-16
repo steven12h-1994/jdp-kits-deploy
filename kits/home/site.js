@@ -269,3 +269,22 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     if(last&&!document.getElementById('footSig')){var n=document.createElement('span');n.id='footSig';n.className='foot-sig';n.appendChild(flag());n.appendChild(document.createTextNode(LINE+' \u00b7 Since 1989'));
       if(last.querySelector('.caflag'))last.parentNode.replaceChild(n,last);else fbt.appendChild(n);}}
 }catch(e){}})();
+
+/* v15: social / campaign visitors land on products, not on a second intro (Dec 16 2026). The embedded store opens
+   on its own intro + "How would you like to start?" choice, so a phone visitor who already tapped Browse the
+   Catalog saw no product on the first screen. For social arrivals and ?go=catalog links, take the store's own
+   "Browse the catalogue" step once, so the first screen is gear. Store untouched; same-origin frame. */
+(function(){try{
+  var soc=false;try{soc=!!sessionStorage.getItem('jdp_social');}catch(e){}
+  var go=new URLSearchParams(location.search).get('go')==='catalog';
+  if(!soc&&!go)return;
+  var done=false;
+  function tryShop(f){if(done)return;var n=0,t=setInterval(function(){n++;try{
+      var d=f.contentDocument,w=f.contentWindow;if(!d||!/\/kits\/demo\/?$/.test(w.location.pathname)||w.location.search){if(n>60)clearInterval(t);return;}
+      var b=d.querySelector('[data-r12="shop"]');
+      if(b){clearInterval(t);done=true;b.click();try{w.scrollTo(0,0);}catch(e){}try{window.siteTrack&&window.siteTrack('catalog_autoshop',{});}catch(e){}}
+      else if(n>60)clearInterval(t);
+    }catch(e){clearInterval(t);}},150);}
+  var w8=0,iv=setInterval(function(){var f=document.getElementById('cxFrame');w8++;
+    if(f){clearInterval(iv);f.addEventListener('load',function(){tryShop(f);});if(f.getAttribute('src'))tryShop(f);}else if(w8>80)clearInterval(iv);},150);
+}catch(e){}})();
