@@ -282,7 +282,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   function tryShop(f){if(done)return;var n=0,t=setInterval(function(){n++;try{
       var d=f.contentDocument,w=f.contentWindow;if(!d||!/\/kits\/demo\/?$/.test(w.location.pathname)||w.location.search){if(n>60)clearInterval(t);return;}
       var b=d.querySelector('[data-r12="shop"]');
-      if(b){clearInterval(t);done=true;b.click();try{w.scrollTo(0,0);}catch(e){}try{window.siteTrack&&window.siteTrack('catalog_autoshop',{});}catch(e){}}
+      if(b){clearInterval(t);done=true;b.click();try{window.siteTrack&&window.siteTrack('catalog_autoshop',{});}catch(e){}}
       else if(n>60)clearInterval(t);
     }catch(e){clearInterval(t);}},150);}
   var w8=0,iv=setInterval(function(){var f=document.getElementById('cxFrame');w8++;
