@@ -288,3 +288,61 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   var w8=0,iv=setInterval(function(){var f=document.getElementById('cxFrame');w8++;
     if(f){clearInterval(iv);f.addEventListener('load',function(){tryShop(f);});if(f.getAttribute('src'))tryShop(f);}else if(w8>80)clearInterval(iv);},150);
 }catch(e){}})();
+
+/* v16: Steven's fixes (Dec 17 2026).
+   1) Close the catalog for real. The root cxClose() did history.back(), but every click inside the store pushes
+      its own history entry, so after one click "Close" only stepped the store back a page and the catalog stayed
+      open. Now Close hides it at once and unwinds exactly the entries the store added (phone Back still steps
+      back through the catalog first, then closes it).
+   2) "Everyone picks their own size." was not true -> the Advisor recommendation.
+   3) Pop-ups: no pre-catalog pop-up for anyone (Browse the Catalog opens the catalog); the automatic pop-up waits
+      longer and says one short line; the in-catalog nudge waits for real interest. */
+(function(){try{
+  /* 1 */
+  var depth=0;
+  function hook(){var f=document.getElementById('cxFrame');if(!f)return;try{var w=f.contentWindow;if(!w||!w.history||w.__jdpDepth)return;w.__jdpDepth=1;
+    var o=w.history.pushState;w.history.pushState=function(){depth++;return o.apply(this,arguments);};
+    w.addEventListener('popstate',function(){if(depth>0)depth--;});}catch(e){}}
+  var hw=0,hi=setInterval(function(){var f=document.getElementById('cxFrame');hw++;if(f){clearInterval(hi);f.addEventListener('load',hook);hook();}else if(hw>80)clearInterval(hi);},150);
+  var cm=document.getElementById('cxModal');
+  if(cm)new MutationObserver(function(){if(cm.classList.contains('show')&&!cm.__on){cm.__on=1;depth=0;hook();}else if(!cm.classList.contains('show'))cm.__on=0;}).observe(cm,{attributes:true,attributeFilter:['class']});
+  window.cxClose=function(){
+    var n=depth+1,st=!!(history.state&&history.state.cx);depth=0;
+    try{if(typeof cxHide==='function')cxHide();else{cm.classList.remove('show');document.body.style.overflow='';}}catch(e){}
+    if(st){try{history.go(-n);}catch(e){}}
+    try{window.siteTrack&&window.siteTrack('catalog_close',{n:n});}catch(e){}
+  };
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&window.CX&&CX.open){var xi=document.getElementById('xiModal');if(!(xi&&xi.classList.contains('show')))window.cxClose();}});
+
+  /* 2 */
+  [].forEach.call(document.querySelectorAll('li'),function(li){if(/Everyone picks their own size/.test(li.textContent))li.textContent='Our Advisor recommends the right gear for each crew.';});
+
+  /* 3a: no pre-catalog pop-up; the ask comes when they reach for an item, or from the catalog's own bar */
+  try{if(!sessionStorage.getItem('jdp_cat_step'))sessionStorage.setItem('jdp_cat_step','skipped');}catch(e){}
+  /* 3b: one short line per ask */
+  try{var X=window.XICOPY;if(X){
+    X.auto.h='Want ideas for <span class="gold">your team?</span>';X.auto.p='Your work email gets you picks with your logo and pricing. Free.';
+    X.cta.p='Just your work email. Picks with your logo and exact pricing.';
+    X.browse.h='Like what you see? <span class="gold">We\'ll price it.</span>';X.browse.p='Your work email gets you these with your logo, priced.';
+    if(X.item)X.item.p=function(l){return (l?'<b>'+String(l).replace(/[<>&"]/g,'')+'</b>: y':'Y')+'our work email gets you a mockup with your logo and the price.';};
+  }}catch(e){}
+  var bd=document.querySelector('#xiModal .xi-badge');if(bd)bd.style.display='none';
+  /* 3c: the automatic pop-up waits for real reading: 45 s on the page and most of the page seen, or (desktop)
+     leaving after 20 s. Root triggers (3 s arm / 40% scroll / 25 s) are ignored. */
+  var t0=Date.now(),maxS=0,autoDone=false;
+  window.addEventListener('scroll',function(){var h=document.body.scrollHeight-window.innerHeight;if(h>0)maxS=Math.max(maxS,window.scrollY/h);},{passive:true});
+  var orig=window.xiShow;
+  function blocked(){var cooling=false;try{cooling=(Date.now()-(+localStorage.getItem('jdp_exit_seen_v1')||0))<864e5;}catch(e){}
+    var conv=false;try{conv=localStorage.getItem('jdp_exit_v1')==='converted'||!!localStorage.getItem('jdp_lead_email');}catch(e){}
+    var busy=(window.CX&&CX.open);['thankYouModal','qvModal','xiModal','lgModal'].forEach(function(id){var m=document.getElementById(id);if(m&&m.classList.contains('show'))busy=true;});
+    return autoDone||cooling||conv||busy;}
+  function fireAuto(why){if(blocked())return;autoDone=true;try{window.siteTrack&&window.siteTrack('auto_ask',{why:why});}catch(e){}orig('auto');}
+  if(typeof orig==='function'){
+    window.xiShow=function(mode,label){
+      if(mode==='auto')return false;                                       /* replaced by fireAuto */
+      if(mode==='browse'&&window.CX&&CX.views<4){CX.nudged=false;return false;} /* nudge after 4 products, not 2 */
+      return orig.apply(this,arguments);};
+    setInterval(function(){if(!autoDone&&Date.now()-t0>45000&&maxS>0.7)fireAuto('read');},2000);
+    document.addEventListener('mouseout',function(e){if(e.clientY<=0&&!e.relatedTarget&&Date.now()-t0>20000)fireAuto('exit');});
+  }
+}catch(e){}})();
