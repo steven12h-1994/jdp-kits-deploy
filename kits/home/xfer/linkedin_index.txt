@@ -1,0 +1,9 @@
+<?php
+/* justdealspromotions.com/linkedin -> tracked LinkedIn showcase landing (JDP Website Manager, Dec 16 2026).
+   Opens the live catalogue over the homepage. Optional ?p=<post-id> is passed on as utm_content. */
+$q = ['utm_source' => 'linkedin', 'utm_medium' => 'social', 'utm_campaign' => 'showcase'];
+if (isset($_GET['p']) && preg_match('/^[A-Za-z0-9-]{1,40}$/', (string)$_GET['p'])) $q['utm_content'] = strtolower($_GET['p']);
+$q['go'] = 'catalog';
+header('Cache-Control: no-store, max-age=0');
+header('Location: https://justdealspromotions.com/?' . http_build_query($q), true, 301);
+exit;
