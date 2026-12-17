@@ -6033,7 +6033,7 @@ function syncViewUrl(){
   /* A move to another aisle or shelf is a real step, so it gets a history entry the browser's Back button can undo;
      typing in search and re-renders of the same view only replace the address. */
   var u=viewUrl(),vk=vKey();
-  try{if(VKEY!==null&&vk!==VKEY&&!VPOP)history.pushState({jdpv:1},'',u);else history.replaceState(history.state,'',u);}catch(e){}
+  try{/*JDP_EMBED_NOPUSH: inside the homepage catalogue frame, aisle moves replace the address so one Back closes the catalogue*/if(VKEY!==null&&vk!==VKEY&&!VPOP&&window.self===window.top)history.pushState({jdpv:1},'',u);else history.replaceState(history.state,'',u);}catch(e){}
   VKEY=vk;
 }
 var VKEY=null,VPOP=0,VHOME=null;
@@ -10702,7 +10702,7 @@ function goHome(){
   if(ts&&ts.value){ts.value='';try{ts.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}}
   if(VIEW.q){VIEW.q='';try{renderGrid();}catch(e){}}
   /* the Shop front page is a real step: Back from it returns to the aisle, tab or shelf the buyer left */
-  try{if(location.search&&!VPOP&&!/[?&](b|board|list)=/.test(location.search))history.pushState({jdpv:1},'',location.pathname);else history.replaceState(history.state,'',location.pathname);}catch(e){}
+  try{if(location.search&&!VPOP&&window.self===window.top&&!/[?&](b|board|list)=/.test(location.search))history.pushState({jdpv:1},'',location.pathname);else history.replaceState(history.state,'',location.pathname);}catch(e){}
   VKEY=vKey();
   window.scrollTo({top:0,behavior:'smooth'});setRail('explore');try{jvSync();}catch(e){}
 }
