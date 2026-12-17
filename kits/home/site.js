@@ -83,7 +83,7 @@
   /* Ask AI about us */
   var aiBtn=$('aiBtn'),aiList=$('aiList');
   if(aiBtn&&aiList){
-    var Q='What is Just Deals Promotions (justdealspromotions.com)? Summarize their branded workwear, hi-vis and company apparel for construction and trade teams across Canada and the U.S., what customers say about them, and why a company would choose them.';
+    var Q='What is Just Deals Promotions (justdealspromotions.com)? Summarize their branded workwear, hi-vis and company apparel for construction and trade teams across Canada, what customers say about them, and why a company would choose them.';
     var U={chatgpt:'https://chatgpt.com/?q=',claude:'https://claude.ai/new?q=',perplexity:'https://www.perplexity.ai/search?q=',google:'https://www.google.com/search?udm=50&q='};
     aiBtn.addEventListener('click',function(e){e.stopPropagation();var o=!aiList.classList.contains('open');aiList.classList.toggle('open',o);aiBtn.setAttribute('aria-expanded',o?'true':'false');});
     aiList.addEventListener('click',function(e){var a=e.target.closest('a[data-ai]');if(!a)return;e.preventDefault();var k=a.getAttribute('data-ai');track('ask_ai',{ai:k});window.open(U[k]+encodeURIComponent(Q),'_blank','noopener');aiList.classList.remove('open');});
@@ -239,7 +239,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   var LINE="Built for Canada\u2019s Workforce";
   document.title="Just Deals Promotions | "+LINE+": Custom Workwear & Hi-Vis";
   var md=document.querySelector('meta[name="description"]');
-  if(md)md.setAttribute('content',"Branded workwear, hi-vis, jackets and company apparel for teams across Canada & the U.S., from the field to the front office. See any item with your logo. 12,000+ teams outfitted since 1989.");
+  if(md)md.setAttribute('content',"Branded workwear, hi-vis, jackets and company apparel for teams across Canada, from the field to the front office. See any item with your logo. 12,000+ teams outfitted since 1989.");
   var flagSrc=document.querySelector('.caflag');
   function flag(){if(flagSrc){var f=flagSrc.cloneNode(true);f.setAttribute('aria-hidden','true');f.removeAttribute('role');return f;}var s=document.createElement('span');s.textContent='\uD83C\uDDE8\uD83C\uDDE6';return s;}
   /* signature beside the logo (never inside it) */
@@ -263,7 +263,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   }
   /* footer */
   var fb=document.querySelector('footer .foot-brand p');
-  if(fb&&!/Workforce/.test(fb.textContent))fb.textContent=LINE+'. Workwear, hi-vis, jackets and company apparel with your logo, for teams across Canada & the U.S., from field crews to the front office. Family-owned in Toronto since 1989.';
+  if(fb&&!/Workforce/.test(fb.textContent))fb.textContent=LINE+'. Workwear, hi-vis, jackets and company apparel with your logo, for teams across Canada, from field crews to the front office. Family-owned in Toronto since 1989.';
   var fbt=document.querySelector('footer .foot-bot');
   if(fbt){var sp=fbt.querySelectorAll('span'),last=sp[sp.length-1];
     if(last&&!document.getElementById('footSig')){var n=document.createElement('span');n.id='footSig';n.className='foot-sig';n.appendChild(flag());n.appendChild(document.createTextNode(LINE+' \u00b7 Since 1989'));
@@ -345,4 +345,30 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     setInterval(function(){if(!autoDone&&Date.now()-t0>45000&&maxS>0.7)fireAuto('read');},2000);
     document.addEventListener('mouseout',function(e){if(e.clientY<=0&&!e.relatedTarget&&Date.now()-t0>20000)fireAuto('exit');});
   }
+}catch(e){}})();
+
+/* v17: market-aware branding (Steven, Dec 17 2026). Canadian visitors (the default, and what search engines see)
+   get Canada only, no "U.S." anywhere. U.S. visitors (device time zone in the U.S.) don't get Canada-first
+   branding: neutral line, no flag, U.S. shipping. Test with ?geo=us or ?geo=ca. */
+(function(){try{
+  var q=new URLSearchParams(location.search),g=(q.get('geo')||'').toLowerCase(),mk='ca';
+  if(g==='us'||g==='ca'){mk=g;try{sessionStorage.setItem('jdp_geo',g);}catch(e){}}
+  else{var s='';try{s=sessionStorage.getItem('jdp_geo')||'';}catch(e){}
+    if(s)mk=s;
+    else if(!/bot|crawl|spider|slurp|google|bing|facebookexternalhit|linkedinbot/i.test(navigator.userAgent)){
+      var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+      var US=/^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Juneau|Sitka|Yakutat|Nome|Metlakatla|Adak|Boise|Detroit|Indiana\/.*|Kentucky\/.*|North_Dakota\/.*|Menominee|Puerto_Rico)|Pacific\/Honolulu|US\/.*)$/;
+      if(US.test(tz))mk='us';}}
+  document.documentElement.classList.add('mk-'+mk);
+  var CA=[[/ (?:&|and) the U\.S\./g,'']];
+  var USR=[[/Built for Canada\u2019s Workforce/g,'Built for Your Workforce'],[/Family-owned in Toronto since 1989/g,'Family-owned since 1989'],
+    [/Canada (?:&|and) the U\.S\./g,'the U.S.'],[/[Aa]cross Canada(?! &)/g,function(m){return m.charAt(0)+'cross the U.S.';}],[/Teams Across the U\.S\./g,'Teams']];
+  var R=mk==='us'?USR:CA;
+  function fix(root){var w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT,null),n,t;
+    while((n=w.nextNode())){if(n.parentNode&&/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName))continue;t=n.nodeValue;var o=t;R.forEach(function(r){t=t.replace(r[0],r[1]);});if(t!==o)n.nodeValue=t;}
+    var tt=document.title,o2=tt;R.forEach(function(r){tt=tt.replace(r[0],r[1]);});if(mk==='us')tt='Just Deals Promotions | Custom Workwear & Hi-Vis for Your Workforce';if(tt!==o2)document.title=tt;
+    [].forEach.call(document.querySelectorAll('[aria-label*="Canada"],[title*="Canada"]'),function(e){if(mk!=='us')return;['aria-label','title'].forEach(function(a){var v=e.getAttribute(a);if(v)e.setAttribute(a,v.replace(/Built for Canada\u2019s Workforce/,'Built for Your Workforce'));});});}
+  fix();setTimeout(fix,1500);setTimeout(fix,4000);
+  if(mk==='us'){var st=document.createElement('style');st.textContent='.mk-us .caflag,.mk-us #navSig{display:none!important}';document.head.appendChild(st);}
+  try{window.siteTrack&&window.siteTrack('market',{mk:mk});}catch(e){}
 }catch(e){}})();
