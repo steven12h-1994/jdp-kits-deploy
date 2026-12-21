@@ -1,0 +1,18 @@
+{
+  "generator": "client-app",
+  "version": "1797889908",
+  "slug": "jdp-victoriaville-co",
+  "client": "Victoriaville &amp; Co.",
+  "files": [
+    "index.html",
+    "client.json",
+    "img/favicon.png",
+    "img/lg_full_513f36.png",
+    "img/lg_full_966e4a.png",
+    "img/lg_full_brand.png",
+    "img/lg_full_dark.png",
+    "img/lg_full_dda541.png",
+    "img/lg_full_white.png",
+    "img/logo-white.png"
+  ]
+}
