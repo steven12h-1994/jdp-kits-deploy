@@ -12712,7 +12712,7 @@ function r12HeroHtml(){
     '<div class="r12lbl">How would you like to start?</div>'+
     '<div class="r12paths" id="r12paths">'+
       door('shop',shopVis,'I know what I need','Browse the catalogue',C.styles+' styles across '+C.cats+' categories'+(C.ex?(' \u2014 '+C.ex):'')+', each priced with your logo.','Browse '+C.styles+' styles')+
-      door('adv',advVis,'Help me choose','Get a recommendation','Answer a few quick questions about your team. We pick the piece, plus a lower-cost and a premium option.','Start the Advisor')+
+      door('adv',advVis,'Help me choose','Get a recommendation','Tell the Advisor who you\u2019re outfitting. It picks the piece, plus a lower-cost and a premium option.','Ask the Advisor')+
       door('prog',progVis,'Outfitting a whole team','Start from a ready-made program','Complete kits by role, priced per person. Untick anything you don\u2019t need.','See the programs','r12prog')+
     '</div>'+
     '<div class="r12assure"><span class="r12ok">'+chk+'Itemized PDF quote for your approver</span>'+
@@ -15796,7 +15796,7 @@ function czBack(){var L=czQs(),o=[];L.forEach(function(q){if(!czHas(q))return;va
 function czUn(c){var G=czCfg(c);return G&&G.ga&&c!=='gifts'?(c==='giftsets'?' kits':' pieces'):' people';}
 function czGo(lead){var q=czNext();
   if(q){CZ.wait=q.id;return czPush([{r:'a',k:'q',c:CZ.c,q:q.id,t:(lead?lead+'\n':'')+q.q+(q.multi?' Pick all that apply.':'')}]);}
-  if(!CZ.nk){{CZ.wait='#n';var w=(CZ.A.who||[]).length>1;return czPush([{r:'a',k:'q',c:CZ.c,q:'#n',t:(lead?lead+'\n':'')+(w?'Roughly how many in each group? You can adjust each one after.':(czUn(CZ.c)===' people'?'Roughly how many people?':'Roughly how many do you need?'))}]);}}
+  if(!CZ.nk){{CZ.wait='#n';var w=Array.isArray(CZ.A.who)&&CZ.A.who.length>1;return czPush([{r:'a',k:'q',c:CZ.c,q:'#n',t:(lead?lead+'\n':'')+(w?'Roughly how many in each group? You can adjust each one after.':(czUn(CZ.c)===' people'?'Roughly how many people?':'Roughly how many do you need?'))}]);}}
   CZ.wait='';var id=czId(CZ.c);try{jdpTrack('ca_result',{c:id,src:'chat'});}catch(e){}
   /* same product again (a new count, a tweak): keep the colours they chose, and their swaps if the answers haven't moved */
   var pv=CZ.res>=0?CZ.T[CZ.res]:null,same=pv&&pv.c===CZ.c,un=same&&JSON.stringify(pv.A)===JSON.stringify(CZ.A);
