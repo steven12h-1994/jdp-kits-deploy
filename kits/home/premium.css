@@ -69,6 +69,7 @@ h3,h4{font-weight:600!important}
 .wf-cta h2{max-width:12em;margin-bottom:16px!important}
 .wf-form{background:#fff;border:0;border-radius:8px;max-width:500px}
 .wf-form label{font-weight:600}.wf-form input,.wf-form textarea{border-radius:6px;border-color:#d3d1ca}
+.wf-fine a{white-space:nowrap}
 .wf-form .btn{border-radius:6px;width:100%}
 .wf-cta-img{border-radius:4px;box-shadow:none;background:#fff}.wf-cta-img img{aspect-ratio:5/6}
 .wf-cta-img{overflow:visible;background:none}.wf-cta-img img{border-radius:4px;background:#fff}.wf-cta-img figcaption{position:static;background:none;padding:12px 0 0;font-weight:400;font-size:14px;color:#5b5f64}
