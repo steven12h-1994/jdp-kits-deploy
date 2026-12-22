@@ -12712,7 +12712,7 @@ function r12HeroHtml(){
     '<div class="r12lbl">How would you like to start?</div>'+
     '<div class="r12paths" id="r12paths">'+
       door('shop',shopVis,'I know what I need','Browse the catalogue',C.styles+' styles across '+C.cats+' categories'+(C.ex?(' \u2014 '+C.ex):'')+', each priced with your logo.','Browse '+C.styles+' styles')+
-      door('adv',advVis,'Help me choose','Get a recommendation','Answer a few quick questions about your team. We pick the piece, plus a lower-cost and a premium option.','Start the Advisor')+
+      door('adv',advVis,'Help me choose','Get a recommendation','Tell the Advisor who you\u2019re outfitting. It picks the piece, plus a lower-cost and a premium option.','Ask the Advisor')+
       door('prog',progVis,'Outfitting a whole team','Start from a ready-made program','Complete kits by role, priced per person. Untick anything you don\u2019t need.','See the programs','r12prog')+
     '</div>'+
     '<div class="r12assure"><span class="r12ok">'+chk+'Itemized PDF quote for your approver</span>'+
@@ -15507,6 +15507,428 @@ var _gxRG=renderGrid;renderGrid=function(){var h=document.documentElement,keep=h
   try{gxPost();if(keep&&gxOn()&&gsMobile()&&!h.classList.contains('gsdr'))h.classList.add('gsdr');}catch(e){}
   return r;};
 try{gxCss();gxWire();}catch(e){}
+
+/* ===== ROUND 30 — THE ADVISOR IS A CONVERSATION (Dec 22 2026) ==========================================================
+   Owner feedback: "The advisor section on the company store is very confusing. Should be more like a ChatGPT-type
+   interface." The old tab opened on a directory of 18 separate advisors, each with its own banner, stepper and card
+   grid. The buyer had to work out which tool they needed before anyone asked what they wanted.
+   Now there is one box. The buyer types what they need (or taps an example), we read back what they told us, ask only
+   for what is missing, one question at a time, and answer with our pick on their logo, priced at their headcount.
+   The advice itself is unchanged: every pick, alternative, reason and price still comes from the curated advisors above
+   (CADV / GA_CFG). Rules kept: nothing is assumed (only what the buyer typed or tapped is used, and it is read back with
+   an edit chip), industry is never asked or stated, Carhartt / Nike / adidas are never recommended, start-over is always
+   on screen, every pick shows their logo, facts, price breaks and a lower-cost and a premium option.
+   It is a rules-based advisor, not a language model, and it says so if asked. */
+var CZ=null,CZ_BUSY=0,CZ_LAST='';
+function czKey(){return 'jdp_cz1_'+SLUG;}
+function czMk(){try{return isUS()?'us':'ca';}catch(e){return 'ca';}}
+function czNew(){return {mk:czMk(),T:[],c:'',A:{},n:0,nk:0,wait:'',res:-1,q:[],said:''};}
+function czLoad(){if(CZ&&CZ.mk===czMk())return CZ;try{CZ=JSON.parse(sessionStorage.getItem(czKey())||'null');}catch(e){CZ=null;}if(!CZ||!CZ.T||CZ.mk!==czMk())CZ=czNew();return CZ;}
+function czSave(){try{if(CZ.T.length>80){var cut=CZ.T.length-80;CZ.T=CZ.T.slice(cut);CZ.res=Math.max(-1,CZ.res-cut);}sessionStorage.setItem(czKey(),JSON.stringify(CZ));}catch(e){}}
+function czClone(o){return JSON.parse(JSON.stringify(o||{}));}
+/* light formatting for our own copy; everything is escaped first */
+function czMd(t){return esc(String(t||'')).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');}
+
+/* ---- which advisor answers what ---------------------------------------------------------------------------------- */
+var CZ_NAME={outerwear:'jackets',tops:'shirts',layers:'fleece and hoodies',vests:'vests',bottoms:'work pants',headwear:'hats',hivis:'hi-vis',fr:'FR clothing',golf:'golf gear',
+  bags:'bags',uniform:'a full team uniform',event:'event wear',drinkware:'drinkware',giftsets:'gift sets',notebooks:'notebooks',pens:'pens',tech:'tech',gifts:'gifts'};
+var CZ_CHIP=[['uniform','Whole team'],['outerwear','Jackets'],['hivis','Hi-vis'],['tops','Polos & tees'],['layers','Hoodies & fleece'],['vests','Vests'],['headwear','Hats'],['bottoms','Work pants'],['fr','Flame-resistant'],
+  ['bags','Bags'],['gifts','Gifts'],['drinkware','Drinkware'],['event','Events'],['golf','Golf'],['giftsets','Gift sets'],['notebooks','Notebooks'],['pens','Pens'],['tech','Tech']];
+function czCfg(c){if(!c)return null;try{
+    if(c==='gifts')return {ga:GA_CFG.gifts};
+    if(gaCatOn(c))return {ga:GA_CFG[c]};
+    var g=caCfgFor(c);return g?{ca:g}:null;}catch(e){return null;}}
+function czOn(c){return !!czCfg(c);}
+function czId(c){var G=czCfg(c);return G?(G.ga||G.ca).id:'';}
+/* the category engine reads the aisle it is standing in; the chat stands in none */
+function czSafe(fn){var k=VIEW.cat;if(k==='carhartt')VIEW.cat=null;try{return fn();}finally{VIEW.cat=k;}}
+function czSync(){var G=czCfg(CZ.c);if(!G)return;try{if(G.ga){gaLoad()[G.ga.id]=CZ.A;gaSave();}else{CZ.A._whoUser=1;CA[G.ca.id]=CZ.A;caSave();}}catch(e){}}
+function czQs(){var G=czCfg(CZ.c);if(!G)return [];czSync();
+  return czSafe(function(){if(G.ga)return G.ga.qs().filter(function(q){return q.id!=='qty';});
+    CA_CUR_ADV=G.ca.id;return caQs(G.ca,CZ.A);});}
+function czHas(q){var v=CZ.A[q.id];return q.multi?!!(v&&v.length):(v!=null&&v!=='');}
+function czNext(){var L=czQs();for(var i=0;i<L.length;i++)if(!czHas(L[i]))return L[i];return null;}
+function czQ(id){return czQs().filter(function(q){return q.id===id;})[0]||null;}
+function czLab(q,v){var o=(q.opts||[]).filter(function(x){return String(x.id)===String(v);})[0];return o?o.lab:'';}
+
+/* ---- reading what the buyer typed: only words that plainly mean one thing count ----------------------------------- */
+function czNum(t){t=' '+String(t).toLowerCase().replace(/(\d),(\d{3})/g,'$1$2')+' ';t=t.replace(/\b(\d+|a|one|two|three|four|five|six|ten)\s+dozen/g,function(m,x){return String(({a:1,one:1,two:2,three:3,four:4,five:5,six:6,ten:10}[x]||+x)*12);}).replace(/\bdozen\b/g,'12');var best=0,re=/(^|[^\d$.\-\u2212\/°#])(\d{1,5})(?=([^\d]|$))/g,m;
+  while((m=re.exec(t))){var n=+m[2],a=t.slice(re.lastIndex,re.lastIndex+14),b=t.slice(Math.max(0,m.index-9),m.index+1);
+    if(/^\s*(°|c\b|degrees|below|l\b|litre|liter|oz|ounce|%|gsm|g\b|km|k\b|cal|xl|x\b|\/|-?in-?1|"|″|inch|bucks|dollars|cad|usd|days?\b|weeks?\b|months?\b|hours?\b|years?\b|am\b|pm\b|teams?\b|crews?\b|groups?\b|locations?\b|sites?\b|colou?rs?\b|styles?\b|logos?\b|options?\b)/.test(a))continue;
+    if(/(minus|class|cat|size|under|below|budget|over|\$|from|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\s*$/.test(b))continue;
+    if(n>=2020&&n<=2035)continue;if(n>best)best=n;}
+  return best;}
+function czTemp(t){var m=/(?:-|\u2212|minus\s+|\bneg(?:ative)?\s+)(\d{1,2})\b/.exec(t);if(m){var d=-m[1];return d<-15?4:(d<-5?3:2);}
+  if(/deep (winter|cold|freeze)|extreme cold|arctic|bitter|brutal/.test(t))return 4;if(/around freezing|\bcool\b|chilly/.test(t))return 2;if(/\bmild\b/.test(t))return 1;return 0;}
+function czGrp(t){var g=[];
+  if(/\boffice|sales (team|staff|rep|people)|\bsales\b|managers?\b|front desk|reception|client[- ]facing|\badmin|executives?\b|corporate|supervisors?\b/.test(t))g.push('office');
+  if(/drivers?\b|truckers?\b|couriers?\b|deliver(y|ies) (team|staff|crew|people|guys)|field techs?|technicians?|\btechs?\b|installers?|service (team|crew|guys|staff)|plumbers?|electricians?/.test(t))g.push('drive');
+  if(/warehouse|shop ?floor|shop (staff|guys|crew|team|workers)|\bplant\b|factory|production|fabricat|shipping (team|staff|crew)|mechanics?\b|machinists?/.test(t))g.push('ware');
+  if(/outdoor|outside|construction|field (crew|staff|team|worker)|\byard\b|landscap|groundskeep|\bsite (crew|staff|team|worker)|job ?sites?|labou?rers?|roofers?|roofing|concrete|paving|framers?|excavat/.test(t))g.push('out');
+  return g;}
+var CZ_GMAP={jackets:{office:'office',drive:'drivers',ware:'warehouse',out:'outdoor'},tops:{office:'office',drive:'mixed',ware:'mixed',out:'outdoor'},layers:{office:'office',drive:'mixed',ware:'mixed',out:'outdoor'},
+  vests:{office:'office',drive:'mixed',ware:'mixed',out:'outdoor'},pants:{office:'light',ware:'shop',out:'trades'},uniform:{office:'office',drive:'tech',ware:'shop',out:'outdoor'}};
+var CZ_PROD=[['fr',/\bfr\b|flame|arc[- ]?(rated|flash)|flash fire|\bhrc\b/],['hivis',/hi[- ]?vi[sz]|high[- ]?vis|safety (vest|gear|shirt|jacket|hoodie)|reflective|\bcsa\b|flaggers?\b|traffic (vest|control)/],
+  ['outerwear',/jackets?\b|parkas?\b|\bcoats?\b|soft ?shells?|\bshells?\b|rain ?(wear|gear|coat)|shackets?|bombers?\b|windbreakers?/],
+  ['layers',/hood(ie|y|ies)|sweat ?shirts?|fleece|quarter[- ]?zips?|1\/4|half[- ]?zips?|crew ?necks?|sweaters?|full[- ]?zips?|pullovers?/],
+  ['vests',/\bvests?\b/],['tops',/\bpolos?\b|t-?shirts?\b|\btees?\b|button[- ]?(up|down)s?|dress shirts?|work shirts?|golf shirts?|(?:^|[^-t])\bshirts?\b/],
+  ['bottoms',/\bpants?\b|trousers?|\bcargos?\b/],['headwear',/\bhats?\b|\bcaps?\b|toques?|tuques?|beanies?|truckers? (hat|cap)|snapbacks?/],
+  ['bags',/\bbags?\b|back ?packs?|duff(el|le)s?|\btotes?\b|\bcoolers?\b/],['giftsets',/gift (sets?|box(es)?)|welcome (kits?|box|packs?)|onboarding|new[- ]hire/],
+  ['drinkware',/bottles?\b|tumblers?|\bmugs?\b|drinkware|thermos|\bcups?\b/],['notebooks',/notebooks?|journals?|padfolios?|portfolios?/],['pens',/\bpens?\b/],['tech',/charg(er|ing)|power ?banks?|trackers?\b|\btech gifts?/],
+  ['golf',/\bgolf\b/],['event',/trade ?shows?|conference|\bbooth\b|job fair|recruiting (event|fair)|volunteers?\b|charity|community day|company (bbq|picnic|party)|\bevents?\b/],
+  ['gifts',/\bgifts?\b|thank[- ]?you|appreciation|christmas|holiday|\bswag\b/],
+  ['uniform',/uniforms?\b|whole team|entire team|head[- ]to[- ]toe|full (kit|outfit)|everything (they|we) (need|wear)|(outfit|dress|gear up|kit out)\w* (my|our|a|the|\d+)/]];
+var CZ_WEAR={tops:1,layers:1,vests:1,outerwear:1,bottoms:1,headwear:1};
+var CZ_PART={tops:'shirt',layers:'layer',vests:'vest',outerwear:'jacket',bottoms:'pants',headwear:'cap'},CZ_HV={tops:'tee',layers:'layer',vests:'vest',outerwear:'jacket',bottoms:'pants'};
+/* -> {c, A, q:[...]}: the advisor to run, the answers already in the sentence, and anything else they asked for */
+function czIntent(txt){var t=' '+String(txt||'').toLowerCase().replace(/[\u2018\u2019]/g,"'")+' ',hit=[];
+  CZ_PROD.forEach(function(p){if(p[1].test(t))hit.push(p[0]);});
+  if(/golf shirts?/.test(t)&&hit.indexOf('golf')>=0&&!/tournament|golf day|course/.test(t))hit.splice(hit.indexOf('golf'),1);
+  if((hit.indexOf('hivis')>=0||hit.indexOf('fr')>=0)&&/\bbibs?\b|overalls?|coveralls?/.test(t)&&hit.indexOf('bottoms')<0)hit.push('bottoms');
+  if(!hit.length)return null;
+  var has=function(c){return hit.indexOf(c)>=0;},wear=hit.filter(function(c){return CZ_WEAR[c];}),A={},c='',q=[];
+  /* protective clothing is never quietly swapped for ordinary clothing */
+  if(has('fr')&&!czOn('fr'))return {c:'',miss:'fr'};if(has('hivis')&&!czOn('hivis'))return {c:'',miss:'hivis'};
+  if(has('fr')&&czOn('fr')){c='fr';A.kind=has('bottoms')&&!/coverall/.test(t)?'pants':(has('layers')?'layer':(has('outerwear')||has('vests')||/coverall/.test(t)?'outer':(has('tops')?'shirt':'')));if(has('hivis'))A.hv='1';}
+  else if(has('hivis')&&czOn('hivis')){c='hivis';A.parts=wear.map(function(w){return w==='outerwear'&&/\brain/.test(t)?'rain':CZ_HV[w];}).filter(Boolean);if(!A.parts.length)delete A.parts;}
+  else if(has('golf')&&czOn('golf'))c='golf';
+  else if(has('gifts')&&!has('giftsets')&&czOn('gifts')&&!hit.some(function(h){return ['bags','drinkware','notebooks','pens','tech'].indexOf(h)>=0&&czOn(h);})){c='gifts';if(wear.length)A.kind='wear';}
+  else if(has('giftsets')&&czOn('giftsets')){c='giftsets';if(/new[- ]hire|onboarding|welcome/.test(t))A.who='newhire';}
+  else if(wear.length>=2&&czOn('uniform')){c='uniform';A.parts=wear.map(function(w){return CZ_PART[w];});if(!has('uniform')&&has('event'))q=[];}
+  else if(has('uniform')&&czOn('uniform')){c='uniform';if(wear.length)A.parts=wear.map(function(w){return CZ_PART[w];});}
+  else if(wear.length){c=wear[0];}
+  else if(has('event')&&czOn('event')&&!hit.some(function(h){return ['bags','drinkware','notebooks','pens','tech'].indexOf(h)>=0;}))c='event';
+  else{var rest=hit.filter(function(h){return ['bags','drinkware','notebooks','pens','tech'].indexOf(h)>=0;});c=rest[0]||hit[0];q=rest.slice(1);}
+  if(!czOn(c))return {c:'',miss:c};
+  if(CZ_WEAR[c]||c==='uniform'||c==='hivis')hit.forEach(function(h){if(['bags','drinkware','notebooks','pens','tech'].indexOf(h)>=0&&czOn(h))q.push(h);});
+  Object.keys(A).forEach(function(k){if(A[k]==='')delete A[k];});
+  return {c:c,A:Object.assign(A,czSlots(c,t)),q:q};}
+function czSlots(c,t){var A={},id=czId(c),g=czGrp(t),M=CZ_GMAP[id],w=czTemp(t);t=' '+t+' ';
+  if(M&&g.length){A._g=g.map(function(x){return {office:'office staff',drive:/tech|install|plumb|electric|service/.test(t)?'service techs':'drivers',ware:/plant|factory|production|fabricat/.test(t)?'plant staff':(/warehouse|shipping/.test(t)?'warehouse staff':'shop staff'),out:'outdoor crews'}[x];});var r=[];g.forEach(function(x){if(M[x]&&r.indexOf(M[x])<0)r.push(M[x]);});if(r.length){if(id==='uniform'){if(r.length===1)A.team=r[0];}else A.who=r;}}
+  if(/\bwomen|\bladies|\bfemale/.test(t)&&!(/\bmen('?s)?\b/.test(t.replace(/women/g,''))===false&&false))A.lad='1';
+  var wet=/waterproof|rain(?!bow)|\bwet\b/.test(t);
+  if(id==='jackets'){if(w)A.warm=String(w);if(wet)A.rain='1';else if(/mostly dry/.test(t))A.rain='0';if(/freezer|cold storage/.test(t))A.work='frz';else if(/canvas|\bduck\b/.test(t))A.work='canvas';}
+  if(id==='uniform'){if(w)A.wx=String(w);if(wet)A.rain='1';if(/\bpolos?\b/.test(t))A.look='polo';else if(/t-?shirts?\b|\btees?\b/.test(t))A.look='tee';else if(/button|work shirts?|dress shirts?/.test(t))A.look='woven';}
+  if(id==='tops'){if(/\bpolos?\b|golf shirt/.test(t))A.look='polo';else if(/t-?shirts?\b|\btees?\b/.test(t))A.look='tee';else if(/button|dress shirts?|work shirts?/.test(t))A.look='woven';
+    if(!A.who&&/trade ?show|\bevents?\b|volunteer|conference|community day/.test(t))A.who=['events'];}
+  if(id==='layers'){if(/quarter[- ]?zip|1\/4|half[- ]?zip/.test(t))A.style='qz';else if(/full[- ]?zip/.test(t))A.style='fz';else if(/crew ?neck/.test(t))A.style='crew';else if(/hood(ie|y|ies)/.test(t))A.style='hood';
+    if(/heavy ?weight|\bheavy\b/.test(t))A.warm='3';else if(/mid ?weight/.test(t))A.warm='2';else if(/light ?weight|\blight layer/.test(t))A.warm='1';if(!A.who&&/\bgifts?\b/.test(t))A.who=['gift'];}
+  if(id==='vests'){if(/\bindoors?\b/.test(t))A.worn='in';if(!A.who&&/\bgifts?\b/.test(t))A.who=['gift'];}
+  if(id==='headwear'){if(/toques?|tuques?|beanies?/.test(t))A.use='cold';else if(/summer|\bsun\b/.test(t))A.use='sun';else if(/year[- ]round/.test(t))A.use='year';
+    if(/trucker|mesh/.test(t))A.look='trucker';else if(/unstructured|dad hat/.test(t))A.look='soft';else if(/\bstructured/.test(t))A.look='struct';else if(/performance|wicking/.test(t))A.look='perf';
+    if(/\bgifts?\b/.test(t))A['for']='gift';else if(/\bevents?\b|giveaway/.test(t))A['for']='event';else if(/\bcrews?\b|\bstaff\b|\bteam\b/.test(t))A['for']='crew';}
+  if(id==='pants'){if(/uniform laundry|industrial (laundry|wash)/.test(t))A.wash='ind';if(/\bcargo/.test(t))A.cargo='1';}
+  if(id==='hivis'){if(/highway|\bnights?\b|night[- ]?time|overnight/.test(t))A.site='night';else if(/\byards?\b|\bdocks?\b|\bplant\b|warehouse|forklift/.test(t)&&!/\broads?\b|traffic|street/.test(t))A.site='yard';
+    if(w===4)A.wthr='deep';else if(w===3)A.wthr='cold';else if(/summer|\bhot\b|\bwarm weather/.test(t))A.wthr='warm';if(/\byellow|\blime|\bgreen/.test(t))A.lime='1';}
+  if(id==='fr'){var m=/\bcat\s?([1-4])/.exec(t);if(m)A.atpv={1:'4',2:'8',3:'25',4:'25'}[m[1]];else if(/flash fire/.test(t))A.atpv='ff';
+    var f=[];if(/electric|utilit|linem[ae]n|substation/.test(t))f.push('elec');if(/\boil\b|\bgas\b|refiner|chemical|wellsite/.test(t))f.push('oil');if(/weld|hot work/.test(t))f.push('hot');if(f.length)A.who=f;}
+  if(id==='golf'){if(/tournament|clients?\b|guests?\b/.test(t))A.occ='host';else if(/volunteer|event staff/.test(t))A.occ='staff';else if(/our (people|team|execs|sales)/.test(t))A.occ='team';if(/\bwarm\b|summer|sunny/.test(t))A.wx='warm';else if(/\bcool\b|breezy|windy/.test(t))A.wx='cool';}
+  if(id==='event'){if(/trade ?show|conference|booth/.test(t))A.occ='booth';else if(/job fair|recruit/.test(t))A.occ='recruit';else if(/volunteer|charity|community|sports day/.test(t))A.occ='community';else if(/bbq|picnic|party|celebrat|milestone/.test(t))A.occ='celebrate';if(/\bindoors?\b/.test(t))A.where='in';}
+  if(id==='bags'){if(/laptop|commut|office/.test(t))A.use='laptop';else if(/job ?site|truck|\bsite\b/.test(t))A.use='site';else if(/travel|overnight|duff|weekend/.test(t))A.use='travel';else if(/cooler|lunch/.test(t))A.use='cooler';else if(/\btotes?\b|crossbody/.test(t))A.use='tote';
+    if(/\bgifts?\b|clients?\b/.test(t))A['for']='gift';else if(/\bevents?\b|giveaway|trade ?show|conference/.test(t))A['for']='event';}
+  if(id==='drinkware'){if(/bottles?\b/.test(t)&&/water/.test(t))A.use='allday';else if(/\bmugs?\b/.test(t))A.use='desk';else if(/tumblers?|travel/.test(t))A.use='move';
+    if(/\bgifts?\b|clients?\b|thank/.test(t))A['for']='gift';else if(/\bevents?\b|giveaway|trade ?show/.test(t))A['for']='event';}
+  if(id==='gifts'){if(/clients?\b|customers?\b|partners?\b/.test(t))A.who='clients';else if(/staff|employees?\b|\bteam\b|\bcrew\b|workers/.test(t))A.who='staff';}
+  if(id==='giftsets'){if(/clients?\b|customers?\b|partners?\b/.test(t))A.who='clients';else if(/travel/.test(t))A.who='travel';}
+  if(id==='pens'){if(/giveaway|trade ?show|\bevents?\b/.test(t))A.use='give';else if(/clients?\b|executive|leaders?\b/.test(t))A.use='exec';else if(/office|front desk/.test(t))A.use='desk';}
+  if(id==='notebooks'){if(/padfolio|portfolio|sales calls?|present/.test(t))A.use='present';else if(/conference|\bevents?\b/.test(t))A.use='event';else if(/clients?\b|leaders?\b|\bgift/.test(t))A.use='client';if(/with (a )?pens?\b|and pens?\b/.test(t))A.pen='set';}
+  if(id==='gifts'||id==='giftsets'){var b=czMoney(t);if(b){var B=(id==='gifts'?GIFT_BUD:KT_BUD).filter(function(x){return b.under?(b.v>x.lo&&b.v<=x.hi):(b.v>=x.lo&&b.v<x.hi);})[0];if(B)A.bud=B.id;}}
+  /* keep only answers this store's own questions offer */
+  try{var G=czCfg(c),qs=G.ga?G.ga.qs():(G.ca.qs||[]);Object.keys(A).forEach(function(k){if(k==='lad'||k==='lime'||k==='_g')return;var q=qs.filter(function(x){return x.id===k;})[0];if(!q){delete A[k];return;}
+      var ok=function(v){return (q.opts||[]).concat(q.optsFor?q.optsFor(Object.assign({who:['outdoor','warehouse'],warm:'3',worn:'over'},A))||[]:[]).some(function(o){return String(o.id)===String(v);});};
+      if(q.multi){A[k]=[].concat(A[k]).filter(ok);if(!A[k].length)delete A[k];}else if(!ok(A[k]))delete A[k];});
+    if(A.lad&&!(G.ca&&(G.ca.toggles||[]).some(function(x){return x.id==='lad';})))delete A.lad;if(A.lime&&id!=='hivis')delete A.lime;}catch(e){}
+  return A;}
+function czMoney(t){var m=/(under|below|less than|max(?:imum)?(?: of)?|up to)?\s*\$\s?(\d{2,4})|(under|below|less than|max(?:imum)?(?: of)?|up to)?\s*(\d{2,4})\s*(?:dollars|bucks)/.exec(t);if(!m)return null;return {v:+(m[2]||m[4]),under:!!(m[1]||m[3])};}
+/* a typed reply to the question on screen */
+var CZ_STOP=/^(the|and|for|with|that|this|they|them|our|your|their|you|are|all|any|not|yes|day|days|work|some|just|like|need|want|people|team|staff|good|best|very|have|will|from|into|over|under|wear|wears)$/;
+function czReply(q,txt){var t=' '+txt.toLowerCase()+' ',S=czSlots(CZ.c,t),v=S[q.id];if(v!=null&&v!==''&&(!q.multi||v.length))return q.multi?v:String(v);
+  if(q.id==='parts'&&!/\b(all|everything)\b/.test(t)){var hv=czId(CZ.c)==='hivis',pv=[];CZ_PROD.forEach(function(p){if(CZ_WEAR[p[0]]&&p[1].test(t)){var z=hv?(p[0]==='outerwear'&&/\brain/.test(t)?'rain':CZ_HV[p[0]]):CZ_PART[p[0]];if(z)pv.push(z);}});if(/\bbibs?\b|coveralls?|overalls?/.test(t)&&pv.indexOf('pants')<0)pv.push('pants');if(pv.length)return pv;}
+  var ws=t.replace(/[^a-z0-9$ -]/g,' ').split(/[\s-]+/).filter(function(w){return w.length>2&&!CZ_STOP.test(w);}),hits=[];
+  (q.opts||[]).forEach(function(o){var l=' '+(o.lab+' '+(o.sub||'')).toLowerCase().replace(/[^a-z0-9$]/g,' ')+' ',s=0;
+    if(t.trim()===o.lab.toLowerCase())s=99;ws.forEach(function(w){var st=w.replace(/(ies|es|s|ing|ed|y)$/,'');if(st.length<3)st=w;if(l.indexOf(' '+st)>=0)s+=(' '+o.lab.toLowerCase()).indexOf(' '+st)>=0?3:1;});
+    if(s)hits.push({o:o,s:s});});
+  if(q.multi&&/\b(all|everything|everyone|everybody|every one|each of them)\b/.test(t))return q.opts.map(function(o){return String(o.id);});
+  if(q.opts.length===2){var y=/^\s*(yes|yeah|yep|y|sure|correct)\b/.test(t),n=/^\s*(no|nope|n|nah|not really)\b/.test(t);var Y=q.opts.filter(function(o){return /^yes/i.test(o.lab);})[0];
+    if(Y&&(y||n))return String((y?Y:q.opts.filter(function(o){return o!==Y;})[0]).id);}
+  if(!hits.length)return null;hits.sort(function(a,b){return b.s-a.s;});
+  if(q.multi)return hits.filter(function(h){return h.s>=3||h.s===hits[0].s;}).map(function(h){return String(h.o.id);});
+  if(hits.length>1&&hits[0].s===hits[1].s)return null;return String(hits[0].o.id);}
+
+/* ---- the picks, from the same engines ------------------------------------------------------------------------------ */
+function czRows(tn){return czSafe(function(){var G=czCfg(tn.c);if(!G)return [];var n=tn.n||0,sw=tn.sw||{},out=[];
+  if(G.ga){var A=czClone(tn.A);delete A._swap;var q0=(G.ga.qs().filter(function(q){return q.id==='qty';})[0]||{}).opts||[],B=q0.filter(function(o){return n>=o.lo&&n<=o.hi;})[0]||q0[0];if(B)A.qty=B.id;if(n)A.n=n;
+    var R=G.ga.resolve(A);if(!R||R.none||!R.pick)return [{role:'_',none:true,t:'Nothing we stock fits all of that'+(n?' at '+n:'')+'. Change an answer, or Steven can source the exact thing.'}];
+    var set=[{k:R.pick.k,lab:'Our pick',why:R.pick.why}];if(R.lo)set.push({k:R.lo.k,lab:'Lower cost',why:R.lo.why});if(R.hi)set.push({k:R.hi.k,lab:'Step up',why:R.hi.why});
+    out.push({role:'_',lab:'',set:set,note:(R.minUp?('The supplier’s minimum here is '+R.minUp+' pieces, so that’s what I’ve priced.'):'')+(R.near?'Nothing in this kind lands inside that budget, so this is the closest we stock.':''),box:R.box||null,ga:G.ga});}
+  else{var A2=czClone(tn.A);A2._whoUser=1;var P=caLabelled(G.ca,A2);P.forEach(function(x){
+      if(x.fr){out.push({role:'fr',none:true,lab:'Crews who need FR',t:'For anyone near arc flash, flash fire or hot work, standard polyester isn’t safe. Those crews need FR clothing rated to your hazard assessment.',go:'fr'});return;}
+      if(x.none){var t='',al='';try{if(G.ca.noneWhy){var r=G.ca.noneWhy(A2,x.role)||{};t=r.t||'';al=r.alt||'';}}catch(e){}out.push({role:x.role,none:true,lab:x.lab,t:(t+' '+al).replace(/<[^>]+>/g,'').trim()||'Nothing in this store meets every one of those answers. Steven can source it for you.'});return;}
+      var s=[{k:x.main.k,lab:'Our pick',why:caWhyLine(G.ca,A2,x)}];(x.alts||[]).forEach(function(a){s.push({k:a.r.k,lab:a.lab==='Value'?'Lower cost':(a.lab==='Premium'?'Step up':a.lab),why:a.ang||''});});
+      out.push({role:x.role,lab:x.lab?String(x.lab):'',set:s,note:x.note||'',x:x,ca:G.ca});});}
+  out.forEach(function(r){if(r.none)return;var k=sw[r.role];r.cur=(k&&BYKEY[k]&&r.set.filter(function(o){return o.k===k;})[0])||r.set[0];
+    r.q=Math.max((tn.qs||{})[r.role]||n||0,gaMin(r.cur.k));r.p=gaUnit(r.cur.k,r.q);});
+  out.forEach(function(r){if(r.none||r.ga)return;try{var wa=+(tn.A.warm||tn.A.wx||0);if(['jackets','uniform'].indexOf(r.ca.id)<0||!/jacket|parka|coat|shell/i.test(BYKEY[r.cur.k].name)||wa<3)return;var w=jwRate(BYKEY[r.cur.k]),T=w&&w.tm,need=wa===4?-15:-5;if(!T||T.lo<=need)return;
+      var al=r.set.filter(function(o){var z=jwRate(BYKEY[o.k]);return z&&z.tm&&z.tm.lo<T.lo-3;}).sort(function(a,b){return jwRate(BYKEY[a.k]).tm.lo-jwRate(BYKEY[b.k]).tm.lo;})[0];
+      r.note=(r.note?r.note+' ':'')+'On its own this suits about '+jwDeg(T.lo)+', so they’ll want a layer under it on colder days.'+(al?' For long stretches outside, the '+caShort(BYKEY[al.k].name)+' is warmer.':'');}catch(e){}});
+  return out;});}
+function czColOf(tn,k){var c=(tn.col||{})[k];if(c)return c;if(tn.c==='hivis'){try{return hvColFor(BYKEY[k],tn.A.lime==='1');}catch(e){}}return gaCol(k);}
+function czFacts(r,tn){var it=BYKEY[r.cur.k],F=[];if(!it)return F;if(r.ga){return gaFacts(r.cur.k).map(function(f){return ['',f];});}
+  try{F=caFacts(it);if(r.ca.factsFor)F=r.ca.factsFor(it,F,tn.A,r.x)||F;}catch(e){}
+  try{F=F.map(function(f){if(f[0]!=='Warmth')return f;var w=jwRate(it);if(!w||/toque|beanie|cap\b|hat\b/i.test(it.name))return ['',''];var T=w.tm;
+      return ['Warmth',w.lab+(T?(T.est?', about '+jwDeg(T.lo)+' (our estimate)':(T.one||T.prod?', rated to '+jwDeg(T.lo)+' by '+T.by:', '+T.by+'’s '+jwDeg(T.hi)+' to '+jwDeg(T.lo)+' band')):'')];});}catch(e){}
+  var ord=['Arc rating','Hi-vis','Warmth','Weather','Weight','Fabric','Fit & sizes'];F=F.filter(function(f){return ord.indexOf(f[0])>=0;}).sort(function(a,b){return ord.indexOf(a[0])-ord.indexOf(b[0]);});
+  var fit=F.filter(function(f){return f[0]==='Fit & sizes';});return F.filter(function(f){return f[0]!=='Fit & sizes';}).slice(0,3).concat(fit);}
+
+/* ---- drawing it -------------------------------------------------------------------------------------------------------- */
+function czIco(p,s){return '<svg viewBox="0 0 24 24" width="'+(s||18)+'" height="'+(s||18)+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';}
+var CZ_UP='<path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/>',CZ_PEN='<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',CZ_OK='<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+function czShot(k,col){return '<span class="czsh"><span class="capst">'+gaShot(k,col)+'</span></span>';}
+function czPics(q){var G=czCfg(CZ.c);if(!G)return {};var o={};if(G.ga){(q.opts||[]).forEach(function(x){var k=x.pic&&BYKEY[x.pic]?x.pic:(x.pic2&&BYKEY[x.pic2]?x.pic2:'');if(k)o[x.id]=k;});}
+  else{var M=CA_PIC[G.ca.id+'.'+q.id]||{};Object.keys(M).forEach(function(i){if(BYKEY[M[i]])o[i]=M[i];});}
+  return Object.keys(o).length>=(q.opts||[]).length-1?o:{};}
+function czOptsHtml(tn,live){if(!live)return '';
+  if(tn.q==='#n')return '<div class="czqo czn">'+(function(){var L=[12,25,50,100,250],h=getHC();if(h>0&&L.indexOf(h)<0)L.push(h);return L.sort(function(a,b){return a-b;});})().map(function(n){return '<button type="button" class="czch" data-czn="'+n+'">'+n+'</button>';}).join('')+'<button type="button" class="czch q" data-czn="0">Not sure yet</button></div>';
+  if(tn.q==='#c')return czCatsHtml();
+  var q=czQ(tn.q);if(!q)return '';var P=czPics(q),pics=Object.keys(P).length>0,sel=tn.sel||[];
+  var h='<div class="czqo'+(pics?' pics':'')+'" role="'+(q.multi?'group':'radiogroup')+'" aria-label="'+esc(q.q)+'">'+q.opts.map(function(o){var on=sel.indexOf(String(o.id))>=0;
+    return '<button type="button" class="czop'+(on?' on':'')+'" data-czo="'+esc(String(o.id))+'"'+(q.multi?(' aria-pressed="'+on+'"'):'')+'>'+(pics?(P[o.id]?czShot(P[o.id]):'<span class="czsh czq">?</span>'):'')+
+      '<span class="czot"><b>'+esc(o.lab)+'</b>'+(o.sub?('<i>'+esc(o.sub)+'</i>'):'')+'</span>'+(q.multi?'<span class="czck" aria-hidden="true">'+czIco(CZ_OK,14)+'</span>':'')+'</button>';}).join('')+'</div>';
+  var d=q.def!=null?q.opts.filter(function(o){return String(o.id)===String(q.def);})[0]:null,f='';
+  if(q.multi)f+='<button type="button" class="czgo" data-czgo="1"'+(sel.length?'':' disabled')+'>Continue</button>';
+  if(d&&!q.multi)f+='<button type="button" class="czlk" data-czo="'+esc(String(q.def))+'" data-czd="1">Not sure? Use “'+esc(d.lab)+'”</button>';
+  return h+(f?'<div class="czqf">'+f+'</div>':'');}
+function czCatsHtml(){return '<div class="czcats">'+CZ_CHIP.filter(function(c){return czOn(c[0]);}).map(function(c){return '<button type="button" class="czch" data-czc="'+c[0]+'">'+esc(c[1])+'</button>';}).join('')+'</div>';}
+function czSw(tn,i,r){var it=BYKEY[r.cur.k],cs=(r.ga?(it.cols||[]):(browseCols(it)||[])),cur=czColOf(tn,r.cur.k);if(cs.length<2)return '';var mx=8;
+  return '<div class="czsw"><span>'+esc(cur)+'</span><div>'+cs.slice(0,mx).map(function(c){return '<button type="button" class="'+(c.name===cur?'on':'')+'" data-czcol="'+esc(r.cur.k)+'|'+esc(c.name)+'" style="background:'+esc(c.rgb||'#ccc')+'" title="'+esc(c.name)+'" aria-label="Show it in '+esc(c.name)+'"></button>';}).join('')+
+    (cs.length>mx?('<button type="button" class="more" data-czopen="'+esc(r.cur.k)+'" aria-label="See all '+cs.length+' colours">+'+(cs.length-mx)+'</button>'):'')+'</div></div>';}
+function czCard(tn,i,r,many){
+  if(r.none)return '<article class="czcard none">'+(r.lab?'<span class="czfor">'+esc(r.lab)+'</span>':'')+'<p>'+esc(r.t)+'</p><div class="czqf"><button type="button" class="czgo" data-czask="1">Ask Steven to source it</button>'+(r.go&&czOn(r.go)?'<button type="button" class="czlk" data-czc="'+r.go+'">See our FR picks</button>':'')+'</div></article>';
+  var k=r.cur.k,it=BYKEY[k],F=czFacts(r,tn),T=gaTiers(k).filter(function(t){return t.p>0;}),on=0;T.forEach(function(t,j){if(r.q>=t.q)on=j;});
+  var alts=r.set.filter(function(o){return o.k!==k&&BYKEY[o.k];}),inQ=cartHasAny(k);
+  return '<article class="czcard" data-role="'+esc(r.role)+'">'+
+    '<div class="czmain"><div class="czvis"><button type="button" class="czimg" data-czopen="'+esc(k)+'" aria-label="See '+esc(it.name)+'">'+czShot(k,czColOf(tn,k))+'<span class="cztag">'+esc(gaLogoTag(k))+'</span></button>'+czSw(tn,i,r)+'</div>'+
+    '<div class="czinfo"><span class="czfor">'+esc(r.lab?(/^The /.test(r.lab)?r.lab.replace(/^The /,'').replace(/^./,function(m){return m.toUpperCase();}):r.lab):r.cur.lab)+(r.lab&&r.cur.lab!=='Our pick'?' · '+esc(r.cur.lab):'')+'</span>'+
+      '<h4>'+esc(caShort(it.name))+'</h4><span class="czbr">'+esc(gaBrand(k))+'</span>'+
+      (many&&r.cur.why?'<p class="czwhy">'+esc(r.cur.why)+'</p>':'')+
+      '<dl>'+F.map(function(f){return '<div>'+(f[0]?'<dt>'+esc(f[0])+'</dt>':'')+'<dd>'+esc(f[1])+'</dd></div>';}).join('')+'</dl>'+
+      '<button type="button" class="czlk" data-czopen="'+esc(k)+'">Full details and photos</button></div></div>'+
+    '<div class="czbuy"><div class="czstep"><button type="button" data-czq="-1" aria-label="Fewer">−</button><input type="text" inputmode="numeric" value="'+r.q+'" data-czqi="1" aria-label="Quantity"><button type="button" data-czq="1" aria-label="More">+</button></div>'+
+      '<div class="czpr"><b>'+money(r.p)+'</b> each<i>'+money(r.p*r.q)+' for '+r.q+', logo included</i></div>'+
+      (T.slice(on+1).length?'<div class="cztr">'+T.slice(on+1,on+3).map(function(t){return '<span>'+t.q+'+ pieces <b>'+money(t.p)+'</b></span>';}).join('')+'</div>':'')+
+      (many?'':'<button type="button" class="czgo add'+(inQ?' done':'')+'" data-czadd="'+esc(r.role)+'">'+(inQ?'View my quote':'Add to my quote')+'</button>')+'</div>'+
+    (r.note?'<p class="cznote">'+esc(r.note)+'</p>':'')+
+    (alts.length?'<div class="czalts">'+alts.map(function(o){var a=BYKEY[o.k],d=gaUnit(o.k,r.q)-r.p,lo=d<-0.49,tr='';tr=czAltWhy(r,o,lo);
+      return '<button type="button" class="czalt" data-czsw="'+esc(r.role)+'|'+esc(o.k)+'">'+czShot(o.k)+'<span><em>'+esc(o.lab)+' <u class="'+(lo?'lo':'')+'">'+(Math.abs(d)<0.5?'same price':((lo?'−':'+')+money(Math.abs(d))))+'</u></em><b>'+esc(caShort(a.name))+'</b><i>'+esc(tr)+'</i></span></button>';}).join('')+'</div>':'')+
+  '</article>';}
+function czAltWhy(r,o,lo){if(o.lab==='Our pick')return 'What I’d choose for you';var w='';if(r.ga)return gaAng(o.k);try{w=warmTo(o.k,r.cur.k);}catch(e){}if(o.why)return o.why;
+  var t='';try{t=caTrade(r.cur.k,o.k,lo);}catch(e){}if(/^(The same essentials|A more premium finish)/.test(t))t='';return t||w||gaBrand(o.k);
+  function warmTo(a,b){var x=jwRate(BYKEY[a]),y=jwRate(BYKEY[b]);return x&&y&&x.tm&&y.tm&&x.tm.lo<y.tm.lo-3?('Warmer: about '+jwDeg(x.tm.lo)):'';}}
+function czSumChips(tn){var G=czCfg(tn.c);if(!G)return '';var keep=CZ.A,kc=CZ.c;CZ.A=czClone(tn.A);CZ.c=tn.c;var L=[];try{L=czQs();}catch(e){}var h=L.map(function(q){var v=CZ.A[q.id],t=q.multi?(v||[]).map(function(z){return czLab(q,z);}).filter(Boolean).join(', '):czLab(q,v);
+      return t?'<button type="button" class="czed" data-czed="'+esc(q.id)+'" title="Change: '+esc(q.q)+'">'+esc(t)+czIco(CZ_PEN,12)+'</button>':'';}).join('');CZ.A=keep;CZ.c=kc;czSync();
+  h+='<button type="button" class="czed" data-czed="#n" title="Change the headcount">'+(tn.n?(tn.n+czUn(tn.c)):'Quantity not set')+czIco(CZ_PEN,12)+'</button>';return '<div class="czsum" aria-label="Your answers. Tap one to change it.">'+h+'</div>';}
+function czResHtml(tn,i,live){var R=czRows(tn);if(!R.length)return '<p>Those picks aren’t in this store any more. Ask again and I’ll find the current ones.</p>';var ok=R.filter(function(r){return !r.none;}),many=ok.length>1,G=czCfg(tn.c),h='';
+  var kit=!!(G&&G.ca&&G.ca.roles),tot=ok.reduce(function(a,r){return a+r.p*r.q;},0),one=ok[0];
+  if(ok.length===1&&!R.some(function(r){return r.none;}))h+='<p>'+(tn.lead?czMd(tn.lead)+' ':'')+(one.cur===one.set[0]?'I’d go with the ':'Here’s the ')+'<b>'+esc(caShort(BYKEY[one.cur.k].name))+'</b>. '+esc(one.cur.why||'')+'</p>';
+  else if(ok.length)h+='<p>'+(tn.lead?czMd(tn.lead)+' ':'')+(kit?('Here’s the full kit, '+ok.length+' piece'+(ok.length===1?'':'s')+' per person.'):('Here’s my pick for each group.'))+'</p>';
+  if(tn.c==='hivis'&&ok.length){try{var N=hvNeed(tn.A),O=hvOutfit(tn.A,ok.map(function(r){return Object.assign({},r.x,{main:{k:r.cur.k,p:r.p}});}));h+='<p class="czcls"><b>Your crews need CSA Class '+N.c+'.</b> '+esc(hvNeedTxt(N))+(O.st==='ok'?' These pieces meet it.':'')+'</p>';
+      if(O.st!=='ok')h+='<p class="czcls warn">'+esc({legs:'This isn’t Class 3 yet: add pants or bibs with leg bands.',arms:'This isn’t Class 3 yet: add a sleeved hi-vis top. A vest alone has no arm bands.',both:'This isn’t Class 3 yet: it needs a sleeved hi-vis top plus pants or bibs.',low:'One of these is below Class 2. Swap it below.'}[O.st]||'')+
+        (live?(['legs','both'].indexOf(O.st)>=0&&!hvHas(tn.A,'pants')?' <button type="button" class="czlk" data-czpart="pants">Add pants or bibs</button>':'')+(['arms','both'].indexOf(O.st)>=0&&!hvHas(tn.A,'layer')?' <button type="button" class="czlk" data-czpart="layer">Add a hoodie</button>':''):'')+'</p>';}catch(e){}}
+  h+='<div class="czcards'+(many?' many':'')+'">'+R.map(function(r){return czCard(tn,i,r,many||R.length>1);}).join('')+'</div>';
+  if(one&&one.box&&!isUS()&&one.cur===one.set[0]){h+='<div class="czbox"><b>'+esc(one.box.title||'Make it a gift box')+'</b>'+one.box.adds.map(function(k){var inn=cartHasAny(k);return '<div>'+czShot(k)+'<span>'+esc(caShort(BYKEY[k].name))+'<i>'+money(gaUnit(k,one.q))+' each</i></span><button type="button" class="czlk" data-czaddk="'+esc(k)+'|'+one.q+'"'+(inn?' disabled':'')+'>'+(inn?'Added':'Add')+'</button></div>';}).join('')+'</div>';}
+  if(many){var all=ok.every(function(r){return cartHasAny(r.cur.k);}),ppl=kit?ok[0].q:0;
+    h+='<div class="cztot"><div><b>'+money(tot)+'</b><i>'+(kit&&ok.every(function(r){return r.q===ppl;})?(money(tot/ppl)+' per person, '+ppl+' people'):(ok.reduce(function(a,r){return a+r.q;},0)+' pieces'))+', logo included</i></div><button type="button" class="czgo add'+(all?' done':'')+'" data-czaddall="1">'+(all?'View my quote':'Add all '+ok.length+' to my quote')+'</button></div>';}
+  if(ok.length)h+='<p class="czfine2">'+(tn.n?'':'Priced at the minimum until you give me a headcount. ')+(tn.n&&tn.n<moq()&&ok.some(function(r){return !gaPromo(r.cur.k);})?('Our minimum is '+moq()+' pieces a style, so that’s what I’ve priced. '):'')+'One-time logo setup, tax and freight are itemized on your quote.</p>';
+  if(live){h+=czSumChips(tn);var s=[];
+    if(ok.length){if(ok.some(function(r){return r.set.some(function(o){return gaUnit(o.k,r.q)<r.p-0.49;});}))s.push('Something cheaper');if(ok.some(function(r){return r.set.some(function(o){return gaUnit(o.k,r.q)>r.p+0.49;});}))s.push('A step up');
+      if(G.ca&&!tn.A.lad&&(G.ca.toggles||[]).some(function(x){return x.id==='lad';})&&ok.some(function(r){return !hasLadies(BYKEY[r.cur.k]);}))s.push('With women’s cuts');}
+    (CZ.q||[]).slice(0,2).forEach(function(c){s.push({c:c,t:'Next: '+CZ_NAME[c]});});
+    if(!(CZ.q||[]).length)s.push({c:'#',t:'Find something else'});
+    h+='<div class="czsug">'+s.map(function(x){return typeof x==='string'?'<button type="button" class="czch" data-czsay="'+esc(x)+'">'+esc(x)+'</button>':'<button type="button" class="czch" data-czc="'+x.c+'">'+esc(x.t)+'</button>';}).join('')+'</div>';}
+  return h;}
+function czProdHtml(tn){return '<p>'+czMd(tn.t)+'</p><div class="czprods">'+tn.keys.filter(function(k){return BYKEY[k];}).map(function(k){var q=Math.max(CZ.n||0,gaMin(k)),p=gaUnit(k,q);return '<button type="button" data-czopen="'+esc(k)+'">'+czShot(k)+'<span><b>'+esc(caShort(BYKEY[k].name))+'</b><i>'+esc(gaBrand(k))+(p?(' · '+money(p)+' at '+q):'')+'</i></span></button>';}).join('')+'</div>'+
+  (tn.more?'<button type="button" class="czlk" data-czsearch="'+esc(tn.more)+'">See every match in the store</button>':'');}
+function czPersonHtml(){var T=JDP_TRUST;return '<div class="czper"><button type="button" class="czgo" data-czask="1">Message Steven</button>'+(trustOn()?'<a class="czlk" href="tel:'+T.tel+'">Call '+esc(T.phone)+'</a>':'')+'</div>';}
+function czTurn(i){var tn=CZ.T[i],live=i===CZ.T.length-1;if(!tn)return '';
+  if(tn.r==='u')return '<div class="czt u" data-i="'+i+'"><div class="czbub">'+esc(tn.t)+'</div></div>';
+  var b='';
+  try{if(tn.k==='res')b=czResHtml(tn,i,i===CZ.res);
+    else if(tn.k==='prod')b=czProdHtml(tn);
+    else{b=String(tn.t||'').split('\n').map(function(p){return '<p>'+czMd(p)+'</p>';}).join('');if(tn.k==='q')b+=czOptsHtml(tn,live);if(tn.k==='person')b+=czPersonHtml();
+      if(tn.sug&&live)b+='<div class="czsug">'+tn.sug.map(function(s){return '<button type="button" class="czch" data-czsay="'+esc(s)+'">'+esc(s)+'</button>';}).join('')+'</div>';}
+  }catch(e){b='<p>Something went wrong showing that. Try again, or ask Steven.</p>'+czPersonHtml();}
+  return '<div class="czt a'+(tn.k==='res'?' res':'')+'" data-i="'+i+'"><span class="czav" aria-hidden="true">'+caSvg('spark',16)+'</span><div class="czb">'+b+'</div></div>';}
+function czPrompts(){var us=isUS();var L=us?['Polos for our office team','Winter jackets for 40 drivers','Hoodies for the warehouse','Dress a whole service team','Client gifts under $90','Laptop backpacks for new hires']
+    :['Winter jackets for 40 drivers','Hi-vis for a night road crew','Polos for our office team','Dress a whole service team','Client gifts under $90','Toques and hoodies for the shop'];
+  return L.filter(function(t){var I=czIntent(t);return I&&I.c;});}
+function czBar(home){return '<form class="czbar" id="czForm" autocomplete="off"><textarea id="czIn" rows="1" maxlength="400" placeholder="'+(home?'Tell me what your team needs':'Reply or ask anything')+'" aria-label="Message the Advisor" enterkeyhint="send"></textarea>'+
+    '<button type="submit" class="czsend" aria-label="Send" disabled>'+czIco(CZ_UP,20)+'</button></form>';}
+function czRender(){var el=document.getElementById('advvin');if(!el)return;czLoad();czCss();czTopVar();var home=!CZ.T.length;
+  el.innerHTML='<div class="cz'+(home?' home':'')+'" id="cz">'+
+    (home?'<div class="czhero"><h1>What does your team need?</h1><p>Tell me who it’s for and how many. I’ll show our pick with your logo on it, priced.</p>'+czBar(true)+
+        '<div class="czex">'+czPrompts().map(function(t){return '<button type="button" data-czsay="'+esc(t)+'">'+esc(t)+czIco('<path d="M7 17L17 7M9 7h8v8"/>',15)+'</button>';}).join('')+'</div>'+
+        '<div class="czor"><span>Or start with a product</span>'+czCatsHtml()+'</div></div>'
+      :'<div class="cztop"><b>'+caSvg('spark',15)+'Advisor</b><button type="button" class="cznew" data-cznew="1">'+czIco('<path d="M12 5v14M5 12h14"/>',15)+'New chat</button></div>'+
+        '<div class="czlog" id="czLog" role="log" aria-live="polite">'+CZ.T.map(function(t,i){return czTurn(i);}).join('')+'</div>'+
+        '<div class="czdock">'+czBar(false)+'<p>Automated advisor. Steven confirms every quote.</p></div>')+'</div>';
+  czWire(document.getElementById('cz'));}
+function czTopVar(){requestAnimationFrame(function(){document.documentElement.style.setProperty('--cztop',czTopPad()+'px');});}
+window.addEventListener('resize',function(){if(document.getElementById('cz'))czTopVar();});
+function czTopPad(){var h=document.getElementById('tbar');return h?h.offsetHeight:64;}
+function czScroll(toEl){requestAnimationFrame(function(){var log=document.getElementById('czLog');if(!log)return;var sm=!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
+  /* like any chat: keep what they just said in view, with the reply under it */
+  var us=log.querySelectorAll('.czt.u'),lu=toEl||us[us.length-1],bot=document.documentElement.scrollHeight-window.innerHeight,y=bot;if(lu)y=Math.min(bot,window.scrollY+lu.getBoundingClientRect().top-czTopPad()-66);window.scrollTo({top:Math.max(0,y),behavior:sm?'smooth':'auto'});});}
+/* add turns at the end; earlier questions lose their buttons, so there is only ever one thing to answer */
+function czPush(list){var log=document.getElementById('czLog'),from=CZ.T.length;list.forEach(function(t){if(t.k==='res')CZ.res=CZ.T.length;CZ.T.push(t);});czSave();
+  if(!log||!document.getElementById('cz')){czRender();czScroll();return;}
+  log.querySelectorAll('.czt.a').forEach(function(n){var i=+n.dataset.i;if(i<from&&n.querySelector('.czqo,.czqf,.czcats,.czsug,.czsum')){var d=document.createElement('div');d.innerHTML=czTurn(i);log.replaceChild(d.firstChild,n);}});
+  var first=null;for(var i=from;i<CZ.T.length;i++){var d2=document.createElement('div');d2.innerHTML=czTurn(i);var n2=d2.firstChild;n2.classList.add('in');log.appendChild(n2);if(!first)first=n2;}
+  var last=CZ.T[CZ.T.length-1];czScroll();}
+function czRedraw(i){var log=document.getElementById('czLog'),n=log&&log.querySelector('.czt[data-i="'+i+'"]');if(!n)return;var d=document.createElement('div');d.innerHTML=czTurn(i);log.replaceChild(d.firstChild,n);czSave();}
+function czThink(fn){var log=document.getElementById('czLog');if(!log){fn();return;}var d=document.createElement('div');d.className='czt a czth';d.innerHTML='<span class="czav" aria-hidden="true">'+caSvg('spark',16)+'</span><div class="czb"><span class="czdot"></span><span class="czdot"></span><span class="czdot"></span></div>';
+  log.appendChild(d);czScroll();CZ_BUSY=1;setTimeout(function(){d.remove();CZ_BUSY=0;try{fn();}catch(e){czPush([{r:'a',k:'person',t:'I couldn’t work that out. Steven can.'}]);}},420);}
+
+/* ---- the conversation --------------------------------------------------------------------------------------------------- */
+function czBegin(c,A,n,q){CZ.c=c;CZ.A=A||{};if(n){CZ.n=n;CZ.nk=1;}CZ.q=(q||CZ.q||[]).filter(function(x){return x!==c;});CZ.wait='';czSync();try{jdpTrack('ca_start',{c:czId(c),src:'chat'});}catch(e){}}
+/* what they told us, in our words, so a misread is obvious and one tap to fix */
+function czBack(){var L=czQs(),o=[];L.forEach(function(q){if(!czHas(q))return;var v=CZ.A[q.id];if((q.id==='who'||q.id==='team')&&CZ.A._g){CZ.A._g.forEach(function(x){if(o.indexOf(x)<0)o.push(x);});return;}
+    if(q.id==='parts'){o.push(v.map(function(z){var l=czLab(q,z);return l.charAt(0).toLowerCase()+l.slice(1);}).join(' + '));return;}
+    (q.multi?v:[v]).forEach(function(z){var l=czLab(q,z);if(l)o.push(/^.[a-z ]/.test(l)?l.charAt(0).toLowerCase()+l.slice(1):l);});});if(CZ.A.lad==='1')o.push('women’s cuts');if(CZ.n)o.push(CZ.n+czUn(CZ.c));return o;}
+/* people for things a person wears or is given; plain pieces for pens, mugs and bags */
+function czUn(c){var G=czCfg(c);return G&&G.ga&&c!=='gifts'?(c==='giftsets'?' kits':' pieces'):' people';}
+function czGo(lead){var q=czNext();
+  if(q){CZ.wait=q.id;return czPush([{r:'a',k:'q',c:CZ.c,q:q.id,t:(lead?lead+'\n':'')+q.q+(q.multi?' Pick all that apply.':'')}]);}
+  if(!CZ.nk){{CZ.wait='#n';var w=Array.isArray(CZ.A.who)&&CZ.A.who.length>1;return czPush([{r:'a',k:'q',c:CZ.c,q:'#n',t:(lead?lead+'\n':'')+(w?'Roughly how many in each group? You can adjust each one after.':(czUn(CZ.c)===' people'?'Roughly how many people?':'Roughly how many do you need?'))}]);}}
+  CZ.wait='';var id=czId(CZ.c);try{jdpTrack('ca_result',{c:id,src:'chat'});}catch(e){}
+  /* same product again (a new count, a tweak): keep the colours they chose, and their swaps if the answers haven't moved */
+  var pv=CZ.res>=0?CZ.T[CZ.res]:null,same=pv&&pv.c===CZ.c,un=same&&JSON.stringify(pv.A)===JSON.stringify(CZ.A);
+  czPush([{r:'a',k:'res',c:CZ.c,A:czClone(CZ.A),n:CZ.n,sw:un?czClone(pv.sw):{},col:same?czClone(pv.col):{},qs:{},lead:lead||''}]);}
+function czStart(c,src){czLoad();if(!czOn(c))return czAskCat();var nm=CZ_NAME[c]||'that',kp=CZ.n;czBegin(c,{},0,CZ.q);try{jdpTrack('adv_go',{c:c,src:src||'chat'});}catch(e){}
+  czGo((c==='uniform'?'Sure, let’s build the full kit.':'Sure, let’s find the right '+nm+'.')+(kp?' I’ll price it for '+kp+' again.':''));}
+function czAskCat(t){CZ.wait='#c';czPush([{r:'a',k:'q',q:'#c',t:t||'What are you looking for? Type it, or pick one.'}]);}
+function czTell(t,sug,k){czPush([{r:'a',k:k||'say',t:t,sug:sug||null}]);}
+/* after a side question, bring back the one still open */
+function czResume(){if(CZ.wait==='#c')return czAskCat();if(CZ.wait==='#n'||CZ.wait)return czGo('');}
+var CZ_FAQ=[
+  [/\b(are you|is this|r u)\b.*\b(ai|bot|robot|human|real|person|chat ?gpt)\b|\bchat ?gpt\b/,function(){return ['I’m an automated advisor, not a person. My picks come from Just Deals’ own curated list for this store. Steven is the person behind it, and he confirms every quote.',null,'person'];}],
+  [/\b(talk|speak|call|phone|email|contact|human|person|someone|steven|rep\b)/,function(){return ['Of course. Steven replies in '+(JDP_TRUST.reply||'about 1 business day')+'.',null,'person'];}],
+  [/how (long|fast|soon|quick)|lead time|turn ?around|deliver(y|ed) (time|date|by)|when (can|will|would)|\brush\b|need (it|them|these) by|deadline|in time/,function(){return ['That depends on stock and quantity, so I won’t guess. Send Steven your date and he’ll confirm it.',null,'person'];}],
+  [/\bminimums?\b|\bmoq\b|smallest order|fewer than|less than 12|only need \d\b/,function(){return ['The minimum is **'+moq()+' pieces per style** for apparel. You can mix sizes and colours within a style. Accessories have their own minimums, shown on each one.'];}],
+  [/set ?up (fee|cost|charge)|hidden (fee|cost)|extra (fee|cost|charge)|\btax(es)?\b|freight|shipping cost/,function(){return ['Every price I show includes your logo. One-time logo setup, tax and freight are itemized on your quote before you approve anything.'];}],
+  [/\bpay(ment)?\b|credit card|deposit|\binvoice\b|\bterms\b/,function(){return ['There’s nothing to pay to get a quote. Steven sorts out payment with you once you approve it.'];}],
+  [/\bproofs?\b|mock ?ups?|see (it|my logo) (first|before)|sample/,function(){return ['You get a free digital proof with your logo on each piece before anything is made. Every pick I show is already mocked up with your logo.'];}],
+  [/embroid|screen ?print|heat transfer|decorat|logo (go|place|size|position)|where.*logo|names? on/,function(){return ['I default to what suits each garment, usually an embroidered left chest. Open any item to change the placement or finish, and the price updates as you do.'];}],
+  [/\bsizes?\b|\bsizing\b|\bfit\b|plus size|\b[2-6]xl\b/,function(){return ['You enter sizes on the quote, not here. The size run is on every card I show, and women’s cuts are marked where there is one.'];}],
+  [/^\s*(what can you do|help|how does this work|how do(es)? (it|you) work)/,function(){return ['Tell me who the gear is for, how many, and anything that matters, like the weather or the budget. I’ll ask what’s missing, then show our pick with your logo and price.',['Winter jackets for 40 drivers','Client gifts under $90']];}],
+  [/^\s*(thanks|thank you|thx|great|perfect|awesome|cool|ok|okay|nice)[\s!.]*$/,function(){return ['You’re welcome. Anything else for the team?'];}],
+  [/^\s*(hi|hello|hey|good (morning|afternoon|evening))[\s!.]*$/,function(){return ['Hi. What does your team need?',['Winter jackets for 40 drivers','Dress a whole service team','Client gifts under $90']];}]];
+function czSwap(dir){var tn=CZ.T[CZ.res],R=czRows(tn),n=0;tn=czClone(tn);tn.sw=tn.sw||{};
+  R.forEach(function(r){if(r.none)return;var c=r.set.filter(function(o){var p=gaUnit(o.k,r.q);return dir<0?p<r.p-0.49:p>r.p+0.49;}).sort(function(a,b){return (gaUnit(a.k,r.q)-gaUnit(b.k,r.q))*(dir<0?-1:1);})[0];if(c){tn.sw[r.role]=c.k;n++;}});
+  if(!n)return czTell(dir<0?'That’s already the lowest-cost option I’d stand behind for those answers. Changing an answer may open up others, or Steven can look further.':'That’s already the top option I have for those answers.',null,'person');
+  tn.lead=dir<0?'Here’s the lower-cost version.':'Here’s the step up.';try{jdpTrack('ca_swap',{c:czId(tn.c),d:dir,src:'chat'});}catch(e){}czPush([tn]);}
+function czColour(t){var tn=CZ.T[CZ.res],R=czRows(tn),got=0,first='',avail=[];tn=czClone(tn);tn.col=tn.col||{};
+  R.forEach(function(r){if(r.none)return;var it=BYKEY[r.cur.k],cs=r.ga?(it.cols||[]):(browseCols(it)||[]);cs.forEach(function(c){if(avail.indexOf(c.name)<0)avail.push(c.name);});
+    var c=cs.filter(function(c){return c.name.toLowerCase()===t;})[0]||cs.filter(function(c){return (' '+c.name.toLowerCase()).indexOf(' '+t)>=0||(t==='grey'&&/gray|charcoal|graphite|granite/i.test(c.name))||(t==='blue'&&/navy|royal/i.test(c.name));})[0];
+    if(c){tn.col[r.cur.k]=c.name;got++;first=first||c.name;}});
+  if(!got)return czTell('That one doesn’t come in '+t+'. It comes in '+avail.slice(0,8).join(', ')+(avail.length>8?' and '+(avail.length-8)+' more':'')+'.');
+  tn.lead='Here it is in '+first+'.';czPush([tn]);}
+var CZ_COL=/\b(black|navy|royal|blue|grey|gray|charcoal|white|red|green|forest|burgundy|maroon|orange|yellow|lime|brown|tan|khaki|beige|purple|pink|teal)\b/;
+function czSay(txt,src){txt=String(txt||'').trim().slice(0,400);if(!txt||CZ_BUSY)return;czLoad();
+  var first=!CZ.T.length;CZ.T.push({r:'u',t:txt});czSave();if(first||!document.getElementById('czLog')){czRender();}else{CZ.T.pop();czPush([{r:'u',t:txt}]);}
+  czThink(function(){czAnswer(txt,src);});}
+function czAnswer(txt,src){var t=txt.toLowerCase().replace(/[\u2018\u2019]/g,"'"),I=czIntent(txt),n=czNum(t),hasRes=CZ.res>=0&&!CZ.wait,done='';
+  function trk(w){try{jdpTrack('adv_chat',{i:w,c:CZ.c||'',src:src||'typed'});}catch(e){}}
+  if(/^\s*(start over|new chat|reset|clear)\b/.test(t)){trk('reset');return czReset();}
+  /* 1. an answer to the question on screen */
+  var q=null;if(CZ.wait&&CZ.wait.charAt(0)!=='#'){q=czQ(CZ.wait);var v=q?czReply(q,txt):null,other=I&&I.c&&I.c!==CZ.c&&['event','gifts','uniform','golf'].indexOf(I.c)<0&&!(q&&['parts','kind','look','style'].indexOf(q.id)>=0)&&(v==null||n>0||txt.split(/\s+/).length>5);
+    if(q&&v!=null&&!other){CZ.A[q.id]=q.multi?q.opts.map(function(o){return String(o.id);}).filter(function(z){return v.indexOf(z)>=0;}):v;if(n&&!CZ.nk){CZ.n=n;CZ.nk=1;setHC(n);}var S=czSlots(CZ.c,t);Object.keys(S).forEach(function(k){if(CZ.A[k]==null||CZ.A[k]==='')CZ.A[k]=S[k];});trk('answer');return czGo('');}}
+  if(q&&/not sure|no idea|don'?t know|you (pick|choose|decide)|whatever|doesn'?t matter|no preference|skip/.test(t)){var df=q.opts.filter(function(o){return String(o.id)===String(q.def)||o.id==='best'||o.id==='auto';})[0];
+    if(df){CZ.A[q.id]=q.multi?[String(df.id)]:String(df.id);trk('unsure');return czGo('I’ll go with “'+df.lab+'”. You can change it on the result.');}return czTell('No problem. Pick the closest one and you can change it after.'),setTimeout(czResume,350);}
+  if(CZ.wait==='#n'){if(n){CZ.n=n;CZ.nk=1;setHC(n);trk('count');return czGo('');}if(/not sure|don'?t know|no idea|unsure|later|skip/.test(t)){CZ.nk=1;trk('count0');return czGo('');}}
+  /* 2. changing the answer they already have */
+  if(hasRes){var ask=/\?|^(what|how|when|where|can|do|does|is|are|which)\b/.test(t);
+    if(/cheap|less expensive|lower[- ]?(cost|price)|budget|too (much|expensive|pricey)|save money|more affordable/.test(t)&&!(I&&I.c&&I.c!==CZ.c)){trk('lower');return czSwap(-1);}
+    if(/step ?up|premium|nicer|better|upgrade|higher[- ]end|fancier|top of the line/.test(t)&&!(I&&I.c&&I.c!==CZ.c)){trk('higher');return czSwap(1);}
+    if(/^\s*(add|order|quote)\b|add (it|them|all|this|these)|to (my|the) quote|i'?ll take/.test(t)&&!(I&&I.c)){trk('add');return czAddAll(CZ.res,true);}
+    if(/women|ladies|female/.test(t)&&!(I&&I.c&&I.c!==CZ.c)){var G=czCfg(CZ.c);if(G&&G.ca&&(G.ca.toggles||[]).some(function(x){return x.id==='lad';})){CZ.A.lad='1';trk('ladies');var rl=czRows({c:CZ.c,A:CZ.A,n:CZ.n});if(rl.length&&rl.every(function(x){return x.none;})){delete CZ.A.lad;return czTell('Nothing that fits those answers comes in a matching women’s cut here. Steven can source one, or a different answer may open it up.',null,'person');}return czGo('Here’s what I’d pick with matching women’s cuts.');}}
+    if(/\b(why|difference|compare|versus|vs)\b/.test(t)&&!(I&&I.c&&I.c!==CZ.c)){trk('compare');return czCompare();}
+    if(n&&(!I||!I.c||I.c===CZ.c)&&(/people|pieces|pcs|staff|of (them|those|each)|what if|instead|make it|\bfor\b|^\s*\d+\s*[?.!]*$/.test(t))){CZ.n=n;CZ.nk=1;setHC(n);var sl=I?I.A:czSlots(CZ.c,t);Object.assign(CZ.A,sl||{});trk('recount');return czGo('Here it is at '+n+'.');}
+    if(/warmer|colder|not warm enough/.test(t)||/lighter|not (as|so) warm|too warm/.test(t)){var up=!/lighter|not (as|so) warm|too warm/.test(t),wq=czQs().filter(function(x){return ['warm','wx','wthr'].indexOf(x.id)>=0;})[0];if(wq){var ids=wq.opts.map(function(o){return String(o.id);}),j=ids.indexOf(String(CZ.A[wq.id]))+(up?1:-1);
+        if(ids[j]!=null){CZ.A[wq.id]=ids[j];trk('warmth');return czGo('Going '+(up?'warmer':'lighter')+': '+czLab(wq,ids[j]).toLowerCase()+'.');}return czTell('That’s already the '+(up?'warmest':'lightest')+' I’d go for this job.');}}
+    var cm=CZ_COL.exec(t);if(cm&&!(I&&I.c&&I.c!==CZ.c)&&(!I||!I.c||t.split(/\s+/).length<7)&&!ask){trk('colour');return czColour(cm[1]==='gray'?'grey':cm[1]);}
+    if(cm&&ask&&!(I&&I.c&&I.c!==CZ.c)){trk('colour');return czColour(cm[1]==='gray'?'grey':cm[1]);}
+    if(!I||!I.c||I.c===CZ.c){var S2=czSlots(CZ.c,t),ch=Object.keys(S2).filter(function(k){return JSON.stringify(S2[k])!==JSON.stringify(CZ.A[k]);});if(ch.length&&!CZ_FAQ.some(function(f){return ask&&f[0].test(t);})){Object.assign(CZ.A,S2);if(n){CZ.n=n;CZ.nk=1;}trk('refine');return czGo('Updated.');}}}
+  /* 3. a question about how we work */
+  if(!I||!I.c||/\?|^(what|how|when|do|does|is|are)\b/.test(t)){for(var f=0;f<CZ_FAQ.length;f++)if(CZ_FAQ[f][0].test(t)){var a=CZ_FAQ[f][1]();trk('faq');czTell(a[0],a[1],a[2]);if(CZ.wait)setTimeout(czResume,500);return;}}
+  /* 4. a new request */
+  if(I&&I.c){if(n)setHC(n);var kept=!n&&CZ.n;czBegin(I.c,I.A,n,I.q);trk('ask');var b=czBack();if(kept)b[b.length-1]='still '+CZ.n+czUn(I.c);
+    var br=/carhartt|nike|adidas|north face/.exec(t);var lead=(b.length?('Got it: '+b.join(', ')+'.'):(I.c==='uniform'?'Sure, let’s build the full kit.':'Sure, let’s find the right '+(CZ_NAME[I.c]||'one')+'.'));
+    if(br&&br[0]!=='north face')lead+=' I don’t pick '+br[0].charAt(0).toUpperCase()+br[0].slice(1)+' here, but you can search for it in the store.';if(/\bweld|hot work|arc flash|flash fire|refiner/.test(t)&&I.c!=='fr')lead+=' If they work near sparks, arc flash or flash fire, they need FR clothing: just say “FR”.';return czGo(lead);}
+  if(I&&I.miss){trk('miss');return czTell('This store doesn’t carry '+(CZ_NAME[I.miss]||'that')+'. Steven can source it and price it for you.',null,'person');}
+  if(n&&!CZ.nk&&CZ.c){CZ.n=n;CZ.nk=1;setHC(n);return czGo('');}
+  /* they answered a different open question: keep it, and ask the one on screen again */
+  if(q){var L5=czQs().filter(function(x){return x.id!==q.id&&!czHas(x)&&!x.multi;}),hit5=null;L5.forEach(function(x){var z=czReply(x,txt);if(z!=null&&!hit5)hit5=[x,z];});if(hit5){CZ.A[hit5[0].id]=hit5[1];trk('answer2');return czGo('Got it: '+czLab(hit5[0],hit5[1]).toLowerCase()+'.');}}
+  /* 5. a product we carry but don't advise on: show what the store's own search finds */
+  var R=null;try{R=sxRun(txt);}catch(e){}var ks=((R&&!R.relaxed&&R.keys)||[]).filter(function(k){var it=BYKEY[k];return it&&!it.eol&&!it.oos;}).slice(0,4);
+  if(ks.length){trk('search');czPush([{r:'a',k:'prod',t:'Here’s what this store carries for that.',keys:ks,more:txt}]);return;}
+  try{jdpTrack('adv_chat_miss',{q:txt.slice(0,80)});}catch(e){}
+  if(CZ.wait&&CZ.wait!=='#c'){czTell('I didn’t catch that. Pick the closest one, or put it another way.');setTimeout(czResume,350);return;}
+  czTell('I can’t match that to anything in this store. Try naming a product and who it’s for. Steven also sources well beyond what’s here.',['Winter jackets for 40 drivers','Polos for our office team'],'person');}
+function czCompare(){var R=czRows(CZ.T[CZ.res]).filter(function(r){return !r.none;}),L=[];if(R.length===1&&R[0].cur.why)L.push('**Why the '+caShort(BYKEY[R[0].cur.k].name)+':** '+R[0].cur.why);R.slice(0,4).forEach(function(r){r.set.filter(function(o){return o.k!==r.cur.k;}).forEach(function(o){var d=gaUnit(o.k,r.q)-r.p,lo=d<-0.49,tr=czAltWhy(r,o,lo);
+    L.push((R.length>1?'Instead of the '+caShort(BYKEY[r.cur.k].name)+', the ':'The ')+'**'+caShort(BYKEY[o.k].name)+'** is '+(Math.abs(d)<0.5?'the same price':(money(Math.abs(d))+(lo?' less':' more')+' each'))+'. '+(tr?tr.replace(/\.$/,'')+'.':''));});});
+  czTell(L.length?L.join('\n'):'There’s no close alternative for those answers in this store.');}
+function czReset(){CZ=czNew();ADV_CUR='';czSave();czRender();try{syncViewUrl();}catch(e){}window.scrollTo({top:0,behavior:'auto'});}
+function czAddRow(tn,r){gaAddLine(r.cur.k,r.q,czColOf(tn,r.cur.k));}
+function czAddAll(i,typed){var tn=CZ.T[i],ok=czRows(tn).filter(function(r){return !r.none;});if(!ok.length)return;
+  if(!typed&&ok.every(function(r){return cartHasAny(r.cur.k);})){openQuote('advisor');return;}
+  ok.forEach(function(r){czAddRow(tn,r);});if(tn.n)setHC(tn.n);try{jdpTrack('ca_add',{c:czId(tn.c),n:ok.length,q:ok.reduce(function(a,r){return a+r.q;},0),src:'chat'});}catch(e){}
+  czRedraw(i);czAdded(ok.length);}
+function czAdded(n){CZ.wait='';czPush([{r:'a',k:'say',t:(n>1?'Added all '+n+' to your quote.':'Added to your quote.')+' Sizes and logo placement are set there. What else does the team need?',done:1,sug:['View my quote'].concat((CZ.q||[]).length?['Show me '+CZ_NAME[CZ.q[0]]]:['Hats to match','Hoodies for the same team'].filter(function(s){var I=czIntent(s);return I&&I.c&&I.c!==CZ.c;}))}]);}
+function czAskSteven(){try{jdpTrack('xp_ask',{c:czId(CZ.c)||'chat'});}catch(e){}openSourcing('');var nt=document.getElementById('coNote');if(nt&&!nt.value){var L=['From my chat with the Advisor:'];CZ.T.filter(function(t){return t.r==='u';}).slice(-6).forEach(function(t){L.push('- '+t.t);});
+    if(CZ.res>=0)czRows(CZ.T[CZ.res]).forEach(function(r){if(!r.none)L.push('Recommended: '+BYKEY[r.cur.k].name+' × '+r.q);});L.push('Needed by: ');nt.value=L.join('\n');}}
+
+/* ---- wiring: one listener on the chat, one for the view ----------------------------------------------------------------- */
+function czWire(el){var f=el.querySelector('#czForm'),ta=el.querySelector('#czIn'),sb=f.querySelector('.czsend');
+  function fit(){ta.style.height='auto';ta.style.height=Math.min(140,ta.scrollHeight)+'px';sb.disabled=!ta.value.trim();}
+  ta.addEventListener('input',fit);ta.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();go();}});
+  function go(){var v=ta.value;if(!v.trim()||CZ_BUSY)return;ta.value='';fit();czSay(v,'typed');var t2=document.getElementById('czIn');if(t2&&window.innerWidth>820)t2.focus({preventScroll:true});}
+  f.addEventListener('submit',function(e){e.preventDefault();go();});
+  if(window.innerWidth>820)setTimeout(function(){try{if(document.activeElement===document.body)ta.focus({preventScroll:true});}catch(e){}},60);
+  el.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!el.contains(b)||b.disabled)return;var d=b.dataset,h=b.closest('.czt'),i=h?+h.dataset.i:-1,tn=CZ.T[i];
+    if(d.cznew!=null){try{jdpTrack('ca_reset',{c:'chat'});}catch(x){}czReset();return;}
+    if(d.czsay!=null){if(d.czsay==='View my quote'){openQuote('advisor');return;}czSay(d.czsay,'chip');return;}
+    if(CZ_BUSY)return;
+    if(d.czc!=null){var c=d.czc;if(c==='#'){CZ.T.push({r:'u',t:'Find something else'});CZ.T.pop();czPush([{r:'u',t:'Find something else'}]);czThink(function(){czAskCat();});return;}
+      var lab=(CZ_CHIP.filter(function(x){return x[0]===c;})[0]||[c,CZ_NAME[c]])[1],fs=!CZ.T.length;if(fs){CZ.T.push({r:'u',t:lab});czSave();czRender();}else czPush([{r:'u',t:lab}]);czThink(function(){czStart(c,'chip');});return;}
+    if(d.czo!=null&&tn){var q=czQ(tn.q);if(!q)return;
+      if(q.multi){var s=tn.sel=tn.sel||[],k=s.indexOf(d.czo);if(k>=0)s.splice(k,1);else s.push(d.czo);b.classList.toggle('on',k<0);b.setAttribute('aria-pressed',k<0);var g=h.querySelector('[data-czgo]');if(g)g.disabled=!s.length;czSave();return;}
+      CZ.A[q.id]=d.czo;try{jdpTrack('ca_q',{c:czId(CZ.c),q:q.id,v:d.czo,src:'chat'});}catch(x){}czPush([{r:'u',t:czLab(q,d.czo)}]);czThink(function(){czGo('');});return;}
+    if(d.czgo!=null&&tn){var q2=czQ(tn.q),s2=(tn.sel||[]).slice();if(!q2||!s2.length)return;var ord=q2.opts.map(function(o){return String(o.id);});s2.sort(function(a,z){return ord.indexOf(a)-ord.indexOf(z);});CZ.A[q2.id]=s2;czPush([{r:'u',t:s2.map(function(z){return czLab(q2,z);}).join(', ')}]);czThink(function(){czGo('');});return;}
+    if(d.czn!=null){var n=+d.czn;CZ.nk=1;CZ.n=n;if(n)setHC(n);czPush([{r:'u',t:n?String(n):'Not sure yet'}]);czThink(function(){czGo('');});return;}
+    if(d.czed!=null&&tn){CZ.c=tn.c;CZ.A=czClone(tn.A);CZ.n=tn.n;var id=d.czed;if(id==='#n'){CZ.nk=0;CZ.n=0;try{setHC(0);}catch(x){}CZ.wait='#n';czPush([{r:'a',k:'q',c:CZ.c,q:'#n',t:'Sure. How many?'}]);return;}
+      var q3=czQ(id);if(!q3)return;delete CZ.A[id];CZ.wait=id;czPush([{r:'a',k:'q',c:CZ.c,q:id,t:'Sure. '+q3.q+(q3.multi?' Pick all that apply.':'')}]);return;}
+    if(d.czopen!=null){try{jdpTrack('xp_open',{k:d.czopen,src:'chat'});}catch(x){}openSheet(d.czopen,tn&&(tn.k==='res')?czColOf(tn,d.czopen):null);return;}
+    if(d.czsearch!=null){try{sxSubmit(d.czsearch);}catch(x){location.href=location.pathname+'?q='+encodeURIComponent(d.czsearch);}return;}
+    if(d.czask!=null){czAskSteven();return;}
+    if(!tn)return;
+    var role=(b.closest('.czcard')||{dataset:{}}).dataset.role;
+    if(d.czpart!=null){CZ.A=czClone(tn.A);CZ.c=tn.c;CZ.n=tn.n;CZ.A.parts=(CZ.A.parts||[]).concat([d.czpart]);czPush([{r:'u',t:b.textContent}]);czThink(function(){czGo('');});return;}
+    if(d.czsw!=null){var p=d.czsw.split('|');tn.sw=tn.sw||{};tn.sw[p[0]]=p[1];try{jdpTrack('ca_choose',{c:czId(tn.c),k:p[1],src:'chat'});}catch(x){}czRedraw(i);return;}
+    if(d.czcol!=null){var c2=d.czcol.split('|');tn.col=tn.col||{};tn.col[c2[0]]=c2.slice(1).join('|');czRedraw(i);return;}
+    if(d.czq!=null){var r=czRows(tn).filter(function(x){return x.role===role;})[0];if(!r)return;czQty(i,tn,role,r.q+(+d.czq));return;}
+    if(d.czadd!=null){var r2=czRows(tn).filter(function(x){return x.role===d.czadd;})[0];if(!r2)return;if(cartHasAny(r2.cur.k)){openQuote('advisor');return;}czAddRow(tn,r2);if(tn.n)setHC(tn.n);try{jdpTrack('ca_add',{c:czId(tn.c),n:1,q:r2.q,k:r2.cur.k,src:'chat'});}catch(x){}czRedraw(i);czAdded(1);return;}
+    if(d.czaddall!=null){czAddAll(i);return;}
+    if(d.czaddk!=null){var a=d.czaddk.split('|');gaAddLine(a[0],+a[1],gaCol(a[0]));toast('Added to your quote · '+BYKEY[a[0]].name);czRedraw(i);return;}});
+  el.addEventListener('change',function(e){var t=e.target;if(!t.dataset||t.dataset.czqi==null)return;var h=t.closest('.czt'),i=+h.dataset.i;czQty(i,CZ.T[i],t.closest('.czcard').dataset.role,parseInt(t.value,10)||0);});}
+/* in a kit everyone gets one of each, so one count moves the whole kit; separate groups move on their own */
+function czQty(i,tn,role,v){v=Math.max(1,Math.min(99999,v));var G=czCfg(tn.c);tn.qs=tn.qs||{};if(G&&G.ca&&G.ca.roles)czRows(tn).forEach(function(r){tn.qs[r.role]=v;});else tn.qs[role]=v;if(!(G&&G.ca)||czRows(tn).length===1||(G.ca&&G.ca.roles)){tn.n=v;if(i===CZ.res){CZ.n=v;CZ.nk=1;}}czRedraw(i);}
+
+/* ---- it takes over the Advisor tab ---------------------------------------------------------------------------------------- */
+renderAdvView=function(){czLoad();var c=ADV_CUR;
+  if(c&&czOn(c)&&!(CZ.T.length&&CZ.c===c)){var lab=(CZ_CHIP.filter(function(x){return x[0]===c;})[0]||[c,c])[1];if(CZ.T.length)CZ.T.push({r:'u',t:lab});CZ.q=[];czRender();if(!CZ.T.length){document.getElementById('advvin').innerHTML='';}czStart(c,'link');return;}
+  czRender();if(CZ.T.length)setTimeout(function(){czScroll(CZ.wait?null:document.querySelector('#czLog .czt[data-i="'+Math.max(0,CZ.res)+'"]'));},50);};
+function czCss(){if(document.getElementById('czCss'))return;var s=document.createElement('style');s.id='czCss';s.textContent="html.jv-adv .r11ft,html.jv-adv #jhelp,html.jv-adv #cbar{display:none!important}\nhtml.jv-adv body{padding-bottom:0!important}\nhtml.jv-adv .advv{padding:0;min-height:0;background:#fff}\nhtml.jv-adv .advv>.w{max-width:none;padding:0}\n.cz{--czw:760px;font-family:Inter,system-ui,sans-serif;color:#10131a;max-width:var(--czw);margin:0 auto;padding:0 20px;display:flex;flex-direction:column;min-height:calc(100vh - 146px);-webkit-font-smoothing:antialiased}\n.cz button{font-family:inherit;cursor:pointer}\n.cz button:focus-visible,.cz a:focus-visible{outline:2px solid #10131a;outline-offset:2px}\n.czhero{margin:auto 0;padding:32px 0 56px}\n.czhero h1{font-size:clamp(28px,3.4vw,38px);font-weight:600;letter-spacing:-.03em;line-height:1.12;text-align:center;margin:0;color:#10131a;text-transform:none;font-family:inherit}\n.czhero>p{font-size:16px;line-height:1.5;color:#5b616e;text-align:center;margin:12px auto 26px;max-width:46ch}\n.czbar{display:flex;align-items:flex-end;gap:8px;background:#fff;border:1px solid #d9dce2;border-radius:26px;padding:7px 7px 7px 20px;box-shadow:0 6px 24px -10px rgba(16,19,26,.18);margin:0}\n.czbar:focus-within{border-color:#9aa1ae}\n.czbar textarea{flex:1;min-width:0;border:0;outline:0;resize:none;background:none;font:400 16px/24px Inter,system-ui,sans-serif;color:#10131a;padding:8px 0;margin:0;height:40px;max-height:140px;box-shadow:none;overflow-y:auto;scrollbar-width:none}\n.czbar textarea::-webkit-scrollbar{display:none}\n.czbar textarea::placeholder{color:#6d7380}\n.czsend{flex:0 0 40px;width:40px;height:40px;border-radius:50%;border:0;background:#10131a;color:#fff;display:grid;place-items:center;transition:background .15s}\n.czsend:disabled{background:#e4e6ea;color:#9aa1ae;cursor:default}\n.czex{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin:22px 6px 0}\n.czex button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:none;border:0;border-bottom:1px solid #eceef1;padding:13px 2px;min-height:48px;font-size:15px;color:#2a2f3a}\n.czex button svg{color:#a3a9b5;flex:0 0 auto}.czex button:hover{color:#000}.czex button:hover svg{color:#10131a}\n.czor{margin-top:34px;text-align:center}.czor>span{display:block;font-size:14px;color:#5b616e;margin-bottom:12px}\n.czcats{display:flex;flex-wrap:wrap;gap:8px}.czor .czcats{justify-content:center}\n.czch{background:#fff;border:1px solid #d9dce2;border-radius:999px;padding:0 15px;min-height:40px;font-size:14.5px;font-weight:500;color:#2a2f3a;transition:background .15s,border-color .15s}\n.czch:hover{background:#f5f6f8;border-color:#b9bec8}\n.czch.q{color:#5b616e}\n.cztop{position:sticky;top:var(--cztop,145px);z-index:20;display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:10px 0;margin:0 -2px}\n.cztop b{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600}\n.cznew{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #d9dce2;border-radius:999px;min-height:38px;padding:0 14px;font-size:14px;font-weight:500;color:#10131a}\n.cznew:hover{background:#f5f6f8}\n.czlog{flex:1;padding:14px 0 28px}\n.czt{margin:0 0 26px}\n.czt.in{animation:czin .3s cubic-bezier(.2,.7,.2,1) both}@keyframes czin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}\n.czt.u{display:flex;justify-content:flex-end}\n.czbub{background:#f1f2f4;border-radius:20px;padding:10px 17px;font-size:16px;line-height:1.5;max-width:78%;overflow-wrap:anywhere}\n.czt.a{display:grid;grid-template-columns:30px minmax(0,1fr);gap:14px}\n.czav{width:30px;height:30px;border-radius:50%;background:#10131a;color:#fff;display:grid;place-items:center;margin-top:-2px}\n.czb>p{font-size:16px;line-height:1.6;margin:0 0 10px;max-width:62ch;color:#10131a}.czb>p b{font-weight:600}\n.czdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#a3a9b5;margin:10px 5px 0 0;animation:czd 1s infinite}.czdot:nth-child(2){animation-delay:.15s}.czdot:nth-child(3){animation-delay:.3s}\n@keyframes czd{0%,60%,100%{opacity:.35}30%{opacity:1}}\n.czqo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}\n.czqo.czn,.czsug{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}\n.czop{position:relative;display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:1px solid #d9dce2;border-radius:14px;padding:12px 14px;min-height:60px;color:#10131a;transition:border-color .15s,background .15s}\n.czqo.pics .czop{padding:8px 14px 8px 8px}\n.czop:hover{border-color:#8f96a3;background:#fafbfc}.czop.on{border-color:#10131a;box-shadow:inset 0 0 0 1px #10131a}\n.czot{flex:1;min-width:0}.czot b{display:block;font-size:15px;font-weight:600;line-height:1.3}.czot i{display:block;font-style:normal;font-size:13.5px;line-height:1.35;color:#5b616e;margin-top:2px}\n.czck{width:22px;height:22px;border-radius:6px;border:1.5px solid #c3c8d1;display:grid;place-items:center;color:transparent;flex:0 0 auto}.czop.on .czck{background:#10131a;border-color:#10131a;color:#fff}\n.czsh{position:relative;display:block;width:64px;height:64px;flex:0 0 64px;border-radius:9px;background:#f4f5f6;overflow:hidden}.czsh .capst{position:absolute!important;inset:6%!important;width:auto!important;height:auto!important;left:6%!important}\n.czsh.czq{display:grid;place-items:center;color:#8f96a3;font-size:20px}\n.czqf{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:14px}\n.czgo{background:#10131a;color:#fff;border:0;border-radius:999px;min-height:44px;padding:0 22px;font-size:15px;font-weight:600;white-space:nowrap}.czgo:hover{background:#2a2f3a}.czgo:disabled{background:#e4e6ea;color:#8f96a3;cursor:default}\n.czgo.done{background:#fff;color:#10131a;box-shadow:inset 0 0 0 1.5px #10131a}\n.czlk{background:none;border:0;padding:8px 0;font-size:14.5px;font-weight:500;color:#10131a;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#b9bec8}.czlk:hover{text-decoration-color:#10131a}.czlk:disabled{color:#5b616e;text-decoration:none}\n.czcards{display:grid;gap:14px;margin:14px 0 0}\n.czcard{border:1px solid #e1e4e9;border-radius:18px;overflow:hidden;background:#fff}\n.czcard.none{padding:18px 20px;background:#fafbfc}.czcard.none p{margin:6px 0 0;font-size:15px;line-height:1.55}\n.czmain{display:grid;grid-template-columns:42% minmax(0,1fr)}\n.czvis{background:#f4f5f6;display:flex;flex-direction:column}\n.czimg{position:relative;display:block;border:0;background:none;padding:0;width:100%}.czimg .czsh{width:100%;height:auto;aspect-ratio:1/1;border-radius:0}\n.cztag{position:absolute;left:12px;bottom:10px;background:rgba(255,255,255,.92);border-radius:999px;font-size:12px;font-weight:500;padding:4px 10px;color:#2a2f3a}\n.czsw{padding:0 14px 14px}.czsw>span{display:block;font-size:13px;color:#2a2f3a;margin-bottom:7px}.czsw>div{display:flex;flex-wrap:wrap;gap:7px}\n.czsw button{width:26px;height:26px;border-radius:50%;border:1px solid rgba(16,19,26,.22);padding:0}.czsw button.on{box-shadow:0 0 0 2px #f4f5f6,0 0 0 4px #10131a}.czsw button.more{width:auto;border-radius:999px;padding:0 9px;background:#fff!important;font-size:12.5px;font-weight:600;color:#10131a}\n.czinfo{padding:20px 22px 16px}\n.czfor{display:block;font-size:13.5px;font-weight:500;color:#8a5a0b}\n.czinfo h4{font-family:inherit;font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.2;margin:4px 0 2px;text-transform:none;color:#10131a}.czbr{font-size:14px;color:#5b616e}\n.czwhy{font-size:14.5px;line-height:1.5;margin:10px 0 0;color:#2a2f3a}\n.czinfo dl{margin:14px 0 6px;display:grid;gap:9px}.czinfo dt{font-size:12.5px;color:#5b616e;margin-bottom:1px}.czinfo dd{margin:0;font-size:14px;line-height:1.42;color:#10131a}\n.czbuy{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px 18px;border-top:1px solid #e9ebef}\n.czstep{display:flex;align-items:center;border:1px solid #d9dce2;border-radius:999px;height:44px}.czstep button{width:42px;height:42px;border:0;background:none;font-size:20px;color:#10131a;border-radius:50%}.czstep button:hover{background:#f1f2f4}\n.czstep input{width:52px;border:0;background:none;text-align:center;font:600 16px Inter,system-ui,sans-serif;color:#10131a;padding:0;outline:0;box-shadow:none;margin:0;height:auto;min-height:0}\n.czpr{font-size:14px;color:#2a2f3a;line-height:1.3;font-variant-numeric:tabular-nums}.czpr b{font-size:21px;font-weight:600;letter-spacing:-.02em;color:#10131a}.czpr i{display:block;font-style:normal;font-size:13.5px;color:#5b616e;margin-top:2px}\n.cztr{display:grid;gap:2px;margin-left:auto;text-align:right;font-size:13.5px;color:#5b616e;font-variant-numeric:tabular-nums}.cztr b{font-weight:600;color:#2a2f3a;margin-left:4px}\n.czbuy .czgo.add{flex:1 1 100%;min-height:48px}\n.cznote{margin:0;padding:0 20px 14px;font-size:14px;line-height:1.5;color:#5b616e}\n.czalts{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #e9ebef}\n.czalt{display:flex;gap:12px;align-items:center;text-align:left;background:none;border:0;padding:12px 16px;color:#10131a}.czalt+.czalt{border-left:1px solid #e9ebef}.czalt:only-child{grid-column:1/-1}.czalt:hover{background:#fafbfc}\n.czalt>span:last-child{min-width:0}.czalt em{display:block;font-style:normal;font-size:13px;color:#5b616e}.czalt u{text-decoration:none;font-weight:600;color:#10131a}.czalt u.lo{color:#19703a}.czalt b{display:block;font-size:14.5px;font-weight:600;line-height:1.3;margin:1px 0}.czalt i{display:block;font-style:normal;font-size:13px;line-height:1.35;color:#5b616e}\n.many .czmain{grid-template-columns:190px minmax(0,1fr)}.many .czinfo{padding:16px 18px 12px}.many .czinfo dl{display:none}.many .czinfo h4{font-size:18px}\n.cztot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 20px;margin-top:14px;padding:16px 20px;background:#f4f5f6;border-radius:18px;font-variant-numeric:tabular-nums}.cztot b{font-size:23px;font-weight:600;letter-spacing:-.02em}.cztot i{display:block;font-style:normal;font-size:14px;color:#5b616e}\n.czcls{font-size:15px!important}.czcls.warn{background:#fdf3e0;border-radius:12px;padding:10px 14px}\n.czbox{margin-top:14px;border:1px solid #e1e4e9;border-radius:18px;padding:16px 18px}.czbox>b{font-size:15px;font-weight:600}.czbox>div{display:flex;align-items:center;gap:12px;margin-top:10px}.czbox .czsh{width:48px;height:48px;flex-basis:48px}.czbox>div>span:nth-child(2){flex:1;font-size:14.5px}.czbox i{display:block;font-style:normal;font-size:13.5px;color:#5b616e}\n.czb>p.czfine2{font-size:13.5px;color:#5b616e;margin:12px 0 0;max-width:none}\n.czsum{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.czed{display:inline-flex;align-items:center;gap:6px;background:#f1f2f4;border:0;border-radius:999px;min-height:34px;padding:0 12px;font-size:13.5px;color:#2a2f3a}.czed svg{color:#7a808d}.czed:hover{background:#e6e8ec}\n.czprods{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}.czprods button{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid #e1e4e9;background:#fff;border-radius:14px;padding:8px 12px 8px 8px;color:#10131a}.czprods button:hover{border-color:#8f96a3}.czprods b{display:block;font-size:14.5px;font-weight:600;line-height:1.3}.czprods i{font-style:normal;font-size:13px;color:#5b616e}\n.czper{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:12px}\n.czdock{position:sticky;bottom:0;z-index:21;background:#fff;padding:10px 0 12px;box-shadow:0 -14px 14px -4px #fff}\n.czdock>p{font-size:12.5px;color:#6d7380;text-align:center;margin:9px 0 0}\n@media(max-width:820px){\n  html.jv-adv body{padding-bottom:60px!important}\n  html.jv-adv .tbar .tbsearch,html.jv-adv .tbar form,html.jv-adv .tbar .topsearch{display:none!important}\n  html.jv-adv .jhelp{display:none!important}\n  .cz{padding:0 16px;min-height:calc(100vh - 160px - 60px)}\n  .czhero{padding:22px 0 40px}.czhero h1{font-size:28px}.czhero>p{font-size:15.5px;margin:10px auto 20px}\n  .czex{grid-template-columns:1fr;margin-top:14px}\n  .cztop{top:var(--cztop,104px)}\n  .czt.a{grid-template-columns:minmax(0,1fr)}.czav{display:none}\n  .czbub{max-width:86%}\n  .czqo{grid-template-columns:1fr}\n  .czmain,.many .czmain{grid-template-columns:1fr}\n  .czimg .czsh{aspect-ratio:5/4}\n  .many .czmain{grid-template-columns:118px minmax(0,1fr)}.many .czimg .czsh{aspect-ratio:1/1}.many .cztag{display:none}.many .czsw>div{gap:5px}.many .czsw{padding:0 8px 10px}.many .czsw button{width:22px;height:22px}.many .czinfo{padding:14px 14px 8px}\n  .czpr{flex:1}.cztr{margin-left:0;width:100%;display:flex;gap:16px;text-align:left}.cztr span{white-space:nowrap;font-size:13px}\n  .czalts{grid-template-columns:1fr}.czalt+.czalt{border-left:0;border-top:1px solid #e9ebef}\n  .czprods{grid-template-columns:1fr}\n  .cztot .czgo{width:100%}\n  .czdock{bottom:60px;padding-bottom:8px}.czdock>p{font-size:12px}\n}\n@media(prefers-reduced-motion:reduce){.czt.in,.czdot{animation:none}}\n";document.head.appendChild(s);}
+
 
 var cel=document.getElementById('jdpcfg');
 if(cel){try{go(JSON.parse(cel.textContent));}catch(e){}}
