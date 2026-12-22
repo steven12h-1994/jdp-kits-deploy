@@ -15763,7 +15763,7 @@ function czPrompts(){var us=isUS();var L=us?['Polos for our office team','Winter
   return L.filter(function(t){var I=czIntent(t);return I&&I.c;});}
 function czBar(home){return '<form class="czbar" id="czForm" autocomplete="off"><textarea id="czIn" rows="1" maxlength="400" placeholder="'+(home?'Tell me what your team needs':'Reply or ask anything')+'" aria-label="Message the Advisor" enterkeyhint="send"></textarea>'+
     '<button type="submit" class="czsend" aria-label="Send" disabled>'+czIco(CZ_UP,20)+'</button></form>';}
-function czRender(){var el=document.getElementById('advvin');if(!el)return;czLoad();czCss();var home=!CZ.T.length;
+function czRender(){var el=document.getElementById('advvin');if(!el)return;czLoad();czCss();czTopVar();var home=!CZ.T.length;
   el.innerHTML='<div class="cz'+(home?' home':'')+'" id="cz">'+
     (home?'<div class="czhero"><h1>What does your team need?</h1><p>Tell me who it’s for and how many. I’ll show our pick with your logo on it, priced.</p>'+czBar(true)+
         '<div class="czex">'+czPrompts().map(function(t){return '<button type="button" data-czsay="'+esc(t)+'">'+esc(t)+czIco('<path d="M7 17L17 7M9 7h8v8"/>',15)+'</button>';}).join('')+'</div>'+
@@ -15772,7 +15772,9 @@ function czRender(){var el=document.getElementById('advvin');if(!el)return;czLoa
         '<div class="czlog" id="czLog" role="log" aria-live="polite">'+CZ.T.map(function(t,i){return czTurn(i);}).join('')+'</div>'+
         '<div class="czdock">'+czBar(false)+'<p>Automated advisor. Steven confirms every quote.</p></div>')+'</div>';
   czWire(document.getElementById('cz'));}
-function czTopPad(){var h=document.getElementById('tbar');return (h?h.offsetHeight:64)+(window.innerWidth>820?0:0);}
+function czTopVar(){requestAnimationFrame(function(){document.documentElement.style.setProperty('--cztop',czTopPad()+'px');});}
+window.addEventListener('resize',function(){if(document.getElementById('cz'))czTopVar();});
+function czTopPad(){var h=document.getElementById('tbar');return h?h.offsetHeight:64;}
 function czScroll(toEl){requestAnimationFrame(function(){var log=document.getElementById('czLog');if(!log)return;var sm=!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
   /* like any chat: keep what they just said in view, with the reply under it */
   var us=log.querySelectorAll('.czt.u'),lu=toEl||us[us.length-1],bot=document.documentElement.scrollHeight-window.innerHeight,y=bot;if(lu)y=Math.min(bot,window.scrollY+lu.getBoundingClientRect().top-czTopPad()-66);window.scrollTo({top:Math.max(0,y),behavior:sm?'smooth':'auto'});});}
