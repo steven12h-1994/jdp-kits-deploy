@@ -97,11 +97,11 @@ footer .ai .ps-list{left:0;transform:none;bottom:calc(100% + 4px);top:auto}foote
 @media(max-width:1120px){.pp-g{gap:14px}.ps2-g{grid-template-columns:1fr}.ps2 .wf-sub{max-width:34em}}
 @media(max-width:900px){
   .ph{grid-template-columns:1fr;min-height:0}
-  .ph-l{padding:48px 20px 40px;justify-content:flex-start}.ph-in{max-width:none}
+  .ph-l{padding:34px 20px 44px;justify-content:flex-start}.ph-in{max-width:none}
   .ph h1{font-size:clamp(40px,11.4vw,60px)!important;margin-bottom:18px!important}.ph .wf-sub{font-size:17.5px}
   .ph .wf-btns{margin-top:28px;flex-direction:column}.ph .btn{width:100%}
   .ph-proof{margin-top:26px}
-  .ph-r{aspect-ratio:1/1}.ph-r figcaption{right:auto;left:20px}
+  .ph-r{order:-1;aspect-ratio:5/4}.ph-r img{object-position:50% 66%}.ph-r figcaption{right:auto;left:20px;bottom:12px}
   .pg{padding:72px 0 64px!important}.pg h2{margin-bottom:28px!important}
   .pp-g{grid-template-columns:1fr 1fr;gap:26px 12px}.pp b{font-size:17.5px;margin-top:12px}.pp>span:last-child{font-size:14.5px}
   .po{padding-top:68px}.po .mq-wrap{margin-top:30px;padding-bottom:64px}
