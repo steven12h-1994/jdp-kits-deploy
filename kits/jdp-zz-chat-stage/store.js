@@ -15722,7 +15722,7 @@ function czAltWhy(r,o,lo){if(o.lab==='Our pick')return 'What I’d choose for yo
   function warmTo(a,b){var x=jwRate(BYKEY[a]),y=jwRate(BYKEY[b]);return x&&y&&x.tm&&y.tm&&x.tm.lo<y.tm.lo-3?('Warmer: about '+jwDeg(x.tm.lo)):'';}}
 function czSumChips(tn){var G=czCfg(tn.c);if(!G)return '';var keep=CZ.A,kc=CZ.c;CZ.A=czClone(tn.A);CZ.c=tn.c;var L=[];try{L=czQs();}catch(e){}var h=L.map(function(q){var v=CZ.A[q.id],t=q.multi?(v||[]).map(function(z){return czLab(q,z);}).filter(Boolean).join(', '):czLab(q,v);
       return t?'<button type="button" class="czed" data-czed="'+esc(q.id)+'" title="Change: '+esc(q.q)+'">'+esc(t)+czIco(CZ_PEN,12)+'</button>':'';}).join('');CZ.A=keep;CZ.c=kc;czSync();
-  h+='<button type="button" class="czed" data-czed="#n" title="Change the headcount">'+(tn.n?(tn.n+' people'):'Headcount not set')+czIco(CZ_PEN,12)+'</button>';return '<div class="czsum" aria-label="Your answers. Tap one to change it.">'+h+'</div>';}
+  h+='<button type="button" class="czed" data-czed="#n" title="Change the headcount">'+(tn.n?(tn.n+czUn(tn.c)):'Quantity not set')+czIco(CZ_PEN,12)+'</button>';return '<div class="czsum" aria-label="Your answers. Tap one to change it.">'+h+'</div>';}
 function czResHtml(tn,i,live){var R=czRows(tn),ok=R.filter(function(r){return !r.none;}),many=ok.length>1,G=czCfg(tn.c),h='';
   var kit=!!(G&&G.ca&&G.ca.roles),tot=ok.reduce(function(a,r){return a+r.p*r.q;},0),one=ok[0];
   if(ok.length===1&&!R.some(function(r){return r.none;}))h+='<p>'+(tn.lead?czMd(tn.lead)+' ':'')+(one.cur===one.set[0]?'I’d go with the ':'Here’s the ')+'<b>'+esc(caShort(BYKEY[one.cur.k].name))+'</b>. '+esc(one.cur.why||'')+'</p>';
@@ -15787,14 +15787,18 @@ function czBegin(c,A,n,q){CZ.c=c;CZ.A=A||{};if(n){CZ.n=n;CZ.nk=1;}CZ.q=(q||CZ.q|
 /* what they told us, in our words, so a misread is obvious and one tap to fix */
 function czBack(){var L=czQs(),o=[];L.forEach(function(q){if(!czHas(q))return;var v=CZ.A[q.id];if((q.id==='who'||q.id==='team')&&CZ.A._g){CZ.A._g.forEach(function(x){if(o.indexOf(x)<0)o.push(x);});return;}
     if(q.id==='parts'){o.push(v.map(function(z){var l=czLab(q,z);return l.charAt(0).toLowerCase()+l.slice(1);}).join(' + '));return;}
-    (q.multi?v:[v]).forEach(function(z){var l=czLab(q,z);if(l)o.push(/^.[a-z]/.test(l)?l.charAt(0).toLowerCase()+l.slice(1):l);});});if(CZ.A.lad==='1')o.push('women’s cuts');if(CZ.n)o.push(CZ.n+' people');return o;}
+    (q.multi?v:[v]).forEach(function(z){var l=czLab(q,z);if(l)o.push(/^.[a-z ]/.test(l)?l.charAt(0).toLowerCase()+l.slice(1):l);});});if(CZ.A.lad==='1')o.push('women’s cuts');if(CZ.n)o.push(CZ.n+czUn(CZ.c));return o;}
+/* people for things a person wears or is given; plain pieces for pens, mugs and bags */
+function czUn(c){var G=czCfg(c);return G&&G.ga&&c!=='gifts'?(c==='giftsets'?' kits':' pieces'):' people';}
 function czGo(lead){var q=czNext();
   if(q){CZ.wait=q.id;return czPush([{r:'a',k:'q',c:CZ.c,q:q.id,t:(lead?lead+'\n':'')+q.q+(q.multi?' Pick all that apply.':'')}]);}
-  if(!CZ.nk){{CZ.wait='#n';var w=(CZ.A.who||[]).length>1;return czPush([{r:'a',k:'q',c:CZ.c,q:'#n',t:(lead?lead+'\n':'')+(w?'Roughly how many in each group? You can adjust each one after.':'Roughly how many people?')}]);}}
+  if(!CZ.nk){{CZ.wait='#n';var w=(CZ.A.who||[]).length>1;return czPush([{r:'a',k:'q',c:CZ.c,q:'#n',t:(lead?lead+'\n':'')+(w?'Roughly how many in each group? You can adjust each one after.':(czUn(CZ.c)===' people'?'Roughly how many people?':'Roughly how many do you need?'))}]);}}
   CZ.wait='';var id=czId(CZ.c);try{jdpTrack('ca_result',{c:id,src:'chat'});}catch(e){}
-  czPush([{r:'a',k:'res',c:CZ.c,A:czClone(CZ.A),n:CZ.n,sw:{},col:{},qs:{},lead:lead||''}]);}
+  /* same product again (a new count, a tweak): keep the colours they chose, and their swaps if the answers haven't moved */
+  var pv=CZ.res>=0?CZ.T[CZ.res]:null,same=pv&&pv.c===CZ.c,un=same&&JSON.stringify(pv.A)===JSON.stringify(CZ.A);
+  czPush([{r:'a',k:'res',c:CZ.c,A:czClone(CZ.A),n:CZ.n,sw:un?czClone(pv.sw):{},col:same?czClone(pv.col):{},qs:{},lead:lead||''}]);}
 function czStart(c,src){czLoad();if(!czOn(c))return czAskCat();var nm=CZ_NAME[c]||'that',kp=CZ.n;czBegin(c,{},0,CZ.q);try{jdpTrack('adv_go',{c:c,src:src||'chat'});}catch(e){}
-  czGo((c==='uniform'?'Sure, let’s build the full kit.':'Sure, let’s find the right '+nm+'.')+(kp?' I’ll price it for '+kp+' people again.':''));}
+  czGo((c==='uniform'?'Sure, let’s build the full kit.':'Sure, let’s find the right '+nm+'.')+(kp?' I’ll price it for '+kp+' again.':''));}
 function czAskCat(t){CZ.wait='#c';czPush([{r:'a',k:'q',q:'#c',t:t||'What are you looking for? Type it, or pick one.'}]);}
 function czTell(t,sug,k){czPush([{r:'a',k:k||'say',t:t,sug:sug||null}]);}
 /* after a side question, bring back the one still open */
@@ -15830,7 +15834,7 @@ function czAnswer(txt,src){var t=txt.toLowerCase().replace(/[\u2018\u2019]/g,"'"
   function trk(w){try{jdpTrack('adv_chat',{i:w,c:CZ.c||'',src:src||'typed'});}catch(e){}}
   if(/^\s*(start over|new chat|reset|clear)\b/.test(t)){trk('reset');return czReset();}
   /* 1. an answer to the question on screen */
-  if(CZ.wait&&CZ.wait.charAt(0)!=='#'){var q=czQ(CZ.wait),v=q?czReply(q,txt):null,other=I&&I.c&&I.c!==CZ.c&&['event','gifts','uniform','golf'].indexOf(I.c)<0&&!(q&&['parts','kind','look','style'].indexOf(q.id)>=0);
+  if(CZ.wait&&CZ.wait.charAt(0)!=='#'){var q=czQ(CZ.wait),v=q?czReply(q,txt):null,other=I&&I.c&&I.c!==CZ.c&&['event','gifts','uniform','golf'].indexOf(I.c)<0&&!(q&&['parts','kind','look','style'].indexOf(q.id)>=0)&&(v==null||n>0||txt.split(/\s+/).length>5);
     if(q&&v!=null&&!other){CZ.A[q.id]=v;if(n&&!CZ.nk){CZ.n=n;CZ.nk=1;setHC(n);}var S=czSlots(CZ.c,t);Object.keys(S).forEach(function(k){if(CZ.A[k]==null||CZ.A[k]==='')CZ.A[k]=S[k];});trk('answer');return czGo('');}}
   if(CZ.wait==='#n'){if(n){CZ.n=n;CZ.nk=1;setHC(n);trk('count');return czGo('');}if(/not sure|don'?t know|no idea|unsure|later|skip/.test(t)){CZ.nk=1;trk('count0');return czGo('');}}
   /* 2. changing the answer they already have */
@@ -15849,9 +15853,9 @@ function czAnswer(txt,src){var t=txt.toLowerCase().replace(/[\u2018\u2019]/g,"'"
   /* 3. a question about how we work */
   if(!I||!I.c||/\?|^(what|how|when|do|does|is|are)\b/.test(t)){for(var f=0;f<CZ_FAQ.length;f++)if(CZ_FAQ[f][0].test(t)){var a=CZ_FAQ[f][1]();trk('faq');czTell(a[0],a[1],a[2]);if(CZ.wait)setTimeout(czResume,500);return;}}
   /* 4. a new request */
-  if(I&&I.c){if(n)setHC(n);var kept=!n&&CZ.n;czBegin(I.c,I.A,n,I.q);trk('ask');var b=czBack();if(kept)b[b.length-1]='still '+CZ.n+' people';
+  if(I&&I.c){if(n)setHC(n);var kept=!n&&CZ.n;czBegin(I.c,I.A,n,I.q);trk('ask');var b=czBack();if(kept)b[b.length-1]='still '+CZ.n+czUn(I.c);
     var br=/carhartt|nike|adidas|north face/.exec(t);var lead=(b.length?('Got it: '+b.join(', ')+'.'):(I.c==='uniform'?'Sure, let’s build the full kit.':'Sure, let’s find the right '+(CZ_NAME[I.c]||'one')+'.'));
-    if(br&&br[0]!=='north face')lead+=' I don’t pick '+br[0].charAt(0).toUpperCase()+br[0].slice(1)+' here, but you can search for it in the store.';return czGo(lead);}
+    if(br&&br[0]!=='north face')lead+=' I don’t pick '+br[0].charAt(0).toUpperCase()+br[0].slice(1)+' here, but you can search for it in the store.';if(/\bweld|hot work|arc flash|flash fire|refiner/.test(t)&&I.c!=='fr')lead+=' If they work near sparks, arc flash or flash fire, they need FR clothing: just say “FR”.';return czGo(lead);}
   if(n&&!CZ.nk&&CZ.c){CZ.n=n;CZ.nk=1;setHC(n);return czGo('');}
   /* 5. a product we carry but don't advise on: show what the store's own search finds */
   var R=null;try{R=sxRun(txt);}catch(e){}var ks=((R&&!R.relaxed&&R.keys)||[]).filter(function(k){var it=BYKEY[k];return it&&!it.eol&&!it.oos;}).slice(0,4);
@@ -15890,7 +15894,7 @@ function czWire(el){var f=el.querySelector('#czForm'),ta=el.querySelector('#czIn
       CZ.A[q.id]=d.czo;try{jdpTrack('ca_q',{c:czId(CZ.c),q:q.id,v:d.czo,src:'chat'});}catch(x){}czPush([{r:'u',t:czLab(q,d.czo)}]);czThink(function(){czGo('');});return;}
     if(d.czgo!=null&&tn){var q2=czQ(tn.q),s2=(tn.sel||[]).slice();if(!q2||!s2.length)return;var ord=q2.opts.map(function(o){return String(o.id);});s2.sort(function(a,z){return ord.indexOf(a)-ord.indexOf(z);});CZ.A[q2.id]=s2;czPush([{r:'u',t:s2.map(function(z){return czLab(q2,z);}).join(', ')}]);czThink(function(){czGo('');});return;}
     if(d.czn!=null){var n=+d.czn;CZ.nk=1;CZ.n=n;if(n)setHC(n);czPush([{r:'u',t:n?String(n):'Not sure yet'}]);czThink(function(){czGo('');});return;}
-    if(d.czed!=null&&tn){CZ.c=tn.c;CZ.A=czClone(tn.A);CZ.n=tn.n;var id=d.czed;if(id==='#n'){CZ.nk=0;CZ.n=0;try{setHC(0);}catch(x){}CZ.wait='#n';czPush([{r:'a',k:'q',c:CZ.c,q:'#n',t:'Sure. How many people?'}]);return;}
+    if(d.czed!=null&&tn){CZ.c=tn.c;CZ.A=czClone(tn.A);CZ.n=tn.n;var id=d.czed;if(id==='#n'){CZ.nk=0;CZ.n=0;try{setHC(0);}catch(x){}CZ.wait='#n';czPush([{r:'a',k:'q',c:CZ.c,q:'#n',t:'Sure. How many?'}]);return;}
       var q3=czQ(id);if(!q3)return;delete CZ.A[id];CZ.wait=id;czPush([{r:'a',k:'q',c:CZ.c,q:id,t:'Sure. '+q3.q+(q3.multi?' Pick all that apply.':'')}]);return;}
     if(d.czopen!=null){try{jdpTrack('xp_open',{k:d.czopen,src:'chat'});}catch(x){}openSheet(d.czopen,tn&&(tn.k==='res')?czColOf(tn,d.czopen):null);return;}
     if(d.czsearch!=null){try{sxSubmit(d.czsearch);}catch(x){location.href=location.pathname+'?q='+encodeURIComponent(d.czsearch);}return;}
