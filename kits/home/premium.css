@@ -8,7 +8,7 @@ h3,h4{font-weight:600!important}
 .topbar{background:var(--ink)!important;color:#c9cbce!important;font-weight:400;font-size:13px;letter-spacing:0;padding:8px 16px}
 .topbar b{color:#fff!important;font-weight:500}.topbar .amb{color:#c9cbce!important;text-decoration:none!important}.topbar .amb-sep{color:#6d7278}
 .nav{background:#fff!important;backdrop-filter:none;border-bottom:1px solid #eceae5}
-.nav .wrap{height:76px;max-width:1360px}
+.nav .wrap{height:76px}.nav-links{gap:24px;margin-left:36px}
 .nav-links a{font-weight:500;opacity:1;color:#33373c}
 .nav-phone{font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums}.nav-phone svg{width:17px;height:17px}
 .nav-q{font-weight:500}
@@ -16,8 +16,8 @@ h3,h4{font-weight:600!important}
 
 /* hero */
 .ph{display:grid;grid-template-columns:1fr 1fr;padding:0!important;background:var(--ink)!important;min-height:min(720px,calc(100vh - 112px))}
-.ph-l{display:flex;align-items:center;justify-content:flex-end;padding:64px clamp(28px,5vw,80px) 64px 24px}
-.ph-in{width:100%;max-width:calc(var(--maxw)/2 - 40px)}
+.ph-l{display:flex;align-items:center;padding:64px clamp(28px,4vw,64px) 64px max(24px,calc((100vw - 15px - var(--maxw))/2 + 24px))}
+.ph-in{width:100%}
 .ph h1{color:#fff;font-size:clamp(42px,5vw,76px)!important;max-width:9.5em;margin:0 0 24px!important}
 .ph .wf-sub{color:#c3c6ca;font-size:19px;line-height:1.55;max-width:31em}
 .ph .wf-btns{margin-top:36px}.ph .btn{border-radius:6px!important;min-height:56px;padding:0 28px!important;font-size:16.5px}
@@ -71,7 +71,7 @@ h3,h4{font-weight:600!important}
 .wf-form label{font-weight:600}.wf-form input,.wf-form textarea{border-radius:6px;border-color:#d3d1ca}
 .wf-form .btn{border-radius:6px;width:100%}
 .wf-cta-img{border-radius:4px;box-shadow:none;background:#fff}.wf-cta-img img{aspect-ratio:5/6}
-.wf-cta-img figcaption{background:none;left:20px;bottom:16px;padding:0;font-weight:400;font-size:14px;color:#4a4e53}
+.wf-cta-img{overflow:visible;background:none}.wf-cta-img img{border-radius:4px;background:#fff}.wf-cta-img figcaption{position:static;background:none;padding:12px 0 0;font-weight:400;font-size:14px;color:#5b5f64}
 
 /* the wall */
 .pw{position:relative;background:var(--ink);color:#fff;overflow:hidden;min-height:620px;display:flex;align-items:center;text-align:center;scroll-margin-top:76px}
