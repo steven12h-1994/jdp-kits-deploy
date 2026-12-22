@@ -1,0 +1,16 @@
+# BEGIN JDP old-site redirects (Dec 22 2026). Delete this block to undo.
+ErrorDocument 404 /notfound.html
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /
+RewriteRule ^(shop|product|product-category|product-tag|top-sellers|accessories|wishlist|compare|suppliers|catalogues)(/.*)?$ /?go=catalog [R=301,L]
+RewriteRule ^contact(-us)?/?$ /#request [R=301,NE,L]
+RewriteRule ^(about-us|decoration-methods|sample-page|blog|portfolio|project-cat|category|tag)(/.*)?$ / [R=301,L]
+RewriteRule ^(exploring-atlantas-modern-homes|green-interior-design-inspiration|collar-brings-back-coffee-brewing-ritual|reinterprets-the-classic-bookshelf|creative-water-features-and-exterior|minimalist-japanese-inspired-furniture|new-home-decor-from-john-doerson|the-big-design-wall-likes-pictures|sweet-seat-functional-seat-for-it-folks)/?$ / [R=301,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_URI} !^/(wp-|xmlrpc|\.well-known|index\.php|linkedin) [NC]
+RewriteRule ^.+$ - [R=404,L]
+</IfModule>
+# END JDP old-site redirects
+

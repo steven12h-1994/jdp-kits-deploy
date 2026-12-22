@@ -204,6 +204,10 @@
 "img/p/t-hivis.webp",
 "img/p/t-office-s.webp",
 "img/p/t-office.webp",
-"img/p/wall.webp"
+"img/p/wall.webp",
+"xfer/notfound.html",
+"xfer/sitemap.xml",
+"xfer/htaccess_block.txt",
+"xfer/robots.txt"
 ]
 }
