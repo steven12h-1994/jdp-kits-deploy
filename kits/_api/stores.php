@@ -345,6 +345,7 @@
 "flyjazz.ca": "jazz-aviation",
 "flynca.com": "north-cariboo-air",
 "flynncompanies.com": "flynn-group-of-companies",
+"fminstallations.ca": "fminstallations",
 "forbesbrosgroup.com": "forbesbrosgroup",
 "forbesbrosltd.ca": "forbesbrosgroup",
 "fortiscorporation.com": "fortis-mining",
