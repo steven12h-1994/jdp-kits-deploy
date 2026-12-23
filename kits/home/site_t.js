@@ -398,6 +398,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
       return j.ok?more(d):{none:1};}).catch(function(){return {none:1};});}
   function more(d){return info(d,1).then(function(j){var a=[];for(var i=0;i<Math.min(5,j.n||0);i++)a.push(pic(d,i).catch(function(){return null;}));
       return Promise.all(a).then(function(cs){var seen={};cs=cs.filter(function(c){if(!c||c.odd)return false;var k=c.width+'x'+c.height;if(seen[k])return false;return seen[k]=1;}).slice(0,4);return cs.length?{pick:cs}:{none:1};});});}
+  function sn(o,d){o=o||{};o.s=sureName(d)?1:0;return o;}
   function nameOf(d){var j=I[d];return (j&&(j.client||j.name))||co(d);}
   function sureName(d){var j=I[d];return (j&&(j.client||j.name))||'';}
   function lin(c){c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);}
@@ -451,14 +452,14 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
         /* the buyer already told us who they are: don't ask again inside their store */
         try{var K='jdpkit_contact',old=JSON.parse(localStorage.getItem(K)||'null')||{};if(!old.email)localStorage.setItem(K,JSON.stringify({name:old.name||'',email:known(),company:old.company||R.client||''}));}catch(e){}
         return new Promise(function(r){setTimeout(r,Math.max(R.c?1100:300,1400-(Date.now()-t0)));}).then(function(){location.href=u;});}
-      if(R.c)return dressAll(R.c,sureName(domain)||name,o,t0,'found');
+      if(R.c)return dressAll(R.c,sureName(domain)||name,sn(o,domain),t0,'found');
       picker(R.pick||[],domain,o,t0);});}
-  function dressAll(c,name,o,t0,how){hidePick();wait(true,c);var K=inks(c),x={d:N.d,co:name,ar:+(c.width/c.height).toFixed(4),w:c.word?1:0,t:Date.now(),inks:K};
+  function dressAll(c,name,o,t0,how){hidePick();wait(true,c);var K=inks(c),x={d:N.d,co:name,s:o&&o.s?1:0,ar:+(c.width/c.height).toFixed(4),w:c.word?1:0,t:Date.now(),inks:K};
       try{localStorage.setItem(KEY,JSON.stringify(x));}catch(e){try{x.inks={brand:K.brand,white:K.white,dark:K.brand,ondark:K.ondark,onlight:K.brand};localStorage.setItem(KEY,JSON.stringify(x));}catch(_){}}
       tr('logo_shown',{found:c.word?0:1,how:how,ms:t0?Date.now()-t0:0});N.st='mine';N.on=1;bar();
       return new Promise(function(r){setTimeout(r,Math.max(700,1500-(Date.now()-(t0||0))));}).then(function(){reload(o||{});});}
   /* no logo and no thanks: the store opens anyway, and says so */
-  function plain(o){hidePick();tr('logo_skip');var nm=sureName(N.d);if(nm)return dressAll(word(nm),nm,o,0,'name');
+  function plain(o){hidePick();tr('logo_skip');var nm=sureName(N.d);if(nm)return dressAll(word(nm),nm,sn(o,N.d),0,'name');
     N.st='plain';bar();wait(true);reload(o||{});}
   /* ---- "Which one is yours?" ---- */
   function light(c){var q=c.getContext('2d').getImageData(0,0,c.width,c.height).data,l=0,n=0;for(var i=0;i<q.length;i+=16){if(q[i+3]<120)continue;n++;if(.2126*lin(q[i])+.7152*lin(q[i+1])+.0722*lin(q[i+2])>.62)l++;}return n&&l/n>.5&&!c.tile;}
@@ -471,11 +472,11 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
       '<button type="button" class="cxp-s" id="cxpS">'+(back?'Go back':(cs.length?'None of these, open my store':'Skip, open my store'))+'</button></div><p class="cxp-e" id="cxpE" role="alert"></p></div>';
     p.classList.add('on');
     p.onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.id==='cxpS'){if(back){hidePick();return;}return plain(N.o2);}
-      var c=cs[+b.getAttribute('data-i')];if(c){tr('logo_pick',{i:+b.getAttribute('data-i')});dressAll(c,sureName(d)||co(d||''),N.o2,Date.now(),'picked');}};
+      var c=cs[+b.getAttribute('data-i')];if(c){tr('logo_pick',{i:+b.getAttribute('data-i')});dressAll(c,sureName(d)||co(d||''),sn(N.o2,d),Date.now(),'picked');}};
     p.onkeydown=function(e){if((e.key==='Enter'||e.key===' ')&&e.target.tagName==='LABEL'){e.preventDefault();$('cxpF').click();}};
     $('cxpF').onchange=function(){var f=this.files[0];if(!f)return;var er=function(){$('cxpE').textContent='We couldn\u2019t open that file. Please try a PNG, JPG or SVG.';};if(f.size>12e6)return er();
       var go=/svg/.test(f.type)||/\.svg$/i.test(f.name)?f.text().then(function(t){return img(svg(t));}):img(URL.createObjectURL(f));
-      go.then(trim).then(function(c){tr('logo_upload');note('They added their own logo in the catalog ('+f.name+'). Ask them for the original file.','\u21AA '+known()+' added their logo');dressAll(c,sureName(N.d)||co(N.d||''),N.o2,Date.now(),'upload');}).catch(er);};
+      go.then(trim).then(function(c){tr('logo_upload');note('They added their own logo in the catalog ('+f.name+'). Ask them for the original file.','\u21AA '+known()+' added their logo');dressAll(c,sureName(N.d)||co(N.d||''),sn(N.o2,N.d),Date.now(),'upload');}).catch(er);};
     try{(p.querySelector('.cxp-g button')||p.querySelector('label')).focus({preventScroll:true});}catch(e){}}
 
   /* ---- the door: Browse the Catalog opens on one question ---- */
@@ -505,7 +506,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   /* website or company name, from anyone on a personal email */
   function siteStep(v,o){v=String(v||'').trim();if(v.length<2)return false;var d=site(v);
     if(/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)&&!/\s/.test(v)){if(FM[d])return false;note('Their company website: '+d,'\u21AA '+known()+' added their website');N.st='';wear(d,co(d),o);return true;}
-    note('Their company: '+v,'\u21AA '+known()+' told us their company');N.st='';N.d='';N.o2=o;open();var nm=v.slice(0,34);dressAll(word(nm),nm,o,Date.now(),'name');return true;}
+    note('Their company: '+v,'\u21AA '+known()+' told us their company');N.st='';N.d='';N.o2=o;open();var nm=v.slice(0,34);o.s=1;dressAll(word(nm),nm,o,Date.now(),'name');return true;}
   function reload(o){var f=frame(),u='/kits/demo/',q=new URLSearchParams();try{q=new URLSearchParams(f.contentWindow.location.search);}catch(e){}
     if(o.view){q=new URLSearchParams();q.set('view',o.view);}q.delete('item');q.delete('c');if(o.item)q.set('item',o.item);q.set('mine',Date.now().toString(36));
     N.wait=1;var s=u+'?'+q.toString();if(window.CX)CX.src='/kits/demo/';
@@ -537,6 +538,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
       else H='<div class="cxb-t"><b>'+(m&&!m.w?'This is your store.':'Your store is open.')+'</b> What do you need first? '+wrong+'</div>'+form('cxbNeed','e.g. 40 hoodies','Get my price','text');}
     else if(known())H='<div class="cxb-t"><b>See everything with your logo.</b></div>'+form('cxbSite','yourcompany.ca','Show my logo','text');
     else H='<div class="cxb-t"><b>See everything with your logo on it.</b> Free, and it takes a second.</div>'+form('cxbAsk','Work email','Show my logo','email');
+    var tx0=$('cxTx');if(tx0)tx0.innerHTML='<b>'+(m&&m.s?h(m.co)+' store':'Just Deals catalog')+'</b>';
     B.className='cx-bar cxb'+(m?' cxb-m':'');B.innerHTML=H;try{dress(frame().contentDocument);}catch(e){}}
   function bad(i,msg){i.classList.add('bad');i.value='';i.placeholder=msg;try{i.focus();}catch(e){}}
   function site(v){return String(v||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').split(/[\/?#\s]/)[0];}
@@ -612,7 +614,6 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     $('quoteForm').reset();if(give(em,XIVIA.form,'',{need:need})==='freemail')showThankYou();return false;};
   [].forEach.call(document.querySelectorAll('#qEmail,#xiEmail'),function(i){i.addEventListener('input',function(){warm(i.value);});});
   var qb=$('quoteBtn');if(qb)qb.textContent='Show me my logo';
-  var tx=$('cxTx');if(tx)tx.innerHTML='<b>Just Deals catalog</b>';
   var cap=window.captureEmail;window.captureEmail=function(){var r=cap.apply(this,arguments);B.classList.remove('done');return Promise.resolve(r).then(function(v){if(!N.on)bar();B.classList.remove('done');return v;});};
   bar();
   var st=document.createElement('style');st.textContent=
