@@ -406,8 +406,12 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
       if(fn&&!c.tile){var d=x.getImageData(0,0,o.width,o.height),p=d.data;for(var i=0;i<p.length;i+=4){if(!p[i+3])continue;var r=fn(p[i],p[i+1],p[i+2]);if(r){p[i]=r[0];p[i+1]=r[1];p[i+2]=r[2];}}x.putImageData(d,0,0);}
       return o.toDataURL('image/png');}
     var lum=function(r,g,b){return .2126*lin(r)+.7152*lin(g)+.0722*lin(b);},W=[255,255,255],K=[24,27,32];
-    return {brand:v(),white:v(function(){return W;}),dark:v(function(){return K;}),ondark:v(function(r,g,b){return lum(r,g,b)<.16?W:null;}),onlight:v(function(r,g,b){return lum(r,g,b)>.62?K:null;})};}
+    var on=v(function(r,g,b){return lum(r,g,b)>.62?K:null;}),lt=0,al=0,q=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+    for(var j=0;j<q.length;j+=4)if(q[j+3]>120){al++;if(lum(q[j],q[j+1],q[j+2])>.62)lt++;}
+    /* `dark` is also what the store's header shows: keep the real artwork unless it is mostly white and would vanish */
+    return {brand:v(),white:v(function(){return W;}),dark:(al&&lt/al>.5)?on:v(),ondark:v(function(r,g,b){return lum(r,g,b)<.16?W:null;}),onlight:on};}
 
+  function co(d){var n=companyFromSite(d);return n.length<=4?n.toUpperCase():n;}   /* pcl.com is PCL, not Pcl */
   /* ---- capture, then the reveal ---- */
   function frame(){return $('cxFrame');}
   function wait(on,c){var w=$('cxWait');if(!w){w=document.createElement('div');w.id='cxWait';w.className='cx-wait';w.innerHTML='<div><div class="cx-wl" id="cxWl"></div><b>Putting your logo on everything&hellip;</b><i></i></div>';var p=document.querySelector('#cxModal .cx-frame');if(!p)return;p.appendChild(w);}
@@ -427,7 +431,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     setTimeout(function(){wait(false);},7000);}
   /* one door for every ask in the catalog */
   function give(email,via,product,o){o=o||{};email=String(email||'').trim().toLowerCase();if(!okEmail(email))return false;
-    var d=siteFromEmail(email),name=companyFromSite(d);
+    var d=siteFromEmail(email),name=co(d);
     if(known()!==email||o.need||!localStorage.getItem('jdp_exit_v1'))window.captureEmail(email,via,product||'',o.need||'');
     try{localStorage.setItem('jdp_lead_email',email);localStorage.setItem('jdp_exit_v1','converted');}catch(e){}   /* now, not after the network answers */
     if(o.need)N.need=true;if(product)N.sent[product]=1;
@@ -448,13 +452,13 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
       else H='<div class="cxb-t"><b>'+(m.w?'We couldn\u2019t find your logo, so here\u2019s your name.':'That\u2019s your logo.')+'</b> What do you need first? '+wrong+'</div>'+form('cxbNeed','e.g. 40 hoodies','Get my price','text');}
     else if(known())H='<div class="cxb-t"><b>See everything with your logo.</b></div>'+form('cxbSite','yourcompany.ca','Show my logo','url');
     else H='<div class="cxb-t"><b>See everything with your logo on it.</b> Free, and it takes a second.</div>'+form('cxbAsk','Work email','Show my logo','email');
-    B.className='cx-bar cxb'+(m?' cxb-m':'');B.innerHTML=H;}
+    B.className='cx-bar cxb'+(m?' cxb-m':'');B.innerHTML=H;try{dress(frame().contentDocument);}catch(e){}}
   function bad(i,msg){i.classList.add('bad');i.value='';i.placeholder=msg;try{i.focus();}catch(e){}}
   function site(v){return String(v||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').split(/[\/?#\s]/)[0];}
   B.addEventListener('submit',function(e){e.preventDefault();e.stopPropagation();var i=$('cxbIn'),v=i.value.trim(),id=e.target.id;
     if(id==='cxbAsk'){if(!give(v,XIVIA.bar,'',{item:openKey()}))bad(i,'Enter your work email');else i.blur();}
     else if(id==='cxbSite'){var d=site(v);if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)||FM[d])return bad(i,'yourcompany.ca');delete L[d];i.blur();
-      note('Their company website: '+d,'\u21AA '+known()+' added their website');N.st='';wear(d,companyFromSite(d),N.o||{item:openKey()});N.o=null;}
+      note('Their company website: '+d,'\u21AA '+known()+' added their website');N.st='';wear(d,co(d),N.o||{item:openKey()});N.o=null;}
     else if(id==='cxbNeed'){if(!v)return bad(i,'e.g. 40 hoodies by March');note('What they need first: '+v,'\u21AA '+known()+' told us what they need');tr('head_start');N.need=true;bar();}});
   B.addEventListener('input',function(e){e.target.classList.remove('bad');warm(e.target.value);});
   B.addEventListener('click',function(e){if(e.target.id==='cxbWrong'){N.st='site';bar();var i=$('cxbIn');if(i)i.focus();tr('wrong_logo');}});
@@ -482,7 +486,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
         F.innerHTML='<input type="email" placeholder="Work email" aria-label="Work email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"><button type="submit">Show my logo</button>';
         a.parentNode.insertBefore(F,a);wire(F,XIVIA.item,function(){var s=d.getElementById('sheet');return {p:((s.querySelector('h2')||{}).textContent||'').trim(),k:N.key};});}
       if(a.style.display!=='none')a.style.display='none';var ft=F||d.getElementById('jdpAskF');if(ft&&!ft.parentNode.classList.contains('jdpAskOn'))ft.parentNode.classList.add('jdpAskOn');}
-    else{if(F)F.remove();if(a.style.display==='none')a.style.display='';var t=N.sent[nm]?'\u2713 Sent. Steven will reply by email':'Send me a quote for this';if(a.textContent!==t)a.textContent=t;a.disabled=false;}
+    else{if(!a.parentNode.classList.contains('jdpAskOn'))a.parentNode.classList.add('jdpAskOn');if(F)F.remove();if(a.style.display==='none')a.style.display='';var t=N.sent[nm]?'\u2713 Sent to Steven':'Quote this for me';if(a.textContent!==t)a.textContent=t;a.disabled=false;}
     var q=d.getElementById('shQuote');if(q&&q.style.display!=='none')q.style.display='none';}
   function enter(){var f=frame(),d;try{d=f.contentDocument;}catch(e){return;}if(!d||d.__v21||!d.body||!/\/kits\/jdp-zz-demo-stage\//.test(f.contentWindow.location.pathname))return;d.__v21=1;
     var s=d.createElement('style');s.textContent=IN;(d.head||d.documentElement).appendChild(s);
