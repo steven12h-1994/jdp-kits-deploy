@@ -16022,7 +16022,7 @@ r12HeroHtml=function(){
     '<span class="r31t"><b>'+h+'</b>'+(p?'<span class="r31s"'+(id==='prog'?' id="r12pp"':'')+'>'+p+'</span>':'')+(x||'')+'</span>'+(id==='adv'?'':go)+'</button>';}
   return '<section class="r31'+((demo&&!CFG.mylogo)?' r31d':'')+'"><div class="w">'+
     '<div class="r31h"><h1>'+(mine?'Your team. Your logo.':'See it with your logo.')+'</h1>'+
-      '<p>'+(mine?(C.styles+' styles, already priced for '+(CFG.mylogo?'your team':esc(CFG.client))+'.'):'Enter your work email. We\u2019ll put your logo on all '+C.styles+' styles, right now.')+'</p>'+
+      '<p>'+(mine?(C.styles+' styles, already priced for '+(CFG.mylogo?'your team':esc(CFG.client))+(!CFG.mylogo&&/[.!?]\s*$/.test(CFG.client||'')?'':'.')):'Enter your work email. We\u2019ll put your logo on all '+C.styles+' styles, right now.')+'</p>'+
       ((demo&&!CFG.mylogo)?'<div class="r31ask" id="r31ask"></div>':'')+'</div>'+
     '<div class="r31g3" id="r12paths">'+
       door('shop','shop','Shop everything',r31Kinds())+
