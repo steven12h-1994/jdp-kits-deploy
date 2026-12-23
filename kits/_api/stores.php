@@ -724,6 +724,7 @@
 "picadilly.ca": "picadilly-fashions",
 "pidherneys.com": "pidherneys",
 "pillar5pharma.com": "pillar5pharma",
+"pinglesfarmmarket.com": "pinglesfarmmarket",
 "pinnaclecaterers.com": "pinnacle-caterers",
 "pioneerconstruction.ca": "pioneerconstruction",
 "pittmeadows.net": "pitt-meadows-plumbing",
