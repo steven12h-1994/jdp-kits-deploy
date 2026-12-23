@@ -9,6 +9,14 @@
  *                               on a canvas. 404 + JSON {ok:false} when nothing usable is found.
  *   GET ?d=<domain>&j=1      -> JSON {ok, src, type, w, h, cached}  (debug / QA)
  *
+ * SINCE Dec 23 2026 (v2, "it used the wrong logo, this is bad!"): 
+ *   - a company that ALREADY HAS A STORE never gets a guess: ?d= is matched against stores.php (domain -> store slug,
+ *     maintained by the Studio) and the answer carries that store and its checked logo;
+ *   - every pick carries conf: "high" (named logo in the page's own header, company name in the file, no rival) or "low".
+ *     The website only applies a "high" pick by itself; a "low" one is always shown to the visitor to confirm;
+ *   - &all=1 returns up to 5 candidates (then &i=0..4 serves each image) for the "Which one is yours?" step;
+ *   - name: the company's real name as its own website writes it.
+ *
  * HOW IT PICKS: reads the company homepage (https, then www.), scores every logo-ish candidate --
  * <img>/<source> whose src, alt, class or id says "logo" (header position and the company's own name win;
  * client / partner / award / footer marks lose), the schema.org "logo", apple-touch-icon / large icons --
@@ -36,7 +44,22 @@ const FREEMAIL = ['gmail.com','googlemail.com','hotmail.com','hotmail.ca','outlo
   'shaw.ca','telus.net','rogers.com','sympatico.ca','bell.net','videotron.ca','cogeco.ca','eastlink.ca','sasktel.net',
   'mail.com','zoho.com','yandex.com','hey.com','fastmail.com'];
 
-function data_dir(): string { return dirname(__DIR__, 3) . '/jdp-board-data/_logo'; }
+const VER = 2;                 // bump to ignore older cached picks
+function data_dir(): string { return getenv('JDP_LD') ?: dirname(__DIR__, 3) . '/jdp-board-data/_logo'; }
+/* stores.php: line 1 is a PHP exit guard, the rest is JSON {domain: slug}. Only a store that is really on disk counts. */
+function store_for(string $d): ?array {
+    $raw = (string)@file_get_contents(getenv('JDP_STORES') ?: __DIR__ . '/stores.php'); $p = strpos($raw, "\n");
+    $map = $p === false ? null : json_decode(substr($raw, $p + 1), true);
+    if (!is_array($map)) return null;
+    $slug = $map[$d] ?? null;
+    if (!is_string($slug) || !preg_match('/^[a-z0-9][a-z0-9-]{0,80}$/', $slug)) return null;
+    $dir = dirname(__DIR__) . '/' . $slug;
+    if (!is_file($dir . '/index.html')) return null;
+    $img = is_file($dir . '/img/lg_full_brand.png') ? 'img/lg_full_brand.png' : '';
+    $name = ''; $h = (string)@file_get_contents($dir . '/client.json', false, null, 0, 4000);
+    if (preg_match('/"client"\s*:\s*("(?:[^"\\\\]|\\\\.)*")/', $h, $m)) $name = (string)json_decode($m[1]);
+    return ['slug' => $slug, 'url' => '/kits/' . $slug . '/', 'client' => $name, 'img' => $img ? '/kits/' . $slug . '/' . $img . '?v=' . (int)@filemtime($dir . '/' . $img) : ''];
+}
 function jout(int $code, array $p): void {
     http_response_code($code);
     header('Content-Type: application/json; charset=utf-8');
@@ -114,8 +137,19 @@ function sniff(string $b): string {
     return '';
 }
 /* Score candidates. Higher is better. */
+function stem(string $u): string { return preg_replace('/([-_]?\d+x\d+|@2x|-scaled|\?.*$)/i', '', strtolower(basename((string)parse_url($u, PHP_URL_PATH)))); }
+const JUNK = '#logo-default|default-logo|wsimg\.com/isteam/ip/static|/pwa-app/|godaddy|squarespace|wixstatic\.com/media/logo|wordpress|elementor|cookie(yes|bot|law)|onetrust|iubenda|recaptcha|gstatic|powered[-_ ]?by|anniversar|\d+(th|years?)[-_ ]|years[-_ ]|great[-_ ]?place|best[-_ ]?managed|iso[-_ ]?\d|isnetworld|avetta|cqn|comply[-_ ]?works|ihsa|goldseal|\bcor\b#i';
+/* does this file/alt carry the company's name? (never the host: every file on greenpark.ca "contains" greenpark) */
+function has_brand(string $t, string $brand): bool {
+    if ($brand === '') return false;
+    $t = (string)preg_replace('#https?://[^/\s]+|//[^/\s]+#', '', strtolower(rawurldecode($t)));
+    $t = str_replace('and', '', (string)preg_replace('/[^a-z0-9]/', '', $t)); $b = str_replace('and', '', $brand);
+    $short = (string)preg_replace('/(group|construction|constructors|electrical|electric|mechanical|roofing|companies|company|contracting|contractors|builders|homes|canada|canadian|industries|services|logistics|transport|equipment|rentals|engineering|solutions|technica|corp|inc|ltd|co)+$/', '', $b);
+    return ($b !== '' && strpos($t, $b) !== false) || (strlen($short) >= 4 && strpos($t, $short) !== false);
+}
 function candidates(string $html, string $base, string $brand): array {
     $out = []; $len = max(1, strlen($html));
+    $realHdr = stripos($html, '</header>') !== false;
     $foot = stripos($html, '<footer'); if ($foot === false) $foot = (int)($len * 0.82);
     $hdrEnd = stripos($html, '</header>'); if ($hdrEnd === false) $hdrEnd = (int)min($len * 0.25, 60000);
     $neg = '/client|partner|sponsor|award|member|certif|badge|accredit|association|chamber|bbb|cor[-_]?logo|google|facebook|linkedin|instagram|twitter|youtube|tiktok|houzz|trustpilot|payment|visa|mastercard|app[-_]?store|play[-_]?store|flag|avatar|team|staff|testimonial|review|banner|slider|hero|gallery|blog/i';
@@ -129,10 +163,15 @@ function candidates(string $html, string $base, string $brand): array {
             $hay = strtolower($src . ' ' . attr($tag, 'alt') . ' ' . attr($tag, 'class') . ' ' . attr($tag, 'id') . ' ' . attr($tag, 'title'));
             $ctx = strtolower(substr($html, max(0, $pos - 400), 400));          // parent markup (e.g. class="site-logo")
             $s = 0;
+            $named = strpos($hay, 'logo') !== false; $home = (bool)preg_match('#<a\b[^>]*href\s*=\s*["\'](/|\./|index\.\w+|https?://[^/"\']+/?)(en/?|en-ca/?|fr/?)?["\'][^>]*>(?:(?!</a>).)*$#is', substr($html, max(0, $pos - 900), min($pos, 900)));
+            $bh = has_brand($src . ' ' . attr($tag, 'alt') . ' ' . attr($tag, 'title'), $brand);
             if (strpos($hay, 'logo') !== false) $s += 60;
             elseif (preg_match('/logo|brand|navbar-brand|site-title|custom-logo/', $ctx)) $s += 40;
+            elseif ($home && $pos < $hdrEnd) $s += 40;
             else continue;
-            if ($brand && strpos(preg_replace('/[^a-z0-9]/', '', $hay), $brand) !== false) $s += 25;
+            $bad = (bool)preg_match(JUNK, $src . ' ' . attr($tag, 'alt')); if ($bad) $s -= 90;
+            if ($home) $s += 15;
+            if ($bh) $s += 25;
             if ($pos < $hdrEnd) $s += 30; elseif ($pos > $foot) $s -= 25;
             if (preg_match($neg, $hay)) $s -= 70;
             if (preg_match('/\.svg(\?|$)/i', $src)) $s += 12;
@@ -140,19 +179,24 @@ function candidates(string $html, string $base, string $brand): array {
             if (strpos($hay, 'nologo') !== false) $s -= 80;   // reverse masters vanish on light garments
             if (preg_match('/favicon|icon-\d|\bicon\b|sprite|placeholder|blank|spacer|loading|1x1/i', $hay)) $s -= 30;
             $s -= (int)(20 * $pos / $len);
-            $out[] = [$s, abs_url($src, $base)];
+            $negd = (bool)preg_match($neg, $hay);
+            $bf = $named && has_brand(basename((string)parse_url($src, PHP_URL_PATH)), $brand) && preg_match('/logo/i', $src);
+            $hi = !$bad && !$negd && (($pos < $hdrEnd && ($bh || ($home && ($named || $realHdr)))) || ($bf && $pos < $foot));
+            $out[] = [$s, abs_url($src, $base), $hi ? 2 : ($bh && $named && !$bad && !$negd ? 1 : 0)];
         }
     }
     $dec = html_entity_decode($html, ENT_QUOTES | ENT_HTML5);
-    if (preg_match('/"logo"\s*:\s*(?:\{[^}]*?"url"\s*:\s*)?"([^"]+)"/i', $dec, $m)) $out[] = [70, abs_url(stripslashes($m[1]), $base)];
+    if (preg_match('/"logo"\s*:\s*(?:\{[^}]*?"url"\s*:\s*)?"([^"]+)"/i', $dec, $m)) { $u = stripslashes($m[1]); $b = has_brand(basename($u), $brand);
+        $out[] = [preg_match(JUNK, $u) ? -20 : 70, abs_url($u, $base), $b && preg_match('/logo/i', $u) ? 1 : 0]; }
     /* logo files named anywhere in the page (JS/JSON-rendered headers: AEM, Next, Wix) */
     if (preg_match_all('#["\'(]((?:https?:)?[^"\'()\s<>]*logo[^"\'()\s<>/]*\.(?:svg|png|webp))(?:\?[^"\'()\s<>]*)?["\')]#i', $dec, $qq, PREG_OFFSET_CAPTURE)) {
         foreach ($qq[1] as [$u, $pos]) {
             $f = strtolower(basename($u)); $s = 22 - (int)(20 * $pos / max(1, strlen($dec)));
             if (preg_match($neg, $f)) $s -= 70;
             if (preg_match('/white|reverse|negative|inverse|knockout|footer|nologo/i', $f)) $s -= 30;
-            if ($brand && strpos(preg_replace('/[^a-z0-9]/', '', $f), $brand) !== false) $s += 20;
-            $out[] = [$s, abs_url(str_replace('\\/', '/', $u), $base)];
+            if (has_brand($f, $brand)) $s += 20;
+            if (preg_match(JUNK, $u)) $s -= 90;
+            $out[] = [$s, abs_url(str_replace('\\/', '/', $u), $base), 0];
         }
     }
     /* inline <svg> logos (no file at all) */
@@ -162,20 +206,28 @@ function candidates(string $html, string $base, string $brand): array {
             $open = strtolower(substr($svg, 0, strpos($svg, '>') + 1)); $ctx = strtolower(substr($html, max(0, $pos - 400), 400));
             if (strpos($open, 'logo') === false && !preg_match('/logo|navbar-brand|site-title|custom-logo/', $ctx)) continue;
             if (preg_match('/icon|hamburger|menu|search|close|arrow|caret|social/', $open)) continue;
-            $out[] = [45 - (int)(20 * $pos / $len), 'inline:' . base64_encode($svg)];
+            $home = (bool)preg_match('#<a\b[^>]*href\s*=\s*["\'](/|https?://[^/"\']+/?)["\'][^>]*>(?:(?!</a>).)*$#is', substr($html, max(0, $pos - 700), min($pos, 700)));
+            $out[] = [($home ? 70 : 45) - (int)(20 * $pos / $len), 'inline:' . base64_encode($svg), $home && $pos < $hdrEnd ? 2 : 0];
         }
     }
     if (preg_match_all('/<link\b[^>]*>/i', $html, $ll)) {
         foreach ($ll[0] as $tag) {
             $rel = strtolower(attr($tag, 'rel')); $href = attr($tag, 'href'); if (!$href) continue;
-            if (strpos($rel, 'apple-touch-icon') !== false) $out[] = [8, abs_url($href, $base)];
-            elseif (strpos($rel, 'icon') !== false && preg_match('/(\d{3,})x\1/', attr($tag, 'sizes') . $href, $z) && (int)$z[1] >= 180) $out[] = [4, abs_url($href, $base)];
+            if (strpos($rel, 'apple-touch-icon') !== false) $out[] = [8, abs_url($href, $base), 0];
+            elseif (strpos($rel, 'icon') !== false && preg_match('/(\d{3,})x\1/', attr($tag, 'sizes') . $href, $z) && (int)$z[1] >= 180) $out[] = [4, abs_url($href, $base), 0];
         }
     }
     usort($out, fn($a, $b) => $b[0] <=> $a[0]);
-    $seen = []; $res = [];
-    foreach ($out as [$s, $u]) { if (!$u || isset($seen[$u])) continue; $seen[$u] = 1; $res[] = [$s, $u]; }
-    return array_slice($res, 0, 6);
+    /* one file, several sizes = one logo. A header with two different "sure" marks (a parent brand, an award) is not sure at all */
+    $seen = []; $res = []; $sure = [];
+    foreach ($out as [$s, $u, $c]) { if (!$u) continue; $k = strpos($u, 'inline:') === 0 ? md5($u) : (preg_match('#/images\?|_next/image|/is/content/#', $u) ? $u : stem($u));
+        if (isset($seen[$k])) { if ($c > $res[$seen[$k]][2]) $res[$seen[$k]][2] = $c; continue; }
+        $seen[$k] = count($res); $res[] = [$s, $u, $c]; }
+    foreach ($res as $x) if ($x[2] === 2 && $x[0] >= $res[0][0] - 12) $sure[] = $x[1];
+    $rival = count(array_unique(array_map(fn($u) => preg_replace('/(white|wht|black|blk|dark|light|colou?r|rev(erse)?|mobile|desktop|sticky|small|large|footer|[-_.\d])/', '', stem($u)), $sure))) > 1;
+    if ($rival) foreach ($res as &$x) if ($x[2] === 2 && !has_brand($x[1], $brand)) $x[2] = 0;
+    unset($x);
+    return array_slice($res, 0, 9);
 }
 function image_ok(string $b, string $type): array {
     if ($type === 'image/svg+xml') {
@@ -188,26 +240,58 @@ function image_ok(string $b, string $type): array {
     if ($w / max(1, $h) > 12 || $h / max(1, $w) > 4) return [false, $w, $h];
     return [true, $w, $h];
 }
-function find_logo(string $dom): ?array {
-    $brand = preg_replace('/[^a-z0-9]/', '', explode('.', $dom)[0]);
+/* the company's name the way its own site writes it: only accepted when it matches the domain */
+function site_name(string $html, string $brand): string {
+    $c = [];
+    if (preg_match('/<meta\b[^>]*property\s*=\s*["\']og:site_name["\'][^>]*>/i', $html, $m)) $c[] = attr($m[0], 'content');
+    if (preg_match_all('/"@type"\s*:\s*"(?:Organization|LocalBusiness|Corporation|GeneralContractor)"[^{}]*?"name"\s*:\s*"([^"]{2,80})"/i', $html, $mm)) $c = array_merge($c, array_map(fn($x) => (string)(json_decode('"' . $x . '"') ?? $x), $mm[1]));
+    if (preg_match('/<title[^>]*>(.*?)<\/title>/is', $html, $m)) $c = array_merge($c, preg_split('/\s+[|\-\x{2013}\x{2014}:\x{00b7}\x{2022}»]\s+|\s*[|:]\s*/u', html_entity_decode(trim($m[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?: []);
+    $c2 = []; foreach ($c as $n) foreach (preg_split('/\s+[\-\x{2013}\x{2014}|:]\s+/u', html_entity_decode($n, ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?: [$n] as $z) $c2[] = $z;
+    foreach ($c2 as $n) {
+        $n = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($n), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '');
+        $n = trim(preg_replace('/^(home|welcome to|homepage)\s+/i', '', preg_replace('/[,.]?\s+(inc|ltd|limited|corp|llc|lt[ée]e|us|usa)\.?$/iu', '', $n) ?? '') ?? '');
+        if (mb_strlen($n) < 2 || mb_strlen($n) > 42 || preg_match('/\.(com|ca|net|org)$/i', $n)) continue;
+        $k = preg_replace('/[^a-z0-9]/', '', strtolower($n)); $k2 = preg_replace('/(and)/', '', $k); $b2 = preg_replace('/(and)/', '', $brand);
+        if (strlen($k) < 2) continue;
+        $ini = ''; foreach (preg_split('/[\s&-]+/', $n) as $w) $ini .= strtolower(substr($w, 0, 1));
+        if ($k === $brand || strpos($k2, $b2) === 0 || (strlen($k) >= 4 && strpos($b2, $k2) === 0) || (strlen($brand) >= 3 && $ini === $brand)) return $n;
+    }
+    return '';
+}
+/* returns [images, name]; $want = how many candidates to bring back (1 = just the best) */
+function find_logo(string $dom, int $want): array {
+    $t0 = microtime(true); $brand = preg_replace('/[^a-z0-9]/', '', explode('.', $dom)[0]); $got = []; $name = ''; $hash = [];
     foreach (["https://$dom/", "https://www.$dom/", "http://www.$dom/"] as $home) {
-        [$code, $html, $final] = fetch_url($home, HTML_MAX, 8);
-        if ($code < 200 || $code >= 400 || strlen($html) < 200) continue;
-        foreach (candidates($html, $final, strlen($brand) >= 3 ? $brand : '') as [$score, $u]) {
-            if ($score < 0) break;
+        if (microtime(true) - $t0 > 9) break;
+        [$code, $html, $final] = fetch_url($home, HTML_MAX, 7);
+        if ($code < 200 || $code >= 400 || $code === 202 || strlen($html) < 600) continue;
+        $name = site_name($html, $brand);
+        /* the address forwards to another company's site (a parent, a merger, a parked page): never sure */
+        $host = preg_replace('/[^a-z0-9]/', '', (string)preg_replace('/^www\./', '', strtolower((string)parse_url($final, PHP_URL_HOST))));
+        $moved = strlen($brand) >= 3 && strpos($host, substr($brand, 0, 6)) === false;
+        foreach (candidates($html, $final, strlen($brand) >= 3 ? $brand : '') as [$score, $u, $c]) {
+            if ($score < ($want > 1 ? -25 : 0) || count($got) >= $want || microtime(true) - $t0 > ($want > 1 ? 16 : 11)) break;
             if (strpos($u, 'inline:') === 0) {
                 $img = base64_decode(substr($u, 7)); $c2 = 200; $u = $final . '#inline-svg';
                 if (!preg_match('/<svg[^>]*xmlns=/i', $img)) $img = preg_replace('/<svg\b/i', '<svg xmlns="http://www.w3.org/2000/svg"', $img, 1);
+                if (preg_match('/<use\b/i', $img) && !preg_match('/<(path|g|text)\b/i', $img)) continue;      // points at a sprite we don't have
             } else { [$c2, $img] = fetch_url($u, IMG_MAX, 6); }
             if ($c2 !== 200 || $img === '') continue;
             $type = sniff($img); if (!$type) continue;
             [$ok, $w, $h] = image_ok($img, $type);
-            if ($ok && $type !== 'image/svg+xml' && $w >= 1000 && $w / max(1, $h) < 2.0 && !preg_match('/logo/i', basename(parse_url($u, PHP_URL_PATH) ?: '')) ) $ok = false;   // a photo, not a mark
-            if ($ok) return ['bytes' => $img, 'type' => $type, 'src' => $u, 'w' => $w, 'h' => $h, 'score' => $score];
+            if ($ok && $type !== 'image/svg+xml' && $w >= 1000 && $w / max(1, $h) < 2.0 && !preg_match('/logo/i', basename(parse_url($u, PHP_URL_PATH) ?: ''))) $ok = false;   // a photo, not a mark
+            if (!$ok || isset($hash[md5($img)])) continue; $hash[md5($img)] = 1;
+            $got[] = ['bytes' => $img, 'type' => $type, 'src' => $u, 'w' => $w, 'h' => $h, 'score' => $score, 'conf' => $c === 2 && !$moved ? 'high' : 'low'];
         }
-        return null;     // the site answered; a second host is the same site
+        break;     // the site answered; a second host is the same site
     }
-    return null;
+    /* blocked or logo-less site: its browser-tab icon is better than nothing, but only ever as a choice */
+    if (count($got) < $want && ($want > 1 || !$got) && microtime(true) - $t0 < 14) {
+        [$c2, $img] = fetch_url('https://www.google.com/s2/favicons?sz=256&domain=' . rawurlencode($dom), IMG_MAX, 5);
+        $type = $c2 === 200 ? sniff($img) : '';
+        if ($type) { $sz = @getimagesizefromstring($img); if ($sz && $sz[0] >= 96 && !isset($hash[md5($img)])) $got[] = ['bytes' => $img, 'type' => $type, 'src' => 'icon', 'w' => $sz[0], 'h' => $sz[1], 'score' => 0, 'conf' => 'low']; }
+    }
+    return [$got, $name];
 }
 
 /* ---------------------------------------------------------------------------------------------- */
@@ -219,22 +303,35 @@ $json = isset($_GET['j']);
 if (!preg_match('/^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/', $d)) jout(400, ['ok' => false, 'err' => 'domain']);
 if (in_array($d, FREEMAIL, true)) jout(404, ['ok' => false, 'err' => 'freemail']);
 
+$i = max(0, min(4, (int)($_GET['i'] ?? 0))); $all = !empty($_GET['all']);
+$st = store_for($d);
+if ($st && !$all && !isset($_GET['i'])) {
+    if ($json) jout(200, ['ok' => true, 'store' => $st['url'], 'client' => $st['client'], 'name' => $st['client'], 'logo' => $st['img'], 'conf' => 'high']);
+    if ($st['img']) { header('Location: ' . $st['img'], true, 302); exit; }
+}
+
 $dir = data_dir(); @mkdir($dir, 0775, true);
 $key = $dir . '/' . sha1($d);
 $meta = @json_decode((string)@file_get_contents($key . '.json'), true);
-$cached = is_array($meta) && (time() - (int)$meta['t']) < ($meta['ok'] ? TTL_HIT : TTL_MISS) && (!$meta['ok'] || is_file($key . '.img'));
+$fresh = is_array($meta) && ($meta['ver'] ?? 1) === VER && (time() - (int)$meta['t']) < (!empty($meta['c']) ? TTL_HIT : TTL_MISS);
+if ($fresh) foreach ($meta['c'] as $n => $_) if (!is_file("$key.$n.img")) $fresh = false;
+$cached = $fresh && (!$all || !empty($meta['all']));
 if (!$cached) {
     if (!rate_ok()) jout(429, ['ok' => false, 'err' => 'rate']);
-    $r = find_logo($d);
-    $meta = ['t' => time(), 'd' => $d, 'ok' => (bool)$r];
-    if ($r) { @file_put_contents($key . '.img', $r['bytes'], LOCK_EX); $meta += ['type' => $r['type'], 'src' => $r['src'], 'w' => $r['w'], 'h' => $r['h'], 'score' => $r['score']]; }
-    @file_put_contents($key . '.json', json_encode($meta, JSON_UNESCAPED_SLASHES), LOCK_EX);
+    [$got, $name] = find_logo($d, $all ? 5 : 1);
+    $meta = ['ver' => VER, 't' => time(), 'd' => $d, 'name' => $name, 'all' => $all ? 1 : 0, 'c' => []];
+    foreach ($got as $n => $g) { @file_put_contents("$key.$n.img", $g['bytes'], LOCK_EX); unset($g['bytes']); $meta['c'][] = $g; }
+    @file_put_contents($key . '.json', json_encode($meta, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE), LOCK_EX);
 }
-if (!$meta['ok']) jout(404, ['ok' => false, 'err' => 'none']);
-if ($json) jout(200, ['ok' => true, 'src' => $meta['src'], 'type' => $meta['type'], 'w' => $meta['w'], 'h' => $meta['h'], 'cached' => $cached]);
-$bytes = $cached ? (string)@file_get_contents($key . '.img') : $r['bytes'];
-header('Content-Type: ' . $meta['type']);
-header('Cache-Control: public, max-age=86400');
+$c = $meta['c'];
+if ($json) {
+    $o = ['ok' => (bool)$c, 'name' => $meta['name'], 'n' => count($c), 'conf' => $c[0]['conf'] ?? '', 'cached' => $cached];
+    if ($c) $o += ['src' => $c[0]['src'], 'type' => $c[0]['type'], 'w' => $c[0]['w'], 'h' => $c[0]['h']];
+    jout(200, $o);
+}
+if (!isset($c[$i])) jout(404, ['ok' => false, 'err' => 'none']);
+header('Content-Type: ' . $c[$i]['type']);
+header('Cache-Control: private, max-age=600');      // the choice of image behind ?d= can improve; never pin a wrong one in a browser
 header('X-Content-Type-Options: nosniff');
-if ($meta['type'] === 'image/svg+xml') header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox");
-echo $bytes;
+if ($c[$i]['type'] === 'image/svg+xml') header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox");
+readfile("$key.$i.img");
