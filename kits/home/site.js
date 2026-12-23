@@ -408,8 +408,9 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     var lum=function(r,g,b){return .2126*lin(r)+.7152*lin(g)+.0722*lin(b);},W=[255,255,255],K=[24,27,32];
     var on=v(function(r,g,b){return lum(r,g,b)>.62?K:null;}),lt=0,al=0,q=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
     for(var j=0;j<q.length;j+=4)if(q[j+3]>120){al++;if(lum(q[j],q[j+1],q[j+2])>.62)lt++;}
+    var ko=al&&lt/al>.06&&lt/al<.5;   /* light lettering inside a coloured shape: whitening the shape would erase the letters */
     /* `dark` is also what the store's header shows: keep the real artwork unless it is mostly white and would vanish */
-    return {brand:v(),white:v(function(){return W;}),dark:(al&&lt/al>.5)?on:v(),ondark:v(function(r,g,b){return lum(r,g,b)<.16?W:null;}),onlight:on};}
+    return {brand:v(),white:v(function(){return W;}),dark:(al&&lt/al>.5)?on:v(),ondark:v(function(r,g,b){return lum(r,g,b)<.16&&!(ko&&Math.max(r,g,b)-Math.min(r,g,b)>28)?W:null;}),onlight:on};}
 
   function co(d){var n=companyFromSite(d);return n.length<=4?n.toUpperCase():n;}   /* pcl.com is PCL, not Pcl */
   /* ---- capture, then the reveal ---- */
