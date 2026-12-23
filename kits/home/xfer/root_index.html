@@ -1305,7 +1305,7 @@ async function captureEmail(email,via,product,need){
   sendLead(name,company,site,email,product||'',need);
   JDP_LAST={email:email,need:need};
   siteTrack('capture',{via:via,need:need?1:0,product:product?1:0,freemail:site?0:1});
-  try{await fetch(FS,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});}catch(er){}
+  try{await fetch(FS,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});}catch(er){}
   try{localStorage.setItem('jdp_exit_v1','converted');localStorage.setItem('jdp_lead_email',email);}catch(er){}
   var bar=document.getElementById('cxBar'); if(bar)bar.classList.add('done');
 }
@@ -1332,6 +1332,6 @@ paintIcons();window.addEventListener('load',paintIcons);
   els.forEach(function(e){io.observe(e);});
 })();
 </script>
-<script src="/kits/home/site.js?v=21" defer></script>
+<script>/* always the current version, re-checked hourly: updating site.js no longer needs this file touched */document.write('<script src="/kits/home/site.js?v=h'+Math.floor(Date.now()/3600000)+'" defer><\/script>');</script>
 </body>
 </html>

@@ -451,7 +451,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
         var u=R.store+(o.item?'?item='+encodeURIComponent(o.item):(o.view?'?view='+o.view:''));
         /* the buyer already told us who they are: don't ask again inside their store */
         try{var K='jdpkit_contact',old=JSON.parse(localStorage.getItem(K)||'null')||{};if(!old.email)localStorage.setItem(K,JSON.stringify({name:old.name||'',email:known(),company:old.company||R.client||''}));}catch(e){}
-        return new Promise(function(r){setTimeout(r,Math.max(R.c?1100:300,1400-(Date.now()-t0)));}).then(function(){location.href=u;});}
+        return new Promise(function(r){setTimeout(r,Math.max(R.c?1100:300,1400-(Date.now()-t0)));}).then(function(){return Promise.race([Promise.resolve(N.cap),new Promise(function(r){setTimeout(r,2500);})]);}).then(function(){location.href=u;});}
       if(R.c)return dressAll(R.c,sureName(domain)||name,sn(o,domain),t0,'found');
       picker(R.pick||[],domain,o,t0);});}
   function dressAll(c,name,o,t0,how){hidePick();wait(true,c);var K=inks(c),x={d:N.d,co:name,s:o&&o.s?1:0,ar:+(c.width/c.height).toFixed(4),w:c.word?1:0,t:Date.now(),inks:K};
@@ -518,7 +518,9 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   /* one door for every ask in the catalog */
   function give(email,via,product,o){o=o||{};email=String(email||'').trim().toLowerCase();if(!okEmail(email))return false;
     var d=siteFromEmail(email),name=co(d);
-    if(known()!==email||o.need||!localStorage.getItem('jdp_exit_v1'))window.captureEmail(email,via,product||'',o.need||'');
+    if(known()!==email||o.need||!localStorage.getItem('jdp_exit_v1')){var sent=0,send=function(){if(sent)return;sent=1;N.cap=window.captureEmail(email,via,product||'',o.need||'');};
+      /* the store lookup answers in well under a second: let the lead say which store it belongs to, but never wait on it */
+      if(!d||I[d])send();else{info(d).then(send);setTimeout(send,1200);window.addEventListener('pagehide',send);}}
     try{localStorage.setItem('jdp_lead_email',email);localStorage.setItem('jdp_exit_v1','converted');}catch(e){}   /* now, not after the network answers */
     if(o.need)N.need=true;if(product)N.sent[product]=1;
     if(!d){N.st='site';N.o=o;bar();if(!doorOn()){var b=$('cxbIn');if(b&&window.CX&&CX.open)try{b.focus();}catch(e){}}return 'freemail';}
