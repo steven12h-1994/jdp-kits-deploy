@@ -466,7 +466,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   function hidePick(){var p=$('cxPick');if(p)p.classList.remove('on');}
   function picker(cs,d,o,t0,back){var p=$('cxPick');if(!p){p=document.createElement('div');p.id='cxPick';p.className='cx-pick';document.querySelector('#cxModal .cx-frame').appendChild(p);}
     N.o2=o||{};tr('logo_ask',{n:cs.length});
-    p.innerHTML='<div><h2>'+(cs.length?'Which logo is yours?':'Add your logo.')+'</h2><p>'+(cs.length?'Pick it and it goes on every style.':'We couldn\u2019t find it on your website. Add it and it goes on every style.')+'</p>'+
+    p.innerHTML='<div><h2>'+(cs.length?'Which logo is yours?':'Add your logo.')+'</h2><p>'+(cs.length?'Pick it and it goes on every style.':back?'Upload it and it goes on every style.':'We couldn\u2019t find it on your website. Add it and it goes on every style.')+'</p>'+
       (cs.length?'<div class="cxp-g">'+cs.map(function(c,i){return '<button type="button" data-i="'+i+'" class="'+(light(c)?'dk':'')+'" aria-label="Use logo '+(i+1)+'"><img alt="" src="'+c.toDataURL('image/png')+'"></button>';}).join('')+'</div>':'')+
       '<div class="cxp-a"><label class="btn '+(cs.length?'cxp-o':'btn-gold')+'" tabindex="0">Upload my logo<input type="file" id="cxpF" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg"></label>'+
       '<button type="button" class="cxp-s" id="cxpS">'+(back?'Go back':(cs.length?'None of these, open my store':'Skip, open my store'))+'</button></div><p class="cxp-e" id="cxpE" role="alert"></p></div>';
@@ -476,7 +476,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     p.onkeydown=function(e){if((e.key==='Enter'||e.key===' ')&&e.target.tagName==='LABEL'){e.preventDefault();$('cxpF').click();}};
     $('cxpF').onchange=function(){var f=this.files[0];if(!f)return;var er=function(){$('cxpE').textContent='We couldn\u2019t open that file. Please try a PNG, JPG or SVG.';};if(f.size>12e6)return er();
       var go=/svg/.test(f.type)||/\.svg$/i.test(f.name)?f.text().then(function(t){return img(svg(t));}):img(URL.createObjectURL(f));
-      go.then(trim).then(function(c){tr('logo_upload');note('They added their own logo in the catalog ('+f.name+'). Ask them for the original file.','\u21AA '+known()+' added their logo');dressAll(c,sureName(N.d)||co(N.d||''),sn(N.o2,N.d),Date.now(),'upload');}).catch(er);};
+      go.then(trim).then(function(c){tr('logo_upload');note('They added their own logo in the catalog ('+f.name+'). Ask them for the original file.','\u21AA '+known()+' added their logo');(function(){var m=mine(),nm=sureName(N.d)||(m&&m.s?m.co:'')||co(N.d||''),q=sn(N.o2,N.d);if(m&&m.s)q.s=1;dressAll(c,nm,q,Date.now(),'upload');})();}).catch(er);};
     try{(p.querySelector('.cxp-g button')||p.querySelector('label')).focus({preventScroll:true});}catch(e){}}
 
   /* ---- the door: Browse the Catalog opens on one question ---- */
