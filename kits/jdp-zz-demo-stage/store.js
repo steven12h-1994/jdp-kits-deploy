@@ -12131,8 +12131,8 @@ function recoHeroHtml(){
   var whoTxt=who.length>1?(who.slice(0,-1).join(', ')+' and '+who[who.length-1])
             :(who[0]||'');
   var hd={lbl:'Starter programs',
-          h:'Outfitting several teams? Start from a ready-made program',
-          p:nwords(Math.min(ids.length,3))+' starter programs our team put together by role, priced at your minimum, with your logo on every piece. Swap or remove anything.'};
+          h:'Outfit the whole team',
+          p:'Your logo on every piece. Swap anything.'};
   return '<section class="recohero'+(generated?' gen':'')+'"><div class="w">'+
     '<div class="rhlbl">'+hd.lbl+'</div>'+
     '<h2 class="rhh">'+hd.h+'</h2>'+
