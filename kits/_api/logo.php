@@ -44,7 +44,7 @@ const FREEMAIL = ['gmail.com','googlemail.com','hotmail.com','hotmail.ca','outlo
   'shaw.ca','telus.net','rogers.com','sympatico.ca','bell.net','videotron.ca','cogeco.ca','eastlink.ca','sasktel.net',
   'mail.com','zoho.com','yandex.com','hey.com','fastmail.com'];
 
-const VER = 2;                 // bump to ignore older cached picks
+const VER = 3;                 // bump to ignore older cached picks
 function data_dir(): string { return getenv('JDP_LD') ?: dirname(__DIR__, 3) . '/jdp-board-data/_logo'; }
 /* stores.php: line 1 is a PHP exit guard, the rest is JSON {domain: slug}. Only a store that is really on disk counts. */
 function store_for(string $d): ?array {
@@ -169,7 +169,7 @@ function candidates(string $html, string $base, string $brand): array {
             elseif (preg_match('/logo|brand|navbar-brand|site-title|custom-logo/', $ctx)) $s += 40;
             elseif ($home && $pos < $hdrEnd) $s += 40;
             else continue;
-            $bad = (bool)preg_match(JUNK, $src . ' ' . attr($tag, 'alt')); if ($bad) $s -= 90;
+            $bad = (bool)preg_match(JUNK, $src . ' ' . attr($tag, 'alt')); if ($bad) continue;      // a site builder's own logo, an award, a certificate: never offer it
             if ($home) $s += 15;
             if ($bh) $s += 25;
             if ($pos < $hdrEnd) $s += 30; elseif ($pos > $foot) $s -= 25;
@@ -195,7 +195,7 @@ function candidates(string $html, string $base, string $brand): array {
             if (preg_match($neg, $f)) $s -= 70;
             if (preg_match('/white|reverse|negative|inverse|knockout|footer|nologo/i', $f)) $s -= 30;
             if (has_brand($f, $brand)) $s += 20;
-            if (preg_match(JUNK, $u)) $s -= 90;
+            if (preg_match(JUNK, $u)) continue;
             $out[] = [$s, abs_url(str_replace('\\/', '/', $u), $base), 0];
         }
     }
