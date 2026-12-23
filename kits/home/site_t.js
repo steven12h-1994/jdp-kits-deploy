@@ -482,7 +482,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   function doorOn(){var d=$('cxDoor');return !!(d&&d.classList.contains('on'));}
   function doorHide(){var d=$('cxDoor');if(d)d.classList.remove('on');document.documentElement.classList.remove('cxd-on');}
   function onChest(c,how){var h=$('cxdL');if(!h)return;if(!c){h.className='cxd-l';h.innerHTML='<span>Your logo</span>';return;}
-    var ar=c.width/c.height,w=Math.max(9,Math.min(23,17.5*Math.sqrt(ar/2.1)));h.style.width=w+'%';h.className='cxd-l in';h.innerHTML='<img alt="Your logo" src="'+show(c)+'">';}
+    var ar=c.width/c.height,w=Math.max(9,Math.min(23,17.5*Math.sqrt(ar/2.1)));h.style.width=w+'%';h.style.left=(60-Math.max(0,w-16)*.55).toFixed(1)+'%';h.className='cxd-l in';h.innerHTML='<img alt="Your logo" src="'+show(c)+'">';}
   function doorBusy(c,msg){var b=$('cxdB');if(b){b.disabled=true;b.textContent='Opening\u2026';}var m=$('cxdM');if(m)m.textContent=msg||'Opening your store\u2026';$('cxDoor').classList.add('busy');if(c)onChest(c);}
   function door(){var d=$('cxDoor');if(!d){d=document.createElement('div');d.id='cxDoor';d.className='cx-door';document.querySelector('#cxModal .cx-frame').appendChild(d);
       d.addEventListener('submit',function(e){e.preventDefault();e.stopPropagation();var i=$('cxdI'),v=i.value.trim();
