@@ -15946,7 +15946,7 @@ function r31Pic(id){var P=R31[id],L=(CFG.logos||[])[0],mark='';
   return '<span class="r31v" aria-hidden="true"><span class="r31p" style="--fy:'+P.fy+'%;--fp:'+P.fp+'%"><img class="r31g" src="'+R31_DIR+P.f+'.webp?v=2" alt="" width="900" height="1069" decoding="async"'+(id==='shop'?' fetchpriority="high"':'')+'>'+mark+'</span></span>';}
 /* only name what this store really carries (a US store has no hi-vis) */
 function r31Kinds(){var W=[['outerwear','Jackets'],['layers','hoodies'],['hivis','hi-vis'],['tops','polos'],['headwear','hats']].filter(function(x){return (CATS||[]).indexOf(x[0])>=0&&catKeysOf(x[0]).length;}).map(function(x){return x[1];}).slice(0,4);
-  return W.join(', ')+' and more';}
+  return W.length>1?(W.slice(0,-1).join(', ')+' and '+W[W.length-1]):(W[0]||'');}
 r12HeroHtml=function(){
   var C=r12Counts(),T=JDP_TRUST,demo=!!CFG.demo,mine=!demo||!!CFG.mylogo,cta=CFG.cta||{},hasCta=demo&&!!(cta.label||CFG.cta_form),us=isUS(),
       go='<span class="r31go" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>';
