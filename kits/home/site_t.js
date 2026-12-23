@@ -514,7 +514,9 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     setTimeout(function(){wait(false);},8000);}
   /* the lead carries the company's real name, and says when a store already exists so nobody builds a second one */
   var cfs=window.companyFromSite;window.companyFromSite=function(x){var d=site(x),j=I[d];return (j&&(j.client||j.name))||cfs(x);};
-  var SL=window.sendLead;if(typeof SL==='function')window.sendLead=function(n,c,st,em,p,no){var j=I[site(st||'')];if(j&&j.store)no=(no?no+'. ':'')+'(Already has a store: https://justdealspromotions.com'+j.store+' - do not build another)';return SL.call(this,n,c,st,em,p,no);};
+  var SL=window.sendLead;if(typeof SL==='function')window.sendLead=function(n,c,st){var j=I[site(st||'')],nf=window.fetch;if(!j||!j.store)return SL.apply(this,arguments);
+    window.fetch=function(u,x){try{if(x&&typeof x.body==='string'&&/webhooks\//.test(String(u))){var q=JSON.parse(x.body),url='https://justdealspromotions.com'+j.store;q.existing_store=url;q.notes=(q.notes?q.notes+'. ':'')+'Already has a store, do not build another: '+url;x.body=JSON.stringify(q);}}catch(e){}return nf.apply(this,arguments);};
+    try{return SL.apply(this,arguments);}finally{window.fetch=nf;}};
   /* one door for every ask in the catalog */
   function give(email,via,product,o){o=o||{};email=String(email||'').trim().toLowerCase();if(!okEmail(email))return false;
     var d=siteFromEmail(email),name=co(d);
