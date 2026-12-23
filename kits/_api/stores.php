@@ -41,6 +41,7 @@
 "applied.com": "applied-industrial-technologies",
 "appliedcanada.com": "applied-industrial-technologies",
 "aqua-coast.ca": "aqua-coast",
+"archadeck.net": "archadeck-outdoor-living",
 "archer.com": "archer",
 "architecture.ca": "gravity-architecture",
 "arcp.ca": "atlantic-road-paving",
