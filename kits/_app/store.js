@@ -371,7 +371,7 @@ function rdLab(r,g,b){var X=(0.4124*srgbLin(r)+0.3576*srgbLin(g)+0.1805*srgbLin(
 function rdHex(h){if(RDLAB[h])return RDLAB[h];var s=String(h||'').replace('#','');if(s.length!==6)return null;
   return RDLAB[h]=rdLab(parseInt(s.slice(0,2),16),parseInt(s.slice(2,4),16),parseInt(s.slice(4,6),16));}
 /* does this piece read on this cloth? Lightness difference in the useful direction, plus a little for hue. The cut-offs were set by eye on real stores (RD_MIN on dark cloth, 28 on light). */
-function rdReads(y,C,dark,min){if(dark?(y.rp>=.62||y.big&&(y.li>=.05||(y.sd>.22&&y.rp>=.3))):(y.dk>=.06&&y.lt>=.14))return true;var dl=dark?(y.lab[0]-C[0]):(C[0]-y.lab[0]);
+function rdReads(y,C,dark,min){if(dark?(y.rp>=.62||y.big&&(y.li>=.05||(y.sd>.22&&y.rp>=.3))):(y.dk>=.06&&y.lt>=.14))return true;var dl=dark?(y.lab[0]-Math.max(C[0],25)):(C[0]-y.lab[0]); /* black cloth never photographs as pure black, so it is held to the charcoal polo's standard */
   return dl+0.25*Math.sqrt(Math.pow(y.lab[1]-C[1],2)+Math.pow(y.lab[2]-C[2],2))+(y.big?9:0)>=(min||(dark?RD_MIN:28));}
 function rdBad(G,C,dark){var b=0;G.forEach(function(y){if(!rdReads(y,C,dark))b+=y.s;});return b;}
 function rdArt(im){
