@@ -361,33 +361,37 @@ function probeInk(logo){
    flattened to plain white, which drops the brand colour Steven wants kept. This layer looks at the mark piece by piece: connected
    shapes, grouped by colour so a word is never split. Pieces that read on the cloth keep their colour; pieces that do not turn white
    on dark cloth, near-black on light cloth. A badge that carries its own light lettering is left alone. Mid-tone cloth is untouched. */
-var RDL={},RDLAB={};
+/* ROUND 33 (same day): dark-cloth cut-off raised so Stuart Olson's green reads on the charcoal polo; letters with a leftover white rim are judged by their own ink */
+var RDL={},RDLAB={},RD_MIN=30.5;
 /* looked at all 1,152 stores: these marks look better the old way */
 var RD_SKIP={'archadeck-outdoor-living':1,'ameritex':1,'broadway-subway-project-corporation':1,'chisholm-mechanical':1,'stoney-creek-furniture':1,'durham-region-transit':1,
-  'goodfellow':1,'harmac-pacific':1,'kingdomconstruction':1,'nieuwland-feed':1,'richmond-elevator':1,'starlinewindows':1,'tri-phase-group':1,'stock-transportation':1,'tempur-sealy':1,'summer-fresh':1};
+  'goodfellow':1,'harmac-pacific':1,'kingdomconstruction':1,'nieuwland-feed':1,'richmond-elevator':1,'starlinewindows':1,'tri-phase-group':1,'stock-transportation':1,'tempur-sealy':1};
 function rdLab(r,g,b){var X=(0.4124*srgbLin(r)+0.3576*srgbLin(g)+0.1805*srgbLin(b))/0.95047,Y=relLum(r,g,b),Z=(0.0193*srgbLin(r)+0.1192*srgbLin(g)+0.9505*srgbLin(b))/1.08883,
   f=function(t){return t>0.008856?Math.pow(t,1/3):7.787*t+16/116;};return [116*f(Y)-16,500*(f(X)-f(Y)),200*(f(Y)-f(Z))];}
 function rdHex(h){if(RDLAB[h])return RDLAB[h];var s=String(h||'').replace('#','');if(s.length!==6)return null;
   return RDLAB[h]=rdLab(parseInt(s.slice(0,2),16),parseInt(s.slice(2,4),16),parseInt(s.slice(4,6),16));}
-/* does this piece read on this cloth? Lightness difference in the useful direction, plus a little for hue. 28 was set by eye on real stores. */
+/* does this piece read on this cloth? Lightness difference in the useful direction, plus a little for hue. The cut-offs were set by eye on real stores (RD_MIN on dark cloth, 28 on light). */
 function rdReads(y,C,dark,min){if(dark?(y.rp>=.62||y.big&&(y.li>=.05||(y.sd>.22&&y.rp>=.3))):(y.dk>=.06&&y.lt>=.14))return true;var dl=dark?(y.lab[0]-C[0]):(C[0]-y.lab[0]);
-  return dl+0.25*Math.sqrt(Math.pow(y.lab[1]-C[1],2)+Math.pow(y.lab[2]-C[2],2))+(y.big?9:0)>=(min||28);}
+  return dl+0.25*Math.sqrt(Math.pow(y.lab[1]-C[1],2)+Math.pow(y.lab[2]-C[2],2))+(y.big?9:0)>=(min||(dark?RD_MIN:28));}
 function rdBad(G,C,dark){var b=0;G.forEach(function(y){if(!rdReads(y,C,dark))b+=y.s;});return b;}
 function rdArt(im){
   var W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;if(!W||!H)return null;
   var sc=Math.min(1,900/Math.max(W,H)),w=Math.max(1,Math.round(W*sc)),h=Math.max(1,Math.round(H*sc)),c=document.createElement('canvas');c.width=w;c.height=h;
   var x=c.getContext('2d');x.drawImage(im,0,0,w,h);var d=x.getImageData(0,0,w,h).data,N=w*h,lab=new Int32Array(N),st=new Int32Array(N),S=[],n=0,i,p,q,sp,e=Math.max(2,Math.round(Math.max(w,h)/220));
-  for(i=0;i<N;i++){if(lab[i]||d[i*4+3]<90)continue;n++;lab[i]=n;sp=0;st[sp++]=i;var a=0,wt=0,r=0,g=0,b=0,lt=0,li=0,dk=0,rp=0,m2=0,dd=0,nw=0,nr=0,ng=0,nb=0,x0=w,x1=0,y0=h,y1=0;
+  for(i=0;i<N;i++){if(lab[i]||d[i*4+3]<90)continue;n++;lab[i]=n;sp=0;st[sp++]=i;var a=0,wt=0,r=0,g=0,b=0,lt=0,li=0,dk=0,rp=0,m2=0,dd=0,nw=0,nr=0,ng=0,nb=0,uw=0,ur=0,ug=0,ub=0,x0=w,x1=0,y0=h,y1=0;
     while(sp){p=st[--sp];q=p*4;var px=p%w,al=d[q+3]/255;al*=al;a++;wt+=al;r+=d[q]*al;g+=d[q+1]*al;b+=d[q+2]*al;var L=relLum(d[q],d[q+1],d[q+2]),mx=Math.max(d[q],d[q+1],d[q+2]),sp2=mx-Math.min(d[q],d[q+1],d[q+2]),wh=L>=.5&&sp2<60;if(L<.07&&sp2<70)dd++;
       if(px<x0)x0=px;if(px>x1)x1=px;var py=(p-px)/w;if(py<y0)y0=py;if(py>y1)y1=py;if(!wh){nw+=al;nr+=d[q]*al;ng+=d[q+1]*al;nb+=d[q+2]*al;}
-      if(wh){lt++;if(px>=e&&px<w-e&&p>=e*w&&p<N-e*w&&d[(p-e)*4+3]>150&&d[(p+e)*4+3]>150&&d[(p-e*w)*4+3]>150&&d[(p+e*w)*4+3]>150)li++;}if(L<.13)dk++;if(L>=.16||d[q]>175)rp++;m2+=al*(d[q]*d[q]+d[q+1]*d[q+1]+d[q+2]*d[q+2]);
+      if(wh){lt++;if(px>=e&&px<w-e&&p>=e*w&&p<N-e*w&&d[(p-e)*4+3]>150&&d[(p+e)*4+3]>150&&d[(p-e*w)*4+3]>150&&d[(p+e*w)*4+3]>150)li++;}if(L<.13)dk++;if(L>=.16||d[q]>175)rp++;else{uw+=al;ur+=d[q]*al;ug+=d[q+1]*al;ub+=d[q+2]*al;}m2+=al*(d[q]*d[q]+d[q+1]*d[q+1]+d[q+2]*d[q+2]);
       if(px&&!lab[p-1]&&d[q-1]>=90){lab[p-1]=n;st[sp++]=p-1;}if(px<w-1&&!lab[p+1]&&d[q+7]>=90){lab[p+1]=n;st[sp++]=p+1;}
       if(p>=w&&!lab[p-w]&&d[(p-w)*4+3]>=90){lab[p-w]=n;st[sp++]=p-w;}if(p<N-w&&!lab[p+w]&&d[(p+w)*4+3]>=90){lab[p+w]=n;st[sp++]=p+w;}}
     var hol=(1-lt/a)>.3&&li/a>=.05;/* a letter whose counter was left white, or a plate with light lettering: judge it by its own ink */
-    S[n]={k:n,a:a,hol:hol,big:(x1-x0+1)*(y1-y0+1)>.10*N,r:hol?nr/nw:r/wt,g:hol?ng/nw:g/wt,b:hol?nb/nw:b/wt,lt:lt/a,li:(1-lt/a)>.3?li/a:0,dk:dk/a,dd:dd/a,rp:rp/a,sd:Math.sqrt(Math.max(0,m2/wt-(r*r+g*g+b*b)/(wt*wt)))/255};}
+    var bg=(x1-x0+1)*(y1-y0+1)>.10*N,sd=Math.sqrt(Math.max(0,m2/wt-(r*r+g*g+b*b)/(wt*wt)))/255,
+      rim=!bg&&!hol&&sd>.15&&lt/a>.02&&rp/a<.5&&uw>0; /* a dark letter with a leftover white rim (a logo cut out of a JPEG): judge the letter, not the rim */
+    var cr=hol?nr/nw:rim?ur/uw:r/wt,cg=hol?ng/nw:rim?ug/uw:g/wt,cb=hol?nb/nw:rim?ub/uw:b/wt;
+    S[n]={k:n,a:a,hol:hol,rim:(rim||(hol&&!bg))?Math.max(40,255-(cr+cg+cb)/3):0,big:bg,r:cr,g:cg,b:cb,lt:lt/a,li:(1-lt/a)>.3?li/a:0,dk:dk/a,dd:dd/a,rp:rp/a,sd:sd};}
   if(!n)return null;
   var G=[],tot=0;S.filter(Boolean).sort(function(a,b){return b.a-a.a;}).forEach(function(s){var t=null,bd=1e9;tot+=s.a;
-    G.forEach(function(y){var D=Math.abs(y.r-s.r)+Math.abs(y.g-s.g)+Math.abs(y.b-s.b)+(s.big||y.big?120*Math.abs(y.li-s.li):0)+(s.a<N*.0006||s.hol?0:200*Math.abs(y.sd-s.sd))+(y.big!==s.big&&(s.li>=.09||y.li>=.09)?200:0);if(D<bd){bd=D;t=y;}});
+    G.forEach(function(y){var D=Math.abs(y.r-s.r)+Math.abs(y.g-s.g)+Math.abs(y.b-s.b)+(s.big||y.big?120*Math.abs(y.li-s.li):0)+(s.a<N*.0006||s.hol||s.rim?0:200*Math.abs(y.sd-s.sd))+(y.big!==s.big&&(s.li>=.09||y.li>=.09)?200:0);if(D<bd){bd=D;t=y;}});
     if(!t||bd>(s.a<N*.0006?150:72)){t={a:0,r:s.r,g:s.g,b:s.b,lt:s.lt,li:s.li,dk:s.dk,dd:s.dd,rp:s.rp,sd:s.sd,big:s.big,ks:[]};G.push(t);}
     var A=t.a+s.a;['r','g','b','lt','li','dk','dd','rp','sd'].forEach(function(f){t[f]=(t[f]*t.a+s[f]*s.a)/A;});t.a=A;t.ks.push(s.k);});
   G.forEach(function(y){y.s=y.a/tot;y.lab=rdLab(y.r,y.g,y.b);});
@@ -398,7 +402,7 @@ function rdMake(A,dark){var C=rdHex(dark?'#3e444d':'#e6ecc0'),flip={},n=0,keep=0
     y.ks.forEach(function(k){flip[k]=1;});n+=y.s;G2.push({s:y.s,li:0,lt:dark?1:0,dk:dark?0:1,lab:dark?[100,0,0]:[10,0,0]});});
   if(!n)return null;var id=A.x.getImageData(0,0,A.w,A.h),d=id.data,N=A.w*A.h,w=A.w,lab=A.lab,i,q,m;
   for(i=0;i<N;i++){q=i*4;if(!d[q+3])continue;m=lab[i]||(i%w&&lab[i-1])||(i%w<w-1&&lab[i+1])||(i>=w&&lab[i-w])||(i<N-w&&lab[i+w])||0;if(hole[m]&&rdWh(d,q)){d[q+3]=0;continue;}if(!flip[m])continue;
-    if(dark){if(A.S[m].hol&&rdWh(d,q)){d[q+3]=0;continue;}d[q]=d[q+1]=d[q+2]=255;}else{d[q]=24;d[q+1]=26;d[q+2]=30;}}
+    if(dark){if(A.S[m].hol&&rdWh(d,q)){d[q+3]=0;continue;}if(A.S[m].rim)d[q+3]=Math.round(d[q+3]*Math.min(1,(255-(d[q]+d[q+1]+d[q+2])/3)/A.S[m].rim));d[q]=d[q+1]=d[q+2]=255;}else{d[q]=24;d[q+1]=26;d[q+2]=30;}}
   var c=document.createElement('canvas');c.width=A.w;c.height=A.h;c.getContext('2d').putImageData(id,0,0);return {c:c,keep:keep,rest:rest,G:G2};}
 function rdWh(d,q){return relLum(d[q],d[q+1],d[q+2])>=.5&&Math.max(d[q],d[q+1],d[q+2])-Math.min(d[q],d[q+1],d[q+2])<60;}
 function rdPrep(logo,im){return new Promise(function(res){try{
