@@ -729,7 +729,7 @@ footer a{color:#8b867e;display:block;margin-bottom:9px;transition:color .15s}foo
 <section class="wf-up pg" id="programs">
   <div class="wrap">
     <h2>Start with a program</h2>
-    <div class="pp-g"><a class="pp" href="#" onclick="return jdpAsk('program','Crew Uniform Program')"><span class="pp-i"><img src="/kits/home/img/p/t-crew.webp" srcset="/kits/home/img/p/t-crew-s.webp 480w, /kits/home/img/p/t-crew.webp 900w" sizes="(min-width:900px) 25vw, 50vw" width="900" height="1125" alt="Worker in a hi-vis winter jacket loading a truck" loading="lazy" decoding="async"></span><b>Crew uniforms</b><span>Jackets, hoodies and layers</span></a><a class="pp" href="#" onclick="return jdpAsk('program','CSA Hi-Vis Program')"><span class="pp-i"><img src="/kits/home/img/p/t-hivis.webp" srcset="/kits/home/img/p/t-hivis-s.webp 480w, /kits/home/img/p/t-hivis.webp 900w" sizes="(min-width:900px) 25vw, 50vw" width="900" height="1125" alt="Worker in a hi-vis crewneck on a city street" loading="lazy" decoding="async"></span><b>CSA hi-vis</b><span>Vests, shirts and jackets by class</span></a><a class="pp" href="#" onclick="return jdpAsk('program','Premium · In Front of the Client')"><span class="pp-i"><img src="/kits/home/img/p/t-office.webp" srcset="/kits/home/img/p/t-office-s.webp 480w, /kits/home/img/p/t-office.webp 900w" sizes="(min-width:900px) 25vw, 50vw" width="900" height="1125" alt="Man in a charcoal shirt jacket" loading="lazy" decoding="async"></span><b>Client-facing</b><span>Polos, quarter-zips and jackets</span></a><a class="pp" href="#" onclick="return jdpAsk('program','Employee Gifts')"><span class="pp-i"><img src="/kits/home/img/p/t-gifts.webp" srcset="/kits/home/img/p/t-gifts-s.webp 480w, /kits/home/img/p/t-gifts.webp 900w" sizes="(min-width:900px) 25vw, 50vw" width="900" height="1125" alt="Woman carrying a cooler bag" loading="lazy" decoding="async"></span><b>Employee gifts</b><span>Bags, apparel and boxed sets</span></a></div>
+    <div class="pp-g"><a class="pp" href="#" onclick="return jdpAsk('program','Crew Uniform Program')"><span class="pp-i"><img src="/kits/home/img/p/t-crew2.webp" srcset="/kits/home/img/p/t-crew2-s.webp 480w, /kits/home/img/p/t-crew2.webp 900w" sizes="(min-width:900px) 25vw, 50vw" width="900" height="1125" alt="Man in a black work hoodie" loading="lazy" decoding="async"></span><b>Crew uniforms</b><span>Jackets, hoodies and layers</span></a><a class="pp" href="#" onclick="return jdpAsk('program','CSA Hi-Vis Program')"><span class="pp-i"><img src="/kits/home/img/p/t-hivis.webp" srcset="/kits/home/img/p/t-hivis-s.webp 480w, /kits/home/img/p/t-hivis.webp 900w" sizes="(min-width:900px) 25vw, 50vw" width="900" height="1125" alt="Worker in a hi-vis crewneck on a city street" loading="lazy" decoding="async"></span><b>CSA hi-vis</b><span>Vests, shirts and jackets by class</span></a><a class="pp" href="#" onclick="return jdpAsk('program','Premium · In Front of the Client')"><span class="pp-i"><img src="/kits/home/img/p/t-office.webp" srcset="/kits/home/img/p/t-office-s.webp 480w, /kits/home/img/p/t-office.webp 900w" sizes="(min-width:900px) 25vw, 50vw" width="900" height="1125" alt="Man in a charcoal shirt jacket" loading="lazy" decoding="async"></span><b>Client-facing</b><span>Polos, quarter-zips and jackets</span></a><a class="pp" href="#" onclick="return jdpAsk('program','Employee Gifts')"><span class="pp-i"><img src="/kits/home/img/p/t-gifts.webp" srcset="/kits/home/img/p/t-gifts-s.webp 480w, /kits/home/img/p/t-gifts.webp 900w" sizes="(min-width:900px) 25vw, 50vw" width="900" height="1125" alt="Woman carrying a cooler bag" loading="lazy" decoding="async"></span><b>Employee gifts</b><span>Bags, apparel and boxed sets</span></a></div>
   </div>
 </section>
 
@@ -765,7 +765,7 @@ footer a{color:#8b867e;display:block;margin-bottom:9px;transition:color .15s}foo
         <div id="qNeedWrap"><label for="qNeed">What do you need? <i>optional</i></label>
         <textarea id="qNeed" rows="3" placeholder="e.g. 40 hi-vis vests + polos for the office"></textarea></div>
         <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
-        <button type="submit" class="btn btn-gold" id="quoteBtn">Send me ideas <i data-lucide="arrow-right"></i></button>
+        <button type="submit" class="btn btn-gold" id="quoteBtn">Show me my logo</button>
         <p class="wf-fine">Free &middot; no obligation &middot; a real person replies. Prefer to talk? <a href="tel:+14166383862">(416) 638-3862</a></p>
       </form>
     </div>
@@ -1108,6 +1108,7 @@ function cxLoaded(){
     if(!e.target||!e.target.closest)return;
     for(var i=0;i<ROUTES.length;i++){
       var t=e.target.closest(ROUTES[i][0]); if(!t)continue;
+      if(window.JDP_PASS&&window.JDP_PASS(ROUTES[i][0],t))return;
       e.preventDefault(); e.stopPropagation(); if(e.stopImmediatePropagation)e.stopImmediatePropagation();
       var r=ROUTES[i][1](t); jdpAsk(r[0],r[1]); return;
     }
@@ -1331,6 +1332,6 @@ paintIcons();window.addEventListener('load',paintIcons);
   els.forEach(function(e){io.observe(e);});
 })();
 </script>
-<script src="/kits/home/site.js?v=20" defer></script>
+<script src="/kits/home/site.js?v=21" defer></script>
 </body>
 </html>

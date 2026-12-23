@@ -270,24 +270,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
       if(last.querySelector('.caflag'))last.parentNode.replaceChild(n,last);else fbt.appendChild(n);}}
 }catch(e){}})();
 
-/* v15: social / campaign visitors land on products, not on a second intro (Dec 16 2026). The embedded store opens
-   on its own intro + "How would you like to start?" choice, so a phone visitor who already tapped Browse the
-   Catalog saw no product on the first screen. For social arrivals and ?go=catalog links, take the store's own
-   "Browse the catalogue" step once, so the first screen is gear. Store untouched; same-origin frame. */
-(function(){try{
-  var soc=false;try{soc=!!sessionStorage.getItem('jdp_social');}catch(e){}
-  var go=new URLSearchParams(location.search).get('go')==='catalog';
-  if(!soc&&!go)return;
-  var done=false;
-  function tryShop(f){if(done)return;var n=0,t=setInterval(function(){n++;try{
-      var d=f.contentDocument,w=f.contentWindow;if(!d||!/\/kits\/demo\/?$/.test(w.location.pathname)||w.location.search){if(n>60)clearInterval(t);return;}
-      var b=d.querySelector('[data-r12="shop"]');
-      if(b){clearInterval(t);done=true;b.click();try{window.siteTrack&&window.siteTrack('catalog_autoshop',{});}catch(e){}}
-      else if(n>60)clearInterval(t);
-    }catch(e){clearInterval(t);}},150);}
-  var w8=0,iv=setInterval(function(){var f=document.getElementById('cxFrame');w8++;
-    if(f){clearInterval(iv);f.addEventListener('load',function(){tryShop(f);});if(f.getAttribute('src'))tryShop(f);}else if(w8>80)clearInterval(iv);},150);
-}catch(e){}})();
+/* v15 (auto-scroll past the store's intro) retired Dec 23 2026: the store's first screen is now the gear itself. */
 
 /* v16: Steven's fixes (Dec 17 2026).
    1) Close the catalog for real. The root cxClose() did history.back(), but every click inside the store pushes
@@ -372,3 +355,190 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   if(mk==='us'){var st=document.createElement('style');st.textContent='.mk-us .caflag,.mk-us #navSig{display:none!important}';document.head.appendChild(st);}
   try{window.siteTrack&&window.siteTrack('market',{mk:mk});}catch(e){}
 }catch(e){}})();
+
+/* v21: "your logo, right now" (Steven, Dec 23 2026: "demo store catalog on the website is low converting for them entering their email!
+   fix!"). The old ask traded an email for something that arrives later. Now the trade is instant: the visitor types a work email and
+   the whole catalog reloads wearing the logo from their own website. The lead is captured first, always, before anything visual, so a
+   missing logo never costs a lead. One field everywhere (catalog's first screen, bottom bar, inside every product), no pop-up in the
+   way. When no logo can be found we typeset the company name and say so. */
+(function(){try{
+  var $=function(i){return document.getElementById(i);},KEY='jdp_mylogo',N={st:'',need:false,sent:{},key:'',typed:''},FM=window.FREEMAIL||{};
+  if(typeof window.captureEmail!=='function'||!$('cxBar'))return;
+  function tr(e,x){try{window.siteTrack(e,x||{});}catch(_){}}
+  function mine(){try{var m=JSON.parse(localStorage.getItem(KEY)||'null');return m&&m.inks&&m.inks.brand?m:null;}catch(e){return null;}}
+  function known(){try{return leadEmail();}catch(e){return '';}}
+  function okEmail(v){return /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v);}
+  function h(s){return String(s||'').replace(/[<>&"]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c];});}
+
+  /* ---- the logo on their own website ---- */
+  function img(src){return new Promise(function(ok,bad){var i=new Image();i.onload=function(){ok(i);};i.onerror=bad;i.src=src;});}
+  function svg(t){var vb=/viewBox\s*=\s*["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i.exec(t),w=vb?+vb[1]:0,g=vb?+vb[2]:0;
+    if(!(w>0&&g>0)){var a=/<svg[^>]*\swidth\s*=\s*["']?([\d.]+)/i.exec(t),b=/<svg[^>]*\sheight\s*=\s*["']?([\d.]+)/i.exec(t);w=a?+a[1]:400;g=b?+b[1]:200;}
+    var W=1000,H=Math.max(1,Math.round(W*g/w));
+    t=t.replace(/<svg\b([^>]*)>/i,function(m,at){at=at.replace(/\s(width|height)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,'');if(!/viewBox/i.test(at))at+=' viewBox="0 0 '+w+' '+g+'"';return '<svg'+at+' width="'+W+'" height="'+H+'">';});
+    return URL.createObjectURL(new Blob([t],{type:'image/svg+xml'}));}
+  var L={};
+  function look(d){if(L[d])return L[d];
+    var p=fetch('/kits/_api/logo.php?d='+encodeURIComponent(d),{credentials:'same-origin'}).then(function(r){if(!r.ok)throw 0;
+      return /svg/.test(r.headers.get('content-type')||'')?r.text().then(function(t){return img(svg(t));}):r.blob().then(function(b){return img(URL.createObjectURL(b));});}).then(trim);
+    var q=Promise.race([p,new Promise(function(_,no){setTimeout(function(){no(0);},9000);})]);q.catch(function(){});L[d]=q;return q;}
+  function lin(c){c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);}
+  /* page-white knocked out, trimmed to the mark. A mark on its own solid tile stays a tile (it prints as a patch). */
+  function trim(im){var w0=im.naturalWidth||im.width,h0=im.naturalHeight||im.height;if(!w0||!h0)throw 0;
+    var s=Math.min(1,760/Math.max(w0,h0)),w=Math.max(1,Math.round(w0*s)),g=Math.max(1,Math.round(h0*s)),c=document.createElement('canvas');c.width=w;c.height=g;
+    var x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,g);var D=x.getImageData(0,0,w,g),p=D.data,n=w*g,i,clear=0,tile=false;
+    for(i=0;i<n;i++)if(p[i*4+3]<200)clear++;
+    if(clear/n<.03){var seen=new Uint8Array(n),st=[],cut=0,wh=function(k){var o=k*4;return p[o]>232&&p[o+1]>232&&p[o+2]>232;};
+      for(i=0;i<w;i++)st.push(i,n-w+i);for(i=0;i<g;i++)st.push(i*w,i*w+w-1);
+      while(st.length){var k=st.pop();if(seen[k]||!wh(k))continue;seen[k]=1;cut++;p[k*4+3]=0;var cx=k%w;if(cx>0)st.push(k-1);if(cx<w-1)st.push(k+1);if(k>=w)st.push(k-w);if(k<n-w)st.push(k+w);}
+      if(cut/n<.04)tile=true;else{
+        /* enclosed white counters (the inside of an O) are page-white too, when the mark is not itself built on white */
+        x.putImageData(D,0,0);}}
+    var x0=w,y0=g,x1=-1,y1=-1,cnt=0;
+    for(var yy=0;yy<g;yy++)for(var xx=0;xx<w;xx++){if(p[(yy*w+xx)*4+3]<40)continue;cnt++;if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy;}
+    if(x1<0||cnt<60)throw 0;
+    var t=document.createElement('canvas');t.width=x1-x0+1;t.height=y1-y0+1;t.getContext('2d').drawImage(c,x0,y0,t.width,t.height,0,0,t.width,t.height);t.tile=tile;return t;}
+  function word(name){var c=document.createElement('canvas'),x=c.getContext('2d'),t=String(name||'Your company').toUpperCase().slice(0,34),f='800 92px "Archivo Expanded",Archivo,Inter,Arial,sans-serif',a=[t];x.font=f;
+    if(t.length>13&&t.indexOf(' ')>0){var W=t.split(' '),b=1,best=1e9;for(var i=1;i<W.length;i++){var m=Math.max(x.measureText(W.slice(0,i).join(' ')).width,x.measureText(W.slice(i).join(' ')).width);if(m<best){best=m;b=i;}}a=[W.slice(0,b).join(' '),W.slice(b).join(' ')];}
+    var w=Math.ceil(Math.max.apply(null,a.map(function(s){return x.measureText(s).width;})))+8;c.width=w;c.height=a.length*96+6;x.font=f;x.fillStyle='#14171a';x.textBaseline='alphabetic';a.forEach(function(s,i){x.fillText(s,4,(i+1)*96-18);});c.word=1;return c;}
+  /* the same five inks every company store carries */
+  function inks(c){function v(fn){var o=document.createElement('canvas');o.width=c.width;o.height=c.height;var x=o.getContext('2d');x.drawImage(c,0,0);
+      if(fn&&!c.tile){var d=x.getImageData(0,0,o.width,o.height),p=d.data;for(var i=0;i<p.length;i+=4){if(!p[i+3])continue;var r=fn(p[i],p[i+1],p[i+2]);if(r){p[i]=r[0];p[i+1]=r[1];p[i+2]=r[2];}}x.putImageData(d,0,0);}
+      return o.toDataURL('image/png');}
+    var lum=function(r,g,b){return .2126*lin(r)+.7152*lin(g)+.0722*lin(b);},W=[255,255,255],K=[24,27,32];
+    var on=v(function(r,g,b){return lum(r,g,b)>.62?K:null;}),lt=0,al=0,q=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+    for(var j=0;j<q.length;j+=4)if(q[j+3]>120){al++;if(lum(q[j],q[j+1],q[j+2])>.62)lt++;}
+    /* `dark` is also what the store's header shows: keep the real artwork unless it is mostly white and would vanish */
+    return {brand:v(),white:v(function(){return W;}),dark:(al&&lt/al>.5)?on:v(),ondark:v(function(r,g,b){return lum(r,g,b)<.16?W:null;}),onlight:on};}
+
+  function co(d){var n=companyFromSite(d);return n.length<=4?n.toUpperCase():n;}   /* pcl.com is PCL, not Pcl */
+  /* ---- capture, then the reveal ---- */
+  function frame(){return $('cxFrame');}
+  function wait(on,c){var w=$('cxWait');if(!w){w=document.createElement('div');w.id='cxWait';w.className='cx-wait';w.innerHTML='<div><div class="cx-wl" id="cxWl"></div><b>Putting your logo on everything&hellip;</b><i></i></div>';var p=document.querySelector('#cxModal .cx-frame');if(!p)return;p.appendChild(w);}
+    if(c){var L2=$('cxWl');L2.innerHTML='';if(c.toDataURL){var i=new Image();i.src=c.toDataURL();i.alt='';L2.appendChild(i);}}
+    w.classList.toggle('on',!!on);if(!on)$('cxWl').innerHTML='';}
+  function wear(domain,name,o){o=o||{};var t0=Date.now(),found=1;
+    if(!(window.CX&&CX.open)){try{sessionStorage.setItem('jdp_cat_step','skipped');}catch(e){}window.cxOpen('/kits/demo/');}
+    wait(true);
+    return look(domain).catch(function(){found=0;return word(name);}).then(function(c){wait(true,c);
+      try{localStorage.setItem(KEY,JSON.stringify({d:domain,co:name,ar:+(c.width/c.height).toFixed(4),w:c.word?1:0,t:Date.now(),inks:inks(c)}));}catch(e){}
+      tr('logo_shown',{found:found,ms:Date.now()-t0});N.st='mine';N.on=1;bar();
+      return new Promise(function(r){setTimeout(r,Math.max(500,1500-(Date.now()-t0)));}).then(function(){reload(o);});});}
+  function reload(o){var f=frame(),u='/kits/demo/',q=new URLSearchParams();try{q=new URLSearchParams(f.contentWindow.location.search);}catch(e){}
+    if(o.view){q=new URLSearchParams();q.set('view',o.view);}q.delete('item');q.delete('c');if(o.item)q.set('item',o.item);q.set('mine',Date.now().toString(36));
+    N.wait=1;var s=u+'?'+q.toString();if(window.CX)CX.src='/kits/demo/';
+    try{f.contentWindow.location.replace(s);}catch(e){f.src=s;}
+    setTimeout(function(){wait(false);},7000);}
+  /* one door for every ask in the catalog */
+  function give(email,via,product,o){o=o||{};email=String(email||'').trim().toLowerCase();if(!okEmail(email))return false;
+    var d=siteFromEmail(email),name=co(d);
+    if(known()!==email||o.need||!localStorage.getItem('jdp_exit_v1'))window.captureEmail(email,via,product||'',o.need||'');
+    try{localStorage.setItem('jdp_lead_email',email);localStorage.setItem('jdp_exit_v1','converted');}catch(e){}   /* now, not after the network answers */
+    if(o.need)N.need=true;if(product)N.sent[product]=1;
+    if(!d){N.st='site';N.o=o;bar();var b=$('cxbIn');if(b&&window.CX&&CX.open)try{b.focus();}catch(e){}return 'freemail';}
+    wear(d,name,o);return true;}
+  /* a follow-up from someone we already have goes to the inbox only: the intake makes one record per post */
+  function note(txt,subj){var em=known();if(!em)return;var m=mine();tr('follow_up',{});
+    try{fetch(FS,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({Email:em,Company:(m&&m.co)||'',Message:txt,Source:'Website catalog, follow-up',_replyto:em,_subject:subj,_template:'table',_captcha:'false'})}).catch(function(){});}catch(e){}}
+
+  /* ---- the bottom bar: one line, one field ---- */
+  var B=$('cxBar');
+  function form(id,ph,btn,type){return '<form class="cxb-f" id="'+id+'" novalidate><input id="cxbIn" type="'+type+'" placeholder="'+ph+'" aria-label="'+ph+'" autocapitalize="off" autocorrect="off" spellcheck="false" '+(type==='email'?'autocomplete="email" inputmode="email"':(type==='url'?'autocomplete="url" inputmode="url"':'autocomplete="off"'))+'><button type="submit" class="btn btn-gold">'+btn+'</button></form>';}
+  function bar(){var m=mine(),H='';
+    if(N.st==='site')H='<div class="cxb-t"><b>Got it.</b> Add your company website to see your logo now.</div>'+form('cxbSite','yourcompany.ca','Show my logo','url');
+    else if(m&&known()){
+      var wrong='<button type="button" class="cxb-w" id="cxbWrong">Wrong logo?</button>';
+      if(N.need)H='<div class="cxb-t ok"><b>&#10003; Got it.</b> Steven will reply by email. '+wrong+'</div>';
+      else H='<div class="cxb-t"><b>'+(m.w?'We couldn\u2019t find your logo, so here\u2019s your name.':'That\u2019s your logo.')+'</b> What do you need first? '+wrong+'</div>'+form('cxbNeed','e.g. 40 hoodies','Get my price','text');}
+    else if(known())H='<div class="cxb-t"><b>See everything with your logo.</b></div>'+form('cxbSite','yourcompany.ca','Show my logo','url');
+    else H='<div class="cxb-t"><b>See everything with your logo on it.</b> Free, and it takes a second.</div>'+form('cxbAsk','Work email','Show my logo','email');
+    B.className='cx-bar cxb'+(m?' cxb-m':'');B.innerHTML=H;try{dress(frame().contentDocument);}catch(e){}}
+  function bad(i,msg){i.classList.add('bad');i.value='';i.placeholder=msg;try{i.focus();}catch(e){}}
+  function site(v){return String(v||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').split(/[\/?#\s]/)[0];}
+  B.addEventListener('submit',function(e){e.preventDefault();e.stopPropagation();var i=$('cxbIn'),v=i.value.trim(),id=e.target.id;
+    if(id==='cxbAsk'){if(!give(v,XIVIA.bar,'',{item:openKey()}))bad(i,'Enter your work email');else i.blur();}
+    else if(id==='cxbSite'){var d=site(v);if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)||FM[d])return bad(i,'yourcompany.ca');delete L[d];i.blur();
+      note('Their company website: '+d,'\u21AA '+known()+' added their website');N.st='';wear(d,co(d),N.o||{item:openKey()});N.o=null;}
+    else if(id==='cxbNeed'){if(!v)return bad(i,'e.g. 40 hoodies by March');note('What they need first: '+v,'\u21AA '+known()+' told us what they need');tr('head_start');N.need=true;bar();}});
+  B.addEventListener('input',function(e){e.target.classList.remove('bad');warm(e.target.value);});
+  B.addEventListener('click',function(e){if(e.target.id==='cxbWrong'){N.st='site';bar();var i=$('cxbIn');if(i)i.focus();tr('wrong_logo');}});
+  /* look the logo up while they are still typing, so the reveal is instant */
+  var wt=null;function warm(v){clearTimeout(wt);wt=setTimeout(function(){v=String(v||'').trim();if(!okEmail(v))return;var d=siteFromEmail(v);if(d)look(d);},650);}
+
+  /* ---- inside the catalog ---- */
+  function openKey(){try{var d=frame().contentDocument,s=d.getElementById('sheet');return s&&s.classList.contains('on')?N.key:'';}catch(e){return '';}}
+  var IN='#jdpAskF{display:flex;gap:8px;width:100%}#jdpAskF input,.r31ask input{flex:1 1 auto;min-width:0;height:50px;box-sizing:border-box;border:1.5px solid #c9ced6;border-radius:10px;padding:0 14px;font:500 16px Inter,sans-serif;color:#0d1117;background:#fff}'+
+    '#jdpAskF input:focus,.r31ask input:focus{outline:0;border-color:#0d1117}#jdpAskF .bad,.r31ask .bad{border-color:#c8321f}'+
+    '#jdpAskF button,.r31ask button{flex:none;height:50px;border:0;border-radius:10px;padding:0 20px;background:#cf8720;color:#1a1408;font:700 15.5px Inter,sans-serif;cursor:pointer;white-space:nowrap}'+
+    '.r31ask{margin-top:14px;max-width:520px}.r31ask form{display:flex;gap:8px}.r31ask i{display:block;font:400 13px Inter,sans-serif;color:#6b7280;margin-top:8px}'+
+    '@media(max-width:820px){.jdpAskOn .r5ftx{display:none!important}.jdpAskOn #jdpAskF{flex:1 1 100%;grid-column:1/-1}#jdpAskF button,.r31ask button{padding:0 14px;font-size:15px}.r31ask i{display:none}}';
+  function wire(form,via,get){var i=form.querySelector('input');
+    i.addEventListener('input',function(){i.classList.remove('bad');N.typed=i.value;warm(i.value);});
+    form.addEventListener('submit',function(e){e.preventDefault();e.stopPropagation();var g=get();if(!give(i.value,via,g.p,{item:g.k})){i.classList.add('bad');i.value='';i.placeholder='Enter your work email';i.focus();}else i.blur();});
+    if(N.typed)i.value=N.typed;}
+  function dress(d){
+    var slot=d.getElementById('r31ask');
+    if(slot&&!slot.firstChild&&!known()){slot.innerHTML='<form novalidate><input type="email" placeholder="Work email" aria-label="Work email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"><button type="submit">Show my logo</button></form><i>Free. We\u2019ll follow up by email.</i>';
+      wire(slot.querySelector('form'),'Catalog \u2014 first screen',function(){return {p:'',k:''};});}
+    var a=d.getElementById('shAdd'),sh=d.getElementById('sheet');if(!a||!sh)return;
+    var nm=((sh.querySelector('h2')||{}).textContent||'').trim(),F=d.getElementById('jdpAskF');
+    if(!known()){if(!F){F=d.createElement('form');F.id='jdpAskF';F.noValidate=true;
+        F.innerHTML='<input type="email" placeholder="Work email" aria-label="Work email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"><button type="submit">Show my logo</button>';
+        a.parentNode.insertBefore(F,a);wire(F,XIVIA.item,function(){var s=d.getElementById('sheet');return {p:((s.querySelector('h2')||{}).textContent||'').trim(),k:N.key};});}
+      if(a.style.display!=='none')a.style.display='none';var ft=F||d.getElementById('jdpAskF');if(ft&&!ft.parentNode.classList.contains('jdpAskOn'))ft.parentNode.classList.add('jdpAskOn');}
+    else{if(!a.parentNode.classList.contains('jdpAskOn'))a.parentNode.classList.add('jdpAskOn');if(F)F.remove();if(a.style.display==='none')a.style.display='';var t=N.sent[nm]?'\u2713 Sent to Steven':'Quote this for me';if(a.textContent!==t)a.textContent=t;a.disabled=false;}
+    var q=d.getElementById('shQuote');if(q&&q.style.display!=='none')q.style.display='none';}
+  function enter(){var f=frame(),d;try{d=f.contentDocument;}catch(e){return;}if(!d||d.__v21||!d.body||!/\/kits\/demo\//.test(f.contentWindow.location.pathname))return;d.__v21=1;
+    var s=d.createElement('style');s.textContent=IN;(d.head||d.documentElement).appendChild(s);
+    d.addEventListener('click',function(e){var k=e.target.closest&&e.target.closest('[data-key]');if(k)N.key=k.getAttribute('data-key');},true);
+    var im=/[?&]item=([^&#]+)/.exec(f.contentWindow.location.search);if(im)N.key=decodeURIComponent(im[1]);
+    var busy=0;new (f.contentWindow.MutationObserver)(function(){if(busy)return;busy=1;f.contentWindow.requestAnimationFrame(function(){busy=0;dress(d);first(d);});}).observe(d.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+    f.contentWindow.addEventListener('scroll',function(){first(d);},{passive:true});
+    var n=0,t=setInterval(function(){n++;if(d.querySelector('.r31,.r12hero')||n>60){clearInterval(t);dress(d);first(d);if(N.wait){N.wait=0;setTimeout(function(){wait(false);},450);}}},120);}
+  /* while the first screen's own field is in view, the bar would be the same question twice */
+  function first(d){var r=d.getElementById('r31ask'),hide=false;if(r&&r.firstChild&&!known()){var b=r.getBoundingClientRect(),sh=d.getElementById('sheet');hide=b.bottom>0&&b.height>0&&!(sh&&sh.classList.contains('on'));}
+    var sh2=d.getElementById('sheet');if(!known()&&sh2&&sh2.classList.contains('on'))hide=true;   /* the product carries the field itself */
+    B.classList.toggle('cxb-hide',hide);}
+  frame().addEventListener('load',enter);enter();setInterval(function(){if(window.CX&&CX.open)enter();},700);
+
+  /* ---- the existing asks ---- */
+  var ask=window.jdpAsk;
+  window.jdpAsk=function(kind,label){var em=known();
+    if(em&&window.CX&&CX.open&&/^(item|program|gifts|samples)$/.test(kind)){var l=label||(kind==='gifts'?'Employee gifts':'Sample visit');
+      if(!N.sent[l]){N.sent[l]=1;note((kind==='samples'?'Wants to see samples: ':'Wants a quote for: ')+l,'\u21AA '+em+' wants a quote \u00b7 '+l);tr('one_tap',{kind:kind});}
+      try{dress(frame().contentDocument);}catch(e){}try{toastMsg('Sent to Steven: '+l);}catch(e){}return false;}
+    return ask.apply(this,arguments);};
+  /* once we know them, programs and gifts simply open */
+  window.JDP_PASS=function(sel){return !!known()&&/data-reco|gfEntry/.test(sel);};
+  var X=window.XICOPY;
+  if(X){X.cta={h:'See everything with <span class="gold">your logo.</span>',p:'Just your work email. It takes a second.',btn:'Show my logo',alt:false};
+    X.browse={h:'Like what you see? <span class="gold">See it in your logo.</span>',p:'Just your work email. It takes a second.',btn:'Show my logo',alt:false};
+    X.auto.h='See the gear with <span class="gold">your logo.</span>';X.auto.p='Your work email puts your logo on the whole catalog. Free.';X.auto.btn='Show my logo';
+    X.program.h=function(l){return 'See the '+h(String(l).replace(/\s*\u00b7.*$/,''))+' <span class="gold">with your logo.</span>';};X.program.p='Just your work email. It opens right away.';X.program.btn='Show my logo';
+    X.gifts.p='Just your work email. It opens right away.';X.gifts.btn='Show my logo';}
+  window.submitExit=async function(e){e.preventDefault();var i=$('xiEmail'),em=i.value.trim(),need=(($('xiNeed')||{}).value||'').trim();
+    if(document.querySelector('#xiForm [name=_honey]').value||!okEmail(em))return false;
+    var mode=XIMODE,pr=XIPRODUCT,o={need:need,item:mode==='item'?N.key:''};if(mode==='program')o.view='programs';if(mode==='gifts')o.view='gifts';
+    window.xiClose();
+    if(mode==='need'||mode==='samples'){await window.captureEmail(em,XIVIA[mode],pr,need);bar();showThankYou();return false;}
+    if(give(em,XIVIA[mode]||'Popup',pr,o)==='freemail'&&!(window.CX&&CX.open))showThankYou();return false;};
+  /* the homepage form says "See your logo on it, free": now it does */
+  window.submitQuote=async function(e){e.preventDefault();var i=$('qEmail'),em=i.value.trim(),need=(($('qNeed')||{}).value||'').trim();
+    if(document.querySelector('#quoteForm [name=_honey]').value||!okEmail(em))return false;
+    $('quoteForm').reset();if(give(em,XIVIA.form,'',{need:need})==='freemail')showThankYou();return false;};
+  [].forEach.call(document.querySelectorAll('#qEmail,#xiEmail'),function(i){i.addEventListener('input',function(){warm(i.value);});});
+  var qb=$('quoteBtn');if(qb)qb.textContent='Show me my logo';
+  var tx=$('cxTx');if(tx)tx.innerHTML='<b>Just Deals catalog</b>';
+  var cap=window.captureEmail;window.captureEmail=function(){var r=cap.apply(this,arguments);B.classList.remove('done');return Promise.resolve(r).then(function(v){if(!N.on)bar();B.classList.remove('done');return v;});};
+  bar();
+  var st=document.createElement('style');st.textContent=
+    '.cxb{background:#111418;padding:11px 18px;gap:12px 22px;min-height:46px;box-sizing:border-box}.cxb.cxb-hide{display:none}.cxb-t{font:400 15px/1.35 Inter,sans-serif;color:#c9ced6}.cxb-t b{color:#fff;font-weight:700}'+
+    '.cxb-f{display:flex;gap:8px}.cxb-f input{width:250px;height:46px;box-sizing:border-box;border:1.5px solid transparent;border-radius:8px;padding:0 14px;font:500 16px Inter,sans-serif;background:#fff;color:#0d1117}.cxb-f input.bad{border-color:#e5533d}.cxb-f input:focus{outline:0;border-color:#cf8720}'+
+    '.cxb-f .btn{height:46px!important;min-height:0!important;box-sizing:border-box;white-space:nowrap;padding:0 20px;display:inline-flex;align-items:center}.cxb-w{background:none;border:0;padding:4px;margin-left:4px;color:#c9ced6;font:500 13px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}'+
+    '.cx-wait{position:absolute;inset:0;z-index:5;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s}.cx-wait.on{opacity:1;pointer-events:auto}'+
+    '.cx-wait b{display:block;font:700 20px Inter,sans-serif;letter-spacing:-.02em;color:#0d1117}.cx-wait i{display:block;width:180px;height:3px;border-radius:3px;margin:18px auto 0;background:linear-gradient(90deg,#e6e8ec 0 35%,#cf8720 50%,#e6e8ec 65%) 0 0/300% 100%;animation:cxw 1.2s linear infinite}@keyframes cxw{from{background-position:100% 0}to{background-position:0 0}}'+
+    '.cx-wl{height:110px;display:flex;align-items:center;justify-content:center;margin-bottom:22px}.cx-wl img{max-width:240px;max-height:100px;animation:cxl .4s ease-out;background:#fff}@keyframes cxl{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}'+
+    '@media(max-width:760px){.cxb{padding:9px 12px;gap:7px;display:block}.cxb-t{font-size:13px;margin-bottom:7px}.cxb:not(.cxb-m) .cxb-t:has(+#cxbAsk){display:none}.cxb-f input{flex:1 1 auto;width:auto;min-width:0;height:44px}.cxb-f .btn{height:44px!important;padding:0 14px}.cxb-t.ok{margin:0}#cxModal .cx-top{padding:5px 8px 5px 14px}}'+
+    '@media(prefers-reduced-motion:reduce){.cx-wait i,.cx-wl img{animation:none}}';
+  document.head.appendChild(st);
+}catch(e){try{console.error('v21',e);}catch(_){}}})();
