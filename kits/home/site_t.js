@@ -467,7 +467,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     '#jdpAskF input:focus,.r31ask input:focus{outline:0;border-color:#0d1117}#jdpAskF .bad,.r31ask .bad{border-color:#c8321f}'+
     '#jdpAskF button,.r31ask button{flex:none;height:50px;border:0;border-radius:10px;padding:0 20px;background:#cf8720;color:#1a1408;font:700 15.5px Inter,sans-serif;cursor:pointer;white-space:nowrap}'+
     '.r31ask{margin-top:14px;max-width:520px}.r31ask form{display:flex;gap:8px}.r31ask i{display:block;font:400 13px Inter,sans-serif;color:#6b7280;margin-top:8px}'+
-    '@media(max-width:820px){#jdpAskF button,.r31ask button{padding:0 14px;font-size:15px}.r31ask i{display:none}}';
+    '@media(max-width:820px){.jdpAskOn .r5ftx{display:none!important}.jdpAskOn #jdpAskF{flex:1 1 100%;grid-column:1/-1}#jdpAskF button,.r31ask button{padding:0 14px;font-size:15px}.r31ask i{display:none}}';
   function wire(form,via,get){var i=form.querySelector('input');
     i.addEventListener('input',function(){i.classList.remove('bad');N.typed=i.value;warm(i.value);});
     form.addEventListener('submit',function(e){e.preventDefault();e.stopPropagation();var g=get();if(!give(i.value,via,g.p,{item:g.k})){i.classList.add('bad');i.value='';i.placeholder='Enter your work email';i.focus();}else i.blur();});
@@ -479,9 +479,9 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     var a=d.getElementById('shAdd'),sh=d.getElementById('sheet');if(!a||!sh)return;
     var nm=((sh.querySelector('h2')||{}).textContent||'').trim(),F=d.getElementById('jdpAskF');
     if(!known()){if(!F){F=d.createElement('form');F.id='jdpAskF';F.noValidate=true;
-        F.innerHTML='<input type="email" placeholder="Work email" aria-label="Work email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"><button type="submit">See my logo on it</button>';
+        F.innerHTML='<input type="email" placeholder="Work email" aria-label="Work email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"><button type="submit">Show my logo</button>';
         a.parentNode.insertBefore(F,a);wire(F,XIVIA.item,function(){var s=d.getElementById('sheet');return {p:((s.querySelector('h2')||{}).textContent||'').trim(),k:N.key};});}
-      if(a.style.display!=='none')a.style.display='none';}
+      if(a.style.display!=='none')a.style.display='none';var ft=F||d.getElementById('jdpAskF');if(ft&&!ft.parentNode.classList.contains('jdpAskOn'))ft.parentNode.classList.add('jdpAskOn');}
     else{if(F)F.remove();if(a.style.display==='none')a.style.display='';var t=N.sent[nm]?'\u2713 Sent. Steven will reply by email':'Send me a quote for this';if(a.textContent!==t)a.textContent=t;a.disabled=false;}
     var q=d.getElementById('shQuote');if(q&&q.style.display!=='none')q.style.display='none';}
   function enter(){var f=frame(),d;try{d=f.contentDocument;}catch(e){return;}if(!d||d.__v21||!d.body||!/\/kits\/jdp-zz-demo-stage\//.test(f.contentWindow.location.pathname))return;d.__v21=1;
