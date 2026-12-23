@@ -44,7 +44,7 @@ const FREEMAIL = ['gmail.com','googlemail.com','hotmail.com','hotmail.ca','outlo
   'shaw.ca','telus.net','rogers.com','sympatico.ca','bell.net','videotron.ca','cogeco.ca','eastlink.ca','sasktel.net',
   'mail.com','zoho.com','yandex.com','hey.com','fastmail.com'];
 
-const VER = 3;                 // bump to ignore older cached picks
+const VER = 4;                 // bump to ignore older cached picks
 function data_dir(): string { return getenv('JDP_LD') ?: dirname(__DIR__, 3) . '/jdp-board-data/_logo'; }
 /* stores.php: line 1 is a PHP exit guard, the rest is JSON {domain: slug}. Only a store that is really on disk counts. */
 function store_for(string $d): ?array {
@@ -138,7 +138,12 @@ function sniff(string $b): string {
 }
 /* Score candidates. Higher is better. */
 function stem(string $u): string { return preg_replace('/([-_]?\d+x\d+|@2x|-scaled|\?.*$)/i', '', strtolower(basename((string)parse_url($u, PHP_URL_PATH)))); }
-const JUNK = '#logo-default|default-logo|wsimg\.com/isteam/ip/static|/pwa-app/|godaddy|squarespace|wixstatic\.com/media/logo|wordpress|elementor|cookie(yes|bot|law)|onetrust|iubenda|recaptcha|gstatic|powered[-_ ]?by|anniversar|\d+(th|years?)[-_ ]|years[-_ ]|great[-_ ]?place|best[-_ ]?managed|iso[-_ ]?\d|isnetworld|avetta|cqn|comply[-_ ]?works|ihsa|goldseal|\bcor\b#i';
+const JUNK = '#godaddy|squarespace|wordpress|elementor|shopify|cookie(yes|bot|law)|onetrust|iubenda|recaptcha|powered[-_ ]?by|anniversar|\d+(th|years?)[-_ ]|years[-_ ]|great[-_ ]?place|best[-_ ]?managed|iso[-_ ]?\d|isnetworld|avetta|cqn|comply[-_ ]?works|ihsa|goldseal|\bcor\b#i';
+/* a site builder's own logo, an award, a certificate. Names are read from the FILE NAME and alt text only: real logos live on squarespace-cdn.com and in /uploads/elementor/ too */
+function junk(string $u, string $alt = ''): bool {
+    if (strpos($u, 'inline:') === 0) return false;
+    return (bool)preg_match('#logo-default|default-logo|wsimg\.com/isteam/ip/static|/pwa-app/|gstatic\.com#i', $u) || (bool)preg_match(JUNK, basename((string)parse_url($u, PHP_URL_PATH)) . ' ' . $alt);
+}
 /* does this file/alt carry the company's name? (never the host: every file on greenpark.ca "contains" greenpark) */
 function has_brand(string $t, string $brand): bool {
     if ($brand === '') return false;
@@ -169,7 +174,7 @@ function candidates(string $html, string $base, string $brand): array {
             elseif (preg_match('/logo|brand|navbar-brand|site-title|custom-logo/', $ctx)) $s += 40;
             elseif ($home && $pos < $hdrEnd) $s += 40;
             else continue;
-            $bad = (bool)preg_match(JUNK, $src . ' ' . attr($tag, 'alt')); if ($bad) continue;      // a site builder's own logo, an award, a certificate: never offer it
+            $bad = junk($src, attr($tag, 'alt')); if ($bad) continue;
             if ($home) $s += 15;
             if ($bh) $s += 25;
             if ($pos < $hdrEnd) $s += 30; elseif ($pos > $foot) $s -= 25;
@@ -187,7 +192,7 @@ function candidates(string $html, string $base, string $brand): array {
     }
     $dec = html_entity_decode($html, ENT_QUOTES | ENT_HTML5);
     if (preg_match('/"logo"\s*:\s*(?:\{[^}]*?"url"\s*:\s*)?"([^"]+)"/i', $dec, $m)) { $u = stripslashes($m[1]); $b = has_brand(basename($u), $brand);
-        $out[] = [preg_match(JUNK, $u) ? -20 : 70, abs_url($u, $base), $b && preg_match('/logo/i', $u) ? 1 : 0]; }
+        $out[] = [70, abs_url($u, $base), $b && preg_match('/logo/i', $u) ? 1 : 0]; }
     /* logo files named anywhere in the page (JS/JSON-rendered headers: AEM, Next, Wix) */
     if (preg_match_all('#["\'(]((?:https?:)?[^"\'()\s<>]*logo[^"\'()\s<>/]*\.(?:svg|png|webp))(?:\?[^"\'()\s<>]*)?["\')]#i', $dec, $qq, PREG_OFFSET_CAPTURE)) {
         foreach ($qq[1] as [$u, $pos]) {
@@ -195,7 +200,7 @@ function candidates(string $html, string $base, string $brand): array {
             if (preg_match($neg, $f)) $s -= 70;
             if (preg_match('/white|reverse|negative|inverse|knockout|footer|nologo/i', $f)) $s -= 30;
             if (has_brand($f, $brand)) $s += 20;
-            if (preg_match(JUNK, $u)) continue;
+            
             $out[] = [$s, abs_url(str_replace('\\/', '/', $u), $base), 0];
         }
     }
@@ -220,7 +225,7 @@ function candidates(string $html, string $base, string $brand): array {
     usort($out, fn($a, $b) => $b[0] <=> $a[0]);
     /* one file, several sizes = one logo. A header with two different "sure" marks (a parent brand, an award) is not sure at all */
     $seen = []; $res = []; $sure = [];
-    foreach ($out as [$s, $u, $c]) { if (!$u) continue; $k = strpos($u, 'inline:') === 0 ? md5($u) : (preg_match('#/images\?|_next/image|/is/content/#', $u) ? $u : stem($u));
+    foreach ($out as [$s, $u, $c]) { if (!$u || junk($u)) continue; $k = strpos($u, 'inline:') === 0 ? md5($u) : (preg_match('#/images\?|_next/image|/is/content/#', $u) ? $u : stem($u));
         if (isset($seen[$k])) { if ($c > $res[$seen[$k]][2]) $res[$seen[$k]][2] = $c; continue; }
         $seen[$k] = count($res); $res[] = [$s, $u, $c]; }
     foreach ($res as $x) if ($x[2] === 2 && $x[0] >= $res[0][0] - 12) $sure[] = $x[1];
