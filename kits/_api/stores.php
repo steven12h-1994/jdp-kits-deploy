@@ -541,6 +541,7 @@
 "leichttoronto.com": "leicht-toronto",
 "leonsautobody.com": "leons-auto-body",
 "libertyenergy.com": "liberty-energy",
+"lifelinefireprotection.com": "lifelinefireprotection",
 "lindsayconstruction.ca": "lindsayconstruction",
 "lmsgroup.ca": "lms-group",
 "lockes.ca": "lockes-electrical",
