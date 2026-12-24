@@ -323,10 +323,8 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   if(typeof orig==='function'){
     window.xiShow=function(mode,label){
       if(mode==='auto')return false;                                       /* replaced by fireAuto */
-      if(mode==='browse'&&window.CX&&CX.views<4){CX.nudged=false;return false;} /* nudge after 4 products, not 2 */
+      if(mode==='browse')return false; /* nudge after 4 products, not 2 */
       return orig.apply(this,arguments);};
-    setInterval(function(){if(!autoDone&&Date.now()-t0>45000&&maxS>0.7)fireAuto('read');},2000);
-    document.addEventListener('mouseout',function(e){if(e.clientY<=0&&!e.relatedTarget&&Date.now()-t0>20000)fireAuto('exit');});
   }
 }catch(e){}})();
 
@@ -355,6 +353,10 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   if(mk==='us'){var st=document.createElement('style');st.textContent='.mk-us .caflag,.mk-us #navSig{display:none!important}';document.head.appendChild(st);}
   try{window.siteTrack&&window.siteTrack('market',{mk:mk});}catch(e){}
 }catch(e){}})();
+/* v23 (Steven, Dec 24 2026: "you have overcomplicated the funnel with gimmicky things. The leads we get are serious decision makers with no
+   time for fluff"): email in, store open, link to share. Gone: the logo appearing while they type, "Which logo is yours?", upload/change logo,
+   "what do you need first?", staged waits, every automatic pop-up. A logo we are not sure of is never shown: the store opens without one and
+   the Studio's checked store follows by email. /?store=<company domain> opens that company's store for anyone they send it to. */
 /* v22 (Steven, Dec 23 2026: "someone goes onto the website, hits browse catalog, inputs their email, gets their company store. make this
    funnel optimal" + "it used the wrong logo this is bad!"): Browse the Catalog opens on one question, with the visitor's own logo landing
    on the garment as they type; a company that already has a store goes to that real store; a logo we are not sure of is never applied
@@ -390,16 +392,12 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   function pic(d,i){return fetch('/kits/_api/logo.php?d='+encodeURIComponent(d)+'&i='+i,{credentials:'same-origin'}).then(function(r){if(!r.ok)throw 0;
       return /svg/.test(r.headers.get('content-type')||'')?r.text().then(function(t){return img(svg(t));}):r.blob().then(function(b){return img(URL.createObjectURL(b));});}).then(trim);}
   var P={};
-  /* {store,client,logo} | {c:canvas,sure:true} | {pick:[canvas..]} | {none:1} */
+  /* {store,client} | {c:canvas} (only a logo we are sure of) | {none:1} */
   function look(d){if(P[d])return P[d];
-    return P[d]=info(d).then(function(j){
-      if(j.store)return j.logo?img(j.logo).then(trim).then(function(c){j.c=c;return j;},function(){return j;}):j;
-      if(j.ok&&j.conf==='high')return pic(d,0).then(function(c){return c.odd?more(d):{c:c,sure:true};},function(){return more(d);});
-      return j.ok?more(d):{none:1};}).catch(function(){return {none:1};});}
-  function more(d){return info(d,1).then(function(j){var a=[];for(var i=0;i<Math.min(5,j.n||0);i++)a.push(pic(d,i).catch(function(){return null;}));
-      return Promise.all(a).then(function(cs){var seen={};cs=cs.filter(function(c){if(!c||c.odd)return false;var k=c.width+'x'+c.height;if(seen[k])return false;return seen[k]=1;}).slice(0,4);return cs.length?{pick:cs}:{none:1};});});}
+    return P[d]=info(d).then(function(j){if(j.store)return j;
+      if(j.ok&&j.conf==='high')return pic(d,0).then(function(c){return c.odd?{none:1}:{c:c};});
+      return {none:1};}).catch(function(){return {none:1};});}
   function sn(o,d){o=o||{};o.s=sureName(d)?1:0;return o;}
-  function nameOf(d){var j=I[d];return (j&&(j.client||j.name))||co(d);}
   function sureName(d){var j=I[d];return (j&&(j.client||j.name))||'';}
   function lin(c){c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);}
   /* page-white knocked out, trimmed to the mark. A mark on its own solid tile stays a tile (it prints as a patch). */
@@ -419,9 +417,6 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     var t=document.createElement('canvas');t.width=x1-x0+1;t.height=y1-y0+1;var z=t.getContext('2d',{willReadFrequently:true});z.drawImage(c,x0,y0,t.width,t.height,0,0,t.width,t.height);t.tile=tile;
     var Q=z.getImageData(0,0,t.width,t.height).data,B={},nb=0,top=0,tot=0,op=0;for(i=0;i<Q.length;i+=4){if(Q[i+3]<128)continue;op++;if((i>>2)%3)continue;tot++;var kk=(Q[i]>>4)<<8|(Q[i+1]>>4)<<4|Q[i+2]>>4;if(!B[kk]){B[kk]=0;nb++;}B[kk]++;if(B[kk]>top)top=B[kk];}
     var full=op/(t.width*t.height);t.odd=(full>.96&&top/Math.max(1,tot)>.985)||(full>.93&&nb>420&&top/Math.max(1,tot)<.22);return t;}
-  function word(name){var c=document.createElement('canvas'),x=c.getContext('2d'),t=String(name||'Your company').toUpperCase().slice(0,34),f='800 92px "Archivo Expanded",Archivo,Inter,Arial,sans-serif',a=[t];x.font=f;
-    if(t.length>13&&t.indexOf(' ')>0){var W=t.split(' '),b=1,best=1e9;for(var i=1;i<W.length;i++){var m=Math.max(x.measureText(W.slice(0,i).join(' ')).width,x.measureText(W.slice(i).join(' ')).width);if(m<best){best=m;b=i;}}a=[W.slice(0,b).join(' '),W.slice(b).join(' ')];}
-    var w=Math.ceil(Math.max.apply(null,a.map(function(s){return x.measureText(s).width;})))+8;c.width=w;c.height=a.length*96+6;x.font=f;x.fillStyle='#14171a';x.textBaseline='alphabetic';a.forEach(function(s,i){x.fillText(s,4,(i+1)*96-18);});c.word=1;return c;}
   /* the same five inks every company store carries */
   function inks(c){function v(fn){var o=document.createElement('canvas');o.width=c.width;o.height=c.height;var x=o.getContext('2d');x.drawImage(c,0,0);
       if(fn&&!c.tile){var d=x.getImageData(0,0,o.width,o.height),p=d.data;for(var i=0;i<p.length;i+=4){if(!p[i+3])continue;var r=fn(p[i],p[i+1],p[i+2]);if(r){p[i]=r[0];p[i+1]=r[1];p[i+2]=r[2];}}x.putImageData(d,0,0);}
@@ -437,92 +432,79 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   function co(d){var n=cfs0(d);return n.length<=4?n.toUpperCase():n;}   /* pcl.com is PCL, not Pcl */
   /* ---- capture, then the reveal ---- */
   function frame(){return $('cxFrame');}
-  function wait(on,c,msg){if(on&&doorOn()){doorBusy(c,msg);return;}if(!on)doorHide();
-    var w=$('cxWait');if(!w){w=document.createElement('div');w.id='cxWait';w.className='cx-wait';w.innerHTML='<div><div class="cx-wl" id="cxWl"></div><b id="cxWm"></b><i></i></div>';var p=document.querySelector('#cxModal .cx-frame');if(!p)return;p.appendChild(w);}
-    if(on)$('cxWm').textContent=msg||'Opening your store\u2026';
-    if(c&&c.toDataURL){var L2=$('cxWl');L2.innerHTML='';var i=new Image();i.src=show(c);i.alt='';L2.appendChild(i);}
-    w.classList.toggle('on',!!on);if(!on)$('cxWl').innerHTML='';}
-  function show(c){return inks(c).dark;}
+  function wait(on,msg){if(on&&doorOn()){doorBusy(msg);return;}if(!on)doorHide();
+    var w=$('cxWait');if(!w){w=document.createElement('div');w.id='cxWait';w.className='cx-wait';w.innerHTML='<b id="cxWm" role="status"></b>';var p=document.querySelector('#cxModal .cx-frame');if(!p)return;p.appendChild(w);}
+    if(on)$('cxWm').textContent=msg||'Opening your store\u2026';w.classList.toggle('on',!!on);}
   function open(){if(!(window.CX&&CX.open)){N.pass=1;try{sessionStorage.setItem('jdp_cat_step','skipped');}catch(e){}window.cxOpen('/kits/demo/');N.pass=0;}}
   /* email in, store out */
-  function wear(domain,name,o){o=o||{};N.d=domain;N.o2=o;var t0=Date.now();open();wait(true);
-    return look(domain).then(function(R){
-      if(R.store){tr('store_open',{kit:R.store.split('/')[2],ms:Date.now()-t0});wait(true,R.c,'Opening the '+(R.client||name)+' store\u2026');
+  function wear(domain,name,o){o=o||{};N.d=domain;var t0=Date.now(),m=mine();open();
+    if(m&&m.d===domain&&o.shared&&I[domain]&&!I[domain].store){N.st='mine';bar();return;}
+    wait(true);
+    return Promise.race([look(domain),new Promise(function(r){setTimeout(function(){r({none:1,late:1});},7000);})]).then(function(R){
+      if(R.store){tr('store_open',{kit:R.store.split('/')[2],ms:Date.now()-t0,shared:o.shared?1:0});wait(true,'Opening the '+(R.client||name)+' store\u2026');
         var u=R.store+(o.item?'?item='+encodeURIComponent(o.item):(o.view?'?view='+o.view:''));
+        if(o.shared){location.replace(u);return;}
         /* the buyer already told us who they are: don't ask again inside their store */
         try{var K='jdpkit_contact',old=JSON.parse(localStorage.getItem(K)||'null')||{};if(!old.email)localStorage.setItem(K,JSON.stringify({name:old.name||'',email:known(),company:old.company||R.client||''}));}catch(e){}
-        return new Promise(function(r){setTimeout(r,Math.max(R.c?1100:300,1400-(Date.now()-t0)));}).then(function(){return Promise.race([Promise.resolve(N.cap),new Promise(function(r){setTimeout(r,2500);})]);}).then(function(){location.href=u;});}
-      if(R.c)return dressAll(R.c,sureName(domain)||name,sn(o,domain),t0,'found');
-      picker(R.pick||[],domain,o,t0);});}
-  function dressAll(c,name,o,t0,how){hidePick();wait(true,c);var K=inks(c),x={d:N.d,co:name,s:o&&o.s?1:0,ar:+(c.width/c.height).toFixed(4),w:c.word?1:0,t:Date.now(),inks:K};
+        return Promise.race([Promise.resolve(N.cap),new Promise(function(r){setTimeout(r,1500);})]).then(function(){location.href=u;});}
+      if(R.c)return dressAll(R.c,sureName(domain)||name,sn(o,domain),t0);
+      plain(o,R.late);});}
+  function dressAll(c,name,o,t0){var K=inks(c),x={d:N.d,co:name,s:o&&o.s?1:0,ar:+(c.width/c.height).toFixed(4),w:0,t:Date.now(),inks:K};
       try{localStorage.setItem(KEY,JSON.stringify(x));}catch(e){try{x.inks={brand:K.brand,white:K.white,dark:K.brand,ondark:K.ondark,onlight:K.brand};localStorage.setItem(KEY,JSON.stringify(x));}catch(_){}}
-      tr('logo_shown',{found:c.word?0:1,how:how,ms:t0?Date.now()-t0:0});N.st='mine';N.on=1;bar();
-      return new Promise(function(r){setTimeout(r,Math.max(700,1500-(Date.now()-(t0||0))));}).then(function(){reload(o||{});});}
-  /* no logo and no thanks: the store opens anyway, and says so */
-  function plain(o){hidePick();tr('logo_skip');var nm=sureName(N.d);if(nm)return dressAll(word(nm),nm,sn(o,N.d),0,'name');
-    N.st='plain';bar();wait(true);reload(o||{});}
-  /* ---- "Which one is yours?" ---- */
-  function light(c){var q=c.getContext('2d').getImageData(0,0,c.width,c.height).data,l=0,n=0;for(var i=0;i<q.length;i+=16){if(q[i+3]<120)continue;n++;if(.2126*lin(q[i])+.7152*lin(q[i+1])+.0722*lin(q[i+2])>.62)l++;}return n&&l/n>.5&&!c.tile;}
-  function hidePick(){var p=$('cxPick');if(p)p.classList.remove('on');}
-  function picker(cs,d,o,t0,back){var p=$('cxPick');if(!p){p=document.createElement('div');p.id='cxPick';p.className='cx-pick';document.querySelector('#cxModal .cx-frame').appendChild(p);}
-    N.o2=o||{};tr('logo_ask',{n:cs.length});
-    p.innerHTML='<div><h2>'+(cs.length?'Which logo is yours?':'Add your logo.')+'</h2><p>'+(cs.length?'Pick it and it goes on every style.':back?'Upload it and it goes on every style.':'We couldn\u2019t find it on your website. Add it and it goes on every style.')+'</p>'+
-      (cs.length?'<div class="cxp-g">'+cs.map(function(c,i){return '<button type="button" data-i="'+i+'" class="'+(light(c)?'dk':'')+'" aria-label="Use logo '+(i+1)+'"><img alt="" src="'+c.toDataURL('image/png')+'"></button>';}).join('')+'</div>':'')+
-      '<div class="cxp-a"><label class="btn '+(cs.length?'cxp-o':'btn-gold')+'" tabindex="0">Upload my logo<input type="file" id="cxpF" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg"></label>'+
-      '<button type="button" class="cxp-s" id="cxpS">'+(back?'Go back':(cs.length?'None of these, open my store':'Skip, open my store'))+'</button></div><p class="cxp-e" id="cxpE" role="alert"></p></div>';
-    p.classList.add('on');
-    p.onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.id==='cxpS'){if(back){hidePick();return;}return plain(N.o2);}
-      var c=cs[+b.getAttribute('data-i')];if(c){tr('logo_pick',{i:+b.getAttribute('data-i')});dressAll(c,sureName(d)||co(d||''),sn(N.o2,d),Date.now(),'picked');}};
-    p.onkeydown=function(e){if((e.key==='Enter'||e.key===' ')&&e.target.tagName==='LABEL'){e.preventDefault();$('cxpF').click();}};
-    $('cxpF').onchange=function(){var f=this.files[0];if(!f)return;var er=function(){$('cxpE').textContent='We couldn\u2019t open that file. Please try a PNG, JPG or SVG.';};if(f.size>12e6)return er();
-      var go=/svg/.test(f.type)||/\.svg$/i.test(f.name)?f.text().then(function(t){return img(svg(t));}):img(URL.createObjectURL(f));
-      go.then(trim).then(function(c){tr('logo_upload');note('They added their own logo in the catalog ('+f.name+'). Ask them for the original file.','\u21AA '+known()+' added their logo');(function(){var m=mine(),nm=sureName(N.d)||(m&&m.s?m.co:'')||co(N.d||''),q=sn(N.o2,N.d);if(m&&m.s)q.s=1;dressAll(c,nm,q,Date.now(),'upload');})();}).catch(er);};
-    try{(p.querySelector('.cxp-g button')||p.querySelector('label')).focus({preventScroll:true});}catch(e){}}
+      tr('logo_shown',{found:1,ms:Date.now()-t0});N.st='mine';N.on=1;bar();reload(o||{});}
+  /* no logo we can vouch for: the store opens straight away without one, and the bar says what happens next */
+  function plain(o,late){try{localStorage.removeItem(KEY);}catch(e){}tr('logo_none',{late:late?1:0});N.st='plain';bar();wait(true);reload(o||{});}
+  /* the link they can send to anyone */
+  function link(){var m=mine();return m&&m.d&&!m.w?'https://justdealspromotions.com/?store='+m.d:'';}
 
   /* ---- the door: Browse the Catalog opens on one question ---- */
   function doorOn(){var d=$('cxDoor');return !!(d&&d.classList.contains('on'));}
   function doorHide(){var d=$('cxDoor');if(d)d.classList.remove('on');document.documentElement.classList.remove('cxd-on');}
-  function onChest(c,how){var h=$('cxdL');if(!h)return;if(!c){h.className='cxd-l';h.innerHTML='<span>Your logo</span>';return;}
-    var ar=c.width/c.height,w=Math.max(9,Math.min(23,17.5*Math.sqrt(ar/2.1)));h.style.width=w+'%';h.style.left=(60-Math.max(0,w-16)*.55).toFixed(1)+'%';h.className='cxd-l in';h.innerHTML='<img alt="Your logo" src="'+show(c)+'">';}
-  function doorBusy(c,msg){var b=$('cxdB');if(b){b.disabled=true;b.textContent='Opening\u2026';}var m=$('cxdM');if(m)m.textContent=msg||'Opening your store\u2026';$('cxDoor').classList.add('busy');if(c)onChest(c);}
+  function doorBusy(msg){var b=$('cxdB');if(b){b.disabled=true;b.textContent='Opening\u2026';}var m=$('cxdM');if(m)m.textContent=msg||'Opening your store\u2026';$('cxDoor').classList.add('busy');}
   function door(){var d=$('cxDoor');if(!d){d=document.createElement('div');d.id='cxDoor';d.className='cx-door';document.querySelector('#cxModal .cx-frame').appendChild(d);
       d.addEventListener('submit',function(e){e.preventDefault();e.stopPropagation();var i=$('cxdI'),v=i.value.trim();
         if(N.dm==='site'){if(!siteStep(v,{}))bad(i,'Your company name');return;}
         var r=give(v,'Catalog \u2014 opening step','',{});if(!r)return bad(i,'Enter your work email');i.blur();
         if(r==='freemail'){N.dm='site';paint();try{$('cxdI').focus();}catch(e){}}});
-      d.addEventListener('input',function(e){e.target.classList.remove('bad');N.typed=N.dm==='site'?'':e.target.value;peek(N.dm==='site'?site(e.target.value):siteFromEmail(e.target.value.trim()));});
-      d.addEventListener('click',function(e){if(e.target.id==='cxdS'){tr('door_skip',{step:N.dm||'email'});try{sessionStorage.setItem('jdp_door','skip');}catch(_){}doorHide();if(N.dm==='site'){N.st='plain';}bar();}});}
+      d.addEventListener('input',function(e){e.target.classList.remove('bad');N.typed=N.dm==='site'?'':e.target.value;warm(e.target.value);});
+      d.addEventListener('click',function(e){if(e.target.id==='cxdS'){tr('door_skip',{step:N.dm||'email'});try{sessionStorage.setItem('jdp_door','skip');}catch(_){}doorHide();if(N.hold)N.hold();if(N.dm==='site'){N.st='';}bar();}});}
     N.dm='';d.classList.remove('busy');paint();d.classList.add('on');document.documentElement.classList.add('cxd-on');tr('door_view',{w:innerWidth});
     if(matchMedia('(min-width:761px)').matches)setTimeout(function(){try{$('cxdI').focus({preventScroll:true});}catch(e){}},80);}
-  function paint(){var s2=N.dm==='site';$('cxDoor').innerHTML='<div class="cxd-t"><div><h2>'+(s2?'Which company is it for?':'See every style with your logo.')+'</h2><p id="cxdM">'+(s2?'Your company website, so we can find your logo.':'Enter your work email and your store opens right here.')+'</p>'+
-      '<form novalidate><input id="cxdI" type="'+(s2?'text':'email')+'" placeholder="'+(s2?'yourcompany.ca':'Work email')+'" aria-label="'+(s2?'Company website':'Work email')+'" '+(s2?'inputmode="url" autocomplete="url"':'inputmode="email" autocomplete="email"')+' autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="submit" class="btn btn-gold" id="cxdB">Open my store</button></form>'+
-      '<small>'+(s2?'No website? Type your company name.':'Free. We\u2019ll follow up by email.')+'</small><button type="button" class="cxd-s" id="cxdS">Just browse the catalog</button></div></div>'+
-      '<div class="cxd-p" aria-hidden="true"><div class="cxd-i"><img src="/kits/home/img/s/usteam.webp" alt=""><div class="cxd-l" id="cxdL"><span>Your logo</span></div></div></div>';}
-  /* the logo lands on the chest while they type. Only one we are sure of: a wrong guess here is worse than none */
-  var pk=null,pkd='';function peek(d){clearTimeout(pk);pk=setTimeout(function(){if(!d||!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)||FM[d]){if(pkd){pkd='';onChest(null);}return;}if(d===pkd)return;pkd=d;look(d).then(function(R){if(pkd===d&&doorOn())onChest(R.c||null);});},500);}
+  function paint(){var s2=N.dm==='site';$('cxDoor').innerHTML='<div class="cxd-t"><h2>'+(s2?'Which company is it for?':'Open your company store.')+'</h2><p id="cxdM">'+(s2?'Your company name or website.':'Every style, with your logo on it.')+'</p>'+
+      '<form novalidate><input id="cxdI" type="'+(s2?'text':'email')+'" placeholder="'+(s2?'Company name or website':'Work email')+'" aria-label="'+(s2?'Company name or website':'Work email')+'" '+(s2?'autocomplete="organization"':'inputmode="email" autocomplete="email"')+' autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="submit" class="btn btn-gold" id="cxdB">Open my store</button></form>'+
+      '<small>'+(s2?'':'We\u2019ll email you the link too.')+'</small><button type="button" class="cxd-s" id="cxdS">Just browse the catalog</button></div>';}
   var was=window.cxOpen;window.cxOpen=function(h){var r=was.apply(this,arguments),sk='';try{sk=sessionStorage.getItem('jdp_door');}catch(e){}
     if(!N.pass&&!known()&&!mine()&&!sk&&(!h||h==='/kits/demo/')&&!/[?&]go=catalog/.test(location.search))door();else if(!N.pass)doorHide();return r;};
-  window.addEventListener('popstate',function(){hidePick();doorHide();});
+  window.addEventListener('popstate',function(){doorHide();});
   /* website or company name, from anyone on a personal email */
-  function siteStep(v,o){v=String(v||'').trim();if(v.length<2)return false;var d=site(v);
-    if(/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)&&!/\s/.test(v)){if(FM[d])return false;note('Their company website: '+d,'\u21AA '+known()+' added their website');N.st='';wear(d,co(d),o);return true;}
-    note('Their company: '+v,'\u21AA '+known()+' told us their company');N.st='';N.d='';N.o2=o;open();var nm=v.slice(0,34);o.s=1;dressAll(word(nm),nm,o,Date.now(),'name');return true;}
+  function siteStep(v,o){v=String(v||'').trim();if(v.length<2)return false;var d=site(v),H=N.hold;
+    if(/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)&&!/\s/.test(v)){if(FM[d])return false;N.st='';
+      if(H){var g=function(){H({d:d,name:''});};info(d).then(g);setTimeout(g,1200);}else note('Their company website: '+d,'\u21AA '+known()+' added their website');
+      wear(d,co(d),o);return true;}
+    if(H)H({d:'',name:v.slice(0,60)});else note('Their company: '+v,'\u21AA '+known()+' told us their company');N.st='';N.d='';open();plain(o);return true;}
+  /* a personal email says nothing about the company, and without it nobody can build a store: the lead waits for that answer,
+     but goes out regardless if they leave, skip it or take more than a minute */
+  function holdLead(email,via,product,need){var done=0;N.hold=function(c){if(done)return;done=1;N.hold=null;if(c)N.co={em:email,d:c.d,name:c.name};N.cap=window.captureEmail(email,via,product,need);};
+    var H=N.hold;setTimeout(function(){H();},60000);window.addEventListener('pagehide',function(){H();});}
+  var sfe=window.siteFromEmail;window.siteFromEmail=function(e){var d=sfe(e);return d||(N.co&&N.co.em===String(e||'').trim().toLowerCase()?N.co.d:'');};
   function reload(o){var f=frame(),u='/kits/demo/',q=new URLSearchParams();try{q=new URLSearchParams(f.contentWindow.location.search);}catch(e){}
     if(o.view){q=new URLSearchParams();q.set('view',o.view);}q.delete('item');q.delete('c');if(o.item)q.set('item',o.item);q.set('mine',Date.now().toString(36));
     N.wait=1;var s=u+'?'+q.toString();if(window.CX)CX.src='/kits/demo/';
     try{f.contentWindow.location.replace(s);}catch(e){f.src=s;}
     setTimeout(function(){wait(false);},8000);}
   /* the lead carries the company's real name, and says when a store already exists so nobody builds a second one */
-  var cfs=window.companyFromSite;window.companyFromSite=function(x){var d=site(x),j=I[d];return (j&&(j.client||j.name))||cfs(x);};
-  var SL=window.sendLead;if(typeof SL==='function')window.sendLead=function(n,c,st){var j=I[site(st||'')],nf=window.fetch;if(!j||!j.store)return SL.apply(this,arguments);
-    window.fetch=function(u,x){try{if(x&&typeof x.body==='string'&&/webhooks\//.test(String(u))){var q=JSON.parse(x.body),url='https://justdealspromotions.com'+j.store;q.existing_store=url;q.notes=(q.notes?q.notes+'. ':'')+'Already has a store, do not build another: '+url;x.body=JSON.stringify(q);}}catch(e){}return nf.apply(this,arguments);};
+  var cfs=window.companyFromSite;window.companyFromSite=function(x){var d=site(x),j=I[d];return (j&&(j.client||j.name))||(!d&&N.co&&N.co.name)||cfs(x);};
+  var SL=window.sendLead;if(typeof SL==='function')window.sendLead=function(n,c,st){var d=site(st||''),j=I[d]||{},nf=window.fetch;if(!d)return SL.apply(this,arguments);
+    window.fetch=function(u,x){try{if(x&&typeof x.body==='string'&&/webhooks\//.test(String(u))){var q=JSON.parse(x.body),H='https://justdealspromotions.com';
+        q.store_link=j.store?H+j.store:H+'/?store='+d;q.store_link_has_logo=!!(j.store||(j.ok&&j.conf==='high'));
+        if(j.store){q.existing_store=H+j.store;q.notes=(q.notes?q.notes+'. ':'')+'Already has a store, do not build another: '+H+j.store;}x.body=JSON.stringify(q);}}catch(e){}return nf.apply(this,arguments);};
     try{return SL.apply(this,arguments);}finally{window.fetch=nf;}};
   /* one door for every ask in the catalog */
   function give(email,via,product,o){o=o||{};email=String(email||'').trim().toLowerCase();if(!okEmail(email))return false;
     var d=siteFromEmail(email),name=co(d);
     if(known()!==email||o.need||!localStorage.getItem('jdp_exit_v1')){var sent=0,send=function(){if(sent)return;sent=1;N.cap=window.captureEmail(email,via,product||'',o.need||'');};
       /* the store lookup answers in well under a second: let the lead say which store it belongs to, but never wait on it */
-      if(!d||I[d])send();else{info(d).then(send);setTimeout(send,1200);window.addEventListener('pagehide',send);}}
+      if(!d)holdLead(email,via,product||'',o.need||'');else if(I[d])send();else{info(d).then(send);setTimeout(send,1200);window.addEventListener('pagehide',send);}}
     try{localStorage.setItem('jdp_lead_email',email);localStorage.setItem('jdp_exit_v1','converted');}catch(e){}   /* now, not after the network answers */
     if(o.need)N.need=true;if(product)N.sent[product]=1;
     if(!d){N.st='site';N.o=o;bar();if(!doorOn()){var b=$('cxbIn');if(b&&window.CX&&CX.open)try{b.focus();}catch(e){}}return 'freemail';}
@@ -534,24 +516,26 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   /* ---- the bottom bar: one line, one field ---- */
   var B=$('cxBar');
   function form(id,ph,btn,type){return '<form class="cxb-f" id="'+id+'" novalidate><input id="cxbIn" type="'+type+'" placeholder="'+ph+'" aria-label="'+ph+'" autocapitalize="off" autocorrect="off" spellcheck="false" '+(type==='email'?'autocomplete="email" inputmode="email"':(type==='url'?'autocomplete="url" inputmode="url"':'autocomplete="off"'))+'><button type="submit" class="btn btn-gold">'+btn+'</button></form>';}
-  function bar(){var m=mine(),H='';
-    if(N.st==='site')H='<div class="cxb-t"><b>Got it.</b> Add your company website to see your logo now.</div>'+form('cxbSite','yourcompany.ca','Show my logo','text');
-    else if(known()&&(m||N.st==='plain'||N.need)){
-      var wrong='<button type="button" class="cxb-w" id="cxbWrong">'+(m&&!m.w?'Change logo':'Add your logo')+'</button>';
-      if(N.need)H='<div class="cxb-t ok"><b>&#10003; Got it.</b> Steven will reply by email. '+wrong+'</div>';
-      else H='<div class="cxb-t"><b>'+(m&&!m.w?'This is your store.':'Your store is open.')+'</b> What do you need first? '+wrong+'</div>'+form('cxbNeed','e.g. 40 hoodies','Get my price','text');}
-    else if(known())H='<div class="cxb-t"><b>See everything with your logo.</b></div>'+form('cxbSite','yourcompany.ca','Show my logo','text');
-    else H='<div class="cxb-t"><b>See everything with your logo on it.</b> Free, and it takes a second.</div>'+form('cxbAsk','Work email','Show my logo','email');
-    var tx0=$('cxTx');if(tx0)tx0.innerHTML='<b>'+(m&&m.s?h(m.co)+' store':'Just Deals catalog')+'</b>';
+  function bar(){var m=mine(),H='',go='Open my store';
+    if(N.st==='site')H='<div class="cxb-t"><b>Which company is it for?</b></div>'+form('cxbSite','Company name or website',go,'text');
+    else if(known()&&m)H='<div class="cxb-t"><b>'+h(m.co)+' store</b></div><button type="button" class="btn btn-gold cxb-c" id="cxbCopy">Copy store link</button>';
+    else if(known()&&(N.st==='plain'||N.need))H='<div class="cxb-t"><b>We\u2019re adding your logo.</b> Your store link is coming to '+h(known())+'.</div>';
+    else if(known())H='<div class="cxb-t"><b>See it with your logo.</b></div>'+form('cxbSite','Company name or website',go,'text');
+    else if(m)H='<div class="cxb-t"><b>'+h(m.co)+' store</b></div>'+form('cxbAsk','Work email','Get a quote','email');
+    else H='<div class="cxb-t"><b>See it with your logo.</b></div>'+form('cxbAsk','Work email',go,'email');
+    var tx0=$('cxTx');if(tx0)tx0.innerHTML='<b>'+(m?h(m.co)+' store':'Just Deals catalog')+'</b>';
     B.className='cx-bar cxb'+(m?' cxb-m':'');B.innerHTML=H;try{dress(frame().contentDocument);}catch(e){}}
   function bad(i,msg){i.classList.add('bad');i.value='';i.placeholder=msg;try{i.focus();}catch(e){}}
   function site(v){return String(v||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').split(/[\/?#\s]/)[0];}
   B.addEventListener('submit',function(e){e.preventDefault();e.stopPropagation();var i=$('cxbIn'),v=i.value.trim(),id=e.target.id;
     if(id==='cxbAsk'){if(!give(v,XIVIA.bar,'',{item:openKey()}))bad(i,'Enter your work email');else i.blur();}
-    else if(id==='cxbSite'){if(!siteStep(v,N.o||{item:openKey()}))return bad(i,'yourcompany.ca');i.blur();N.o=null;}
-    else if(id==='cxbNeed'){if(!v)return bad(i,'e.g. 40 hoodies by March');note('What they need first: '+v,'\u21AA '+known()+' told us what they need');tr('head_start');N.need=true;bar();}});
+    else if(id==='cxbSite'){if(!siteStep(v,N.o||{item:openKey()}))return bad(i,'Company name or website');i.blur();N.o=null;}
+});
   B.addEventListener('input',function(e){e.target.classList.remove('bad');warm(e.target.value);});
-  B.addEventListener('click',function(e){if(e.target.id==='cxbWrong'){tr('wrong_logo');var m=mine(),d=(m&&m.d)||siteFromEmail(known())||'',o={item:openKey()};N.d=d;if(!d||(m&&m.w&&!d))return picker([],'',o,0,1);var t=e.target;t.textContent='One moment\u2026';more(d).catch(function(){return {};}).then(function(R){bar();picker(R.pick||[],d,o,0,1);});}});
+  B.addEventListener('click',function(e){var b=e.target;if(b.id!=='cxbCopy')return;var u=link();if(!u)return;tr('link_copy');
+    var ok=function(){b.textContent='Link copied';setTimeout(function(){if(b.isConnected)b.textContent='Copy store link';},2200);};
+    var old=function(){var t=document.createElement('textarea');t.value=u;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();try{document.execCommand('copy');ok();}catch(_){window.prompt('Your store link',u);}t.remove();};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(ok,old);else old();});
   /* look the logo up while they are still typing, so the reveal is instant */
   var wt=null;function warm(v){clearTimeout(wt);wt=setTimeout(function(){v=String(v||'').trim();if(!okEmail(v))return;var d=siteFromEmail(v);if(d)look(d);},500);}
 
@@ -567,13 +551,14 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     form.addEventListener('submit',function(e){e.preventDefault();e.stopPropagation();var g=get();if(!give(i.value,via,g.p,{item:g.k})){i.classList.add('bad');i.value='';i.placeholder='Enter your work email';i.focus();}else i.blur();});
     if(N.typed)i.value=N.typed;}
   function dress(d){
+    if(known()&&!mine()){var hp=d.querySelector('.r31h p'),ht='We\u2019re adding your logo. Your store link is coming to '+known()+'.';if(hp&&hp.textContent!==ht)hp.textContent=ht;}
     var slot=d.getElementById('r31ask');
-    if(slot&&!slot.firstChild&&!known()){slot.innerHTML='<form novalidate><input type="email" placeholder="Work email" aria-label="Work email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"><button type="submit">Open my store</button></form><i>Free. We\u2019ll follow up by email.</i>';
+    if(slot&&!slot.firstChild&&!known()){slot.innerHTML='<form novalidate><input type="email" placeholder="Work email" aria-label="Work email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"><button type="submit">Open my store</button></form>';
       wire(slot.querySelector('form'),'Catalog \u2014 first screen',function(){return {p:'',k:''};});}
     var a=d.getElementById('shAdd'),sh=d.getElementById('sheet');if(!a||!sh)return;
     var nm=((sh.querySelector('h2')||{}).textContent||'').trim(),F=d.getElementById('jdpAskF');
     if(!known()){if(!F){F=d.createElement('form');F.id='jdpAskF';F.noValidate=true;
-        F.innerHTML='<input type="email" placeholder="Work email" aria-label="Work email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"><button type="submit">Show my logo</button>';
+        F.innerHTML='<input type="email" placeholder="Work email" aria-label="Work email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"><button type="submit">Get a quote</button>';
         a.parentNode.insertBefore(F,a);wire(F,XIVIA.item,function(){var s=d.getElementById('sheet');return {p:((s.querySelector('h2')||{}).textContent||'').trim(),k:N.key};});}
       if(a.style.display!=='none')a.style.display='none';var ft=F||d.getElementById('jdpAskF');if(ft&&!ft.parentNode.classList.contains('jdpAskOn'))ft.parentNode.classList.add('jdpAskOn');}
     else{if(!a.parentNode.classList.contains('jdpAskOn'))a.parentNode.classList.add('jdpAskOn');if(F)F.remove();if(a.style.display==='none')a.style.display='';var t=N.sent[nm]?'\u2713 Sent to Steven':'Quote this for me';if(a.textContent!==t)a.textContent=t;a.disabled=false;}
@@ -584,7 +569,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     var im=/[?&]item=([^&#]+)/.exec(f.contentWindow.location.search);if(im)N.key=decodeURIComponent(im[1]);
     var busy=0;new (f.contentWindow.MutationObserver)(function(){if(busy)return;busy=1;f.contentWindow.requestAnimationFrame(function(){busy=0;dress(d);first(d);});}).observe(d.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
     f.contentWindow.addEventListener('scroll',function(){first(d);},{passive:true});
-    var n=0,t=setInterval(function(){n++;if(d.querySelector('.r31,.r12hero')||n>60){clearInterval(t);dress(d);first(d);if(N.wait){N.wait=0;setTimeout(function(){wait(false);},450);}}},120);}
+    var n=0,t=setInterval(function(){n++;if(d.querySelector('.r31,.r12hero')||n>60){clearInterval(t);dress(d);first(d);if(N.wait){N.wait=0;setTimeout(function(){wait(false);},150);}}},120);}
   /* while the first screen's own field is in view, the bar would be the same question twice */
   function first(d){var r=d.getElementById('r31ask'),hide=false;if(r&&r.firstChild&&!known()){var b=r.getBoundingClientRect(),sh=d.getElementById('sheet');hide=b.bottom>0&&b.height>0&&!(sh&&sh.classList.contains('on'));}
     var sh2=d.getElementById('sheet');if(!known()&&sh2&&sh2.classList.contains('on'))hide=true;   /* the product carries the field itself */
@@ -601,42 +586,40 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   /* once we know them, programs and gifts simply open */
   window.JDP_PASS=function(sel){return !!known()&&/data-reco|gfEntry/.test(sel);};
   var X=window.XICOPY;
-  if(X){X.cta={h:'See everything with <span class="gold">your logo.</span>',p:'Just your work email. It takes a second.',btn:'Open my store',alt:false};
-    X.browse={h:'Like what you see? <span class="gold">See it in your logo.</span>',p:'Just your work email. It takes a second.',btn:'Show my logo',alt:false};
-    X.auto.h='See the gear with <span class="gold">your logo.</span>';X.auto.p='Your work email puts your logo on the whole catalog. Free.';X.auto.btn='Show my logo';
-    X.program.h=function(l){return 'See the '+h(String(l).replace(/\s*\u00b7.*$/,''))+' <span class="gold">with your logo.</span>';};X.program.p='Just your work email. It opens right away.';X.program.btn='Show my logo';
-    X.gifts.p='Just your work email. It opens right away.';X.gifts.btn='Show my logo';}
+  if(X){var P1='Every style, with your logo on it. We\u2019ll email you the link too.';
+    X.cta={h:'Open your <span class="gold">company store.</span>',p:P1,btn:'Open my store',alt:false};X.browse=X.auto=X.cta;
+    X.program.h=function(l){return 'See the '+h(String(l).replace(/\s*\u00b7.*$/,''))+' <span class="gold">with your logo.</span>';};X.program.p=P1;X.program.btn='Open my store';
+    X.gifts.p=P1;X.gifts.btn='Open my store';}
+  function co2(){open();door();N.dm='site';paint();}   /* a personal email: the one thing we still need is the company */
   window.submitExit=async function(e){e.preventDefault();var i=$('xiEmail'),em=i.value.trim(),need=(($('xiNeed')||{}).value||'').trim();
     if(document.querySelector('#xiForm [name=_honey]').value||!okEmail(em))return false;
     var mode=XIMODE,pr=XIPRODUCT,o={need:need,item:mode==='item'?N.key:''};if(mode==='program')o.view='programs';if(mode==='gifts')o.view='gifts';
     window.xiClose();
     if(mode==='need'||mode==='samples'){await window.captureEmail(em,XIVIA[mode],pr,need);bar();showThankYou();return false;}
-    if(give(em,XIVIA[mode]||'Popup',pr,o)==='freemail'&&!(window.CX&&CX.open))showThankYou();return false;};
+    if(give(em,XIVIA[mode]||'Popup',pr,o)==='freemail'&&!doorOn())co2();return false;};
   /* the homepage form says "See your logo on it, free": now it does */
   window.submitQuote=async function(e){e.preventDefault();var i=$('qEmail'),em=i.value.trim(),need=(($('qNeed')||{}).value||'').trim();
     if(document.querySelector('#quoteForm [name=_honey]').value||!okEmail(em))return false;
-    $('quoteForm').reset();if(give(em,XIVIA.form,'',{need:need})==='freemail')showThankYou();return false;};
+    $('quoteForm').reset();if(give(em,XIVIA.form,'',{need:need})==='freemail')co2();return false;};
   [].forEach.call(document.querySelectorAll('#qEmail,#xiEmail'),function(i){i.addEventListener('input',function(){warm(i.value);});});
-  var qb=$('quoteBtn');if(qb)qb.textContent='Show me my logo';
+  var qb=$('quoteBtn');if(qb)qb.textContent='Open my store';
   var cap=window.captureEmail;window.captureEmail=function(){var r=cap.apply(this,arguments);B.classList.remove('done');return Promise.resolve(r).then(function(v){if(!N.on)bar();B.classList.remove('done');return v;});};
   bar();
+  /* /?store=bird.ca : the link they pass around. The company's real store when it has one, otherwise the catalog in their logo */
+  (function(){var d=site(new URLSearchParams(location.search).get('store')||'');if(!d||!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)||FM[d])return;
+    tr('store_link',{d:d});var m=mine();if(m&&m.d!==d)try{localStorage.removeItem(KEY);}catch(e){}
+    wear(d,co(d),{shared:1});})();
   var st=document.createElement('style');st.textContent=
     '.cxb{background:#111418;padding:11px 18px;gap:12px 22px;min-height:46px;box-sizing:border-box}.cxb.cxb-hide{display:none}.cxb-t{font:400 15px/1.35 Inter,sans-serif;color:#c9ced6}.cxb-t b{color:#fff;font-weight:700}'+
     '.cxb-f{display:flex;gap:8px}.cxb-f input{width:250px;height:46px;box-sizing:border-box;border:1.5px solid transparent;border-radius:8px;padding:0 14px;font:500 16px Inter,sans-serif;background:#fff;color:#0d1117}.cxb-f input.bad{border-color:#e5533d}.cxb-f input:focus{outline:0;border-color:#cf8720}'+
     '.cxb-f .btn{height:46px!important;min-height:0!important;box-sizing:border-box;white-space:nowrap;padding:0 20px;display:inline-flex;align-items:center}.cxb-w{background:none;border:0;padding:4px;margin-left:4px;color:#c9ced6;font:500 13px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}'+
-    '.cx-wait{position:absolute;inset:0;z-index:5;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s}.cx-wait.on{opacity:1;pointer-events:auto}'+
-    '.cx-wait b{display:block;font:700 20px Inter,sans-serif;letter-spacing:-.02em;color:#0d1117}.cx-wait i{display:block;width:180px;height:3px;border-radius:3px;margin:18px auto 0;background:linear-gradient(90deg,#e6e8ec 0 35%,#cf8720 50%,#e6e8ec 65%) 0 0/300% 100%;animation:cxw 1.2s linear infinite}@keyframes cxw{from{background-position:100% 0}to{background-position:0 0}}'+
-    '.cx-wl{height:110px;display:flex;align-items:center;justify-content:center;margin-bottom:22px}.cx-wl img{max-width:240px;max-height:100px;animation:cxl .4s ease-out;background:#fff}@keyframes cxl{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}'+
-    '@media(max-width:760px){.cxb{padding:9px 12px;gap:7px;display:block}.cxb-t{font-size:13px;margin-bottom:7px}.cxb:not(.cxb-m) .cxb-t:has(+#cxbAsk){display:none}.cxb-f input{flex:1 1 auto;width:auto;min-width:0;height:44px}.cxb-f .btn{height:44px!important;padding:0 14px}.cxb-t.ok{margin:0}#cxModal .cx-top{padding:5px 8px 5px 14px}}'+
-    '.cx-door,.cx-pick{position:absolute;inset:0;z-index:4;background:#fff;display:none;font-family:Inter,sans-serif;color:#0d1117}.cx-door.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cxd-on #cxBar{display:none}'+
-    '.cxd-t{display:flex;align-items:center;padding:32px clamp(28px,5vw,76px);overflow:auto}.cxd-t>div{width:100%;max-width:500px}.cx-door h2,.cx-pick h2{font:700 clamp(32px,3.7vw,52px)/1.05 "Archivo Expanded",Archivo,Inter,sans-serif;letter-spacing:-.025em;margin:0;color:#0d1117;text-wrap:balance}.cx-door p,.cx-pick p{font-size:18px;line-height:1.45;color:#565e6b;margin:16px 0 26px}'+
+    '.cxb-c{height:46px!important;min-height:0!important;box-sizing:border-box;white-space:nowrap;padding:0 20px;display:inline-flex;align-items:center}'+
+    '.cx-wait{position:absolute;inset:0;z-index:5;background:#fff;display:none;align-items:center;justify-content:center}.cx-wait.on{display:flex}.cx-wait b{font:700 20px Inter,sans-serif;letter-spacing:-.02em;color:#0d1117}'+
+    '@media(max-width:760px){.cxb{padding:9px 12px;gap:7px;display:block}.cxb-t{font-size:13px;margin-bottom:7px}.cxb:not(.cxb-m) .cxb-t:has(+#cxbAsk){display:none}.cxb-f input{flex:1 1 auto;width:auto;min-width:0;height:44px}.cxb-f .btn{height:44px!important;padding:0 14px}.cxb-t:last-child{margin:0}.cxb-m:has(.cxb-c){display:flex;justify-content:space-between;align-items:center}.cxb-m:has(.cxb-c) .cxb-t{margin:0}.cxb-c{height:44px!important}#cxModal .cx-top{padding:5px 8px 5px 14px}}'+
+    '.cx-door{position:absolute;inset:0;z-index:4;background:#fff;display:none;overflow:auto;font-family:Inter,sans-serif;color:#0d1117;padding:32px 20px;box-sizing:border-box}.cx-door.on{display:flex}.cxd-on #cxBar{display:none}'+
+    '.cxd-t{width:100%;max-width:520px;margin:auto}.cx-door h2{font:700 clamp(30px,3.6vw,46px)/1.08 "Archivo Expanded",Archivo,Inter,sans-serif;letter-spacing:-.025em;margin:0;color:#0d1117;text-wrap:balance}.cx-door p{font-size:18px;line-height:1.45;color:#565e6b;margin:14px 0 24px}'+
     '.cx-door form{display:flex;gap:10px}.cx-door input{flex:1 1 auto;min-width:0;height:56px;box-sizing:border-box;border:1.5px solid #b9bfc9;border-radius:10px;padding:0 16px;font:500 17px Inter,sans-serif;color:#0d1117;background:#fff}.cx-door input:focus{outline:0;border-color:#0d1117;box-shadow:0 0 0 3px rgba(207,135,32,.28)}.cx-door input.bad{border-color:#c8321f}.cx-door .btn{height:56px!important;min-height:0!important;box-sizing:border-box;white-space:nowrap;padding:0 24px;border-radius:10px;display:inline-flex;align-items:center;font-size:16.5px}.cx-door .btn:disabled{opacity:.75}'+
-    '.cx-door small{display:block;font-size:14px;color:#6b7280;margin-top:12px}.cxd-s{display:inline-flex;align-items:center;min-height:44px;margin-top:20px;background:none;border:0;padding:0;font:600 16px Inter,sans-serif;color:#0d1117;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;cursor:pointer}.cx-door.busy .cxd-s,.cx-door.busy small{visibility:hidden}'+
-    '.cxd-p{position:relative;overflow:hidden;background:#cfd4da;container-type:size}.cxd-i{position:absolute;left:50%;top:50%;width:max(142cqw,118cqh);aspect-ratio:900/1069;transform:translate(-56%,-52%)}.cxd-i>img{width:100%;height:100%;object-fit:cover;display:block}'+
-    '.cxd-l{position:absolute;left:60%;top:56%;width:17%;transform:translate(-50%,-50%) rotate(1.5deg);display:flex;justify-content:center}.cxd-l span{border:1.5px dashed rgba(13,17,23,.55);border-radius:6px;padding:.5em .7em;font:600 clamp(11px,1.7cqw,15px)/1 Inter,sans-serif;color:rgba(13,17,23,.75);white-space:nowrap}.cxd-l img{width:100%;height:auto;display:block;mix-blend-mode:multiply;opacity:.94}.cxd-l.in img{animation:cxl .45s cubic-bezier(.2,.8,.2,1)}'+
-    '.cx-pick{z-index:6;overflow:auto;padding:32px 20px}.cx-pick.on{display:grid;place-items:center}.cx-pick>div{width:100%;max-width:640px;text-align:center}.cx-pick h2{font-size:clamp(28px,3.2vw,42px)}.cx-pick p{margin:12px 0 26px}.cxp-g{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:26px}.cxp-g button{flex:0 1 200px;height:128px;border:1.5px solid #d5d9df;border-radius:12px;background:#fff;padding:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}.cxp-g button.dk{background:#2a3038;border-color:#2a3038}.cxp-g button:hover,.cxp-g button:focus-visible{border-color:#cf8720;box-shadow:0 0 0 3px rgba(207,135,32,.28);outline:0}.cxp-g img{max-width:100%;max-height:100%;display:block}'+
-    '.cxp-a{display:flex;flex-direction:column;align-items:center;gap:10px}.cxp-a label{position:relative;overflow:hidden;cursor:pointer;height:50px;box-sizing:border-box;display:inline-flex;align-items:center;padding:0 24px;border-radius:10px}.cxp-a label:focus-visible{outline:3px solid rgba(207,135,32,.5)}.cxp-a input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.cxp-o{background:#fff;color:#0d1117;border:1.5px solid #0d1117;font-weight:700}.cxp-s{background:none;border:0;min-height:44px;font:600 15.5px Inter,sans-serif;color:#0d1117;text-decoration:underline;text-underline-offset:4px;cursor:pointer}.cx-pick .cxp-e{color:#b42318;font-size:15px;margin:10px 0 0;min-height:1.4em}'+
-    '@media(max-width:760px){.cx-door.on{grid-template-columns:1fr;grid-template-rows:minmax(150px,1fr) auto}.cxd-p{order:-1}.cxd-i{width:124cqw;top:0;transform:translate(-55%,-34%)}.cxd-t{padding:22px 20px max(18px,env(safe-area-inset-bottom));align-items:flex-start}.cx-door h2{font-size:31px}.cx-door p{font-size:16.5px;margin:10px 0 18px}.cx-door form{flex-direction:column}.cx-door input,.cx-door .btn{flex:none;width:100%;height:54px;justify-content:center}.cxd-l span{font-size:12px}.cx-door small{margin-top:10px;text-align:center}.cxd-s{margin:6px auto 0;display:flex}.cxp-g button{flex:0 1 calc(50% - 6px);height:104px;padding:14px}.cxp-a label{width:100%;justify-content:center}}'+
-    '@media(prefers-reduced-motion:reduce){.cx-wait i,.cx-wl img,.cxd-l.in img{animation:none}}';
+    '.cx-door small{display:block;font-size:14px;color:#6b7280;margin-top:12px}.cx-door small:empty{display:none}.cxd-s{display:inline-flex;align-items:center;min-height:44px;margin-top:18px;background:none;border:0;padding:0;font:600 16px Inter,sans-serif;color:#0d1117;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;cursor:pointer}.cx-door.busy .cxd-s,.cx-door.busy small{visibility:hidden}'+
+    '@media(max-width:760px){.cxd-t{margin:0 auto}.cx-door{padding-top:12vh}.cx-door p{font-size:17px;margin:10px 0 20px}.cx-door form{flex-direction:column}.cx-door input,.cx-door .btn{flex:none;width:100%;height:54px;justify-content:center}}';
   document.head.appendChild(st);
-}catch(e){try{console.error('v22',e);}catch(_){}}})();
+}catch(e){try{console.error('v23',e);}catch(_){}}})();
