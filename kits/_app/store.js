@@ -16053,6 +16053,8 @@ function r31Mine(cfg){if(!cfg||!cfg.demo||cfg.cta||cfg.cta_form)return;
     cfg.mylogo=1;if(m.co)cfg.client=m.co;
     document.documentElement.classList.add('r31mine');}catch(e){}}
 
+/* they just came from the website's "Open my store": show the link to share, once (Dec 24 2026) */
+try{if(sessionStorage.getItem('jdp_new')===location.pathname&&window.self===window.top){sessionStorage.removeItem('jdp_new');var jl=document.createElement('script');jl.src='/kits/home/link.js?h'+Math.floor(Date.now()/120000);document.head.appendChild(jl);}}catch(e){}
 var cel=document.getElementById('jdpcfg');
 if(cel){try{go(JSON.parse(cel.textContent));}catch(e){}}
 else{fetch('client.json?v='+Date.now()).then(function(r){return r.json();}).then(go).catch(function(){document.getElementById('app').innerHTML='<p style="padding:60px;text-align:center">Client config not found.</p>';});}
