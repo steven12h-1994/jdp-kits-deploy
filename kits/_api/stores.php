@@ -220,6 +220,7 @@
 "contractglaziers.com": "contractglaziers",
 "contraxequipment.com": "contraxequipment",
 "controlleddemolition.ca": "controlleddemolition",
+"coppertipenergy.com": "copper-tip-energy-services",
 "coremechanical.ca": "core-mechanical",
 "correct-ai.com": "correct-ai",
 "corusent.com": "corus-entertainment",
