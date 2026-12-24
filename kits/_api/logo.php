@@ -30,6 +30,15 @@
  *    a script-blocking CSP and nosniff, freemail domains refused
  *  - per-IP budget (40 lookups/hour, cache hits free); results cached 14 days (misses 1 day) above the doc root
  */
+/*
+ * SINCE Dec 24 2026 (Steven: "you should be using justdealspromotions.com/kits/ to share"):
+ *   GET ?d=<domain>&mk=1  -> JSON {ok, store:"/kits/<company>/", client, instant:1}. Gives a company its own store address right away.
+ *                            Only when we are sure of the logo. Writes ONE small page, kits/<company>/index.html, that opens the full
+ *                            catalogue in their logo (kits/home/instant.js). Never touches a folder that already exists. When the Studio
+ *                            publishes the real store under the same slug it replaces this page; under another slug, stores.php wins and
+ *                            the page forwards there. The logo is pinned, so a link that was shared never changes logo or loses it.
+ *   GET ?inst=<slug>      -> that pinned logo.
+ */
 declare(strict_types=1);
 @set_time_limit(25);
 
@@ -299,6 +308,62 @@ function find_logo(string $dom, int $want): array {
     return [$got, $name];
 }
 
+/* ---- the company's own address, before its store is built ---- */
+function slugify(string $n): string {
+    $n = str_replace(['&', '+'], ' and ', html_entity_decode($n, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    $a = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $n); if (is_string($a) && $a !== '') $n = $a;
+    $n = str_replace(["'", '`', '"', '^', '~'], '', $n);
+    return trim(substr(trim((string)preg_replace('/[^a-z0-9]+/', '-', strtolower($n)), '-'), 0, 48), '-');
+}
+function inst_dir(): string { return data_dir() . '/_inst'; }
+function inst_page(string $slug, string $name, string $d): string {
+    $n = htmlspecialchars($name, ENT_QUOTES | ENT_HTML5, 'UTF-8'); $u = 'https://justdealspromotions.com/kits/' . $slug . '/';
+    $j = json_encode(['client' => $name, 'd' => $d, 'slug' => $slug], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+    $t = $n . " \u{2014} Branded Apparel \u{00b7} Just Deals Promotions"; $ds = 'Branded apparel for ' . $n . ', with your logo and pricing.'; $im = 'https://justdealspromotions.com/kits/home/share.jpg';
+    return '<!doctype html><html lang=en><head><script>if(location.hostname==="www.justdealspromotions.com")location.replace("https://justdealspromotions.com"+location.pathname+location.search+location.hash);document.documentElement.classList.add("js")</script>'
+        . '<meta charset=utf-8><meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content=noindex>'
+        . "<title>$t</title><meta name=description content=\"$ds\"><link rel=icon type=\"image/png\" href=\"/kits/demo/img/favicon.png\">"
+        . "<meta property=\"og:type\" content=website><meta property=\"og:title\" content=\"$t\"><meta property=\"og:description\" content=\"$ds\"><meta property=\"og:url\" content=\"$u\">" . "<meta property=\"og:image\" content=\"$im\"><meta name=\"twitter:card\" content=\"summary_large_image\">"
+        . '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel=stylesheet>'
+        . '<script>document.write(\'<link rel="stylesheet" href="/kits/_app/store.css?h\'+Math.floor(Date.now()/120000)+\'">\');</script><style>:root{--a:#1b2027}</style></head>'
+        . '<body><div id=app><div class=spin></div></div><script id=jdpinst type="application/json">' . $j . '</script>'
+        . '<script>document.write(\'<scr\'+\'ipt src="/kits/home/instant.js?h\'+Math.floor(Date.now()/120000)+\'"><\/scr\'+\'ipt>\');</script></body></html>';
+}
+/* $m = the cached lookup for $d (first pick is "high"), $key = its cache files */
+function instant_store(string $d, array $m, string $key): ?array {
+    $dir = inst_dir(); if (!is_dir($dir) && !@mkdir($dir, 0775, true)) return null;
+    $kits = getenv('JDP_KITS') ?: dirname(__DIR__); $reg = $dir . '/' . sha1($d) . '.json';
+    $lk = @fopen($dir . '/_lock', 'c'); if (!$lk) return null; flock($lk, LOCK_EX);
+    try {
+        $r = json_decode((string)@file_get_contents($reg), true);
+        if (is_array($r) && is_file($kits . '/' . $r['slug'] . '/index.html')) return $r;
+        $day = $dir . '/_day_' . gmdate('Ymd'); $n = (int)@file_get_contents($day); if ($n >= 150) return null;      // a runaway script, not customers
+        $base = explode('.', $d)[0]; $name = trim((string)($m['name'] ?? ''));
+        if ($name === '') { $name = ucwords(str_replace(['-', '_'], ' ', $base)); if (strlen($name) <= 4) $name = strtoupper($name); }
+        $slug = '';
+        foreach ([slugify($name), slugify($base), slugify(str_replace('.', '-', $d))] as $s) {
+            if (strlen($s) < 2 || preg_match('/^(home|demo|kits?|free-store|privacy-policy|just-deals.*|admin|login|api|app|test|zz-.*)$/', $s)) continue;
+            if (!file_exists($kits . '/' . $s)) { $slug = $s; break; }
+        }
+        if ($slug === '' || !@mkdir($kits . '/' . $slug, 0755)) return null;
+        $r = ['slug' => $slug, 'client' => $name, 'd' => $d, 'type' => $m['c'][0]['type'], 't' => time()];
+        $tmp = $kits . '/' . $slug . '/.i-' . bin2hex(random_bytes(4));
+        if (!@copy("$key.0.img", "$dir/$slug.img") || @file_put_contents($tmp, inst_page($slug, $name, $d)) === false || !@rename($tmp, $kits . '/' . $slug . '/index.html')) { @unlink($tmp); @rmdir($kits . '/' . $slug); return null; }
+        @chmod($kits . '/' . $slug . '/index.html', 0644);
+        @file_put_contents("$dir/$slug.type", $r['type']); @file_put_contents($reg, json_encode($r, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE)); @file_put_contents($day, (string)($n + 1));
+        return $r;
+    } finally { flock($lk, LOCK_UN); fclose($lk); }
+}
+function send_img(string $type, string $file, int $age): void {
+    header('Content-Type: ' . $type); header('Cache-Control: ' . ($age > 600 ? 'public' : 'private') . ', max-age=' . $age); header('X-Content-Type-Options: nosniff');
+    if ($type === 'image/svg+xml') header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox");
+    readfile($file); exit;
+}
+if (isset($_GET['inst'])) {
+    $s = (string)$_GET['inst']; $f = inst_dir() . '/' . $s;
+    if (!preg_match('/^[a-z0-9][a-z0-9-]{0,60}$/', $s) || !is_file("$f.img")) jout(404, ['ok' => false, 'err' => 'none']);
+    send_img((string)@file_get_contents("$f.type") ?: 'image/png', "$f.img", 86400);
+}
 /* ---------------------------------------------------------------------------------------------- */
 $d = strtolower(trim((string)($_GET['d'] ?? '')));
 $d = preg_replace('#^https?://#', '', $d); $d = preg_replace('#[/?\#].*$#', '', $d);
@@ -311,7 +376,7 @@ if (in_array($d, FREEMAIL, true)) jout(404, ['ok' => false, 'err' => 'freemail']
 $i = max(0, min(4, (int)($_GET['i'] ?? 0))); $all = !empty($_GET['all']);
 $st = store_for($d);
 if ($st && !$all && !isset($_GET['i'])) {
-    if ($json) jout(200, ['ok' => true, 'store' => $st['url'], 'client' => $st['client'], 'name' => $st['client'], 'logo' => $st['img'], 'conf' => 'high']);
+    if ($json || !empty($_GET['mk'])) jout(200, ['ok' => true, 'store' => $st['url'], 'client' => $st['client'], 'name' => $st['client'], 'logo' => $st['img'], 'conf' => 'high']);
     if ($st['img']) { header('Location: ' . $st['img'], true, 302); exit; }
 }
 
@@ -329,6 +394,12 @@ if (!$cached) {
     @file_put_contents($key . '.json', json_encode($meta, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE), LOCK_EX);
 }
 $c = $meta['c'];
+if (!empty($_GET['mk'])) {
+    if (!$c || ($c[0]['conf'] ?? '') !== 'high') jout(200, ['ok' => false, 'err' => 'logo', 'name' => $meta['name']]);
+    $r = instant_store($d, $meta, $key);
+    if (!$r) jout(200, ['ok' => false, 'err' => 'write', 'name' => $meta['name']]);
+    jout(200, ['ok' => true, 'store' => '/kits/' . $r['slug'] . '/', 'client' => $r['client'], 'name' => $r['client'], 'conf' => 'high', 'instant' => 1]);
+}
 if ($json) {
     $o = ['ok' => (bool)$c, 'name' => $meta['name'], 'n' => count($c), 'conf' => $c[0]['conf'] ?? '', 'cached' => $cached];
     if ($c) $o += ['src' => $c[0]['src'], 'type' => $c[0]['type'], 'w' => $c[0]['w'], 'h' => $c[0]['h']];
