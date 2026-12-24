@@ -327,7 +327,7 @@ function inst_page(string $slug, string $name, string $d): string {
         . '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel=stylesheet>'
         . '<script>document.write(\'<link rel="stylesheet" href="/kits/_app/store.css?h\'+Math.floor(Date.now()/120000)+\'">\');</script><style>:root{--a:#1b2027}</style></head>'
         . '<body><div id=app><div class=spin></div></div><script id=jdpinst type="application/json">' . $j . '</script>'
-        . '<script>document.write(\'<scr\'+\'ipt src="/kits/home/instant.js?h\'+Math.floor(Date.now()/120000)+\'"><\/scr\'+\'ipt>\');</script></body></html>';
+        . '<script>document.write(\'<scr\'+\'ipt charset="utf-8" src="/kits/home/instant.js?h\'+Math.floor(Date.now()/120000)+\'"><\/scr\'+\'ipt>\');</script></body></html>';
 }
 /* $m = the cached lookup for $d (first pick is "high"), $key = its cache files */
 function instant_store(string $d, array $m, string $key): ?array {
