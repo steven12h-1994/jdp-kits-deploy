@@ -551,7 +551,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     form.addEventListener('submit',function(e){e.preventDefault();e.stopPropagation();var g=get();if(!give(i.value,via,g.p,{item:g.k})){i.classList.add('bad');i.value='';i.placeholder='Enter your work email';i.focus();}else i.blur();});
     if(N.typed)i.value=N.typed;}
   function dress(d){
-    if(known()&&!mine()){var hp=d.querySelector('.r31h p'),ht='We\u2019re adding your logo. Your store link is coming to '+known()+'.';if(hp&&hp.textContent!==ht)hp.textContent=ht;}
+    if(known()&&!mine()){var hp=d.querySelector('.r31h p');if(hp&&hp.style.display!=='none')hp.style.display='none';}
     var slot=d.getElementById('r31ask');
     if(slot&&!slot.firstChild&&!known()){slot.innerHTML='<form novalidate><input type="email" placeholder="Work email" aria-label="Work email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"><button type="submit">Open my store</button></form>';
       wire(slot.querySelector('form'),'Catalog \u2014 first screen',function(){return {p:'',k:''};});}
