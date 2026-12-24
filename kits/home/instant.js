@@ -45,7 +45,7 @@
     else{cfg.demo=true;cfg.logos.forEach(function(l){Object.keys(l.inks).forEach(function(k){l.inks[k]='/kits/demo/'+l.inks[k];});});cfg.cover_logo='/kits/demo/'+cfg.cover_logo;}
     if(cfg.copy){cfg.copy.close_h2='Let\u2019s get your crew kitted out.';cfg.copy.cover_p='';}
     var j=document.createElement('script');j.id='jdpcfg';j.type='application/json';j.textContent=JSON.stringify(cfg);document.body.appendChild(j);
-    var e=document.createElement('script');e.src='/kits/_app/store.js?h'+Math.floor(Date.now()/120000);document.body.appendChild(e);}
+    var e=document.createElement('script');e.charset='utf-8';e.src='/kits/_app/store.js?h'+Math.floor(Date.now()/120000);document.body.appendChild(e);}
   function json(u){return fetch(u,{credentials:'same-origin'}).then(function(r){if(!r.ok)throw 0;return r;});}
   /* the real store, when it exists somewhere else, wins */
   var real=json('/kits/_api/logo.php?j=1&d='+encodeURIComponent(me.d)).then(function(r){return r.json();}).then(function(j){return j.store&&j.store!=='/kits/'+me.slug+'/'?j.store:'';}).catch(function(){return '';});
