@@ -494,11 +494,24 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     setTimeout(function(){wait(false);},8000);}
   /* the lead carries the company's real name, and says when a store already exists so nobody builds a second one */
   var cfs=window.companyFromSite;window.companyFromSite=function(x){var d=site(x),j=I[d];return (j&&(j.client||j.name))||(!d&&N.co&&N.co.name)||cfs(x);};
-  var SL=window.sendLead;if(typeof SL==='function')window.sendLead=function(n,c,st){var d=site(st||''),j=I[d]||{},nf=window.fetch;if(!d)return SL.apply(this,arguments);
-    window.fetch=function(u,x){try{if(x&&typeof x.body==='string'&&/webhooks\//.test(String(u))){var q=JSON.parse(x.body),H='https://justdealspromotions.com';
-        q.store_link=j.store?H+j.store:H+'/?store='+d;q.store_link_has_logo=!!(j.store||(j.ok&&j.conf==='high'));
-        if(j.store){q.existing_store=H+j.store;q.notes=(q.notes?q.notes+'. ':'')+'Already has a store, do not build another: '+H+j.store;}x.body=JSON.stringify(q);}}catch(e){}return nf.apply(this,arguments);};
-    try{return SL.apply(this,arguments);}finally{window.fetch=nf;}};
+  /* v23: leads go to the Make hook that starts the store email. The old root address (hyperagent cms69...) stopped creating records, so from
+     Dec 11 to Dec 24 2026 only the FormSubmit copy arrived. One post per lead; anything they add later repeats the event_id with step 2. */
+  var HOOK='https://hook.us2.make.com/bl9aboo8dvddndyckerm51y1rbe63a0o',HS='https://justdealspromotions.com';
+  function isTest(){return /[?&](jdpstaff|test)=1\b/.test(location.search);}
+  function post(b){b.test=isTest();b.submittedAt=new Date().toISOString();try{fetch(HOOK,{method:'POST',body:JSON.stringify(b),keepalive:true}).catch(function(){});}catch(e){}}
+  function base(email,company,d,id,step){var j=I[d]||{},U=typeof window.JDP_UTM==='function'?window.JDP_UTM():{},b={source:'website_catalog',form:'homepage-catalog',step:step,event_id:id,work_email:email,email:email,company_name:company||'',companyName:company||'',
+      website:d||'',companyWebsite:d||'',full_name:'',name:'',country:'CA',scope:'all',status:'pending',page:location.origin+location.pathname};
+    ['utm_source','utm_medium','utm_campaign','utm_content','fbclid','referrer'].forEach(function(k){b[k]=U[k]||'';});
+    if(d){b.store_link=j.store?HS+j.store:HS+'/?store='+d;b.store_link_has_logo=!!(j.store||(j.ok&&j.conf==='high'));}
+    if(j.store)b.existing_store=HS+j.store;return b;}
+  if(typeof window.sendLead==='function')window.sendLead=function(name,company,st,email,products,notes){
+    var d=site(st||''),id='hplead_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8),b=base(email||'',company,d,id,1);
+    b.full_name=b.name=name||'';b.products=products||'';b.wants_product=products||'';b.whats_coming_up=notes||'';b.notes=(notes?'What they need: '+notes:'')+(b.existing_store?(notes?'. ':'')+'Already has a store, do not build another: '+b.existing_store:'');
+    N.more=notes?[notes]:[];try{localStorage.setItem('jdp_lead_id',JSON.stringify({id:id,co:company||'',d:d}));}catch(e){}
+    post(b);};
+  function step2(txt){var L0=null;try{L0=JSON.parse(localStorage.getItem('jdp_lead_id')||'null');}catch(e){}if(!L0||!L0.id||!txt)return;
+    N.more=(N.more||[]).concat(txt);var b=base(known(),L0.co,L0.d,L0.id,2);b.whats_coming_up=N.more.join('; ');post(b);}
+  var tyF=$('tyNeed');if(tyF)tyF.addEventListener('submit',function(){step2((($('tyNeedTx')||{}).value||'').trim());},true);
   /* one door for every ask in the catalog */
   function give(email,via,product,o){o=o||{};email=String(email||'').trim().toLowerCase();if(!okEmail(email))return false;
     var d=siteFromEmail(email),name=co(d);
@@ -510,7 +523,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     if(!d){N.st='site';N.o=o;bar();if(!doorOn()){var b=$('cxbIn');if(b&&window.CX&&CX.open)try{b.focus();}catch(e){}}return 'freemail';}
     wear(d,name,o);return true;}
   /* a follow-up from someone we already have goes to the inbox only: the intake makes one record per post */
-  function note(txt,subj){var em=known();if(!em)return;var m=mine();tr('follow_up',{});
+  function note(txt,subj){var em=known();if(!em)return;var m=mine();tr('follow_up',{});step2(txt);
     try{fetch(FS,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({Email:em,Company:(m&&m.co)||'',Message:txt,Source:'Website catalog, follow-up',_replyto:em,_subject:subj,_template:'table',_captcha:'false'})}).catch(function(){});}catch(e){}}
 
   /* ---- the bottom bar: one line, one field ---- */
