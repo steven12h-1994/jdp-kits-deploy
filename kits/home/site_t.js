@@ -353,6 +353,9 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   if(mk==='us'){var st=document.createElement('style');st.textContent='.mk-us .caflag,.mk-us #navSig{display:none!important}';document.head.appendChild(st);}
   try{window.siteTrack&&window.siteTrack('market',{mk:mk});}catch(e){}
 }catch(e){}})();
+/* v24 (Steven, Dec 24 2026: "you should be using justdealspromotions.com/kits/ to share not justdealspromotions.com/?store="): every company
+   gets /kits/<company>/ the moment it asks (kits/_api/logo.php?mk=1) and the visitor lands there, so the address bar is the link. Old
+   /?store= links forward to it. Browse the Catalog takes a returning visitor back to their own store. */
 /* v23 (Steven, Dec 24 2026: "you have overcomplicated the funnel with gimmicky things. The leads we get are serious decision makers with no
    time for fluff"): email in, store open, link to share. Gone: the logo appearing while they type, "Which logo is yours?", upload/change logo,
    "what do you need first?", staged waits, every automatic pop-up. A logo we are not sure of is never shown: the store opens without one and
@@ -397,6 +400,12 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     return P[d]=info(d).then(function(j){if(j.store)return j;
       if(j.ok&&j.conf==='high')return pic(d,0).then(function(c){return c.odd?{none:1}:{c:c};});
       return {none:1};}).catch(function(){return {none:1};});}
+  /* their store's address: the real store, or one opened for them on the spot when we are sure of the logo. {store,client} | {c} | {none} */
+  var CL={};function claim(d){if(CL[d])return CL[d];
+    return CL[d]=look(d).then(function(R){if(R.store||!R.c)return R;
+      return fetch('/kits/_api/logo.php?mk=1&d='+encodeURIComponent(d),{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(j){
+        if(!j.ok||!j.store)return R;if(I[d]){if(j.instant)I[d].inst=j.store;else I[d].store=j.store;}return {store:j.store,client:j.client?ent(j.client):'',inst:j.instant?1:0};}).catch(function(){return R;});});}
+  var SK='jdp_store';function myStore(){try{var m=JSON.parse(localStorage.getItem(SK)||'null');return m&&/^\/kits\/[a-z0-9-]+\/$/.test(m.u)?m:null;}catch(e){return null;}}
   function sn(o,d){o=o||{};o.s=sureName(d)?1:0;return o;}
   function sureName(d){var j=I[d];return (j&&(j.client||j.name))||'';}
   function lin(c){c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);}
@@ -440,10 +449,11 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   function wear(domain,name,o){o=o||{};N.d=domain;var t0=Date.now(),m=mine();open();
     if(m&&m.d===domain&&o.shared&&I[domain]&&!I[domain].store){N.st='mine';bar();return;}
     wait(true);
-    return Promise.race([look(domain),new Promise(function(r){setTimeout(function(){r({none:1,late:1});},7000);})]).then(function(R){
-      if(R.store){tr('store_open',{kit:R.store.split('/')[2],ms:Date.now()-t0,shared:o.shared?1:0});wait(true,'Opening the '+(R.client||name)+' store\u2026');
+    return Promise.race([claim(domain),new Promise(function(r){setTimeout(function(){r({none:1,late:1});},7000);})]).then(function(R){
+      if(R.store){tr('store_open',{kit:R.store.split('/')[2],inst:R.inst?1:0,ms:Date.now()-t0,shared:o.shared?1:0});wait(true,'Opening the '+(R.client||name)+' store\u2026');
         var u=R.store+(o.item?'?item='+encodeURIComponent(o.item):(o.view?'?view='+o.view:''));
         if(o.shared){location.replace(u);return;}
+        try{localStorage.setItem(SK,JSON.stringify({u:R.store,co:R.client||name,d:domain}));localStorage.removeItem(KEY);sessionStorage.setItem('jdp_new',R.store);}catch(e){}
         /* the buyer already told us who they are: don't ask again inside their store */
         try{var K='jdpkit_contact',old=JSON.parse(localStorage.getItem(K)||'null')||{};if(!old.email)localStorage.setItem(K,JSON.stringify({name:old.name||'',email:known(),company:old.company||R.client||''}));}catch(e){}
         return Promise.race([Promise.resolve(N.cap),new Promise(function(r){setTimeout(r,1500);})]).then(function(){location.href=u;});}
@@ -454,8 +464,6 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
       tr('logo_shown',{found:1,ms:Date.now()-t0});N.st='mine';N.on=1;bar();reload(o||{});}
   /* no logo we can vouch for: the store opens straight away without one, and the bar says what happens next */
   function plain(o,late){try{localStorage.removeItem(KEY);}catch(e){}tr('logo_none',{late:late?1:0});N.st='plain';bar();wait(true);reload(o||{});}
-  /* the link they can send to anyone */
-  function link(){var m=mine();return m&&m.d&&!m.w?'https://justdealspromotions.com/?store='+m.d:'';}
 
   /* ---- the door: Browse the Catalog opens on one question ---- */
   function doorOn(){var d=$('cxDoor');return !!(d&&d.classList.contains('on'));}
@@ -473,13 +481,15 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   function paint(){var s2=N.dm==='site';$('cxDoor').innerHTML='<div class="cxd-t"><h2>'+(s2?'Which company is it for?':'Open your company store.')+'</h2><p id="cxdM">'+(s2?'Your company name or website.':'Every style, with your logo on it.')+'</p>'+
       '<form novalidate><input id="cxdI" type="'+(s2?'text':'email')+'" placeholder="'+(s2?'Company name or website':'Work email')+'" aria-label="'+(s2?'Company name or website':'Work email')+'" '+(s2?'autocomplete="organization"':'inputmode="email" autocomplete="email"')+' autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="submit" class="btn btn-gold" id="cxdB">Open my store</button></form>'+
       '<small>'+(s2?'':'We\u2019ll email you the link too.')+'</small><button type="button" class="cxd-s" id="cxdS">Just browse the catalog</button></div>';}
-  var was=window.cxOpen;window.cxOpen=function(h){var r=was.apply(this,arguments),sk='';try{sk=sessionStorage.getItem('jdp_door');}catch(e){}
+  var was=window.cxOpen;window.cxOpen=function(h){
+    if(!N.pass&&known()&&myStore()&&(!h||h==='/kits/demo/')&&!/[?&](go=catalog|store=)/.test(location.search)){location.href=myStore().u;return false;}
+    var r=was.apply(this,arguments),sk='';try{sk=sessionStorage.getItem('jdp_door');}catch(e){}
     if(!N.pass&&!known()&&!mine()&&!sk&&(!h||h==='/kits/demo/')&&!/[?&]go=catalog/.test(location.search))door();else if(!N.pass)doorHide();return r;};
   window.addEventListener('popstate',function(){doorHide();});
   /* website or company name, from anyone on a personal email */
   function siteStep(v,o){v=String(v||'').trim();if(v.length<2)return false;var d=site(v),H=N.hold;
     if(/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)&&!/\s/.test(v)){if(FM[d])return false;N.st='';
-      if(H){var g=function(){H({d:d,name:''});};info(d).then(g);setTimeout(g,1200);}else note('Their company website: '+d,'\u21AA '+known()+' added their website');
+      if(H){var g=function(){H({d:d,name:''});};claim(d).then(g);setTimeout(g,6500);}else claim(d).then(function(){note('Their company website: '+d,'\u21AA '+known()+' added their website');});
       wear(d,co(d),o);return true;}
     if(H)H({d:'',name:v.slice(0,60)});else note('Their company: '+v,'\u21AA '+known()+' told us their company');N.st='';N.d='';open();plain(o);return true;}
   /* a personal email says nothing about the company, and without it nobody can build a store: the lead waits for that answer,
@@ -502,7 +512,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   function base(email,company,d,id,step){var j=I[d]||{},U=typeof window.JDP_UTM==='function'?window.JDP_UTM():{},b={source:'website_catalog',form:'homepage-catalog',step:step,event_id:id,work_email:email,email:email,company_name:company||'',companyName:company||'',
       website:d||'',companyWebsite:d||'',full_name:'',name:'',country:'CA',scope:'all',status:'pending',page:location.origin+location.pathname};
     ['utm_source','utm_medium','utm_campaign','utm_content','fbclid','referrer'].forEach(function(k){b[k]=U[k]||'';});
-    if(d){b.store_link=j.store?HS+j.store:HS+'/?store='+d;b.store_link_has_logo=!!(j.store||(j.ok&&j.conf==='high'));}
+    if(d){var su=j.store||j.inst||'';b.store_link=su?HS+su:'';b.store_link_has_logo=!!su;b.store_slug=su?su.split('/')[2]:'';}
     if(j.store)b.existing_store=HS+j.store;return b;}
   if(typeof window.sendLead==='function')window.sendLead=function(name,company,st,email,products,notes){
     var d=site(st||''),id='hplead_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8),b=base(email||'',company,d,id,1);
@@ -517,7 +527,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     var d=siteFromEmail(email),name=co(d);
     if(known()!==email||o.need||!localStorage.getItem('jdp_exit_v1')){var sent=0,send=function(){if(sent)return;sent=1;N.cap=window.captureEmail(email,via,product||'',o.need||'');};
       /* the store lookup answers in well under a second: let the lead say which store it belongs to, but never wait on it */
-      if(!d)holdLead(email,via,product||'',o.need||'');else if(I[d])send();else{info(d).then(send);setTimeout(send,1200);window.addEventListener('pagehide',send);}}
+      if(!d)holdLead(email,via,product||'',o.need||'');else if(I[d]&&(I[d].store||I[d].inst))send();else{claim(d).then(send);setTimeout(send,6500);window.addEventListener('pagehide',send);}}
     try{localStorage.setItem('jdp_lead_email',email);localStorage.setItem('jdp_exit_v1','converted');}catch(e){}   /* now, not after the network answers */
     if(o.need)N.need=true;if(product)N.sent[product]=1;
     if(!d){N.st='site';N.o=o;bar();if(!doorOn()){var b=$('cxbIn');if(b&&window.CX&&CX.open)try{b.focus();}catch(e){}}return 'freemail';}
@@ -531,7 +541,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   function form(id,ph,btn,type){return '<form class="cxb-f" id="'+id+'" novalidate><input id="cxbIn" type="'+type+'" placeholder="'+ph+'" aria-label="'+ph+'" autocapitalize="off" autocorrect="off" spellcheck="false" '+(type==='email'?'autocomplete="email" inputmode="email"':(type==='url'?'autocomplete="url" inputmode="url"':'autocomplete="off"'))+'><button type="submit" class="btn btn-gold">'+btn+'</button></form>';}
   function bar(){var m=mine(),H='',go='Open my store';
     if(N.st==='site')H='<div class="cxb-t"><b>Which company is it for?</b></div>'+form('cxbSite','Company name or website',go,'text');
-    else if(known()&&m)H='<div class="cxb-t"><b>'+h(m.co)+' store</b></div><button type="button" class="btn btn-gold cxb-c" id="cxbCopy">Copy store link</button>';
+    else if(known()&&m)H='<div class="cxb-t"><b>'+h(m.co)+' store.</b> Your link is coming to '+h(known())+'.</div>';
     else if(known()&&(N.st==='plain'||N.need))H='<div class="cxb-t"><b>We\u2019re adding your logo.</b> Your store link is coming to '+h(known())+'.</div>';
     else if(known())H='<div class="cxb-t"><b>See it with your logo.</b></div>'+form('cxbSite','Company name or website',go,'text');
     else if(m)H='<div class="cxb-t"><b>'+h(m.co)+' store</b></div>'+form('cxbAsk','Work email','Get a quote','email');
@@ -545,10 +555,6 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     else if(id==='cxbSite'){if(!siteStep(v,N.o||{item:openKey()}))return bad(i,'Company name or website');i.blur();N.o=null;}
 });
   B.addEventListener('input',function(e){e.target.classList.remove('bad');warm(e.target.value);});
-  B.addEventListener('click',function(e){var b=e.target;if(b.id!=='cxbCopy')return;var u=link();if(!u)return;tr('link_copy');
-    var ok=function(){b.textContent='Link copied';setTimeout(function(){if(b.isConnected)b.textContent='Copy store link';},2200);};
-    var old=function(){var t=document.createElement('textarea');t.value=u;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();try{document.execCommand('copy');ok();}catch(_){window.prompt('Your store link',u);}t.remove();};
-    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(ok,old);else old();});
   /* look the logo up while they are still typing, so the reveal is instant */
   var wt=null;function warm(v){clearTimeout(wt);wt=setTimeout(function(){v=String(v||'').trim();if(!okEmail(v))return;var d=siteFromEmail(v);if(d)look(d);},500);}
 
@@ -618,7 +624,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   var qb=$('quoteBtn');if(qb)qb.textContent='Open my store';
   var cap=window.captureEmail;window.captureEmail=function(){var r=cap.apply(this,arguments);B.classList.remove('done');return Promise.resolve(r).then(function(v){if(!N.on)bar();B.classList.remove('done');return v;});};
   bar();
-  /* /?store=bird.ca : the link they pass around. The company's real store when it has one, otherwise the catalog in their logo */
+  /* /?store=bird.ca : links sent on the morning of Dec 24 2026, before the /kits/ ones */
   (function(){var d=site(new URLSearchParams(location.search).get('store')||'');if(!d||!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)||FM[d])return;
     tr('store_link',{d:d});var m=mine();if(m&&m.d!==d)try{localStorage.removeItem(KEY);}catch(e){}
     wear(d,co(d),{shared:1});})();
@@ -635,4 +641,4 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     '.cx-door small{display:block;font-size:14px;color:#6b7280;margin-top:12px}.cx-door small:empty{display:none}.cxd-s{display:inline-flex;align-items:center;min-height:44px;margin-top:18px;background:none;border:0;padding:0;font:600 16px Inter,sans-serif;color:#0d1117;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;cursor:pointer}.cx-door.busy .cxd-s,.cx-door.busy small{visibility:hidden}'+
     '@media(max-width:760px){.cxd-t{margin:0 auto}.cx-door{padding-top:12vh}.cx-door p{font-size:17px;margin:10px 0 20px}.cx-door form{flex-direction:column}.cx-door input,.cx-door .btn{flex:none;width:100%;height:54px;justify-content:center}}';
   document.head.appendChild(st);
-}catch(e){try{console.error('v23',e);}catch(_){}}})();
+}catch(e){try{console.error('v24',e);}catch(_){}}})();
