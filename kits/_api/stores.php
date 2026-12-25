@@ -294,6 +294,7 @@
 "electrocan.ca": "electrocan",
 "elegantflooring.ca": "elegant-flooring",
 "ellisdon.com": "ellisdon",
+"elmiralawncare.com": "elmira-lawn-care",
 "em-dynamics.ca": "em-dynamics",
 "emcgroup.ca": "emcgroup",
 "empiredrywall.ca": "empire-drywall",
