@@ -21,6 +21,7 @@
 "aim-recycling.com": "american-iron-metal",
 "aimgroup.ca": "aim-environmental-group",
 "airmedic.net": "airmedic",
+"alaindaigle.net": "alain-daigle",
 "albertaexchanger.com": "albertaexchanger",
 "allseasonwaterproofing.com": "all-seasons-waterproofing",
 "alstargroup.ca": "alstar",
