@@ -16005,8 +16005,9 @@ function czCss(){if(document.getElementById('czCss'))return;var s=document.creat
    the words are down to a name for each door. Logo positions were tuned by eye per photo (percent of the photo: centre x, centre y,
    width; r = tilt). The ink is chosen by the same autoInkFor() rule every garment uses. The advisor door looks like what it opens: a
    chat box. ===== */
-var R31={shop:{f:'shop',cx:62,cy:60.6,wf:17.5,r:1.5,rgb:'#3a4049',fy:42,fp:50},adv:{f:'adv',cx:63.4,cy:57.9,wf:17,r:2,rgb:'#3d3a42',fy:40,fp:40},
-  crew:{f:'crew',cx:50.2,cy:63,wf:15,r:3,rgb:'#c3ee1f',fy:46,fp:48},us:{f:'usteam',cx:60,cy:57,wf:16.5,r:2,rgb:'#aab0b8',fy:40,fp:44}};
+/* Dec 25 2026 (Steven: pictures that reflect our ICP): a work jacket at a site fence and a hi-vis jacket on a rebar crew, instead of a hiker and a street scene */
+var R31={shop:{f:'work-shop',cx:59,cy:53.1,wf:17.5,r:2,rgb:'#24262b',fy:46,fp:20},adv:{f:'adv',cx:63.4,cy:57.9,wf:17,r:2,rgb:'#3d3a42',fy:40,fp:40},
+  crew:{f:'work-crew',cx:52.4,cy:45.4,wf:13.5,r:4,rgb:'#cdf01c',fy:38,fp:36},us:{f:'usteam',cx:60,cy:57,wf:16.5,r:2,rgb:'#aab0b8',fy:40,fp:44}};
 var R31_DIR='/kits/home/img/s/';
 function r31Pic(id){var P=R31[id],L=(CFG.logos||[])[0],mark='';
   if(L&&L.inks){var ar=L.ar||2,k=Math.max(.6,Math.min(1.25,Math.sqrt(ar/2.1)))*(CFG.mylogo?1:Math.max(.75,Math.min(1.25,CFG.logo_scale||1)));
