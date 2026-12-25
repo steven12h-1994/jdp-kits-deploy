@@ -6027,7 +6027,7 @@ function applyViewLink(){
   if(/[?&]view=programs\b/.test(s)){openProgView('link');return true;}
   /* A program has a plain, permanent address -- the link a rep pastes into an email. */
   var pm=/[?&]program=([a-z0-9_-]+)/.exec(s);
-  if(pm){try{openProgram(pm[1]);}catch(e){}return true;}
+  if(pm){try{p32Link(pm[1],s);}catch(e){}return true;}
   var qm=s.match(/[?&]q=([^&#]*)/);
   if(qm){
     var q=qdec(qm[1]);
@@ -6104,7 +6104,7 @@ function syncViewUrl(){
 }
 var VKEY=null,VPOP=0,VHOME=null;
 window.addEventListener('popstate',function(){if(!VURLOK)return;VPOP=1;
-  try{try{closeAll();}catch(e){}
+  try{try{closeAll();}catch(e){}try{p32Pop();}catch(e){}
     JVIEW='shop';JBROWSE=false;ADV_CUR='';
     if(!applyViewLink()){if(giftViewOn())setGiftView(false);if(VIEW.q){VIEW.q='';var ts=document.getElementById('topSearch');if(ts)ts.value='';}
       if(VHOME)setCat(VHOME,false);JBROWSE=false;JVIEW='shop';try{history.replaceState(history.state,'',location.pathname);}catch(e){}}
@@ -10853,7 +10853,7 @@ function r11FootCols(){
   return '<div class="r11fcols">'+
     '<div class="r11fb"><b>Just Deals Promotions</b><p>Branded apparel and workwear for teams across Canada and the US — decorated with your logo, quoted line by line for approval.</p></div>'+
     '<div><h4>This store</h4><button type="button" data-jv="shop">Shop the catalogue</button><button type="button" data-jv="adv">Get a recommendation</button>'+
-      '<button type="button" data-jv="prog">Ready programs</button><button type="button" data-jv="gifts">Employee gifts</button></div>'+
+      '<button type="button" data-jv="prog">Ready-made programs</button><button type="button" data-jv="gifts">Employee gifts</button></div>'+
     '<div><h4>Talk to a person</h4><p class="r11fp">Steven replies in '+esc(T.reply)+'.</p><a href="tel:'+T.tel+'">'+T.phone+'</a>'+
       '<button type="button" data-r11="ask">Send us what you need</button><button type="button" data-r11="rfq">Upload an RFQ or spec</button></div>'+
   '</div>';}
@@ -12167,8 +12167,8 @@ function recoHeroHtml(){
     return '<button type="button" class="rhcard" data-reco="'+esc(id)+'" '+
       'style="display:flex;flex-direction:column;align-items:stretch;gap:10px;text-align:left;width:100%">'+
       (th?('<span class="rhpvs" style="display:flex;gap:6px;width:100%">'+th+'</span>'):'')+
-      '<span class="rhtx"><b>'+esc(L.name)+'</b>'+
-        (L.sub?('<span class="rhsubl">'+esc(L.sub)+'</span>'):'')+
+      '<span class="rhtx"><b>'+esc(p32Name(id))+'</b>'+
+        '<span class="rhsubl">'+esc(p32Sub(id))+'</span>'+
         /* PUT THE NUMBER ON THE CARD. It read "N pieces, priced and ready to change" -- which says
            a price EXISTS without saying what it is, so the buyer has to click to find out the one
            thing they actually want to know. Cost per person, one of each at the minimum, is the
@@ -12198,11 +12198,11 @@ function recoHeroHtml(){
   var who=ids.slice(0,3).map(function(id){return (LISTS[id]||{}).who;}).filter(Boolean);
   var whoTxt=who.length>1?(who.slice(0,-1).join(', ')+' and '+who[who.length-1])
             :(who[0]||'');
-  var hd={lbl:'Starter programs',
-          h:'Outfit the whole team',
-          p:'Your logo on every piece. Swap anything.'};
+  var hd={lbl:'',
+          h:'Ready-made programs',
+          p:'Pick one, keep what you need, get one quote.'};
   return '<section class="recohero'+(generated?' gen':'')+'"><div class="w">'+
-    '<div class="rhlbl">'+hd.lbl+'</div>'+
+    (hd.lbl?'<div class="rhlbl">'+hd.lbl+'</div>':'')+
     '<h2 class="rhh">'+hd.h+'</h2>'+
     '<p class="rhsub">'+hd.p+'</p>'+
     '<div class="rhcards">'+cards+'</div></div></section>';
@@ -16030,7 +16030,7 @@ r12HeroHtml=function(){
     '<div class="r31g3" id="r12paths">'+
       door('shop','shop','Shop everything',r31Kinds())+
       door('adv','adv','Ask the Advisor','','<span class="r31in"><span class="r31w">What does your team need?</span><span class="r31n">Ask anything</span><i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></i></span>')+
-      door('prog',us?'us':'crew','Outfit the team','Ready-made kits','','r12prog')+
+      door('prog',us?'us':'crew','Ready-made programs','Complete sets','','r12prog')+
     '</div>'+
     (hasCta?('<div class="r31f"><button type="button" class="r12demo" id="leadOpen1">'+esc(cta.label||'Get your store \u2014 free')+' \u2192</button></div>')
       :((trustOn()&&!demo)?('<div class="r31f"><button type="button" class="r12lnk" data-r11="rfq">Have an RFQ or spec? Upload it</button><a class="r12lnk" href="tel:'+T.tel+'">Call Steven '+T.phone+'</a></div>'):''))+
@@ -16040,11 +16040,149 @@ r12Fill=function(){var d=document.getElementById('r12prog');if(!d)return;var ids
   var wrap=document.getElementById('r12paths');if(!ids.length){d.style.display='none';if(wrap)wrap.classList.add('n2');return;}
   d.style.display='';if(wrap)wrap.classList.remove('n2');
   var pp=Infinity;ids.forEach(function(id){try{var v=boardPerPerson(id);if(v&&v<pp)pp=v;}catch(e){}});
-  var p=document.getElementById('r12pp');if(p)p.textContent=isFinite(pp)?('From '+money0(pp)+' a person'):'Ready-made kits';};
+  var p=document.getElementById('r12pp');if(p)p.textContent=isFinite(pp)?('From '+money0(pp)+' a person'):'Complete sets';};
 /* the "Questions?" button stays out of the way until the visitor has moved past the photographs */
 (function(){function f(){document.documentElement.classList.toggle('r31top',(window.pageYOffset||0)<window.innerHeight*0.5);}
   f();window.addEventListener('scroll',f,{passive:true});
   var s=document.createElement('style');s.id='r31Css';s.textContent="html:not(.jv-home) .r31{display:none!important}\nhtml.r11 .r31{background:#fff;padding:26px 0 30px}\nhtml.r11 .r31h{margin:0 0 20px}\nhtml.r11 .r31h h1{font-size:clamp(34px,3.9vw,50px);font-weight:800;line-height:1.02;letter-spacing:-.04em;color:var(--r-ink,#0d1117);margin:0;text-transform:none}\nhtml.r11 .r31h p{font-size:17px;line-height:1.4;color:var(--r-mut,#5b6472);margin:8px 0 0}\nhtml.r11 .r31g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;height:clamp(340px,calc(100vh - 306px),580px)}\nhtml.r11 .r31g3.n2{grid-template-columns:repeat(2,minmax(0,1fr))}\nhtml.r11 .r31c{position:relative;display:block;padding:0;margin:0;border:0;border-radius:16px;overflow:hidden;background:#20242b;cursor:pointer;font:inherit;text-align:left;color:#fff;min-width:0;min-height:0;isolation:isolate}\nhtml.r11 .r31c:focus-visible{outline:3px solid var(--a);outline-offset:3px}\nhtml.r11 .r31v{position:absolute;inset:0;overflow:hidden;container-type:size;display:block}\nhtml.r11 .r31v:after{content:\"\";position:absolute;inset:auto 0 0 0;height:42%;background:linear-gradient(180deg,rgba(9,12,17,0),rgba(9,12,17,.4) 45%,rgba(9,12,17,.86));pointer-events:none}\nhtml.r11 .r31p{position:absolute;display:block;aspect-ratio:900/1069;width:100%;width:max(100cqw,calc(100cqh*.8419));left:50%;top:var(--fy);transform:translate(-50%,calc(var(--fy)*-1));transition:transform .5s cubic-bezier(.2,.7,.2,1)}\nhtml.r11 .r31g{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover;display:block}\nhtml.r11 .r31l{position:absolute;height:auto!important;max-width:none!important;display:block;opacity:.96;filter:drop-shadow(0 .5px .6px rgba(0,0,0,.28))}\n@media(hover:hover){html.r11 .r31c:hover .r31p{transform:translate(-50%,calc(var(--fy)*-1)) scale(1.035)}html.r11 .r31c:hover .r31go{background:var(--a);color:#fff}}\nhtml.r11 .r31t{position:absolute;left:22px;right:22px;bottom:20px;display:flex;flex-direction:column;gap:4px;z-index:2}\nhtml.r11 .r31t b{font-size:25px;font-weight:750;letter-spacing:-.025em;line-height:1.12;color:#fff}\nhtml.r11 .r31s{font-size:15px;line-height:1.35;color:rgba(255,255,255,.88)}\nhtml.r11 .r31shop .r31t,html.r11 .r31prog .r31t{right:78px}\nhtml.r11 .r31go{position:absolute;right:20px;bottom:20px;width:44px;height:44px;border-radius:50%;background:#fff;color:#0d1117;display:flex;align-items:center;justify-content:center;z-index:2;transition:background .2s,color .2s}\nhtml.r11 .r31in{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:7px;padding:5px 5px 5px 17px;height:44px;border-radius:999px;background:#fff;color:#5b6472;font-size:15px;box-sizing:border-box}\nhtml.r11 .r31in .r31n{display:none!important}\nhtml.r11 .r31in>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\nhtml.r11 .r31in i{flex:none;width:34px;height:34px;border-radius:50%;background:#0d1117;color:#fff;display:flex;align-items:center;justify-content:center}\nhtml.r11 .r31f{display:flex;gap:10px 26px;flex-wrap:wrap;margin-top:16px}\nhtml.r31top.jv-home #jhelp{opacity:0!important;pointer-events:none!important}\n#jhelp{transition:opacity .25s}\nhtml.r11 .r31ask:empty{display:none}\n@media(max-width:820px){\n  html.r11 .r31{padding:16px 0 22px}\n  html.r11 .r31h{margin-bottom:14px}\n  html.r11 .r31h h1{font-size:33px}\n  html.r11 .r31h p{font-size:15.5px;margin-top:6px}\n  html.r11 .r31g3,html.r11 .r31g3.n2{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1.12fr) minmax(0,1fr);gap:10px;height:clamp(392px,calc(100svh - 270px),560px)}\n  html.r11 .r31g3.n2{grid-template-columns:minmax(0,1fr)}\n  html.r11 .r31shop{grid-column:1/-1}\n  html.r11 .r31p{top:var(--fp);transform:translate(-50%,calc(var(--fp)*-1))}\n  html.r11 .r31c{border-radius:14px}\n  html.r11 .r31t{left:14px;right:14px;bottom:14px;gap:2px}\n  html.r11 .r31t b{font-size:17px}\n  html.r11 .r31shop .r31t b{font-size:23px}\n  html.r11 .r31s{font-size:13.5px}\n  html.r11 .r31shop .r31s{display:none}\n  html.r11 .r31prog .r31t{right:14px}\n  html.r11 .r31prog .r31go{display:none}\n  html.r11 .r31go{right:14px;bottom:14px;width:42px;height:42px}\n  html.r11 .r31in .r31w{display:none!important}html.r11 .r31in .r31n{display:block!important}\n  html.r11 .r31in{height:38px;padding:4px 4px 4px 12px;font-size:12.5px;margin-top:6px}\n  html.r11 .r31in i{width:30px;height:30px}\n}\n\n@media(min-width:821px){\n  html.r11 .r31d .r31h{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,460px);gap:4px 40px;align-items:center}\n  html.r11 .r31d .r31h h1,html.r11 .r31d .r31h p{grid-column:1}\n  html.r11 .r31d .r31ask{grid-column:2;grid-row:1/3;margin:0!important;max-width:none}\n}\n";(document.head||document.documentElement).appendChild(s);})();
+/* ===== ROUND 32 · PROGRAMS BUY LIKE AN ORDER FORM (Steven, 2026-12-25: "when someone clicks a program they should go to the program page.
+   our program page needs a better UI for easy buying experience. 'outfit the team' is not the right term for the programs").
+   The old page was 8,000 px tall on a phone: a hero, a kit line, one full product card per piece and three places to type the headcount.
+   Now: every piece is one compact tile (photo with their logo, price at their headcount, colours, in or out), and the order total sits
+   beside it, worked out by the same functions the quote uses, so the two can never disagree. ===== */
+var P32_NM={prog_crew:'Crew uniforms',prog_premium:'Client-facing apparel',prog_hivis:'CSA hi-vis',prog_weather:'All-weather gear'};
+function p32Name(id){return P32_NM[id]||pvShort((LISTS[id]||{}).name);}
+function p32Lab(c){var m=/^([^\u2014]{1,40}?)\s*\u2014/.exec(String((c||{}).why||''));return m?m[1].trim():'';}
+function p32Sub(id){var it=(LISTS[id]||{}).items||{},w=Object.keys(it).filter(function(k){return !it[k].opt;}).map(function(k){return p32Lab(it[k])||(BYKEY[bkey(k)]||{}).name||'';}).filter(Boolean);
+  w=w.map(function(x,i){return i&&!/^CSA/.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x;});return w.length>1?w.slice(0,-1).join(', ')+' and '+w[w.length-1]+'.':(w[0]||'');}
+function p32P(v){return Math.abs(v-Math.round(v))<.005?money0(v):money(v);}
+/* the ticked pieces, sized and priced exactly as they will land on the quote */
+function p32Calc(id,n,all){var src=(LISTS[id]||{}).items||{},tmp={},old=CART,o={L:{},pp:0,setup:0,goods:0,n:0};
+  (all?Object.keys(src):pvOnKeys(id)).forEach(function(k){if(!BYKEY[bkey(k)])return;var e=JSON.parse(JSON.stringify(src[k]));delete e.opt;e.prog=1;tmp[k]=e;o.n++;});
+  CART=tmp;try{Object.keys(tmp).forEach(function(k){try{sizeLineFromHC(k,n);}catch(e){}});
+    Object.keys(tmp).forEach(function(k){var it=BYKEY[bkey(k)],c=tmp[k],u=0,t=0;try{if(it.layer==='promo'){var q=promoQuote(it,c);u=q.perPiece||0;t=q.goods+q.decoRun;}else{u=unitPrice(k,c.decos,tierQty(k));t=u*c.qty;}}catch(e){}
+      o.L[k]={q:c.qty,u:u,t:t,promo:it.layer==='promo'};o.goods+=t;o.pp+=u;});
+    try{o.setup=cartSetup();}catch(e){}}finally{CART=old;}
+  o.total=o.goods+o.setup;return o;}
+function p32Changed(id){var it=(LISTS[id]||{}).items||{},off=pvOff(id);return Object.keys(it).some(function(k){return !!off[k]!==!!it[k].opt;});}
+function p32X(id){var n=getHC();return (n?'&people='+n:'')+(p32Changed(id)?'&on='+pvOnKeys(id).map(encodeURIComponent).join(','):'');}
+programUrl=function(id){return location.origin+location.pathname+'?program='+String(id).replace(/^prog_/,'')+p32X(id)+mktParam('&');};
+pvCardHtml=function(ck){var it=BYKEY[bkey(ck)];if(!it)return '';var c=CART[ck]||{},on=!pvOff(PV_ID||'')[ck],cols=(it.layer==='promo')?(it.cols||[]):(curColsOf(it,c.fit)||it.cols||[]),col=colInList(cols,c.colour)||cols[0]||{};
+  var pl=(c.fit==='womens'&&it.wplaces&&it.wplaces.length)?it.wplaces:it.places,o=null;try{o=overlayHtml(it,{decos:c.decos||[]},col.name,'front',cols,pl);}catch(e){}
+  var stage=o?'<span class="bstage"><img class="g ld" src="'+o.g+'" alt="'+esc(it.name)+'" loading="lazy" decoding="async">'+o.lg+'</span>':'<span class="bstage"><img class="g ld bimg" src="'+gurl(col.front)+'" alt="'+esc(it.name)+'" loading="lazy" decoding="async"></span>';
+  var CAP=6,ix=cols.indexOf(col),show=cols.slice(0,CAP);if(ix>=CAP)show[CAP-1]=col;
+  var sw=cols.length>1?'<div class="p32sw" role="radiogroup" aria-label="Colour for '+esc(it.name)+'">'+show.map(function(q){var s=q===col;return '<button type="button" class="bsw'+(s?' on':'')+'" role="radio" aria-checked="'+(s?'true':'false')+'" data-bcol="'+esc(q.name)+'" data-bswk="'+esc(ck)+'" title="'+esc(q.name)+'" aria-label="'+esc(q.name)+'" style="background:'+esc(q.rgb||'#ccc')+'"></button>';}).join('')+
+    (cols.length>show.length?'<button type="button" class="p32mc" data-pvopen="'+esc(ck)+'" aria-label="All '+cols.length+' colours">+'+(cols.length-show.length)+'</button>':'')+'</div>':'';
+  var lab=p32Lab(c)||it.name,meta=[];if(lab!==it.name)meta.push(esc(it.name));if(it.csa){var k=/CSA Z96 Class \d/.exec(it.csa);meta.push(esc(k?k[0].replace("Z96 ","").replace(/ /g,"\u00a0"):"CSA\u00a0Z96"));}if(it.wcols&&it.wcols.length)meta.push('men\u2019s &amp; ladies\u2019');
+  return '<li class="bcard p32c'+(on?' on':'')+'" data-bk="'+esc(ck)+'"><button type="button" class="p32im" data-pvopen="'+esc(ck)+'" aria-label="See the '+esc(it.name)+'">'+stage+'</button>'+
+    '<div class="p32b"><h3>'+esc(lab)+'</h3><p>'+meta.join(' \u00b7 ')+'</p>'+sw+
+      '<div class="p32f"><span class="p32pr" data-p32pr="'+esc(ck)+'"></span><button type="button" class="p32tg" data-pvin="'+esc(ck)+'" aria-pressed="'+(on?'true':'false')+'">'+p32Tg(on)+'</button></div></div></li>';};
+function p32Tg(on){return on?'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Included':'Add';}
+function p32People(i,n){return '<div class="p32pp"><label for="'+i+'">How many people?</label><div class="p32pr0">'+[12,25,50,100].map(function(q){return '<button type="button" data-p32n="'+q+'">'+q+'</button>';}).join('')+
+  '<input id="'+i+'" type="number" inputmode="numeric" min="1" placeholder="Other"'+(n&&[12,25,50,100].indexOf(n)<0?' value="'+n+'"':'')+' aria-label="Number of people"></div></div>';}
+programHtml=function(id){var L=LISTS[id];if(!L)return '';var n=getHC(),ks=Object.keys(L.items||{}).filter(function(k){return BYKEY[bkey(k)];}),core=ks.filter(function(k){return !L.items[k].opt;}),adds=ks.filter(function(k){return L.items[k].opt;}),ids=programIds();
+  var buy=function(i){return '<div class="p32buy"><button type="button" class="pvcta pvadd" id="'+i+'"></button></div>';};
+  return '<div class="p32"><header class="p32hd"><button type="button" class="p32bk" id="pvBack"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>All programs</span></button>'+
+      (ids.length>1?'<div class="p32tabs" role="tablist" aria-label="Programs">'+ids.map(function(x){return '<button type="button" role="tab" class="'+(x===id?'on':'')+'" aria-selected="'+(x===id?'true':'false')+'" data-pvsw="'+esc(x)+'">'+esc(p32Name(x))+'</button>';}).join('')+'</div>':'')+'</header>'+
+    '<div class="p32g"><main><div class="p32t"><h1>'+esc(p32Name(id))+'</h1><p>'+esc(p32Sub(id))+'</p><div class="p32mob">'+p32People('pvHC2',n)+'</div></div>'+
+      '<ol class="p32l">'+core.map(pvCardHtml).join('')+'</ol>'+
+      (adds.length?'<h2 class="p32h2">Often added</h2><ol class="p32l">'+adds.map(pvCardHtml).join('')+'</ol>':'')+'</main>'+
+    '<aside class="p32s"><div class="p32sc"><div class="p32dsk">'+p32People('pvHC',n)+'</div><div id="p32sum" aria-live="polite"></div>'+buy('pvQuoteHero')+
+      '<p class="p32fine">No payment now. You get an itemized quote to approve.</p><button type="button" class="p32sh" id="pvShare">Share this program</button></div></aside></div>'+
+    '<div class="p32bar"><div class="p32est" id="pvEst"></div>'+buy('pvQuote')+'</div></div>';};
+function p32Upd(id){var el=document.getElementById('progv');if(!el)return;var n=getHC(),A=p32Calc(id,n,1),S=p32Calc(id,n),off=pvOff(id),L=LISTS[id].items,m=moq();
+  el.querySelectorAll('[data-p32pr]').forEach(function(x){var l=A.L[x.dataset.p32pr];if(l)x.innerHTML='<b>'+p32P(l.u)+'</b> each';});
+  el.querySelectorAll('.p32c').forEach(function(x){var on=!off[x.dataset.bk],b=x.querySelector('.p32tg');x.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');b.innerHTML=p32Tg(on);});
+  el.querySelectorAll('[data-p32n]').forEach(function(b){b.classList.toggle('on',+b.dataset.p32n===n);b.setAttribute('aria-pressed',+b.dataset.p32n===n?'true':'false');});
+  var ks=pvOnKeys(id).filter(function(k){return S.L[k];}),qn=Math.max(m,n||0),sum=document.getElementById('p32sum'),est=document.getElementById('pvEst');
+  if(sum)sum.innerHTML=!ks.length?'<p class="p32no">Add a piece to see the price.</p>':'<ul>'+ks.map(function(k){var l=S.L[k];return '<li><span>'+(n?l.q+' \u00d7 ':'')+esc(p32Lab(L[k])||BYKEY[bkey(k)].name)+'</span><b>'+(n?money0(l.t):p32P(l.u))+'</b></li>';}).join('')+
+      (n&&S.setup?'<li><span>Logo setup, one time</span><b>'+money0(S.setup)+'</b></li>':'')+'</ul>'+
+      (n?'<div class="p32tot"><span>Total</span><b>'+money0(S.total)+'</b></div><p class="p32note">'+(n<m?'Priced at our '+m+'-piece minimum per style.':'About '+money0(S.total/n)+' a person, logo included.')+'</p>'
+        :'<div class="p32tot"><span>Per person</span><b>'+money0(S.pp)+'</b></div><p class="p32note">One of each, logo included, at '+m+' people. The price drops as you add people.</p>');
+  if(est)est.innerHTML=!ks.length?'<b>Nothing added</b>':(n?'<b>'+money0(S.total)+'</b><i>'+(n<m?m+' of each':n+' people')+'</i>':'<b>'+money0(S.pp)+'</b><i>a person</i>');
+  el.querySelectorAll('.pvadd').forEach(function(b){b.disabled=!ks.length;b.textContent='Add '+ks.length+' piece'+(ks.length===1?'':'s')+(b.id==='pvQuoteHero'?' to my quote':' to quote');});
+  el.dataset.prog=id.replace(/^prog_/,'');el.dataset.x=p32X(id);el.dataset.lab=p32Name(id)+' program \u00b7 '+ks.length+' piece'+(ks.length===1?'':'s')+(n?' \u00b7 '+n+' people':'');}
+refreshProgram=function(){var el=document.getElementById('progv');if(!el||!PV_ID||!LISTS||!LISTS[PV_ID])return;var st=el.scrollTop;if(ALID!==PV_ID)switchList(PV_ID);el.innerHTML=programHtml(PV_ID);wireProgram(el,PV_ID);el.scrollTop=st;};
+wireProgram=function(el,id){var pid=id.replace(/^prog_/,'');
+  document.getElementById('pvBack').addEventListener('click',function(){closeProgram();});
+  el.querySelectorAll('[data-pvsw]').forEach(function(b){b.addEventListener('click',function(){if(b.dataset.pvsw===id)return;jdpTrack('program_switch');openProgram(b.dataset.pvsw);});});
+  var tb=el.querySelector('.p32tabs .on');if(tb&&tb.parentNode.scrollWidth>tb.parentNode.clientWidth)tb.parentNode.scrollLeft=tb.offsetLeft-tb.parentNode.offsetLeft-20;
+  el.querySelectorAll('[data-pvopen]').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();openSheet(b.dataset.pvopen);});});
+  el.querySelectorAll('.bsw').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();bPaintColour(b.dataset.bswk,b.dataset.bcol,true);jdpTrack('program_colour');});});
+  el.querySelectorAll('[data-pvin]').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();var off=pvOff(id),k=b.dataset.pvin;if(off[k])delete off[k];else off[k]=1;jdpTrack('program_toggle',{p:pid,k:k,on:off[k]?0:1});p32Upd(id);});});
+  var I=['pvHC','pvHC2'].map(function(x){return document.getElementById(x);});
+  function set(n,from){setHC(n);I.forEach(function(i){if(i&&i!==from)i.value=n&&[12,25,50,100].indexOf(n)<0?n:'';});p32Upd(id);}
+  I.forEach(function(i){if(!i)return;i.addEventListener('input',function(){set(Math.min(99999,parseInt(i.value,10)||0),i);});i.addEventListener('change',function(){var n=getHC();if(n)jdpTrack('program_people',{n:n});});i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();i.blur();}});});
+  el.querySelectorAll('[data-p32n]').forEach(function(b){b.addEventListener('click',function(){var n=+b.dataset.p32n;set(getHC()===n?0:n);jdpTrack('program_people',{n:n,src:'chip'});});});
+  el.querySelectorAll('.pvadd').forEach(function(b){b.addEventListener('click',function(){var n=getHC();jdpTrack('program_quote',{p:pid,n:n,k:pvOnKeys(id).length});addProgramToQuote(id,n);});});
+  document.getElementById('pvShare').addEventListener('click',function(){var u=programUrl(id);jdpTrack('program_share');
+    try{if(navigator.share&&matchMedia('(hover:none)').matches){navigator.share({title:p32Name(id),url:u}).catch(function(){});return;}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(function(){toast('Link copied');},function(){window.prompt('Copy this link',u);});return;}}catch(e){}window.prompt('Copy this link',u);});
+  p32Upd(id);};
+/* opening a program is a real step: Back returns to the page before it, and the Programs tab stays lit */
+var _open32=openProgram;openProgram=function(id){id=pvProgId(id);if(!LISTS)loadLists();if(!LISTS[id]){try{seedPrograms();}catch(e){}}if(!LISTS[id]){openProgView('link');return;}
+  var was=programOpen(),push=!was&&!VPOP&&VURLOK&&window.self===window.top;if(push){try{history.pushState({jdpv:1},'',location.href);}catch(e){}}
+  _open32(id);JVIEW='prog';VKEY=null;try{jvSync();}catch(e){}};
+var _close32=closeProgram;closeProgram=function(){if(!programOpen())return;_close32();try{jvSync();}catch(e){}};
+function p32Pop(){if(programOpen()&&!/[?&]program=/.test(location.search)){var h=location.href;closeProgram();try{history.replaceState(history.state,'',h);}catch(e){}}}
+/* ?program=crew&people=40&on=vault,chill : the same program, already counted and trimmed */
+function p32Link(id,s){openProgram(id);var pid=pvProgId(id);if(!programOpen())return;var n=/[?&]people=(\d{1,5})\b/.exec(s),on=/[?&]on=([^&#]+)/.exec(s);if(!n&&!on)return;if(n)setHC(+n[1]);
+  if(on){var w=on[1].split(',').map(qdec),off=PV_OFF[pid]={};Object.keys(LISTS[pid].items).forEach(function(k){if(w.indexOf(k)<0)off[k]=1;});}refreshProgram();}
+(function(){var s=document.createElement('style');s.id='p32Css';s.textContent=`
+.p32{max-width:1320px;margin:0 auto;padding:0 28px 60px;color:var(--ink);font-family:Inter,system-ui,sans-serif}
+.p32 button{font-family:inherit;cursor:pointer}.p32 button:focus-visible,.p32 input:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.p32hd{position:sticky;top:0;z-index:5;background:#fff;display:flex;align-items:center;gap:28px;border-bottom:1px solid var(--line);margin:0 -28px;padding:0 28px;height:64px}
+.p32bk{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0;border:0;background:none;font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap}
+.p32tabs{display:flex;gap:26px;height:100%;overflow-x:auto;scrollbar-width:none;min-width:0}.p32tabs::-webkit-scrollbar{display:none}
+.p32tabs button{border:0;background:none;padding:0;font-size:15px;font-weight:500;color:#5b6472;white-space:nowrap;box-shadow:inset 0 0 0 transparent}
+.p32tabs button.on{color:var(--ink);font-weight:700;box-shadow:inset 0 -3px 0 var(--a)}
+.p32g{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:44px;align-items:start}
+.p32t{padding:32px 0 24px}.p32t h1{font-size:clamp(30px,3.3vw,44px);font-weight:800;letter-spacing:-.035em;line-height:1.05;margin:0;text-transform:none;color:var(--ink)}
+.p32t p{font-size:16.5px;line-height:1.45;color:#5b6472;margin:10px 0 0}
+.p32l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.p32 .p32c{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;box-shadow:none;transform:none;margin:0}
+.p32 .p32c:not(.on) .p32im{opacity:.55}.p32 .p32c:not(.on) h3{color:#5b6472}
+.p32im{display:block;width:100%;border:0;padding:0;background:#fff;aspect-ratio:1/.92;position:relative;transition:opacity .15s}
+.p32im .bstage{position:absolute;display:block;top:8px;left:50%;height:calc(100% - 8px);width:auto;aspect-ratio:1;transform:translateX(-50%)}
+.p32b{display:flex;flex-direction:column;flex:1;padding:12px 16px 16px;min-width:0}
+.p32b h3{font-size:17px;font-weight:700;letter-spacing:-.015em;line-height:1.25;margin:0;color:var(--ink);text-transform:none}
+.p32b p{font-size:13.5px;line-height:1.4;color:#5b6472;margin:3px 0 0}
+.p32sw{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.p32 .p32sw .bsw{width:24px!important;height:24px!important;min-width:0;border-radius:50%;border:1px solid rgba(0,0,0,.2);padding:0;box-shadow:none;position:relative}
+.p32 .p32sw .bsw::before,.p32 .p32sw .bsw::after{display:none!important;content:none!important}
+.p32 .p32sw .bsw.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
+.p32mc{border:0;background:none;padding:0 2px;height:24px;font-size:13px;font-weight:600;color:#5b6472}
+.p32f{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:14px}
+.p32pr{font-size:13.5px;color:#5b6472;white-space:nowrap}.p32pr b{font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.p32tg{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;min-width:76px;padding:0 13px;border-radius:9px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);font-size:14px;font-weight:700;white-space:nowrap}
+.p32c.on .p32tg{background:var(--ink);color:#fff}
+.p32h2{font-size:22px;font-weight:800;letter-spacing:-.025em;margin:38px 0 16px;color:var(--ink);text-transform:none}
+.p32s{position:sticky;top:64px;padding:32px 0 24px}.p32sc{border:1px solid var(--line);border-radius:16px;padding:20px;background:#fff}
+.p32pp label{display:block;font-size:15px;font-weight:700;margin-bottom:10px;color:var(--ink)}
+.p32pr0{display:grid;grid-template-columns:repeat(4,1fr) 1.45fr;gap:6px}
+.p32pr0 button,.p32pr0 input{height:44px;min-width:0;width:100%;box-sizing:border-box;border:1.5px solid #cfd4db;border-radius:9px;background:#fff;font-size:15px;font-weight:600;color:var(--ink);text-align:center;padding:0;font-family:inherit}
+.p32pr0 button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.p32pr0 input{-moz-appearance:textfield}.p32pr0 input::-webkit-inner-spin-button{display:none}.p32pr0 input::placeholder{color:#5b6472;font-weight:500}.p32pr0 input:not(:placeholder-shown){border-color:var(--ink)}
+#p32sum ul{list-style:none;margin:18px 0 0;padding:0}#p32sum li{display:flex;justify-content:space-between;gap:14px;font-size:14.5px;line-height:1.35;padding:6px 0;color:#3f4753}#p32sum li b{font-weight:600;color:var(--ink);white-space:nowrap}
+.p32tot{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);margin-top:10px;padding-top:14px;font-size:16px;font-weight:700}.p32tot b{font-size:28px;font-weight:800;letter-spacing:-.03em}
+.p32note,.p32fine,.p32no{font-size:13.5px;line-height:1.45;color:#5b6472;margin:6px 0 0}.p32no{margin:18px 0}
+.p32buy{margin-top:16px}.p32buy .pvcta{width:100%;height:52px;padding:0 16px;border-radius:11px;font-size:16px;font-weight:700}.p32buy .pvcta:disabled{opacity:.45;cursor:default}
+.p32fine{margin-top:12px}.p32sh{border:0;background:none;padding:0;height:36px;margin-top:4px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.p32mob,.p32bar{display:none}
+@media(max-width:1180px){.p32l{grid-template-columns:repeat(2,minmax(0,1fr))}.p32g{gap:28px;grid-template-columns:minmax(0,1fr) 320px}}
+@media(max-width:860px){.p32{padding:0 16px 24px}
+  .p32hd{margin:0 -16px;padding:0 0 0 12px;height:54px;gap:14px}.p32bk span{display:none}.p32bk{width:30px}.p32tabs{gap:20px;padding-right:16px}
+  .p32g{display:block}.p32t{padding:20px 0 16px}.p32t p{font-size:15.5px;margin-top:6px}.p32mob{display:block;margin-top:18px}.p32dsk{display:none}
+  .p32l{grid-template-columns:minmax(0,1fr);gap:10px}.p32 .p32c{flex-direction:row;align-items:stretch}
+  .p32im{width:118px;flex:none;aspect-ratio:auto;min-height:132px}.p32im .bstage{top:50%;left:4px;width:calc(100% - 4px);height:auto;transform:translateY(-50%)}
+  .p32b{padding:12px 12px 12px 14px}.p32b h3{font-size:16px}.p32b p{font-size:13px}.p32sw{margin-top:9px;gap:5.5px}.p32f{padding-top:10px}
+  .p32h2{font-size:20px;margin:28px 0 12px}
+  .p32s{position:static;padding:22px 0 0}.p32s .p32buy{display:none}#p32sum ul{margin-top:0}.p32note{margin-bottom:0}
+  .p32bar{display:flex;align-items:center;gap:14px;position:sticky;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);margin:20px -16px -24px;padding:10px 16px}
+  .p32est{flex:none;display:flex;flex-direction:column;line-height:1.15}.p32est b{font-size:20px;font-weight:800;letter-spacing:-.03em}.p32est i{font-style:normal;font-size:13px;color:#5b6472;margin-top:2px}
+  .p32bar .p32buy{flex:1;margin:0;min-width:0}.p32bar .pvcta{height:48px}}
+`;document.head.appendChild(s);})();
+
 /* ---- THE SAMPLE STORE CAN WEAR THE VISITOR'S LOGO. The homepage finds the logo on the visitor's own website from their work email,
    prepares the inks and leaves them in localStorage; the sample store (cfg.demo only) boots with them, so every photo, card, kit and
    advisor pick shows their mark. Company stores never read this. */
