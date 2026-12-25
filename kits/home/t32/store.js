@@ -16143,7 +16143,7 @@ function p32Link(id,s){openProgram(id);var pid=pvProgId(id);if(!programOpen())re
 .p32 .p32c{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;box-shadow:none;transform:none;margin:0}
 .p32 .p32c:not(.on) .p32im{opacity:.55}.p32 .p32c:not(.on) h3{color:#5b6472}
 .p32im{display:block;width:100%;border:0;padding:0;background:#fff;aspect-ratio:1/.92;position:relative;transition:opacity .15s}
-.p32im .bstage{position:absolute;inset:14px 14px 0;width:auto;height:auto;display:flex;align-items:center;justify-content:center}
+.p32im .bstage{position:absolute;display:block;top:8px;left:50%;height:calc(100% - 8px);width:auto;aspect-ratio:1;transform:translateX(-50%)}
 .p32b{display:flex;flex-direction:column;flex:1;padding:12px 16px 16px;min-width:0}
 .p32b h3{font-size:17px;font-weight:700;letter-spacing:-.015em;line-height:1.25;margin:0;color:var(--ink);text-transform:none}
 .p32b p{font-size:13.5px;line-height:1.4;color:#5b6472;margin:3px 0 0}
@@ -16174,7 +16174,7 @@ function p32Link(id,s){openProgram(id);var pid=pvProgId(id);if(!programOpen())re
   .p32hd{margin:0 -16px;padding:0 0 0 12px;height:54px;gap:14px}.p32bk span{display:none}.p32bk{width:30px}.p32tabs{gap:20px;padding-right:16px}
   .p32g{display:block}.p32t{padding:20px 0 16px}.p32t p{font-size:15.5px;margin-top:6px}.p32mob{display:block;margin-top:18px}.p32dsk{display:none}
   .p32l{grid-template-columns:minmax(0,1fr);gap:10px}.p32 .p32c{flex-direction:row;align-items:stretch}
-  .p32im{width:118px;flex:none;aspect-ratio:auto;min-height:132px}.p32im .bstage{inset:8px 0 8px 8px}
+  .p32im{width:118px;flex:none;aspect-ratio:auto;min-height:132px}.p32im .bstage{top:50%;left:4px;width:calc(100% - 4px);height:auto;transform:translateY(-50%)}
   .p32b{padding:12px 12px 12px 14px}.p32b h3{font-size:16px}.p32b p{font-size:13px}.p32sw{margin-top:9px;gap:9px}.p32f{padding-top:10px}
   .p32h2{font-size:20px;margin:28px 0 12px}
   .p32s{position:static;padding:22px 0 0}.p32s .p32buy{display:none}#p32sum ul{margin-top:0}.p32note{margin-bottom:0}
