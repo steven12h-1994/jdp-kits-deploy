@@ -363,6 +363,9 @@ function probeInk(logo){
    on dark cloth, near-black on light cloth. A badge that carries its own light lettering is left alone. Mid-tone cloth is untouched. */
 /* ROUND 33 (same day): dark-cloth cut-off raised so Stuart Olson's green reads on the charcoal polo; letters with a leftover white rim are judged by their own ink */
 var RDL={},RDLAB={},RD_MIN=30.5;
+/* 2026-12-25: navy cloth earned a hue bonus that hid real darkness (Stuart Olson's green "olson" passed at 33 and vanished on the navy vest), so navy is held to 35.
+   Checked on 1,160 stores: 19 change. These seven read well enough and would only lose brand colour, so they keep the old cut-off. */
+var RD_NAVY=35,RD_NVSKIP={'emcgroup':1,'masconrestorations':1,'saskwater':1,'sspgroup':1,'k-bro-linen-systems':1,'navacon':1,'quad-pro':1};
 /* looked at all 1,152 stores: these marks look better the old way */
 var RD_SKIP={'archadeck-outdoor-living':1,'ameritex':1,'broadway-subway-project-corporation':1,'chisholm-mechanical':1,'stoney-creek-furniture':1,'durham-region-transit':1,
   'goodfellow':1,'harmac-pacific':1,'kingdomconstruction':1,'nieuwland-feed':1,'richmond-elevator':1,'starlinewindows':1,'tri-phase-group':1,'stock-transportation':1,'tempur-sealy':1};
@@ -372,7 +375,7 @@ function rdHex(h){if(RDLAB[h])return RDLAB[h];var s=String(h||'').replace('#',''
   return RDLAB[h]=rdLab(parseInt(s.slice(0,2),16),parseInt(s.slice(2,4),16),parseInt(s.slice(4,6),16));}
 /* does this piece read on this cloth? Lightness difference in the useful direction, plus a little for hue. The cut-offs were set by eye on real stores (RD_MIN on dark cloth, 28 on light). */
 function rdReads(y,C,dark,min){if(dark?(y.rp>=.62||y.big&&(y.li>=.05||(y.sd>.22&&y.rp>=.3))):(y.dk>=.06&&y.lt>=.14))return true;var dl=dark?(y.lab[0]-Math.max(C[0],25)):(C[0]-y.lab[0]); /* black cloth never photographs as pure black, so it is held to the charcoal polo's standard */
-  return dl+0.25*Math.sqrt(Math.pow(y.lab[1]-C[1],2)+Math.pow(y.lab[2]-C[2],2))+(y.big?9:0)>=(min||(dark?RD_MIN:28));}
+  return dl+0.25*Math.sqrt(Math.pow(y.lab[1]-C[1],2)+Math.pow(y.lab[2]-C[2],2))+(y.big?9:0)>=(min||(dark?(C[2]<-8&&!RD_NVSKIP[SLUG]?RD_NAVY:RD_MIN):28));}
 function rdBad(G,C,dark){var b=0;G.forEach(function(y){if(!rdReads(y,C,dark))b+=y.s;});return b;}
 function rdArt(im){
   var W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;if(!W||!H)return null;
