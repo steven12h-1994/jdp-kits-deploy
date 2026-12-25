@@ -16101,7 +16101,7 @@ function p32Upd(id){var el=document.getElementById('progv');if(!el)return;var n=
         :'<div class="p32tot"><span>Per person</span><b>'+money0(S.pp)+'</b></div><p class="p32note">One of each, logo included, at '+m+' people. The price drops as you add people.</p>');
   if(est)est.innerHTML=!ks.length?'<b>Nothing added</b>':(n?'<b>'+money0(S.total)+'</b><i>'+(n<m?m+' of each':n+' people')+'</i>':'<b>'+money0(S.pp)+'</b><i>a person</i>');
   el.querySelectorAll('.pvadd').forEach(function(b){b.disabled=!ks.length;b.textContent='Add '+ks.length+' piece'+(ks.length===1?'':'s')+(b.id==='pvQuoteHero'?' to my quote':' to quote');});
-  el.dataset.prog=id.replace(/^prog_/,'');el.dataset.x=p32X(id);el.dataset.lab=p32Name(id)+' program \u00b7 '+ks.length+' piece'+(ks.length===1?'':'s')+(n?' \u00b7 '+n+' people':'');}
+  el.dataset.prog=id.replace(/^prog_/,'');el.dataset.x=p32X(id);el.dataset.nm=p32Name(id);el.dataset.det=ks.length+' piece'+(ks.length===1?'':'s')+(n?', '+n+' people':'');el.dataset.lab=p32Name(id)+' program \u00b7 '+ks.length+' piece'+(ks.length===1?'':'s')+(n?' \u00b7 '+n+' people':'');}
 refreshProgram=function(){var el=document.getElementById('progv');if(!el||!PV_ID||!LISTS||!LISTS[PV_ID])return;var st=el.scrollTop;if(ALID!==PV_ID)switchList(PV_ID);el.innerHTML=programHtml(PV_ID);wireProgram(el,PV_ID);el.scrollTop=st;};
 wireProgram=function(el,id){var pid=id.replace(/^prog_/,'');
   document.getElementById('pvBack').addEventListener('click',function(){closeProgram();});
@@ -16147,7 +16147,7 @@ function p32Link(id,s){openProgram(id);var pid=pvProgId(id);if(!programOpen())re
 .p32b{display:flex;flex-direction:column;flex:1;padding:12px 16px 16px;min-width:0}
 .p32b h3{font-size:17px;font-weight:700;letter-spacing:-.015em;line-height:1.25;margin:0;color:var(--ink);text-transform:none}
 .p32b p{font-size:13.5px;line-height:1.4;color:#5b6472;margin:3px 0 0}
-.p32sw{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.p32sw{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}
 .p32 .p32sw .bsw{width:24px!important;height:24px!important;min-width:0;border-radius:50%;border:1px solid rgba(0,0,0,.2);padding:0;box-shadow:none;position:relative}
 .p32 .p32sw .bsw::before,.p32 .p32sw .bsw::after{display:none!important;content:none!important}
 .p32 .p32sw .bsw.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}

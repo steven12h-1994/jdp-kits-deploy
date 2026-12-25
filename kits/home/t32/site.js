@@ -492,7 +492,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   var was=window.cxOpen;window.cxOpen=function(h){
     if(!N.pass&&known()&&myStore()&&(!h||h==='/kits/demo/')&&!/[?&](go=catalog|store=)/.test(location.search)){location.href=myStore().u;return false;}
     /* a product, program or aisle picked on the homepage: people who have a store see it there, with their logo */
-    if(!N.pass&&known()&&myStore()&&/^\/kits\/demo\/\?/.test(h||'')){location.href=myStore().u+String(h).slice(12);return false;}
+    if(!N.pass&&known()&&myStore()&&/^\/kits\/demo\/\?/.test(h||'')){location.href=myStore().u+String(h).slice(11);return false;}
     var r=was.apply(this,arguments),sk='';try{sk=sessionStorage.getItem('jdp_door');}catch(e){}
     if(!N.pass&&!known()&&!mine()&&!sk&&(!h||h==='/kits/demo/')&&!/[?&]go=catalog/.test(location.search))door();else if(!N.pass)doorHide();return r;};
   window.addEventListener('popstate',function(){doorHide();});
@@ -588,7 +588,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     var F=d.createElement('form');F.className='jdpAskP';F.noValidate=true;F.innerHTML='<input type="email" placeholder="Work email" aria-label="Work email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"><button type="submit">Get my quote</button>';
     w.insertBefore(F,b);var i=F.querySelector('input');i.addEventListener('input',function(){i.classList.remove('bad');N.typed=i.value;warm(i.value);});if(N.typed)i.value=N.typed;
     F.addEventListener('submit',function(e){e.preventDefault();e.stopPropagation();var q=progOf(d)||p;
-      if(!give(i.value,'Catalog \u2014 program',q.dataset.lab||'',{prog:q.dataset.prog,x:q.dataset.x||''})){i.classList.add('bad');i.value='';i.placeholder='Enter your work email';i.focus();}else i.blur();});});}
+      if(!give(i.value,'Catalog \u2014 program',q.dataset.nm||'',{prog:q.dataset.prog,x:q.dataset.x||'',need:q.dataset.det||''})){i.classList.add('bad');i.value='';i.placeholder='Enter your work email';i.focus();}else i.blur();});});}
   function dress(d){
     dressProg(d);
     if(known()&&!mine()){var hp=d.querySelector('.r31h p');if(hp&&hp.style.display!=='none')hp.style.display='none';}
