@@ -31,14 +31,13 @@
   var ICPS=null;
   function isrc(x){return x.c?'/kits/_catalog/img/'+x.img+'.jpg':(isC(x.img)?IMG+x.img+'.webp':IMG+'icp/'+x.img+'.webp');}
   function ialt(x){return esc((x.c||x.w)?x.n:'Branded gear made for '+x.n);}
-  function icards(g,hid){
-    var it=g.items,ti=hid?' tabindex="-1"':'',cat=!!g.cat,f=it[0];
-    var h='<figure class="mq mq-ind'+'"><img src="'+isrc(f)+'" alt="'+ialt(f)+'" loading="lazy" decoding="async"><div class="mq-ov">'+(cat?'':'<span>'+esc(f.n)+'</span>')+'<b>'+esc(g.ind)+'</b><i>'+(cat?'With your logo':'Completed customer orders')+'</i></div></figure>';
-    for(var k=1;k<it.length;k++){var x=it[k];h+='<figure class="mq mq-co'+(x.c?' mq-pick':'')+'"><div class="mq-media"><img src="'+isrc(x)+'" alt="'+ialt(x)+'" loading="lazy" decoding="async"></div><figcaption><b>'+esc(x.n)+'</b>'+(x.k?'<span>'+esc(x.k)+'</span>':'')+'</figcaption></figure>';}
-    h+='<a class="mq mq-you" href="/kits/demo/"'+ti+'><div class="mq-media"><span class="mq-plus">+</span><span class="mq-yl">Your logo here</span></div><figcaption><b>Your company next</b><span>Browse the Catalog &rarr;</span></figcaption></a>';
-    return h;
+  /* every card is a link: a vendor photo opens that exact product, one of our own orders opens its aisle */
+  function icards(g){
+    var h=g.items.map(function(x){return '<a class="mq mq-co'+(x.o?' mq-ow':'')+'" href="/kits/demo/'+esc(x.u||'')+'"><span class="mq-media" style="display:block"><img src="'+isrc(x)+'" alt="'+(x.o?esc('Gear we made for '+x.n):esc(x.n))+'" loading="lazy" decoding="async">'+
+      (x.o?'<i class="mq-tag" style="font-style:normal">Our work</i>':'')+'</span><span class="mq-c"><b>'+esc(x.n)+'</b><span>'+esc(x.k||'')+'</span></span></a>';}).join('');
+    return h+'<a class="mq mq-you" href="/kits/demo/"><span class="mq-media"><span class="mq-plus">+</span><span class="mq-yl">Your logo here</span></span><span class="mq-c"><b>See everything</b><span>Browse the Catalog</span></span></a>';
   }
-  function itrack(g){return '<div class="mq-set">'+icards(g)+'</div><div class="mq-set" aria-hidden="true">'+icards(g,1)+'</div>';}
+  function itrack(g){return '<div class="mq-set">'+icards(g)+'</div>';}
   function icpGet(){return ICPS?Promise.resolve(ICPS):fetch(BASE+'icps.json?h='+Math.floor(Date.now()/600000),{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(d){ICPS=d;return d;}).catch(function(){return null;});}
   var psBtn=$('psBtn'),psList=$('psList'),mq=$('mqTrack');
   function psToggle(open){if(!psBtn)return;var o=open==null?!psList.classList.contains('open'):open;psList.classList.toggle('open',o);psBtn.setAttribute('aria-expanded',o?'true':'false');if(o)icpGet();}
@@ -49,11 +48,16 @@
       $('psTxt').textContent=d[n].p;var pre=$('psPre');if(pre)pre.textContent=d[n].cat?'Gear for':'Recent orders for';
       if(mq.getAttribute('data-p')===String(n))return;
       mq.classList.add('swap');
-      setTimeout(function(){mq.innerHTML=itrack(d[n]);mq.setAttribute('data-p',String(n));mq.style.animation='none';void mq.offsetWidth;mq.style.animation='';mq.classList.remove('swap');mq.classList.add('in');setTimeout(function(){mq.classList.remove('in');},900);},230);
+      setTimeout(function(){mq.innerHTML=itrack(d[n]);mq.setAttribute('data-p',String(n));mq.parentNode.scrollLeft=0;mq.classList.remove('swap');poAr();},230);
       try{sessionStorage.setItem('jdp_icp2',String(n));}catch(e){}
       track('industry',{p:d[n].ind,how:how||'pick'});
     });
   }
+  var poP=$('poPrev'),poN=$('poNext');
+  function poAr(){if(!poP||!mq)return;var w=mq.parentNode;poP.disabled=w.scrollLeft<8;poN.disabled=w.scrollLeft+w.clientWidth>w.scrollWidth-8;}
+  function poGo(d){var w=mq.parentNode,c=mq.querySelector('.mq'),s=c?c.getBoundingClientRect().width+20:300;w.scrollBy({left:d*s*Math.max(1,Math.floor(w.clientWidth/s)-1),behavior:'smooth'});track('gear_arrow',{d:d});}
+  if(poP&&mq){poP.addEventListener('click',function(){poGo(-1);});poN.addEventListener('click',function(){poGo(1);});mq.parentNode.addEventListener('scroll',poAr,{passive:true});window.addEventListener('resize',poAr);poAr();}
+  if(mq)mq.addEventListener('click',function(e){var a=e.target.closest('a.mq');if(a)track('gear_card',{u:a.getAttribute('href').replace('/kits/demo/',''),p:mq.getAttribute('data-p')});});
   if(psBtn&&psList&&mq){
     psBtn.addEventListener('click',function(e){e.stopPropagation();psToggle();});
     psList.addEventListener('click',function(e){var b=e.target.closest('button[data-p]');if(!b)return;psToggle(false);showIcp(+b.getAttribute('data-p'));});
@@ -454,7 +458,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     wait(true);
     return Promise.race([claim(domain),new Promise(function(r){setTimeout(function(){r({none:1,late:1});},7000);})]).then(function(R){
       if(R.store){tr('store_open',{kit:R.store.split('/')[2],inst:R.inst?1:0,ms:Date.now()-t0,shared:o.shared?1:0});wait(true,'Opening the '+(R.client||name)+' store\u2026');
-        var u=R.store+(o.item?'?item='+encodeURIComponent(o.item):(o.view?'?view='+o.view:(o.cat?'?cat='+o.cat:'')));
+        var u=R.store+qs(o);
         if(o.shared){location.replace(u);return;}
         try{localStorage.setItem(SK,JSON.stringify({u:R.store,co:R.client||name,d:domain}));localStorage.removeItem(KEY);sessionStorage.setItem('jdp_new',R.store);}catch(e){}
         /* the buyer already told us who they are: don't ask again inside their store */
@@ -487,6 +491,8 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
       '<small>'+(s2?'':FACT)+'</small><button type="button" class="cxd-s" id="cxdS">Just browse the catalog</button></div>';}
   var was=window.cxOpen;window.cxOpen=function(h){
     if(!N.pass&&known()&&myStore()&&(!h||h==='/kits/demo/')&&!/[?&](go=catalog|store=)/.test(location.search)){location.href=myStore().u;return false;}
+    /* a product, program or aisle picked on the homepage: people who have a store see it there, with their logo */
+    if(!N.pass&&known()&&myStore()&&/^\/kits\/demo\/\?/.test(h||'')){location.href=myStore().u+String(h).slice(11);return false;}
     var r=was.apply(this,arguments),sk='';try{sk=sessionStorage.getItem('jdp_door');}catch(e){}
     if(!N.pass&&!known()&&!mine()&&!sk&&(!h||h==='/kits/demo/')&&!/[?&]go=catalog/.test(location.search))door();else if(!N.pass)doorHide();return r;};
   window.addEventListener('popstate',function(){doorHide();});
@@ -502,7 +508,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     var H=N.hold;setTimeout(function(){H();},60000);window.addEventListener('pagehide',function(){H();});}
   var sfe=window.siteFromEmail;window.siteFromEmail=function(e){var d=sfe(e);return d||(N.co&&N.co.em===String(e||'').trim().toLowerCase()?N.co.d:'');};
   function reload(o){var f=frame(),u='/kits/demo/',q=new URLSearchParams();try{q=new URLSearchParams(f.contentWindow.location.search);}catch(e){}
-    if(o.view||o.cat){q=new URLSearchParams();q.set(o.view?'view':'cat',o.view||o.cat);}q.delete('item');q.delete('c');if(o.item)q.set('item',o.item);q.set('mine',Date.now().toString(36));
+    if(o.prog){q=new URLSearchParams(qs(o));}else if(o.view||o.cat){q=new URLSearchParams();q.set(o.view?'view':'cat',o.view||o.cat);}q.delete('item');q.delete('c');if(o.item)q.set('item',o.item);q.set('mine',Date.now().toString(36));
     N.wait=1;var s=u+'?'+q.toString();if(window.CX)CX.src='/kits/demo/';
     try{f.contentWindow.location.replace(s);}catch(e){f.src=s;}
     setTimeout(function(){wait(false);},8000);}
@@ -567,13 +573,24 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   var IN='#jdpAskF{display:flex;gap:8px;width:100%}#jdpAskF input,.r31ask input{flex:1 1 auto;min-width:0;height:50px;box-sizing:border-box;border:1.5px solid #c9ced6;border-radius:10px;padding:0 14px;font:500 16px Inter,sans-serif;color:#0d1117;background:#fff}'+
     '#jdpAskF input:focus,.r31ask input:focus{outline:0;border-color:#0d1117}#jdpAskF .bad,.r31ask .bad{border-color:#c8321f}'+
     '#jdpAskF button,.r31ask button{flex:none;height:50px;border:0;border-radius:10px;padding:0 20px;background:#cf8720;color:#1a1408;font:700 15.5px Inter,sans-serif;cursor:pointer;white-space:nowrap}'+
+    '.jdpAskP{display:flex;gap:8px;width:100%}.jdpAskP input{flex:1 1 auto;min-width:0;height:50px;box-sizing:border-box;border:1.5px solid #c9ced6;border-radius:10px;padding:0 14px;font:500 16px Inter,sans-serif;color:#0d1117;background:#fff}.jdpAskP input:focus{outline:0;border-color:#0d1117}.jdpAskP .bad{border-color:#c8321f}.jdpAskP button{flex:none;height:50px;border:0;border-radius:10px;padding:0 18px;background:#cf8720;color:#1a1408;font:700 15.5px Inter,sans-serif;cursor:pointer;white-space:nowrap}'+
     '.r31ask{margin-top:14px;max-width:520px}.r31ask form{display:flex;gap:8px}.r31ask i{display:block;font:400 13px Inter,sans-serif;color:#6b7280;margin-top:8px}'+
     '@media(max-width:820px){.jdpAskOn .r5ftx{display:none!important}.jdpAskOn #jdpAskF{flex:1 1 100%;grid-column:1/-1}#jdpAskF button,.r31ask button{padding:0 14px;font-size:15px}.r31ask i{display:none}}';
   function wire(form,via,get){var i=form.querySelector('input');
     i.addEventListener('input',function(){i.classList.remove('bad');N.typed=i.value;warm(i.value);});
     form.addEventListener('submit',function(e){e.preventDefault();e.stopPropagation();var g=get();if(!give(i.value,via,g.p,{item:g.k})){i.classList.add('bad');i.value='';i.placeholder='Enter your work email';i.focus();}else i.blur();});
     if(N.typed)i.value=N.typed;}
+  function progOf(d){var p=d.getElementById('progv');return p&&p.classList.contains('on')&&p.dataset.prog?p:null;}
+  function dressProg(d){var p=progOf(d);if(!p)return;[].forEach.call(p.querySelectorAll('.p32buy'),function(w){
+    var b=w.querySelector('.pvadd');if(!b)return;
+    if(known()){var f0=w.querySelector('form');if(f0)f0.remove();b.style.display='';var t=N.sent[p.dataset.lab]?'\u2713 Sent to Steven':'Quote this for me';if(b.textContent!==t)b.textContent=t;return;}
+    b.style.display='none';if(w.querySelector('form'))return;
+    var F=d.createElement('form');F.className='jdpAskP';F.noValidate=true;F.innerHTML='<input type="email" placeholder="Work email" aria-label="Work email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"><button type="submit">Get my quote</button>';
+    w.insertBefore(F,b);var i=F.querySelector('input');i.addEventListener('input',function(){i.classList.remove('bad');N.typed=i.value;warm(i.value);});if(N.typed)i.value=N.typed;
+    F.addEventListener('submit',function(e){e.preventDefault();e.stopPropagation();var q=progOf(d)||p;
+      if(!give(i.value,'Catalog \u2014 program',q.dataset.nm||'',{prog:q.dataset.prog,x:q.dataset.x||'',need:q.dataset.det||''})){i.classList.add('bad');i.value='';i.placeholder='Enter your work email';i.focus();}else i.blur();});});}
   function dress(d){
+    dressProg(d);
     if(known()&&!mine()){var hp=d.querySelector('.r31h p');if(hp&&hp.style.display!=='none')hp.style.display='none';}
     var slot=d.getElementById('r31ask');
     if(slot&&!slot.firstChild&&!known()){slot.innerHTML='<form novalidate><input type="email" placeholder="Work email" aria-label="Work email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"><button type="submit">Open my store</button></form>';
@@ -588,6 +605,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     var q=d.getElementById('shQuote');if(q&&q.style.display!=='none')q.style.display='none';}
   function enter(){var f=frame(),d;try{d=f.contentDocument;}catch(e){return;}if(!d||d.__v21||!d.body||!/\/kits\/demo\//.test(f.contentWindow.location.pathname))return;d.__v21=1;
     var s=d.createElement('style');s.textContent=IN;(d.head||d.documentElement).appendChild(s);
+    d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.pvadd');if(!a||!known())return;var p=progOf(d);if(!p)return;e.preventDefault();e.stopPropagation();window.jdpAsk('program',p.dataset.lab);dressProg(d);},true);
     d.addEventListener('click',function(e){var k=e.target.closest&&e.target.closest('[data-key]');if(k)N.key=k.getAttribute('data-key');},true);
     var im=/[?&]item=([^&#]+)/.exec(f.contentWindow.location.search);if(im)N.key=decodeURIComponent(im[1]);
     var busy=0;new (f.contentWindow.MutationObserver)(function(){if(busy)return;busy=1;f.contentWindow.requestAnimationFrame(function(){busy=0;dress(d);first(d);});}).observe(d.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
@@ -595,7 +613,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     var n=0,t=setInterval(function(){n++;if(d.querySelector('.r31,.r12hero')||n>60){clearInterval(t);dress(d);first(d);if(N.wait){N.wait=0;setTimeout(function(){wait(false);},150);}}},120);}
   /* while the first screen's own field is in view, the bar would be the same question twice */
   function first(d){var r=d.getElementById('r31ask'),hide=false;if(r&&r.firstChild&&!known()){var b=r.getBoundingClientRect(),sh=d.getElementById('sheet');hide=b.bottom>0&&b.height>0&&!(sh&&sh.classList.contains('on'));}
-    var sh2=d.getElementById('sheet');if(!known()&&sh2&&sh2.classList.contains('on'))hide=true;   /* the product carries the field itself */
+    var sh2=d.getElementById('sheet');if(!known()&&((sh2&&sh2.classList.contains('on'))||progOf(d)))hide=true;   /* the product carries the field itself */
     B.classList.toggle('cxb-hide',hide);}
   frame().addEventListener('load',enter);enter();setInterval(function(){if(window.CX&&CX.open)enter();},700);
 
@@ -608,17 +626,20 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     if(!(window.CX&&CX.open)&&!/^(item|samples)$/.test(kind)){enterAt(TILE[label]||{});return false;}
     return ask.apply(this,arguments);};
   /* every button on the homepage: their own store if they have one, the catalog if we know them, otherwise the one screen */
-  var TILE={'Crew Uniform Program':{cat:'layers',p:'Crew uniforms'},'CSA Hi-Vis Program':{cat:'hivis',p:'CSA hi-vis'},'Premium \u00b7 In Front of the Client':{cat:'tops',p:'Client-facing apparel'},'Employee Gifts':{view:'gifts',p:'Employee gifts'}};
+  /* Dec 25 2026 (Steven: "when someone clicks a program they should go to the program page") */
+  var TILE={'Crew Uniform Program':{prog:'crew',p:'Crew uniforms'},'CSA Hi-Vis Program':{prog:'hivis',p:'CSA hi-vis'},'Premium \u00b7 In Front of the Client':{prog:'premium',p:'Client-facing apparel'},'Employee Gifts':{view:'gifts',p:'Employee gifts'}};
+  function qs(o){return o.item?'?item='+encodeURIComponent(o.item):o.prog?'?program='+o.prog+(o.x||''):o.view?'?view='+o.view:o.cat?'?cat='+o.cat:'';}
   function enterAt(go){var m=myStore(),sk='';try{sk=sessionStorage.getItem('jdp_door');}catch(e){}
     if(go.p)tr('tile',{p:go.p});
-    if(known()&&m){location.href=m.u+(go.view?'?view='+go.view:(go.cat?'?cat='+go.cat:''));return;}
+    if(known()&&m){location.href=m.u+qs(go);return;}
+    if(go.prog||go.view){window.cxOpen('/kits/demo/'+qs(go));return;}
     open();if(known()||mine()||sk){if(go.cat||go.view){wait(true,'Opening the catalog\u2026');reload(go);}}else door(go);}
   (function(){var hide=function(q){[].forEach.call(document.querySelectorAll(q),function(e){e.style.display='none';});},put=function(q,t){var e=document.querySelector(q);if(e)e.textContent=t;};
     hide('.nav-q,.ph-q,.nav-links a[href="/kits/demo/"],a[href="#store"],a[href="#programs"],#store,#qNeedWrap,footer .ai,footer a[onclick*="jdpAsk"],footer a[href="#request"]');
-    put('#programs h2','What does your team need?');put('#request h2','Open your company store.');put('#request .wf-sub','Your logo and prices on every style. We\u2019ll email you the link too.');
+    put('#request h2','Open your company store.');put('#request .wf-sub','Your logo and prices on every style. We\u2019ll email you the link too.');
     var f=document.querySelector('#request .wf-fine');if(f)f.innerHTML=FACT+' Prefer to talk? <a href="tel:+14166383862">(416)&nbsp;638-3862</a>';})();
   /* once we know them, programs and gifts simply open */
-  window.JDP_PASS=function(sel){return !!known()&&/data-reco|gfEntry/.test(sel);};
+  window.JDP_PASS=function(sel){return /data-reco|gfEntry/.test(sel);};
   var X=window.XICOPY;
   if(X){var P1='Your logo and prices on every style. We\u2019ll email you the link too.';
     X.cta={h:'Open your <span class="gold">company store.</span>',p:P1,btn:'Open my store',alt:false};X.browse=X.auto=X.cta;
