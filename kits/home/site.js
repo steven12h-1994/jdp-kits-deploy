@@ -635,7 +635,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     open();if(known()||mine()||sk){if(go.cat||go.view){wait(true,'Opening the catalog\u2026');reload(go);}}else door(go);}
   (function(){var hide=function(q){[].forEach.call(document.querySelectorAll(q),function(e){e.style.display='none';});},put=function(q,t){var e=document.querySelector(q);if(e)e.textContent=t;};
     hide('.nav-q,.ph-q,.nav-links a[href="/kits/demo/"],a[href="#store"],#store,#qNeedWrap,footer .ai,footer a[onclick*="jdpAsk"]');
-    put('#request h2','Open your company store.');put('#request .wf-sub','Your logo and prices on every style. We\u2019ll email you the link too.');
+    put('#request h2','Open your company store.');put('#request .wf-sub','Free for your company. All we need is your work email.');
     var f=document.querySelector('#request .wf-fine');if(f)f.innerHTML=FACT+' Prefer to talk? <a href="tel:+14166383862">(416)&nbsp;638-3862</a>';})();
   /* once we know them, programs and gifts simply open */
   window.JDP_PASS=function(sel){return /data-reco|gfEntry/.test(sel);};
