@@ -363,6 +363,9 @@ function probeInk(logo){
    on dark cloth, near-black on light cloth. A badge that carries its own light lettering is left alone. Mid-tone cloth is untouched. */
 /* ROUND 33 (same day): dark-cloth cut-off raised so Stuart Olson's green reads on the charcoal polo; letters with a leftover white rim are judged by their own ink */
 var RDL={},RDLAB={},RD_MIN=30.5;
+/* 2026-12-25: navy cloth earned a hue bonus that hid real darkness (Stuart Olson's green "olson" passed at 33 and vanished on the navy vest), so navy is held to 35.
+   Checked on 1,160 stores: 19 change. These seven read well enough and would only lose brand colour, so they keep the old cut-off. */
+var RD_NAVY=35,RD_NVSKIP={'emcgroup':1,'masconrestorations':1,'saskwater':1,'sspgroup':1,'k-bro-linen-systems':1,'navacon':1,'quad-pro':1};
 /* looked at all 1,152 stores: these marks look better the old way */
 var RD_SKIP={'archadeck-outdoor-living':1,'ameritex':1,'broadway-subway-project-corporation':1,'chisholm-mechanical':1,'stoney-creek-furniture':1,'durham-region-transit':1,
   'goodfellow':1,'harmac-pacific':1,'kingdomconstruction':1,'nieuwland-feed':1,'richmond-elevator':1,'starlinewindows':1,'tri-phase-group':1,'stock-transportation':1,'tempur-sealy':1};
@@ -372,7 +375,7 @@ function rdHex(h){if(RDLAB[h])return RDLAB[h];var s=String(h||'').replace('#',''
   return RDLAB[h]=rdLab(parseInt(s.slice(0,2),16),parseInt(s.slice(2,4),16),parseInt(s.slice(4,6),16));}
 /* does this piece read on this cloth? Lightness difference in the useful direction, plus a little for hue. The cut-offs were set by eye on real stores (RD_MIN on dark cloth, 28 on light). */
 function rdReads(y,C,dark,min){if(dark?(y.rp>=.62||y.big&&(y.li>=.05||(y.sd>.22&&y.rp>=.3))):(y.dk>=.06&&y.lt>=.14))return true;var dl=dark?(y.lab[0]-Math.max(C[0],25)):(C[0]-y.lab[0]); /* black cloth never photographs as pure black, so it is held to the charcoal polo's standard */
-  return dl+0.25*Math.sqrt(Math.pow(y.lab[1]-C[1],2)+Math.pow(y.lab[2]-C[2],2))+(y.big?9:0)>=(min||(dark?RD_MIN:28));}
+  return dl+0.25*Math.sqrt(Math.pow(y.lab[1]-C[1],2)+Math.pow(y.lab[2]-C[2],2))+(y.big?9:0)>=(min||(dark?(C[2]<-8&&!RD_NVSKIP[SLUG]?RD_NAVY:RD_MIN):28));}
 function rdBad(G,C,dark){var b=0;G.forEach(function(y){if(!rdReads(y,C,dark))b+=y.s;});return b;}
 function rdArt(im){
   var W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;if(!W||!H)return null;
@@ -16069,7 +16072,8 @@ function p32X(id){var n=getHC();return (n?'&people='+n:'')+(p32Changed(id)?'&on=
 programUrl=function(id){return location.origin+location.pathname+'?program='+String(id).replace(/^prog_/,'')+p32X(id)+mktParam('&');};
 pvCardHtml=function(ck){var it=BYKEY[bkey(ck)];if(!it)return '';var c=CART[ck]||{},on=!pvOff(PV_ID||'')[ck],cols=(it.layer==='promo')?(it.cols||[]):(curColsOf(it,c.fit)||it.cols||[]),col=colInList(cols,c.colour)||cols[0]||{};
   var pl=(c.fit==='womens'&&it.wplaces&&it.wplaces.length)?it.wplaces:it.places,o=null;try{o=overlayHtml(it,{decos:c.decos||[]},col.name,'front',cols,pl);}catch(e){}
-  var stage=o?'<span class="bstage"><img class="g ld" src="'+o.g+'" alt="'+esc(it.name)+'" loading="lazy" decoding="async">'+o.lg+'</span>':'<span class="bstage"><img class="g ld bimg" src="'+gurl(col.front)+'" alt="'+esc(it.name)+'" loading="lazy" decoding="async"></span>';
+  var lp=o&&o.lg?/left:([\d.]+)%;top:([\d.]+)%/.exec(o.lg):null;
+  var stage=o?'<span class="bstage'+(lp?' p32z':'')+'"'+(lp?' style="--lx:'+lp[1]+';--ly:'+lp[2]+'"':'')+'><img class="g ld" src="'+o.g+'" alt="'+esc(it.name)+'" loading="lazy" decoding="async">'+o.lg+'</span>':'<span class="bstage"><img class="g ld bimg" src="'+gurl(col.front)+'" alt="'+esc(it.name)+'" loading="lazy" decoding="async"></span>';
   var CAP=6,ix=cols.indexOf(col),show=cols.slice(0,CAP);if(ix>=CAP)show[CAP-1]=col;
   var sw=cols.length>1?'<div class="p32sw" role="radiogroup" aria-label="Colour for '+esc(it.name)+'">'+show.map(function(q){var s=q===col;return '<button type="button" class="bsw'+(s?' on':'')+'" role="radio" aria-checked="'+(s?'true':'false')+'" data-bcol="'+esc(q.name)+'" data-bswk="'+esc(ck)+'" title="'+esc(q.name)+'" aria-label="'+esc(q.name)+'" style="background:'+esc(q.rgb||'#ccc')+'"></button>';}).join('')+
     (cols.length>show.length?'<button type="button" class="p32mc" data-pvopen="'+esc(ck)+'" aria-label="All '+cols.length+' colours">+'+(cols.length-show.length)+'</button>':'')+'</div>':'';
@@ -16174,7 +16178,9 @@ function p32Link(id,s){openProgram(id);var pid=pvProgId(id);if(!programOpen())re
   .p32hd{margin:0 -16px;padding:0 0 0 12px;height:54px;gap:14px}.p32bk span{display:none}.p32bk{width:30px}.p32tabs{gap:20px;padding-right:16px}
   .p32g{display:block}.p32t{padding:20px 0 16px}.p32t p{font-size:15.5px;margin-top:6px}.p32mob{display:block;margin-top:18px}.p32dsk{display:none}
   .p32l{grid-template-columns:minmax(0,1fr);gap:10px}.p32 .p32c{flex-direction:row;align-items:stretch}
-  .p32im{width:118px;flex:none;aspect-ratio:auto;min-height:132px}.p32im .bstage{top:50%;left:4px;width:calc(100% - 4px);height:auto;transform:translateY(-50%)}
+  /* phones: the photo is wider and framed on the chest, so the customer reads their own logo (Studio, Dec 25 2026) */
+  .p32im{width:41%;max-width:170px;flex:none;aspect-ratio:auto;min-height:164px;overflow:hidden;container-type:size}.p32im .bstage{top:50%;left:4px;width:calc(100% - 4px);height:auto;transform:translateY(-50%)}
+  .p32im .bstage.p32z{width:175cqw;height:175cqw;transform:none;left:clamp(-75cqw,calc(52cqw - var(--lx)*1.75cqw),0px);top:clamp(calc(100cqh - 175cqw),calc(46cqh - var(--ly)*1.75cqw),0px)}
   .p32b{padding:12px 12px 12px 14px}.p32b h3{font-size:16px}.p32b p{font-size:13px}.p32sw{margin-top:9px;gap:5.5px}.p32f{padding-top:10px}
   .p32h2{font-size:20px;margin:28px 0 12px}
   .p32s{position:static;padding:22px 0 0}.p32s .p32buy{display:none}#p32sum ul{margin-top:0}.p32note{margin-bottom:0}
