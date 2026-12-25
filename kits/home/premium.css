@@ -76,7 +76,7 @@ h3,h4{font-weight:600!important}
 
 /* the wall */
 .pw{position:relative;background:var(--ink);color:#fff;overflow:hidden;min-height:620px;display:flex;align-items:center;text-align:center;scroll-margin-top:76px}
-.pw-i{position:absolute;inset:-2%;background:url(/kits/home/img/p/w-wall.webp) center/cover no-repeat}
+.pw-i{position:absolute;inset:-2%;background:url(/kits/home/img/p/w-wall2.webp) center/cover no-repeat}
 .pw-i::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 62% 66% at 50% 50%,rgba(14,16,18,.94) 30%,rgba(14,16,18,.55) 72%,rgba(14,16,18,.38))}
 .pw-t{position:relative;padding-top:96px;padding-bottom:96px}
 .pw h2{color:#fff;font-size:clamp(34px,4.6vw,64px)!important;max-width:12em;margin:0 auto}
