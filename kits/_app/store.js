@@ -16179,8 +16179,8 @@ function p32Link(id,s){openProgram(id);var pid=pvProgId(id);if(!programOpen())re
   .p32g{display:block}.p32t{padding:20px 0 16px}.p32t p{font-size:15.5px;margin-top:6px}.p32mob{display:block;margin-top:18px}.p32dsk{display:none}
   .p32l{grid-template-columns:minmax(0,1fr);gap:10px}.p32 .p32c{flex-direction:row;align-items:stretch}
   /* phones: the photo is wider and framed on the chest, so the customer reads their own logo (Studio, Dec 25 2026) */
-  .p32im{width:41%;max-width:170px;flex:none;aspect-ratio:auto;min-height:164px;overflow:hidden;container-type:size}.p32im .bstage{top:50%;left:4px;width:calc(100% - 4px);height:auto;transform:translateY(-50%)}
-  .p32im .bstage.p32z{width:175cqw;height:175cqw;transform:none;left:clamp(-75cqw,calc(52cqw - var(--lx)*1.75cqw),0px);top:clamp(calc(100cqh - 175cqw),calc(46cqh - var(--ly)*1.75cqw),0px)}
+  .p32im{width:41%;max-width:170px;flex:none;aspect-ratio:auto;min-height:164px;overflow:hidden;container-type:inline-size}.p32im .bstage{top:50%;left:4px;width:calc(100% - 4px);height:auto;transform:translateY(-50%)}
+  .p32im .bstage.p32z{width:175cqw;height:175cqw;transform:none;left:clamp(-75cqw,calc(52cqw - var(--lx)*1.75cqw),0px);top:clamp(calc(100% - 175cqw),calc(46% - var(--ly)*1.75cqw),0px)}
   .p32b{padding:12px 12px 12px 14px}.p32b h3{font-size:16px}.p32b p{font-size:13px}.p32sw{margin-top:9px;gap:5px}.p32sw:has(.p32mc) .bsw:nth-child(6):not(.on),.p32sw:has(.p32mc):has(.bsw:nth-child(6).on) .bsw:nth-child(5){display:none}.p32d,.p32pr i{display:none}.p32m{display:inline}.p32tg{padding:0 11px}.p32f{padding-top:10px}
   .p32h2{font-size:20px;margin:28px 0 12px}
   .p32s{position:static;padding:22px 0 0}.p32s .p32buy{display:none}#p32sum ul{margin-top:0}.p32note{margin-bottom:0}
