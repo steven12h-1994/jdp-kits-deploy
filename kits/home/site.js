@@ -30,10 +30,10 @@
      that industry's real customer orders. Data: /kits/home/icps.json (12 industries, company + photo). */
   var ICPS=null;
   function isrc(x){return x.c?'/kits/_catalog/img/'+x.img+'.jpg':(isC(x.img)?IMG+x.img+'.webp':IMG+'icp/'+x.img+'.webp');}
-  function ialt(x){return esc((x.c||x.w)?x.n+' from our catalog':'Branded gear made for '+x.n);}
+  function ialt(x){return esc((x.c||x.w)?x.n:'Branded gear made for '+x.n);}
   function icards(g,hid){
     var it=g.items,ti=hid?' tabindex="-1"':'',cat=!!g.cat,f=it[0];
-    var h='<figure class="mq mq-ind'+'"><img src="'+isrc(f)+'" alt="'+ialt(f)+'" loading="lazy" decoding="async"><div class="mq-ov">'+(cat?'':'<span>'+esc(f.n)+'</span>')+'<b>'+esc(g.ind)+'</b><i>'+(cat?'From our catalog':'Completed customer orders')+'</i></div></figure>';
+    var h='<figure class="mq mq-ind'+'"><img src="'+isrc(f)+'" alt="'+ialt(f)+'" loading="lazy" decoding="async"><div class="mq-ov">'+(cat?'':'<span>'+esc(f.n)+'</span>')+'<b>'+esc(g.ind)+'</b><i>'+(cat?'With your logo':'Completed customer orders')+'</i></div></figure>';
     for(var k=1;k<it.length;k++){var x=it[k];h+='<figure class="mq mq-co'+(x.c?' mq-pick':'')+'"><div class="mq-media"><img src="'+isrc(x)+'" alt="'+ialt(x)+'" loading="lazy" decoding="async"></div><figcaption><b>'+esc(x.n)+'</b>'+(x.k?'<span>'+esc(x.k)+'</span>':'')+'</figcaption></figure>';}
     h+='<a class="mq mq-you" href="/kits/demo/"'+ti+'><div class="mq-media"><span class="mq-plus">+</span><span class="mq-yl">Your logo here</span></div><figcaption><b>Your company next</b><span>Browse the Catalog &rarr;</span></figcaption></a>';
     return h;
