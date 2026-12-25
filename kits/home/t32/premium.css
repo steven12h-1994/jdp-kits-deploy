@@ -112,10 +112,10 @@ footer .ai .ps-list{left:0;transform:none;bottom:calc(100% + 4px);top:auto}foote
 
 /* Dec 25 2026 (Steven: "the gear for slideshow is too slow to browse", pictures link to the product): the row no longer drifts by itself.
    Swipe it, or use the arrows; every card is a link. */
-.po .mq-wrap{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-padding-left:max(24px,calc((100vw - 1320px)/2 + 24px))}
+.po .mq-wrap{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-padding-left:max(24px,calc((100% - 1240px)/2 + 24px))}
 .po .mq-wrap::-webkit-scrollbar{display:none}
 .po .mq-track,.po .mq-track.in .mq{animation:none!important}
-.po .mq-track{padding:0 24px 0 max(24px,calc((100vw - 1320px)/2 + 24px))}
+.po .mq-track{padding:0 24px 0 max(24px,calc((100% - 1240px)/2 + 24px))}
 .po .mq-set{padding-right:0}
 .po a.mq{display:block;color:var(--ink);scroll-snap-align:start;text-decoration:none}
 .po .mq-media{position:relative;overflow:hidden}

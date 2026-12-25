@@ -16175,7 +16175,7 @@ function p32Link(id,s){openProgram(id);var pid=pvProgId(id);if(!programOpen())re
   .p32g{display:block}.p32t{padding:20px 0 16px}.p32t p{font-size:15.5px;margin-top:6px}.p32mob{display:block;margin-top:18px}.p32dsk{display:none}
   .p32l{grid-template-columns:minmax(0,1fr);gap:10px}.p32 .p32c{flex-direction:row;align-items:stretch}
   .p32im{width:118px;flex:none;aspect-ratio:auto;min-height:132px}.p32im .bstage{top:50%;left:4px;width:calc(100% - 4px);height:auto;transform:translateY(-50%)}
-  .p32b{padding:12px 12px 12px 14px}.p32b h3{font-size:16px}.p32b p{font-size:13px}.p32sw{margin-top:9px;gap:7px}.p32f{padding-top:10px}
+  .p32b{padding:12px 12px 12px 14px}.p32b h3{font-size:16px}.p32b p{font-size:13px}.p32sw{margin-top:9px;gap:5.5px}.p32f{padding-top:10px}
   .p32h2{font-size:20px;margin:28px 0 12px}
   .p32s{position:static;padding:22px 0 0}.p32s .p32buy{display:none}#p32sum ul{margin-top:0}.p32note{margin-bottom:0}
   .p32bar{display:flex;align-items:center;gap:14px;position:sticky;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);margin:20px -16px -24px;padding:10px 16px}
