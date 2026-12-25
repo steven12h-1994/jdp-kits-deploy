@@ -177,8 +177,7 @@
     setTimeout(go,350);
   }
   window.cxOpen=function(href){
-    if(converted()||ss('jdp_cat_step')==='skipped'||(href&&href.indexOf('lg=0')>-1))return origOpen(href);
-    show(href);return false;
+    return origOpen(href);   /* the old pre-catalog pop-up is gone for good */
   };
 })();
 
