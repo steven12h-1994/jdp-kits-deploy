@@ -197,7 +197,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid curre
 .wf-cta{position:relative;background:var(--ink)!important;padding:0!important;color:#fff;overflow:hidden;min-height:clamp(560px,50vw,800px);display:flex;align-items:center}
 .wf-cta-g{position:static!important;display:block!important;width:100%;padding-top:80px;padding-bottom:80px}.wf-cta-g>div{position:relative;z-index:1;max-width:500px}
 .wf-cta-img{position:absolute!important;inset:0 0 0 auto;width:60%;margin:0;border-radius:0!important}.wf-cta-img img{width:100%!important;height:100%!important;aspect-ratio:auto!important;object-fit:cover;object-position:100% 30%!important;border-radius:0!important}
-.wf-cta-img::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--ink) 0,rgba(15,18,20,.62) 14%,rgba(15,18,20,0) 40%)}
+.wf-cta-img::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--ink) 0,rgba(15,18,20,.55) 9%,rgba(15,18,20,0) 27%)}
 .wf-cta h2{color:#fff!important;max-width:9em!important}.wf-cta .wf-sub{color:#d9dcde!important;font-size:19px;max-width:24em}
 .wf-form{background:none!important;padding:0!important;margin-top:32px;max-width:460px;border:0!important;box-shadow:none!important}.wf-form label{color:#fff!important;font-weight:400!important;font-size:16px}
 .wf-form input[type=email]{height:58px;border-radius:3px!important;border:1px solid rgba(255,255,255,.55)!important;background:rgba(15,18,20,.45)!important;color:#fff!important;font-size:17px;padding:0 18px}.wf-form input::placeholder{color:#b9bec2!important;opacity:1}
@@ -207,6 +207,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid curre
 footer{padding-top:72px!important}footer h4{font-weight:500!important}footer .foot-grid{gap:48px!important}footer a,footer .foot-brand p{font-size:16px!important;color:#b1b6ba!important;letter-spacing:0!important}
 .mbar{background:#fff!important}.mbar .btn{font-size:17px!important;letter-spacing:0;text-transform:none}.mbar .call{border-radius:3px!important}
 .mnav{color:var(--ink)}
+.cx-door input{border-radius:3px!important}.cx-door input:focus{box-shadow:none!important;outline:2px solid var(--ink)!important;outline-offset:1px}.cxb-f input{border-radius:3px!important}
 @media(max-width:1180px){.nav-links{gap:22px;margin-left:24px}.nav-right{gap:18px}.nav-phone span{font-size:15px}}
 @media(max-width:900px){
   .nav,.nav .wrap{height:68px}.nav .wm{width:178px}.nav-phone svg{display:block;width:21px;height:21px}
