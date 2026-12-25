@@ -16147,7 +16147,7 @@ function p32Link(id,s){openProgram(id);var pid=pvProgId(id);if(!programOpen())re
 .p32b{display:flex;flex-direction:column;flex:1;padding:12px 16px 16px;min-width:0}
 .p32b h3{font-size:17px;font-weight:700;letter-spacing:-.015em;line-height:1.25;margin:0;color:var(--ink);text-transform:none}
 .p32b p{font-size:13.5px;line-height:1.4;color:#5b6472;margin:3px 0 0}
-.p32sw{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.p32sw{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}
 .p32 .p32sw .bsw{width:24px!important;height:24px!important;min-width:0;border-radius:50%;border:1px solid rgba(0,0,0,.2);padding:0;box-shadow:none;position:relative}
 .p32 .p32sw .bsw::before,.p32 .p32sw .bsw::after{display:none!important;content:none!important}
 .p32 .p32sw .bsw.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
