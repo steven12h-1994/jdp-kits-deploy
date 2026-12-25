@@ -16006,12 +16006,14 @@ function czCss(){if(document.getElementById('czCss'))return;var s=document.creat
    width; r = tilt). The ink is chosen by the same autoInkFor() rule every garment uses. The advisor door looks like what it opens: a
    chat box. ===== */
 /* Dec 25 2026 (Steven: pictures that reflect our ICP): a work jacket at a site fence and a hi-vis jacket on a rebar crew, instead of a hiker and a street scene */
-var R31={shop:{f:'work-shop',cx:59,cy:53.1,wf:17.5,r:2,rgb:'#24262b',fy:46,fp:20},adv:{f:'adv',cx:63.4,cy:57.9,wf:17,r:2,rgb:'#3d3a42',fy:40,fp:40},
+/* Dec 25 2026 (Steven: top-tier vendor photos, prefers a team): SanMar staff-shirt pair, the store's logo on both */
+var R31={shop:{f:'team',cx:31.2,cy:42.8,wf:11.5,r:1,rgb:'#1c4f9d',fy:30,fp:14,m2:[85.4,39.6,10.8,2]},adv:{f:'adv',cx:63.4,cy:57.9,wf:17,r:2,rgb:'#3d3a42',fy:40,fp:40},
   crew:{f:'work-crew',cx:52.4,cy:45.4,wf:13.5,r:4,rgb:'#cdf01c',fy:38,fp:36},us:{f:'usteam',cx:60,cy:57,wf:16.5,r:2,rgb:'#aab0b8',fy:40,fp:44}};
 var R31_DIR='/kits/home/img/s/';
 function r31Pic(id){var P=R31[id],L=(CFG.logos||[])[0],mark='';
   if(L&&L.inks){var ar=L.ar||2,k=Math.max(.6,Math.min(1.25,Math.sqrt(ar/2.1)))*(CFG.mylogo?1:Math.max(.75,Math.min(1.25,CFG.logo_scale||1)));
-    mark='<img class="r31l" src="'+inkUrl(L,(CFG.demo&&!CFG.mylogo)?'brand':'auto',{rgb:P.rgb},'embroidery',4)+'" alt="" style="left:'+P.cx+'%;top:'+P.cy+'%;width:'+(P.wf*k).toFixed(2)+'%;transform:translate(-50%,-50%) rotate('+P.r+'deg)">';}
+    mark='<img class="r31l" src="'+inkUrl(L,(CFG.demo&&!CFG.mylogo)?'brand':'auto',{rgb:P.rgb},'embroidery',4)+'" alt="" style="left:'+P.cx+'%;top:'+P.cy+'%;width:'+(P.wf*k).toFixed(2)+'%;transform:translate(-50%,-50%) rotate('+P.r+'deg)">';
+    if(P.m2)mark+=mark.replace('left:'+P.cx+'%;top:'+P.cy+'%;width:'+(P.wf*k).toFixed(2)+'%','left:'+P.m2[0]+'%;top:'+P.m2[1]+'%;width:'+(P.m2[2]*k).toFixed(2)+'%').replace('rotate('+P.r+'deg)','rotate('+P.m2[3]+'deg)');}
   return '<span class="r31v" aria-hidden="true"><span class="r31p" style="--fy:'+P.fy+'%;--fp:'+P.fp+'%"><img class="r31g" src="'+R31_DIR+P.f+'.webp?v=2" alt="" width="900" height="1069" decoding="async"'+(id==='shop'?' fetchpriority="high"':'')+'>'+mark+'</span></span>';}
 /* only name what this store really carries (a US store has no hi-vis) */
 function r31Kinds(){var W=[['outerwear','Jackets'],['layers','hoodies'],['hivis','hi-vis'],['tops','polos'],['headwear','hats']].filter(function(x){return (CATS||[]).indexOf(x[0])>=0&&catKeysOf(x[0]).length;}).map(function(x){return x[1];}).slice(0,4);
