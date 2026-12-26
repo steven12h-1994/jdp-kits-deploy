@@ -26,6 +26,7 @@
 "allseasonwaterproofing.com": "all-seasons-waterproofing",
 "alstargroup.ca": "alstar",
 "alstaroilfield.com": "alstar",
+"altafab.com": "alta-fab-structures",
 "amatomaintenance.com": "amato-maintenance",
 "american-biltrite.com": "american-biltrite",
 "ameritex.com": "ameritex",
