@@ -16300,6 +16300,7 @@ function p32Upd(id){var el=document.getElementById('progv');if(!el)return;var n=
       (set?'<details class="p43brk" id="p43brk"'+(open?' open':'')+'><summary>See the breakdown</summary><ul>'+ks.map(function(k){var l=S.L[k];return '<li><span>'+l.q+' \u00d7 '+esc(p43Lab(id,k))+'</span><b>'+money0(l.t)+'</b></li>';}).join('')+(S.setup?'<li><span>Logo setup, one time</span><b>'+money0(S.setup)+'</b></li>':'')+'</ul></details>':'');
   if(est)est.innerHTML=!ks.length?'<b>Nothing added</b>':(set?'<b>'+money0(S.total)+'</b><i>'+(n?'about '+money0(S.total/n)+' a person':S.pcs+' pieces')+'</i>':'<b>'+money0(S.pp)+'</b><i>a person</i>');
   var dir=p43Direct(id);el.querySelectorAll('.pvadd').forEach(function(b){b.disabled=!ks.length;b.textContent=(dir||CFG.demo)?'Get my quote':'Add to my quote';});
+  try{if(/[?&]program=/.test(location.search))history.replaceState(history.state,'',programUrl(id));}catch(e){}   /* a refresh or a copied address opens the set as it is now */
   el.dataset.prog=id.replace(/^prog_/,'');el.dataset.x=p32X(id);el.dataset.nm=p32Name(id);
   el.dataset.det=ks.map(function(k){return (set?S.L[k].q+' \u00d7 ':'')+p43Lab(id,k);}).join(', ')+(set?' \u00b7 '+money0(S.total)+cur:'')+(n?' \u00b7 '+n+' people':'');
   el.dataset.lab=p32Name(id)+' program \u00b7 '+ks.length+' piece'+(ks.length===1?'':'s')+(n?' \u00b7 '+n+' people':'');}
