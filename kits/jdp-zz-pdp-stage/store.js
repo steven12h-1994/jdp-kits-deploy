@@ -16157,6 +16157,7 @@ r12Fill=function(){var d=document.getElementById('r12prog');if(!d)return;var ids
    CONTRACT with kits/home/site.js (it swaps the button for its own email box in the homepage catalogue): every quote button is .pvadd
    inside .p32buy; #progv carries .on and data-prog, data-x, data-nm, data-det, data-lab. ===== */
 var P32_NM={prog_crew:'Crew uniforms',prog_premium:'Client-facing apparel',prog_hivis:'CSA hi-vis',prog_weather:'All-weather gear'};
+var P43_WHO={prog_crew:'field and shop crews',prog_premium:'sales, office and client meetings',prog_hivis:'crews who need hi-vis',prog_weather:'teams who work outside'};
 function p32Name(id){return P32_NM[id]||pvShort((LISTS[id]||{}).name);}
 function p32Lab(c){var m=/^([^\u2014]{1,40}?)\s*\u2014/.exec(String((c||{}).why||''));return m?m[1].trim():'';}
 function p32Sub(id){var it=(LISTS[id]||{}).items||{},w=pvOnKeys(id).map(function(k){return p32Lab(it[k])||(BYKEY[bkey(k)]||{}).name||'';}).filter(Boolean);
@@ -16248,8 +16249,7 @@ pvCardHtml=function(k){var id=PV_ID,it=BYKEY[bkey(k)];if(!it)return '';var c=p43
   return '<li class="bcard p32c on" data-bk="'+esc(k)+'"><button type="button" class="p32im" data-pvopen="'+esc(k)+'" aria-label="See the '+esc(it.name)+'">'+p43Stage(k,c)+'</button>'+
     '<button type="button" class="p43x" data-p43off="'+esc(k)+'" aria-label="Remove the '+esc(lab)+'" title="Remove">'+P43_X+'</button>'+
     '<div class="p32b"><h3>'+esc(lab)+'</h3><p>'+meta.join(' \u00b7 ')+'</p>'+sw+
-      '<div class="p32f"><span class="p32pr" data-p32pr="'+esc(k)+'"></span>'+(p43Alts(id,k).length?'<button type="button" class="p43sw" data-p43sw="'+esc(k)+'" aria-label="Swap the '+esc(lab)+'">Swap</button>':'')+
-      '<label class="p43q"><span>Qty</span><input type="number" inputmode="numeric" min="0" data-p43q="'+esc(k)+'" aria-label="How many of the '+esc(lab)+'"></label></div></div></li>';};
+      '<div class="p32f"><span class="p32pr" data-p32pr="'+esc(k)+'"></span><label class="p43q"><span aria-hidden="true">\u00d7</span><input type="number" inputmode="numeric" min="0" data-p43q="'+esc(k)+'" aria-label="How many of the '+esc(lab)+'"></label>'+(p43Alts(id,k).length?'<button type="button" class="p43sw" data-p43sw="'+esc(k)+'" aria-label="Swap the '+esc(lab)+'">Swap</button>':'')+'</div></div></li>';};
 function p43AddHtml(k){var id=PV_ID,it=BYKEY[bkey(k)],c=p43It(id)[k]||{},lab=p43Lab(id,k),m=[];if(lab!==it.name)m.push(esc(it.name));if(it.csa)m.push(p43Csa(it));
   return '<li class="p43a"><button type="button" class="p43ai" data-pvopen="'+esc(k)+'" aria-label="See the '+esc(it.name)+'">'+p43Stage(k,c)+'</button><div><b>'+esc(lab)+'</b><i>'+m.join(' \u00b7 ')+'</i><span data-p32pr="'+esc(k)+'"></span></div>'+
     '<button type="button" class="p43ad" data-p43on="'+esc(k)+'" aria-label="Add the '+esc(lab)+'">Add</button></li>';}
@@ -16266,7 +16266,7 @@ programHtml=function(id){var L=LISTS[id];if(!L)return '';var n=getHC(),off=pvOff
   var buy=function(i){return '<div class="p32buy"><button type="button" class="pvcta pvadd" id="'+i+'"></button></div>';};
   return '<div class="p32'+(CFG.demo?' p43demo':'')+'"><header class="p32hd"><button type="button" class="p32bk" id="pvBack"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>All programs</span></button>'+
       (ids.length>1?'<div class="p32tabs" role="tablist" aria-label="Programs">'+ids.map(function(x){return '<button type="button" role="tab" class="'+(x===id?'on':'')+'" aria-selected="'+(x===id?'true':'false')+'" data-pvsw="'+esc(x)+'">'+esc(p32Name(x))+'</button>';}).join('')+'</div>':'')+'</header>'+
-    '<div class="p32g"><main><div class="p32t"><h1>'+esc(p32Name(id))+'</h1><p>Our picks'+(L.who?' for '+esc(L.who):'')+'. Keep, swap or remove anything.</p></div>'+
+    '<div class="p32g"><main><div class="p32t"><h1>'+esc(p32Name(id))+'</h1><p>Our picks'+(P43_WHO[id]?' for '+P43_WHO[id]:'')+'. Keep, swap or remove anything.</p></div>'+
       '<div class="p43set">'+p32People('pvHC',n)+p43ToneHtml(id)+'</div>'+
       (on.length?'<ol class="p32l">'+on.map(pvCardHtml).join('')+'</ol>':'<p class="p43none">Nothing in this set yet. Add a piece below.</p>')+
       (rest.length?'<h2 class="p32h2">Add more</h2><ul class="p43al">'+rest.map(p43AddHtml).join('')+'</ul>':'')+
@@ -16285,7 +16285,7 @@ function p32Upd(id){var el=document.getElementById('progv');if(!el)return;var n=
   if(n)el.querySelectorAll('#p43pp').forEach(function(x){x.classList.remove('ask');});
   var ks=pvOnKeys(id).filter(function(k){return S.L[k];}),cust=ks.some(function(k){return I[k].pq;}),sum=document.getElementById('p32sum'),est=document.getElementById('pvEst'),cur=isUS()?' USD':'',set=n||cust,od=document.getElementById('p43brk'),open=od&&od.open;
   /* the next price break, only while everyone gets one of everything and the total is a real one */
-  var nx='';if(n>=m&&!cust&&ks.length){var nt=nextTier(n);if(nt){var B=p32Calc(id,nt),a=S.total/n,b=B.total/nt;if(a-b>=1)nx='<p class="p43nx">At '+nt+' people it drops to about '+money0(b)+' each.</p>';}}
+  var nx='';if(n>=m&&!cust&&ks.length){var nt=nextTier(n);if(nt){var B=p32Calc(id,nt),a=S.total/n,b=B.total/nt;if(a-b>=1)nx='<p class="p43nx">At '+nt+' people it drops to about '+money0(b)+' a person.</p>';}}
   if(sum)sum.innerHTML=!ks.length?'<p class="p32no">Add a piece to see the price.</p>':
       '<div class="p32tot">'+(set?'<b>'+money0(S.total)+cur+'</b><span>'+(n?'About '+money0(S.total/n)+' a person for '+n+' '+(n===1?'person':'people'):S.pcs+' pieces')+'</span>':'<b>'+money0(S.pp)+cur+'</b><span>a person for one of each, at '+m+' people</span>')+'</div>'+
       '<p class="p32note">Includes '+p32Lg(ks)+(set&&S.setup?' and one-time logo setup':'')+'. Before tax and freight.'+(n&&n<m?' Priced at our '+m+'-piece minimum per style.':'')+'</p>'+nx+
@@ -16426,10 +16426,10 @@ function p32Link(id,s){openProgram(id);var pid=pvProgId(id);if(!programOpen())re
 .p32 .p32sw .bsw::before,.p32 .p32sw .bsw::after{display:none!important;content:none!important}
 .p32 .p32sw .bsw.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
 .p32mc{border:0;background:none;padding:0 4px;height:28px;font-size:13px;font-weight:600;color:#5b6472}
-.p32f{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:12px}
-.p32pr i{font-style:normal}.p32pr{font-size:13px;color:#5b6472;white-space:nowrap}.p32pr b{font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
-.p43sw{border:0;background:none;padding:0 4px;height:40px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-.p43q{display:flex;align-items:center;gap:7px;margin-left:auto;font-size:13px;color:#5b6472}.p43q input{width:60px;height:40px;box-sizing:border-box;border:1.5px solid #cfd4db;border-radius:9px;background:#fff;font:600 16px Inter,system-ui,sans-serif;color:var(--ink);text-align:center;padding:0}
+.p32f{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:12px}
+.p32f .p32pr i{display:none}.p32pr{font-size:13px;color:#5b6472;white-space:nowrap}.p32pr b{font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.p43sw{margin-left:auto;border:0;background:none;padding:0 4px;height:40px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.p43q{display:flex;align-items:center;gap:8px;font-size:16px;color:#5b6472}.p43q input{width:60px;height:40px;box-sizing:border-box;border:1.5px solid #cfd4db;border-radius:9px;background:#fff;font:600 16px Inter,system-ui,sans-serif;color:var(--ink);text-align:center;padding:0}
 .p43none{font-size:15.5px;color:#5b6472;border:1px dashed #cfd4db;border-radius:14px;padding:26px 18px;text-align:center;margin:0}
 .p32h2{font-size:22px;font-weight:800;letter-spacing:-.025em;margin:36px 0 10px;color:var(--ink);text-transform:none}
 .p43al{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
@@ -16466,7 +16466,7 @@ function p32Link(id,s){openProgram(id);var pid=pvProgId(id);if(!programOpen())re
   .p32im{width:38%;max-width:160px;flex:none;aspect-ratio:auto;min-height:158px;overflow:hidden;container-type:inline-size}.p32im .bstage{top:50%;left:4px;width:calc(100% - 4px);height:auto;transform:translateY(-50%)}
   .p32im .bstage.p32z{width:175cqw;height:175cqw;transform:none;left:clamp(-75cqw,calc(52cqw - var(--lx)*1.75cqw),0px);top:clamp(calc(100% - 175cqw),calc(46% - var(--ly)*1.75cqw),0px)}
   .p43x{top:0;right:0;width:44px;height:44px}
-  .p32b{padding:11px 12px 10px 14px}.p32b h3{font-size:16px;padding-right:30px}.p32b p{font-size:13px}.p32sw{margin-top:8px;gap:6px}.p32pr i{display:none}.p32pr b{font-size:17px}.p32f{padding-top:6px;gap:8px}.p43q span{display:none}.p43q input{width:58px}
+  .p32b{padding:11px 12px 10px 14px}.p32b h3{font-size:16px;padding-right:30px}.p32b p{font-size:13px}.p32sw{margin-top:8px;gap:6px}.p32pr b{font-size:17px}.p32f{padding-top:6px}.p43q input{width:58px}
   .p32h2{font-size:20px;margin:26px 0 6px}.p43a{grid-template-columns:64px minmax(0,1fr) auto;gap:12px}.p43ai{width:64px;height:64px}
   .p32s{position:static;padding:22px 0 0}.p43demo .p32s .p32buy{display:none}.p32sc{padding:20px 18px}
   .p32bar{display:flex;align-items:center;gap:14px;position:sticky;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);margin:20px -16px -24px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));transition:opacity .15s}.p32bar.hid{opacity:0;pointer-events:none;visibility:hidden}
