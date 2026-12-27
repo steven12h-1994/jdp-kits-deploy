@@ -16259,7 +16259,9 @@ function p43ToneHtml(id){var T=p43Tones(id);if(T.length<2)return '';return '<div
   return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+(on?'true':'false')+'" data-p43t="'+t+'"><i style="background:'+P43_TONE[t][1]+'"></i>'+P43_TONE[t][0]+'</button>';}).join('')+'</div></div>';}
 /* the quote this set would join, and what is already on it from somewhere else */
 function p43Tid(){return (PV_BACK&&LISTS[PV_BACK]&&!isTemplate(PV_BACK))?PV_BACK:personalListId();}
-function p43Other(id){var I=(LISTS[p43Tid()]||{}).items||{},pid=id.replace(/^prog_/,''),on=pvOnKeys(id);return Object.keys(I).filter(function(k){return BYKEY[bkey(k)]&&I[k].prog!==pid&&on.indexOf(k)<0;}).length;}
+/* a line this set put there: marked with the set, or (before Dec 27 2026) with a plain 1 and one of its own pieces */
+function p43Mine(id,k,e){var I=p43It(id);return e.prog===id.replace(/^prog_/,'')||(e.prog===1&&(!!I[k]||Object.keys(I).some(function(x){return I[x].o===k;})));}
+function p43Other(id){var I=(LISTS[p43Tid()]||{}).items||{},on=pvOnKeys(id);return Object.keys(I).filter(function(k){return BYKEY[bkey(k)]&&!p43Mine(id,k,I[k])&&on.indexOf(k)<0;}).length;}
 function p43Direct(id){return !CFG.demo&&!jdpStaff()&&!p43Other(id);}
 programHtml=function(id){var L=LISTS[id];if(!L)return '';var n=getHC(),off=pvOff(id),ks=Object.keys(L.items||{}).filter(function(k){return BYKEY[bkey(k)];}),on=ks.filter(function(k){return !off[k];}),rest=ks.filter(function(k){return off[k];}),ids=programIds(),T=JDP_TRUST,oth=p43Other(id),dir=p43Direct(id);
   rest.sort(function(a,b){return (L.items[a].opt?1:0)-(L.items[b].opt?1:0);});if(P43EM===null)P43EM=quickLeadEmail();
@@ -16359,7 +16361,7 @@ function p43Say(m,undo){var w=document.querySelector('.p43say');if(w)w.remove();
 /* ---- 6. ONTO THE QUOTE. The lines land with the quantities shown here. Sending the same set again replaces its lines instead of
    stacking a second copy, and a piece that was removed leaves the quote too. */
 addProgramToQuote=function(id,n,quiet){id=pvProgId(id);var src=p43It(id),keys=pvOnKeys(id);if(!keys.length)return;var pid=id.replace(/^prog_/,''),tid=p43Tid(),D=LISTS[tid].items;
-  Object.keys(D).forEach(function(k){if(D[k].prog===pid&&keys.indexOf(k)<0)delete D[k];});
+  Object.keys(D).forEach(function(k){if(p43Mine(id,k,D[k])&&keys.indexOf(k)<0)delete D[k];});
   keys.forEach(function(k){try{var e=JSON.parse(JSON.stringify(src[k]));p43Line(k,e,n);e.prog=pid;e.pn=n||0;e.plab=p43Lab(id,k);['why','opt','o','ol','dc'].forEach(function(f){delete e[f];});if(e.pq)e.pc=1;delete e.pq;D[k]=e;}catch(x){}});
   /* crews wear the crew and hi-vis sets together; the client-facing set is for other people */
   var P={};Object.keys(D).forEach(function(k){var e=D[k];if(e.pn&&e.prog&&e.prog!==1)P[e.prog]=e.pn;});
