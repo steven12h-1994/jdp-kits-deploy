@@ -222,6 +222,18 @@ function colourwayScore(col,recent,load,assigned,needModel){
 }
 /* Re-pick every eligible item's opening colour. Runs once at boot, after the logo probes have taught
    us the brand hues and BEFORE the first render, so the grid paints correct the first time. */
+/* A NEW PRODUCT REACHES EVERY STORE WHEN THE CATALOGUE SHIPS (2026-12-27). Each store page carries its own saved item list,
+   so adding a style used to mean rewriting ~1,170 pages. A catalogue item this page's list doesn't hold yet is added here,
+   at the end of its layer, with the same settings the page sync writes. Accessories already work this way (gaSeedPromo). */
+function seedNewItems(){
+  if(!CFG||!CFG.order)return;var o=CFG.order,have={};
+  Object.keys(o).forEach(function(L){(o[L]||[]).forEach(function(k){have[k]=1;});});
+  CFG.items=CFG.items||{};var lg=((CFG.logos||[])[0]||{}).id||'full';
+  Object.keys(BYKEY).forEach(function(k){var it=BYKEY[k];if(!it||have[k]||it.layer==='promo'||!it.layer||!it.cols||!it.cols.length)return;
+    (o[it.layer]=o[it.layer]||[]).push(k);
+    if(!CFG.items[k]){var st=it.std||{},n=0;CFG.items[k]={colour:it.cols[0].name,decos:(it.places||[]).filter(function(p){return p.logo;}).map(function(p){
+      return {pl:p.id,lg:lg,ink:'auto',method:(st.method&&st.pl===p.id)?st.method:'embroidery',on:!(n++)};})};}});
+}
 function assignColourways(){
   buildBrandPal();
   if(!CFG.items||!CFG.order)return 0;
@@ -457,7 +469,11 @@ function logoOf(id){for(var i=0;i<CFG.logos.length;i++)if(CFG.logos[i].id===id)r
 function kurl(u){if(!u||/^(blob|data):/.test(u))return u;if(/^(https?:)?\/\//.test(u)||u.charAt(0)==='/')return u;var v=(CFG&&CFG.logo_ver)||(CFG&&CFG.ver)||'';return v?u+(u.indexOf('?')<0?'?':'&')+'v='+v:u;}
 /* `colours` is threaded through because the right ink on a dark garment DEPENDS on how many inks
    the run pays for: two or more can carry the brand hybrid, one cannot. */
+/* PLAID (2026-12-27): a plaid's swatch is an average no thread actually sits on -- a green mark passed against the
+   maroon average of buffalo check and vanished on its red squares. A mark on plaid is stitched in one colour: white on
+   the darker plaids, dark on the pale ones. `plaid` is set per colour in the catalogue; a colour the buyer picks wins. */
 function inkUrl(logo,ink,col,method,colours){var au=!(ink&&ink!=='auto'),t=au?autoInkFor(method,col&&col.rgb,logo,colours):ink;
+  if(au&&col&&col.plaid){var pk=hexRelLum(col.rgb)<.14?'white':'dark';if(logo.inks[pk])return kurl(logo.inks[pk]);}
   if(au&&(method==='embroidery'||(colours||1)>=2)){var rd=rdPick(logo,logo.inks[t]?t:'brand',col&&col.rgb);if(rd)return rd;}
   return kurl(logo.inks[t]||logo.inks.brand);}
 // Every image URL carries the catalogue's build version so a changed-content/same-filename asset
@@ -1505,7 +1521,7 @@ function golfOf(it,c,n){
   var b=((it.brand||'')+' '+(it.sku||'')),gb=GOLF_BRAND.test(b),fin=((it.fab&&it.fab.finishes)||[]).join(' ').toLowerCase();
   /* performance by name or by the maker's fabric facts; a cotton piqué is an office polo, not a golf polo, unless a golf brand makes it */
   var perf=(/performance|dri-?fit|h2x-?dry|wicking|moisture|stretch|textured|sport\b/.test(n)||/wick|moisture|upf|stretch/.test(fin))&&!/cotton/.test(n);
-  if(/hi-?vis|safety|\bfr\b|flame|traffic|carhartt|red kap|dickies/.test(n+' '+b.toLowerCase()))return '';
+  if(/hi-?vis|safety|\bfr\b|flame|traffic|carhartt|red kap|dickies|wrtk/.test(n+' '+b.toLowerCase()))return '';
   if(c.mega==='tops'&&c.sub==='Polos'&&(gb||perf)&&!/long[- ]sleeve|\bls\b/.test(n))return 'Golf Polos';
   if(c.mega==='layers'&&c.sub==='Quarter & Half-Zips'&&!/fleece|sherpa|thermal|hood|cowl|sweatshirt/.test(n)&&(gb||/performance|knit|stretch|pullover|1\/4|quarter/.test(n)))return 'Quarter-Zips & Pullovers';
   if(gb&&(c.mega==='outerwear'||c.mega==='vests')&&/windbreaker|windshirt|wind\b|hybrid|stealth|adapt|softshell vest|packable/.test(n)&&!/puffer|down|parka|insulated/.test(n))return 'Windshirts & Vests';
@@ -1627,6 +1643,20 @@ function megaName(id){for(var i=0;i<MEGA.length;i++)if(MEGA[i].id===id)return ME
    still read 9 and contained not one of them. A warehouse supervisor who asked us specifically what
    we carry in pants would have browsed the pants aisle and found nothing new.
    Route by garment; shirts remain the default because that is what most of the range is. */
+/* WRTK BY TASK (2026-12-27, Steven: "they are going to replace redkap for us"). A full workwear line -- pants, jeans, shirts,
+   lined flannels, one coverall -- filed by garment. Flannels lined with sherpa or quilting are shirt jackets; the duck,
+   canvas and denim jackets are work jackets; knee pads sit with the pants whose pouches they fit. */
+function classifyWrtk(n){
+  if(/coverall/.test(n))return {mega:'bottoms',sub:'Bibs & Coveralls'};
+  if(/\bshorts\b/.test(n))return {mega:'bottoms',sub:'Shorts'};
+  if(/jogger/.test(n))return {mega:'bottoms',sub:'Joggers & Sweatpants'};
+  if(/\bpants?\b|\bjeans?\b|knee pads/.test(n))return {mega:'bottoms',sub:'Work Pants'};
+  if(/softshell/.test(n))return {mega:'outerwear',sub:'Softshell Jackets'};
+  if(/jacket/.test(n))return {mega:'outerwear',sub:/flannel/.test(n)?'Shirt Jackets & Shackets':'Work Jackets & Bombers'};
+  if(/crewneck/.test(n))return {mega:'layers',sub:'Crewnecks & Sweatshirts'};
+  if(/\bt-shirt/.test(n))return {mega:'tops',sub:'Tees'};
+  return {mega:'tops',sub:'Shirts'};
+}
 function classifyWorkShirt(n){
   if(/hi-?vis|high.visibility|safety vest|\btraffic\b|reflective/.test(n))return classifyHivis(n);
   if(/coverall|bib overall|boilersuit/.test(n))return {mega:'bottoms',sub:'Bibs & Coveralls'};
@@ -1696,6 +1726,7 @@ function classify(it){
   // Must come BEFORE the layer==='field' branch, which would otherwise file a work shirt under
   // Hi-Vis T-Shirts, and it deliberately does NOT use 'tops': worlds filter by mega and 'tops' is
   // office-only, so a uniform shirt routed there would never reach the crews who actually wear it.
+  if(_brand.indexOf('wrtk')>=0)return classifyWrtk(n);
   if(_brand.indexOf('red kap')>=0||_brand.indexOf('dickies')>=0||/work shirt|uniform shirt/.test(n))return classifyWorkShirt(n);
   /* FLAME-RESISTANT BEFORE HI-VIS (2026-11-09). Most FR workwear also carries reflective tape, and the old order filed an
      "Inherent FR ... Hi-Vis Safety Tee" under Hi-Vis T-Shirts, where an FR buyer never looks and a standard hi-vis buyer
@@ -5659,7 +5690,7 @@ var SHELF_FAM={'Polos':{noun:'polos',intro:'Every polo we carry, grouped by fabr
     {id:'work',lab:'Work & uniform shirts',sub:'Industrial work shirts in poplin, twill and ripstop \u2014 plant, service and trades'},
     {id:'check',lab:'Flannel & check',sub:'Plaid and check shirts \u2014 site offices, dealerships and casual Fridays'}],map:{},
     rule:function(it){var n=String(it.name||'').toLowerCase(),k=String((it.fab&&typeof it.fab==='object'&&it.fab.knit)||'').toLowerCase(),b=String(it.brand||it.sku||'').toLowerCase();
-      if(/flannel|plaid|check/.test(n+' '+k))return 'check';if(/red kap|dickies|forcefield/.test(b)||/work shirt|industrial|ripstop|crew shirt/.test(n))return 'work';return 'office';}},
+      if(/flannel|plaid|check/.test(n+' '+k))return 'check';if(/red kap|dickies|forcefield|wrtk/.test(b)||/work shirt|industrial|ripstop|crew shirt/.test(n))return 'work';return 'office';}},
   'Quarter & Half-Zips':{noun:'quarter-zips',intro:'Every quarter- and half-zip we carry, grouped by fabric. Tap a fabric to narrow it down \u2014 every price includes your logo.',fams:[
     {id:'perf',lab:'Performance & stretch',sub:'Smooth, wicking and easy-care — office, sales, golf and events',lead:['st_volanteqz','cbc_traverse_qz','st_montereyqz']},
     {id:'knit',lab:'Sweater-knit & soft-knit',sub:'A softer, dressier hand — managers, client meetings and gifts',lead:['cbc_drift_qz','cbc_mainsail_hz','cbc_adapt_heather_qz']},
@@ -7818,7 +7849,8 @@ function itemCategory(it){
   if(/beanie|toque|watch hat|\bcap\b|\bhat\b|trucker|snapback|visor/.test(n))return 'cap';
   if(/backpack|duffel|tote|\bbag\b|cooler|pack\b/.test(n)||layer==='bags')return 'bag';
   if(/\bpolo\b|sport shirt|knit shirt|piqu/.test(n))return 'polo';
-  if(/work shirt|woven|snap-front|button|twill shirt|flannel|plaid shirt/.test(n))return 'woven';
+  if(/(flannel|denim).*jacket/.test(n))return 'outer';   /* a lined flannel or denim jacket is decorated like a jacket */
+  if(/work shirt|woven|snap-front|button|twill shirt|flannel|plaid shirt|denim shirt/.test(n))return 'woven';
   /* ANCHOR "tshirt". Unanchored, it matches the substring inside "swea|tshirt" -- so EVERY
      sweatshirt in the catalogue classified as a tee and was offered the tee decoration set
      (screen print, chest + full back) instead of the fleece set. Silent since the classifier was
@@ -8635,7 +8667,10 @@ function renderSheet(){
       '<p class="r5dn">Your logo is included in every price. Placement and size are confirmed on a free proof before anything is made'+
       (setupAmt>0?('; the '+money0(setupAmt)+' setup is charged once per logo, not per piece.'):'.')+' Need a different placement? Add it to your quote and we\u2019ll price it.</p>'):'';
   var tw=dupTwins(item.key);
-  var twinHtml=tw.length?('<div class="shtwin"><span>Similar style:</span>'+tw.map(function(t){return '<button type="button" class="shtwinb" data-twin="'+esc(t)+'">'+esc(BYKEY[t].name)+' <span aria-hidden="true">\u2192</span></button>';}).join('')+'</div>'):'';
+  /* a plus-size run costs more, so it is its own listing, reached from its standard-size twin and back again */
+  var twRow=function(lab,ks){return ks.length?('<div class="shtwin"><span>'+lab+':</span>'+ks.map(function(t){return '<button type="button" class="shtwinb" data-twin="'+esc(t)+'">'+esc(BYKEY[t].name)+' <span aria-hidden="true">\u2192</span></button>';}).join('')+'</div>'):'';};
+  var twP=tw.filter(function(t){return !!BYKEY[t].plus;}),twS=tw.filter(function(t){return !BYKEY[t].plus;});
+  var twinHtml=twRow('Plus sizes',twP)+twRow(item.plus?'Standard sizes':'Similar style',twS);
   var details='<div class="pdpD" id="pdpD"><div class="r5ds">'+
       det('specs','Details &amp; specs',specs)+det('sizes','Sizes',sizesB)+det('deco',cn?'Logo, proof &amp; CSA':'Logo &amp; proof',decoB)+
     '</div>'+twinHtml+sampCtaHtml(SH.key)+altHtml(SH.key)+'</div>';
@@ -9896,7 +9931,7 @@ function hcFactor(it){
    toque and a duffel, which is odd on its own; filling it with estimated numbers would have made it
    look plainly broken. One size means one quantity box. */
 function oneSize(it){
-  return /beanie|toque|watch hat|\bcap\b|trucker|snapback|snap back|\bhat\b|backpack|duffel|tote|\bbag\b|cooler/i
+  return /beanie|toque|watch hat|\bcap\b|trucker|snapback|snap back|\bhat\b|backpack|duffel|tote|\bbag\b|cooler|knee pads/i
     .test((it&&it.name)||'');
 }
 /* ONE HEADCOUNT per store: it describes the buyer's team, not a list. Per-list counts meant each
@@ -14290,6 +14325,7 @@ function go(cfg){
     /* brand palette lock (cfg.palette): only approved colourways, products with none are not offered */
     try{cat.items=palFilterCatalogue(cat.items);}catch(e){}
     (cat.items||[]).forEach(function(it){BYKEY[it.key]=it;});
+    try{seedNewItems();}catch(e){}
     // Learn each logo's ink BEFORE first paint so garments render a thread colour that actually reads.
     Promise.all((cfg.logos||[]).map(probeInk)).then(function(){
       assignColourways();
