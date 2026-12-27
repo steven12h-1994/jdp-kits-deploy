@@ -15750,8 +15750,8 @@ var CZ_PROD=[['fr',/\bfr\b|flame|arc[- ]?(rated|flash)|flash fire|\bhrc\b/],['hi
 var CZ_WEAR={tops:1,layers:1,vests:1,outerwear:1,bottoms:1,headwear:1};
 var CZ_PART={tops:'shirt',layers:'layer',vests:'vest',outerwear:'jacket',bottoms:'pants',headwear:'cap'},CZ_HV={tops:'tee',layers:'layer',vests:'vest',outerwear:'jacket',bottoms:'pants'};
 /* -> {c, A, q:[...]}: the advisor to run, the answers already in the sentence, and anything else they asked for */
-function czIntent(txt){var t=' '+String(txt||'').toLowerCase().replace(/[\u2018\u2019]/g,"'")+' ',hit=[];
-  CZ_PROD.forEach(function(p){if(p[1].test(t))hit.push(p[0]);});
+function czIntent(txt){var t=' '+String(txt||'').toLowerCase().replace(/[\u2018\u2019]/g,"'")+' ',hit=[],tp=t.replace(/uniform (laundr\w*|rental|service)( (service|company|provider))?/g,' laundry ');
+  CZ_PROD.forEach(function(p){if(p[1].test(tp))hit.push(p[0]);});
   if(/golf shirts?/.test(t)&&hit.indexOf('golf')>=0&&!/tournament|golf day|course/.test(t))hit.splice(hit.indexOf('golf'),1);
   if((hit.indexOf('hivis')>=0||hit.indexOf('fr')>=0)&&/\bbibs?\b|overalls?|coveralls?/.test(t)&&hit.indexOf('bottoms')<0)hit.push('bottoms');
   if(!hit.length)return null;
@@ -15772,6 +15772,10 @@ function czIntent(txt){var t=' '+String(txt||'').toLowerCase().replace(/[\u2018\
   if(CZ_WEAR[c]||c==='uniform'||c==='hivis')hit.forEach(function(h){if(['bags','drinkware','notebooks','pens','tech'].indexOf(h)>=0&&czOn(h))q.push(h);});
   Object.keys(A).forEach(function(k){if(A[k]==='')delete A[k];});
   return {c:c,A:Object.assign(A,czSlots(c,t)),q:q};}
+/* who washes it, when they have already said so (2026-12-27: "washed at home" was asked again) */
+function czWash(t){if(/\b(not|no|without|never|don'?t)\b[^.,;]{0,24}(laundr|industrial)/.test(t))return '';
+  if(/uniform (laundr|rental|service)|industrial(ly)?[- ](laundr|wash)|laundry (service|company|provider)|\bcintas\b|\bunifirst\b|\balsco\b/.test(t))return 'ind';
+  return /\b(wash|launder)\w*[^.,;]{0,24}\b(at home|themselves|their own)\b|\bhome[- ](wash|launder)/.test(t)?'home':'';}
 function czSlots(c,t){var A={},id=czId(c),g=czGrp(t),M=CZ_GMAP[id],w=czTemp(t);t=' '+t+' ';
   if(M&&g.length){A._g=g.map(function(x){return {office:'office staff',drive:/tech|install|plumb|electric|service/.test(t)?'service techs':'drivers',ware:/plant|factory|production|fabricat/.test(t)?'plant staff':(/warehouse|shipping/.test(t)?'warehouse staff':'shop staff'),out:'outdoor crews'}[x];});var r=[];g.forEach(function(x){var m=M[x]||(id==='pants'&&x==='drive'?(/driver|trucker|courier|deliver/.test(t)?'shop':'trades'):'');if(m&&r.indexOf(m)<0)r.push(m);});if(r.length){if(id==='uniform'){if(r.length===1)A.team=r[0];}else A.who=r;}}
   if(/\bwomen|\bladies|\bfemale/.test(t)&&!(/\bmen('?s)?\b/.test(t.replace(/women/g,''))===false&&false))A.lad='1';
@@ -15786,7 +15790,8 @@ function czSlots(c,t){var A={},id=czId(c),g=czGrp(t),M=CZ_GMAP[id],w=czTemp(t);t
   if(id==='headwear'){if(/toques?|tuques?|beanies?/.test(t))A.use='cold';else if(/summer|\bsun\b/.test(t))A.use='sun';else if(/year[- ]round/.test(t))A.use='year';
     if(/trucker|mesh/.test(t))A.look='trucker';else if(/unstructured|dad hat/.test(t))A.look='soft';else if(/\bstructured/.test(t))A.look='struct';else if(/performance|wicking/.test(t))A.look='perf';
     if(/\bgifts?\b/.test(t))A['for']='gift';else if(/\bevents?\b|giveaway/.test(t))A['for']='event';else if(/\bcrews?\b|\bstaff\b|\bteam\b/.test(t))A['for']='crew';}
-  if(id==='pants'){if(/uniform laundry|industrial (laundry|wash)/.test(t))A.wash='ind';if(/\bcargo/.test(t))A.cargo='1';}
+  if(id==='pants'||id==='uniform'||id==='tops'){var wh=czWash(t);if(wh)A[id==='tops'?'twash':'wash']=wh;}
+  if(id==='pants'){if(/\bcargo/.test(t))A.cargo='1';}
   if(id==='hivis'){if(/highway|\bnights?\b|night[- ]?time|overnight/.test(t))A.site='night';else if(/\byards?\b|\bdocks?\b|\bplant\b|warehouse|forklift/.test(t)&&!/\broads?\b|traffic|street/.test(t))A.site='yard';
     if(w===4)A.wthr='deep';else if(w===3)A.wthr='cold';else if(/summer|\bhot\b|\bwarm weather/.test(t))A.wthr='warm';if(/\byellow|\blime|\bgreen/.test(t))A.lime='1';}
   if(id==='fr'){var m=/\bcat\s?([1-4])/.exec(t);if(m)A.atpv={1:'4',2:'8',3:'25',4:'25'}[m[1]];else if(/flash fire/.test(t))A.atpv='ff';
@@ -15961,6 +15966,7 @@ function czThink(fn){var log=document.getElementById('czLog');if(!log){fn();retu
 function czBegin(c,A,n,q){CZ.c=c;CZ.A=A||{};if(n){CZ.n=n;CZ.nk=1;}CZ.q=(q||CZ.q||[]).filter(function(x){return x!==c;});CZ.wait='';czSync();try{jdpTrack('ca_start',{c:czId(c),src:'chat'});}catch(e){}}
 /* what they told us, in our words, so a misread is obvious and one tap to fix */
 function czBack(){var L=czQs(),o=[];L.forEach(function(q){if(!czHas(q))return;var v=CZ.A[q.id];if((q.id==='who'||q.id==='team')&&CZ.A._g){CZ.A._g.forEach(function(x){if(o.indexOf(x)<0)o.push(x);});return;}
+    if(q.id==='wash'||q.id==='twash'){o.push(v==='ind'?'washed by a uniform laundry':'washed at home');return;}if(q.id==='cargo'){o.push(String(v)==='1'?'cargo pockets':'no cargo pockets');return;}
     if(q.id==='parts'){o.push(v.map(function(z){var l=czLab(q,z);return l.charAt(0).toLowerCase()+l.slice(1);}).join(' + '));return;}
     (q.multi?v:[v]).forEach(function(z){var l=czLab(q,z);if(l)o.push(/^.[a-z ]/.test(l)?l.charAt(0).toLowerCase()+l.slice(1):l);});});if(CZ.A.lad==='1')o.push('women’s cuts');if(CZ.n)o.push(CZ.n+czUn(CZ.c));return o;}
 /* people for things a person wears or is given; plain pieces for pens, mugs and bags */
@@ -16010,7 +16016,7 @@ function czAnswer(txt,src){var t=txt.toLowerCase().replace(/[\u2018\u2019]/g,"'"
   if(/^\s*(start over|new chat|reset|clear)\b/.test(t)){trk('reset');return czReset();}
   /* 1. an answer to the question on screen */
   var q=null;if(CZ.wait&&CZ.wait.charAt(0)!=='#'){q=czQ(CZ.wait);var v=q?czReply(q,txt):null,other=I&&I.c&&I.c!==CZ.c&&['event','gifts','uniform','golf'].indexOf(I.c)<0&&!(q&&['parts','kind','look','style'].indexOf(q.id)>=0)&&(v==null||n>0||txt.split(/\s+/).length>5);
-    if(q&&v!=null&&!other){CZ.A[q.id]=q.multi?q.opts.map(function(o){return String(o.id);}).filter(function(z){return v.indexOf(z)>=0;}):v;if(n&&!CZ.nk){CZ.n=n;CZ.nk=1;setHC(n);}var S=czSlots(CZ.c,t);Object.keys(S).forEach(function(k){if(CZ.A[k]==null||CZ.A[k]==='')CZ.A[k]=S[k];});trk('answer');return czGo('');}}
+    if(q&&v!=null&&!other){CZ.A[q.id]=q.multi?q.opts.map(function(o){return String(o.id);}).filter(function(z){return v.indexOf(z)>=0;}):v;var again=I&&I.c===CZ.c;if(n&&(!CZ.nk||again||/\d+\s+(people|staff|employees|workers|pieces|pcs)\b/.test(t))){CZ.n=n;CZ.nk=1;setHC(n);}var S=czSlots(CZ.c,t);Object.keys(S).forEach(function(k){if(again||CZ.A[k]==null||CZ.A[k]==='')CZ.A[k]=S[k];});trk('answer');return czGo('');}}
   if(q&&/not sure|no idea|don'?t know|you (pick|choose|decide)|whatever|doesn'?t matter|no preference|skip/.test(t)){var df=q.opts.filter(function(o){return String(o.id)===String(q.def)||o.id==='best'||o.id==='auto';})[0];
     if(df){CZ.A[q.id]=q.multi?[String(df.id)]:String(df.id);trk('unsure');return czGo('I’ll go with “'+df.lab+'”. You can change it on the result.');}return czTell('No problem. Pick the closest one and you can change it after.'),setTimeout(czResume,350);}
   if(CZ.wait==='#n'){if(n){CZ.n=n;CZ.nk=1;setHC(n);trk('count');return czGo('');}if(/not sure|don'?t know|no idea|unsure|later|skip/.test(t)){CZ.nk=1;trk('count0');return czGo('');}}
