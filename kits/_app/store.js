@@ -1889,6 +1889,7 @@ function buildBuckets(){
     // goods surfaced at the top of a category as if we had chosen them.
     var useSrt=arr.every(function(k){return (BYKEY[k]||{}).srt!=null;});
     arr.sort(function(a,b){var pa=pkey(a,useSrt),pb=pkey(b,useSrt);return (pa[0]-pb[0])||(pa[1]-pb[1]);});
+    if(m==='bottoms')BUCKETS[m][s]=arr.filter(function(k){return !pantAcc(k);}).concat(arr.filter(pantAcc));
     /* The Bags aisle leads with the bags Steven named as the popular ones, in his order; everything
        else follows by the normal rule. Stable: only the named bags move. */
     if(m==='bags'){var lead=arr.filter(function(k){return BAG_LEAD.indexOf(k)>=0;})
@@ -5038,7 +5039,7 @@ CADV.push({id:'pants',tile:'Pants built for the job and the laundry',one:'style'
     return caArt(t)+(/cargo|utility/.test(n)?' with cargo pockets':'');},
   /* WORK PANTS ONLY (round-14 audit): a fleece sweatpant was the "Value" work pant in 5 of 12 answers -- industrial laundry
      included -- and hi-vis shorts sat in the pool. Sweatpants and joggers live in their own shelf; hi-vis has its own advisor. */
-  pool:function(){return caKeys([['bottoms','Work Pants'],['carhartt','Pants & Bibs'],['bottoms','Shorts']]).filter(function(k){var n=BYKEY[k].name;return !/women/i.test(n)&&!/bib|overall|coverall|\brain\b/i.test(n)&&!/sweatpant|jogger|\bshorts\b|hi-?vis/i.test(n);});},
+  pool:function(){return caKeys([['bottoms','Work Pants'],['carhartt','Pants & Bibs'],['bottoms','Shorts']]).filter(function(k){var n=BYKEY[k].name;return !pantAcc(k)&&!/women/i.test(n)&&!/bib|overall|coverall|\brain\b/i.test(n)&&!/sweatpant|jogger|\bshorts\b|hi-?vis/i.test(n);});},
   score:function(it,A,role,p){var n=(it.name||'').toLowerCase(),b=caBrand(it),s=0,ind=/industrial|dura-kap/.test(n),duck=/duck|canvas/.test(n),flex=/flex|stretch/.test(n),cargo=/cargo|utility/.test(n),shorts=/short/.test(n);
     if(shorts)s-=14;
     if(A.wash==='ind'){if(ind)s+=20;if(duck)s-=15;}else if(duck&&role==='trades')s+=6;
@@ -5730,7 +5731,7 @@ function shelfTilesEl(){var c=VIEW.cat;if(!c||!BUCKETS[c]||(VIEW.q||'').trim()||
   var subs=subNames(c).filter(function(x){return (BUCKETS[c][x]||[]).length;});if(subs.length<2)return null;
   var d=document.createElement('div');d.className='famtop shelftop'+(c==='outerwear'?' jkshelves':'');var _jk=c==='outerwear';
   d.innerHTML=(_jk?jkWarmRowHtml(c):'')+'<div class="famrow shelfrow'+(_jk?' n'+subs.length:'')+'" role="group" aria-label="Shelves in '+esc(shortCat(c))+'">'+subs.map(function(x){var L=BUCKETS[c][x],
-      ps=L.map(famPrice).filter(function(p){return p>0;}),lo=ps.length?Math.min.apply(null,ps):0,lead=L.filter(function(k){return famPrice(k)>0;})[0]||L[0];
+      ps=L.filter(function(k){return !pantAcc(k);}).map(famPrice).filter(function(p){return p>0;}),lo=ps.length?Math.min.apply(null,ps):0,lead=L.filter(function(k){return famPrice(k)>0;})[0]||L[0];
     return '<button type="button" class="famt" data-shelftile="'+esc(x)+'"><span class="famimg"><span class="capfl" aria-hidden="true"></span><span class="capst">'+caThumb(lead)+'</span></span>'+
       '<span class="famtx"><b>'+esc(x)+'</b>'+(_jk&&JK_SHELF[x]?('<i class="jkbest">'+esc(JK_SHELF[x])+'</i>'):'')+(_jk&&jkRange(L)?('<span class="jkshw">'+jkRangeMeter(jkRange(L))+'<span>'+esc(jkRangeTxt(jkRange(L)))+'</span></span>'):'')+'<em>'+L.length+' style'+(L.length===1?'':'s')+(lo?(' \u00b7 from '+money(lo)+'/pc'):'')+'</em></span></button>';}).join('')+'</div>';
   d.querySelectorAll('[data-shelftile]').forEach(function(b){b.addEventListener('click',function(){jdpTrack('aisle',{c:c,src:'shelftile'});setSub(b.dataset.shelftile);});});
@@ -8670,7 +8671,7 @@ function renderSheet(){
   /* a plus-size run costs more, so it is its own listing, reached from its standard-size twin and back again */
   var twRow=function(lab,ks){return ks.length?('<div class="shtwin"><span>'+lab+':</span>'+ks.map(function(t){return '<button type="button" class="shtwinb" data-twin="'+esc(t)+'">'+esc(BYKEY[t].name)+' <span aria-hidden="true">\u2192</span></button>';}).join('')+'</div>'):'';};
   var twP=tw.filter(function(t){return !!BYKEY[t].plus;}),twS=tw.filter(function(t){return !BYKEY[t].plus;});
-  var twinHtml=twRow('Plus sizes',twP)+twRow(item.plus?'Standard sizes':'Similar style',twS);
+  var twinHtml=twRow('Plus sizes',twP)+twRow(item.plus?'Standard sizes':'Similar style',twS)+twRow(pantAcc(item.key)?'Pairs with':'Add knee pads',padsFor(item));
   var details='<div class="pdpD" id="pdpD"><div class="r5ds">'+
       det('specs','Details &amp; specs',specs)+det('sizes','Sizes',sizesB)+det('deco',cn?'Logo, proof &amp; CSA':'Logo &amp; proof',decoB)+
     '</div>'+twinHtml+sampCtaHtml(SH.key)+altHtml(SH.key)+'</div>';
@@ -8800,12 +8801,17 @@ function swapPreview(){var im=document.getElementById('shimg');if(im){im.classLi
    2. After adding: "Added to Cart! -- Go To Checkout / Keep Shopping". Ours was a toast that faded
       in 3.6 seconds. The panel now stays until dismissed and leads with the store's real offer --
       a free mockup and exact quote -- one tap from the request form. */
+/* KNEE PADS ARE NOT A CHEAPER PAIR OF PANTS (2026-12-27). They sit on the Work Pants shelf, last, and are offered as an
+   add-on on the pants with a knee pad pouch -- never as a price alternative, a "from" price or an advisor pick. */
+function pantAcc(k){return /knee pads/i.test((BYKEY[k]||{}).name||'');}
+function padsFor(it){if(!it)return [];var pouch=/knee pad pouch|holster pockets/i.test(it.name||'');
+  return Object.keys(BYKEY).filter(function(k){return k!==it.key&&(pantAcc(it.key)?(/knee pad pouch|holster pockets/i.test(BYKEY[k].name||'')&&ALLKEYS.indexOf(k)>=0):(pouch&&pantAcc(k)&&ALLKEYS.indexOf(k)>=0));});}
 function altHome(it){try{var c=classify(it);return (BUCKETS[c.mega]||{})[c.sub]?{mega:c.mega,sub:c.sub}:null;}catch(e){return null;}}
 function altLists(key){
-  var it=BYKEY[key];if(!it||it.layer==='promo')return null;
+  var it=BYKEY[key];if(!it||it.layer==='promo'||pantAcc(key))return null;
   var home=altHome(it);if(!home)return null;
   var me=sxPrice(key),pool=(BUCKETS[home.mega][home.sub]||[]).filter(function(k){
-    var o=BYKEY[k];return k!==key&&o&&o.layer!=='promo';});
+    var o=BYKEY[k];return k!==key&&o&&o.layer!=='promo'&&!pantAcc(k);});
   var withP=pool.map(function(k){return {k:k,p:sxPrice(k)};});
   var lower=withP.filter(function(x){return x.p<me-0.49;}).sort(function(a,b){return b.p-a.p;}).slice(0,4);
   var upper=withP.filter(function(x){return x.p>me+0.49;}).sort(function(a,b){return a.p-b.p;}).slice(0,4);
@@ -9811,6 +9817,7 @@ function fitSku(it,c){return (c&&c.fit==='womens'&&it&&it.wsku)?it.wsku:((it&&it
    multi-logo store it is the difference between "Centre back · Screen print 2C" and knowing the
    back carries the wordmark rather than the full lockup. */
 function decoSummary(it,c){
+  if(it&&it.layer!=='promo'&&!hasDecoPlace(it))return 'supplied blank, no logo';   /* pants, knee pads: never 'left chest' */
   var logos=(typeof CFG!=='undefined'&&CFG.logos)||[],prime=(logos[0]||{}).id;
   return (c.decos||[]).map(function(d){
     var p=placeOf(it,d.pl),m=mlabOf(d.method);
@@ -13642,16 +13649,22 @@ function qThumbHtml(it,c,promo,px){
   var pc=colInList(it.cols,c.colour)||it.cols[0]||{};
   return '<span class="qth" style="display:block;'+sz+'border-radius:8px;background:#fff url('+gurl(pc.front)+') center/contain no-repeat"></span>';
 }
+/* THE LOGO LINE MUST MATCH THE QUOTE (2026-12-27): pants, shorts and knee pads are supplied blank, so a quote holding any
+   of them cannot say "your logo on every piece". 'all' | 'some' | 'none', read from the lines themselves. */
+function qLogoState(L){var n=0,d=0;(L||[]).forEach(function(l){n++;if(l.e.promo||realDecos(l.it,(l.c||{}).decos).length)d++;});return d===n?'all':(d?'some':'none');}
+var QLOGO={all:{sum:'your logo included',li:'Your logo on every piece',unit:'Your logo is included in every unit price.',proof:'a free proof of your logo on every piece',pitch:'Our logo is on every piece, and nothing gets made until we approve a free proof.'},
+  some:{sum:'',li:'Your logo on every decorated piece',unit:'Your logo is included in the unit price of every decorated piece. Pieces marked \u201csupplied blank\u201d carry no logo.',proof:'a free proof of your logo on every decorated piece',pitch:'Our logo is on every decorated piece, and nothing gets made until we approve a free proof.'},
+  none:{sum:'supplied blank, no logo',li:'Supplied blank, no logo',unit:'These pieces are supplied blank, with no logo.',proof:'',pitch:'These pieces come blank, with no logo.'}};
 /* The first screen: what they are getting (with their logo), what it costs, and the one thing to do. */
 function qSumHtml(L,sub,pcs,setup){
-  var tot=sub+setup,hc=qHcOf();
+  var tot=sub+setup,hc=qHcOf(),ql=qLogoState(L),QL=QLOGO[ql];
   return '<section class="qsum" aria-label="Quote summary">'+
     '<div class="qsumtx"><span class="qsumk">Quote for '+esc(CFG.client||'your team')+'</span>'+
-      '<div class="qsumt"><b>'+money(tot)+(isUS()?' <small>USD</small>':'')+'</b><span>total before tax &amp; freight · your logo included</span></div>'+
+      '<div class="qsumt"><b>'+money(tot)+(isUS()?' <small>USD</small>':'')+'</b><span>total before tax &amp; freight'+(QL.sum?' · '+QL.sum:'')+'</span></div>'+
       '<div class="qsums"><span><b>'+styleCount()+'</b> style'+(styleCount()===1?'':'s')+'</span><span><b>'+pcs+'</b> pieces</span>'+
         (hc>0?('<span><b>'+money0(tot/hc)+'</b> per person</span>'):'')+'</div>'+
-      '<ul class="qsumok"><li>Your logo on every piece</li><li>Free proof before anything is made</li><li>No payment now</li></ul>'+
-      '<div class="qsumcta"><a class="qgo qsumgo" href="#qact">Approve &amp; get free proofs →</a>'+
+      '<ul class="qsumok"><li>'+QL.li+'</li><li>'+(ql==='none'?'Confirmed in writing first':'Free proof before anything is made')+'</li><li>No payment now</li></ul>'+
+      '<div class="qsumcta"><a class="qgo qsumgo" href="#qact">'+(ql==='none'?'Approve this quote':'Approve &amp; get free proofs')+' →</a>'+
         '<button type="button" class="qsumsh" data-qshare="summary"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>Send to your team</button></div>'+
       (trustOn()?('<div class="qsumtr">'+trustRatingHtml('qsumrt')+'<span>'+esc(JDP_TRUST.teams)+' teams outfitted since '+JDP_TRUST.since+'</span></div>'):'')+'</div>'+
     '<div class="qsumimgs">'+L.map(function(l){return '<button type="button" class="qsumim" data-qed="'+esc(l.ck)+'" title="View or change '+esc(l.e.name)+'">'+qThumbHtml(l.it,l.c,l.e.promo,112)+
@@ -13716,15 +13729,15 @@ function quoteDocHtml(){
         (hc>0?('<div class="qpp"><span>Per person · '+hc+' people</span><b>'+money(Math.ceil(tot/hc*100)/100)+'</b></div>'):'')+'</div>'+
       '<ul class="qnotes">'+
         (isUS()?'<li>All prices in US dollars.</li>':'')+
-        '<li>Your logo is included in every unit price.</li>'+
-        '<li>Nothing is made until you approve a free proof of your logo.</li>'+
+        '<li>'+QLOGO[qLogoState(L)].unit+'</li>'+
+        (qLogoState(L)==='none'?'':'<li>Nothing is made until you approve a free proof of your logo.</li>')+
         '<li>Taxes and freight extra. We confirm in writing within '+esc(T.reply)+'. Price-match on any written quote for the same job.</li>'+
       '</ul>'+
       '<p class="qplink" id="qPLink"></p>'+
       '<footer class="qfoot">Just Deals Promotions · '+(isUS()?'Since ':'Canadian since ')+T.since+' · '+esc(T.teams)+' teams · '+T.rating.toFixed(1)+'★ on Google</footer>'+
     '</article>'+
     '<aside class="qact" id="qact"><h3>Approve this quote</h3>'+
-      '<p>We confirm it in writing and send a free proof of your logo on every piece. No payment now.</p>'+
+      '<p>We confirm it in writing'+(QLOGO[qLogoState(L)].proof?' and send '+QLOGO[qLogoState(L)].proof:'')+'. No payment now.</p>'+
       '<form id="qForm" novalidate>'+
         '<label>Work email<input id="qEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" value="'+esc(saved.email||'')+'" placeholder="you@company.com" aria-describedby="qEmailErr"></label>'+
         '<p class="qerrm" id="qEmailErr" role="alert" hidden>Enter your work email — the written confirmation goes there.</p>'+
@@ -13733,7 +13746,7 @@ function quoteDocHtml(){
         '<details class="qmore"><summary>Add a PO, deadline or file</summary>'+
           '<label>PO number, in-hands date or notes<textarea id="qNote" rows="3" placeholder="PO #, in-hands date, delivery address"></textarea></label>'+
           '<label class="qfile">File <i>PO, vendor forms or your logo</i><input id="qFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.ai,.eps,.svg,.png,.jpg,.jpeg"></label></details>'+
-        '<button type="submit" class="qgo" id="qGo">Approve &amp; get free proofs →</button>'+
+        '<button type="submit" class="qgo" id="qGo">'+(qLogoState(L)==='none'?'Approve this quote':'Approve &amp; get free proofs')+' →</button>'+
       '</form>'+
       '<div class="qside">Questions? Call <a href="tel:'+esc(T.tel)+'">'+esc(T.phone)+'</a> or <a href="mailto:'+esc(T.email)+'?subject='+encodeURIComponent('Quote '+QREF+' — '+(CFG.client||''))+'">email Steven</a>.</div>'+
     '</aside></div>'+
@@ -13909,7 +13922,9 @@ function qCardMake(){
     x.fillStyle='#374151';x.font='600 30px '+font;y+=54;x.fillText(F.pcs+' pieces · '+styleCount()+' style'+(styleCount()===1?'':'s')+(isUS()?' · USD':''),64,y);
     if(F.pp){y+=46;x.fillStyle=acc;x.font='800 30px '+font;x.fillText('about '+F.pp+' per person',64,y);}
     x.fillStyle='#ffffff';x.font='700 25px '+font;
-    x.fillText('Your logo on every piece  ·  Free proof first  ·  No payment now',64,H-28);
+    var qls=qLogoState(F.L),qfl=QLOGO[qls].li+'  ·  '+(qls==='none'?'Confirmed in writing':'Free proof first')+'  ·  No payment now',qff=25;
+    while(x.measureText(qfl).width>W-64-64-270&&qff>18){qff--;x.font='700 '+qff+'px '+font;}   /* never into the signature on the right */
+    x.fillText(qfl,64,H-28);
     x.font='600 21px '+font;x.globalAlpha=.85;x.textAlign='right';x.fillText('Just Deals Promotions',W-64,H-29);x.textAlign='left';x.globalAlpha=1;
     /* products: one big tile, or a 2x2 grid */
     var n=picks.length,box=n===1?[[650,52,486]]:[[650,52,236],[900,52,236],[650,300,236],[900,300,236]];
@@ -13934,7 +13949,7 @@ function qCardEnsure(b){
   QCARD[b]=qCardMake().then(function(img){
     return Promise.resolve(QSNAPP[b]).then(function(){
       return fetch(apiBase()+'/q.php',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({kit:SLUG,b:b,sum:{t:F.t,n:F.pcs,s:F.L.length,pp:F.pp,cur:F.cur},img:img||''})}).catch(function(){});
+        body:JSON.stringify({kit:SLUG,b:b,sum:{t:F.t,n:F.pcs,s:F.L.length,pp:F.pp,cur:F.cur,lg:qLogoState(F.L)},img:img||''})}).catch(function(){});
     }).then(function(){return img;});
   }).catch(function(){return null;});
   return QCARD[b];
@@ -13943,7 +13958,7 @@ function qCardEnsure(b){
 function qPitch(long,u){
   var F=qFacts(),c=isUS()?' USD':'';
   var s='Here’s our branded apparel quote from Just Deals Promotions: '+styleCount()+' style'+(styleCount()===1?'':'s')+', '+F.pcs+' pieces, '+F.t+c+' before tax and freight'+
-    (F.pp?(' (about '+F.pp+' per person)'):'')+'. Our logo is on every piece, and nothing gets made until we approve a free proof.';
+    (F.pp?(' (about '+F.pp+' per person)'):'')+'. '+QLOGO[qLogoState(F.L)].pitch;
   if(long){s+='\n\n'+F.L.slice(0,12).map(function(l){return '• '+l.e.qty+' × '+l.e.name+(l.c&&l.c.colour?(' — '+l.c.colour):'');}).join('\n')+
     (F.L.length>12?('\n• and '+(F.L.length-12)+' more'):'')+'\n\nSee every item, change anything or approve it here:\n'+u;}
   else s+=' Have a look: '+u;
@@ -13973,7 +13988,7 @@ function openQShare(src){
   ov.innerHTML='<div class="qsh" role="dialog" aria-modal="true" aria-labelledby="qShH">'+
     '<button type="button" class="qshx" aria-label="Close">×</button>'+
     '<h3 id="qShH">Send it to your team</h3>'+
-    '<p>They see every item with your logo, the price, and can approve it themselves.</p>'+
+    '<p>They see every item'+(qLogoState(qFacts().L)==='all'?' with your logo':'')+', the price, and can approve it themselves.</p>'+
     '<div class="qshpv"><img id="qShImg" alt="What the link looks like when you share it" hidden><span class="qshld">Preparing preview…</span></div>'+
     '<div class="qshb">'+
       (nat?'<button type="button" class="qshgo" data-qsh="native">Share…</button>':'')+
