@@ -84,7 +84,8 @@ if ($method === 'POST') {
     $s = is_array($in['sum'] ?? null) ? $in['sum'] : [];
     $clean = static fn($v, int $n) => cut(preg_replace('/[^\p{L}\p{N} $€£.,·\-\/]/u', '', (string)$v) ?? '', $n);
     $sum = ['t' => $clean($s['t'] ?? '', 24), 'n' => (int)($s['n'] ?? 0), 's' => (int)($s['s'] ?? 0),
-            'pp' => $clean($s['pp'] ?? '', 24), 'cur' => $clean($s['cur'] ?? '', 4), 'at' => time()];
+            'pp' => $clean($s['pp'] ?? '', 24), 'cur' => $clean($s['cur'] ?? '', 4),
+            'lg' => in_array($s['lg'] ?? '', ['all', 'some', 'none'], true) ? $s['lg'] : 'all', 'at' => time()];
     if ($sum['t'] !== '' || $sum['n'] > 0) @file_put_contents($dir . '/' . $b . '.json', json_encode($sum, JSON_UNESCAPED_UNICODE), LOCK_EX);
     $img = (string)($in['img'] ?? '');
     $saved = false;
@@ -145,8 +146,10 @@ if (!empty($sum['t'])) $bits[] = $sum['t'] . (!empty($sum['cur']) && $sum['cur']
 if (!empty($sum['n'])) $bits[] = $sum['n'] . ' pieces';
 if (!empty($sum['s'])) $bits[] = $sum['s'] . ' style' . ($sum['s'] == 1 ? '' : 's');
 $title = 'Branded apparel quote for ' . $client . ($bits ? ' · ' . implode(' · ', $bits) : '');
-$desc = 'Your logo on every piece' . (!empty($sum['pp']) ? ', about ' . $sum['pp'] . ' per person' : '') .
-        '. Free proof before anything is made, no payment now. From Just Deals Promotions.';
+/* pants and knee pads are supplied blank: only promise the logo where there is one */
+$lgTxt = ['some' => 'Your logo on every decorated piece', 'none' => 'Supplied blank, no logo'][$sum['lg'] ?? ''] ?? 'Your logo on every piece';
+$desc = $lgTxt . (!empty($sum['pp']) ? ', about ' . $sum['pp'] . ' per person' : '') .
+        (($sum['lg'] ?? '') === 'none' ? '. No payment now.' : '. Free proof before anything is made, no payment now.') . ' From Just Deals Promotions.';
 $self = 'https://justdealspromotions.com/kits/_api/q.php?k=' . rawurlencode($kit) . ($b !== '' ? '&b=' . rawurlencode($b) : '');
 $hasCard = $b !== '' && is_file(card_dir($kit) . '/' . $b . '.jpg');
 $img = $hasCard ? $self . '&img=1' : $kitUrl . ($cfg['logo'] ?: 'img/favicon.png');
