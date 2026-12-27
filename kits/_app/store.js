@@ -14388,7 +14388,10 @@ function go(cfg){
     Promise.all((cfg.logos||[]).map(probeInk)).then(function(){
       assignColourways();
       try{palFixViewmodels();}catch(e){}
-      SHARED=readSharedList();curateInit();loadCart();autoApplyShared();buildStore();jdpTrack('view',jdpViewCtx());
+      SHARED=readSharedList();curateInit();loadCart();autoApplyShared();buildStore();
+      /* a visitor who left mid-program comes back to their own quote, or every card would say 'In quote' for pieces they never added */
+      try{if(isTemplate(ALID)&&!PV_ID&&!/[?&](program|b|board)=/.test(location.search))toQuoteList();}catch(e){}
+      jdpTrack('view',jdpViewCtx());
       var _bm=location.search.match(/[?&]board=([^&#]+)/);
       if(_bm){try{openBoard(decodeURIComponent(_bm[1]));}catch(e){}}
       /* ?b=<slug> is the live-board link. The legacy ?list=... links stay working via SHARED, so
