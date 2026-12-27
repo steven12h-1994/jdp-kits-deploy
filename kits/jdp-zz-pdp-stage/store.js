@@ -8671,7 +8671,7 @@ function renderSheet(){
   /* a plus-size run costs more, so it is its own listing, reached from its standard-size twin and back again */
   var twRow=function(lab,ks){return ks.length?('<div class="shtwin"><span>'+lab+':</span>'+ks.map(function(t){return '<button type="button" class="shtwinb" data-twin="'+esc(t)+'">'+esc(BYKEY[t].name)+' <span aria-hidden="true">\u2192</span></button>';}).join('')+'</div>'):'';};
   var twP=tw.filter(function(t){return !!BYKEY[t].plus;}),twS=tw.filter(function(t){return !BYKEY[t].plus;});
-  var twinHtml=twRow('Plus sizes',twP)+twRow(item.plus?'Standard sizes':'Similar style',twS)+twRow(pantAcc(item.key)?'Made for':'Add knee pads',padsFor(item));
+  var twinHtml=twRow('Plus sizes',twP)+twRow(item.plus?'Standard sizes':'Similar style',twS)+twRow(pantAcc(item.key)?'Pairs with':'Add knee pads',padsFor(item));
   var details='<div class="pdpD" id="pdpD"><div class="r5ds">'+
       det('specs','Details &amp; specs',specs)+det('sizes','Sizes',sizesB)+det('deco',cn?'Logo, proof &amp; CSA':'Logo &amp; proof',decoB)+
     '</div>'+twinHtml+sampCtaHtml(SH.key)+altHtml(SH.key)+'</div>';
@@ -13653,14 +13653,14 @@ function qThumbHtml(it,c,promo,px){
    of them cannot say "your logo on every piece". 'all' | 'some' | 'none', read from the lines themselves. */
 function qLogoState(L){var n=0,d=0;(L||[]).forEach(function(l){n++;if(l.e.promo||realDecos(l.it,(l.c||{}).decos).length)d++;});return d===n?'all':(d?'some':'none');}
 var QLOGO={all:{sum:'your logo included',li:'Your logo on every piece',unit:'Your logo is included in every unit price.',proof:'a free proof of your logo on every piece',pitch:'Our logo is on every piece, and nothing gets made until we approve a free proof.'},
-  some:{sum:'your logo included on decorated pieces',li:'Your logo on every decorated piece',unit:'Your logo is included in the unit price of every decorated piece. Pieces marked \u201csupplied blank\u201d carry no logo.',proof:'a free proof of your logo on every decorated piece',pitch:'Our logo is on every decorated piece, and nothing gets made until we approve a free proof.'},
+  some:{sum:'',li:'Your logo on every decorated piece',unit:'Your logo is included in the unit price of every decorated piece. Pieces marked \u201csupplied blank\u201d carry no logo.',proof:'a free proof of your logo on every decorated piece',pitch:'Our logo is on every decorated piece, and nothing gets made until we approve a free proof.'},
   none:{sum:'supplied blank, no logo',li:'Supplied blank, no logo',unit:'These pieces are supplied blank, with no logo.',proof:'',pitch:'These pieces come blank, with no logo.'}};
 /* The first screen: what they are getting (with their logo), what it costs, and the one thing to do. */
 function qSumHtml(L,sub,pcs,setup){
   var tot=sub+setup,hc=qHcOf(),ql=qLogoState(L),QL=QLOGO[ql];
   return '<section class="qsum" aria-label="Quote summary">'+
     '<div class="qsumtx"><span class="qsumk">Quote for '+esc(CFG.client||'your team')+'</span>'+
-      '<div class="qsumt"><b>'+money(tot)+(isUS()?' <small>USD</small>':'')+'</b><span>total before tax &amp; freight · '+QL.sum+'</span></div>'+
+      '<div class="qsumt"><b>'+money(tot)+(isUS()?' <small>USD</small>':'')+'</b><span>total before tax &amp; freight'+(QL.sum?' · '+QL.sum:'')+'</span></div>'+
       '<div class="qsums"><span><b>'+styleCount()+'</b> style'+(styleCount()===1?'':'s')+'</span><span><b>'+pcs+'</b> pieces</span>'+
         (hc>0?('<span><b>'+money0(tot/hc)+'</b> per person</span>'):'')+'</div>'+
       '<ul class="qsumok"><li>'+QL.li+'</li><li>'+(ql==='none'?'Confirmed in writing first':'Free proof before anything is made')+'</li><li>No payment now</li></ul>'+
@@ -13922,7 +13922,9 @@ function qCardMake(){
     x.fillStyle='#374151';x.font='600 30px '+font;y+=54;x.fillText(F.pcs+' pieces · '+styleCount()+' style'+(styleCount()===1?'':'s')+(isUS()?' · USD':''),64,y);
     if(F.pp){y+=46;x.fillStyle=acc;x.font='800 30px '+font;x.fillText('about '+F.pp+' per person',64,y);}
     x.fillStyle='#ffffff';x.font='700 25px '+font;
-    var qls=qLogoState(F.L);x.fillText(QLOGO[qls].li+'  ·  '+(qls==='none'?'Confirmed in writing':'Free proof first')+'  ·  No payment now',64,H-28);
+    var qls=qLogoState(F.L),qfl=QLOGO[qls].li+'  ·  '+(qls==='none'?'Confirmed in writing':'Free proof first')+'  ·  No payment now',qff=25;
+    while(x.measureText(qfl).width>W-64-64-270&&qff>18){qff--;x.font='700 '+qff+'px '+font;}   /* never into the signature on the right */
+    x.fillText(qfl,64,H-28);
     x.font='600 21px '+font;x.globalAlpha=.85;x.textAlign='right';x.fillText('Just Deals Promotions',W-64,H-29);x.textAlign='left';x.globalAlpha=1;
     /* products: one big tile, or a 2x2 grid */
     var n=picks.length,box=n===1?[[650,52,486]]:[[650,52,236],[900,52,236],[650,300,236],[900,300,236]];
