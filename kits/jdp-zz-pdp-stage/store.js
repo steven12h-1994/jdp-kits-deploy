@@ -469,7 +469,11 @@ function logoOf(id){for(var i=0;i<CFG.logos.length;i++)if(CFG.logos[i].id===id)r
 function kurl(u){if(!u||/^(blob|data):/.test(u))return u;if(/^(https?:)?\/\//.test(u)||u.charAt(0)==='/')return u;var v=(CFG&&CFG.logo_ver)||(CFG&&CFG.ver)||'';return v?u+(u.indexOf('?')<0?'?':'&')+'v='+v:u;}
 /* `colours` is threaded through because the right ink on a dark garment DEPENDS on how many inks
    the run pays for: two or more can carry the brand hybrid, one cannot. */
+/* PLAID (2026-12-27): a plaid's swatch is an average no thread actually sits on -- a green mark passed against the
+   maroon average of buffalo check and vanished on its red squares. A mark on plaid is stitched in one colour: white on
+   the darker plaids, dark on the pale ones. `plaid` is set per colour in the catalogue; a colour the buyer picks wins. */
 function inkUrl(logo,ink,col,method,colours){var au=!(ink&&ink!=='auto'),t=au?autoInkFor(method,col&&col.rgb,logo,colours):ink;
+  if(au&&col&&col.plaid){var pk=hexRelLum(col.rgb)<.14?'white':'dark';if(logo.inks[pk])return kurl(logo.inks[pk]);}
   if(au&&(method==='embroidery'||(colours||1)>=2)){var rd=rdPick(logo,logo.inks[t]?t:'brand',col&&col.rgb);if(rd)return rd;}
   return kurl(logo.inks[t]||logo.inks.brand);}
 // Every image URL carries the catalogue's build version so a changed-content/same-filename asset
