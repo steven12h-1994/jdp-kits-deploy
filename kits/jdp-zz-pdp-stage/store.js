@@ -16176,7 +16176,7 @@ var P43_ALT={
   cbc_advantage_polo:[['st_nevadass'],['cbc_coastline_polo']],cbc_skyline_shirt:[['shirt'],['cq_hustle_shirt']],
   cbc_traverse_qz:[['st_milanoqz'],['cbc_mainsail_hz','Sweater-knit half-zip']],vest:[['cq_elevation_vest','Puffer vest'],['st_stavangervest']],
   st_cruise:[['cq_tempest'],['cbc_evoke_fleece']],
-  tee:[['tt1'],['cs_s05980']],tvest:[['tv3'],['surveyor','Surveyor vest']],hoodie:[['th1','Hi-vis crewneck'],['ff_hvhoodie']],
+  tee:[['tt1']],tvest:[['tv3'],['surveyor','Surveyor vest']],hoodie:[['th1','Hi-vis crewneck'],['ff_hvhoodie']],
   tj2:[['ff_hvsegsoft']],tp1:[['ff_hvfreezer','Hi-vis freezer jacket'],['tj3','3-in-1 winter jacket']],
   st_baseline:[['cq_spin_tee'],['st_equinoxtee']],st_treeline:[['cq_spin_hz'],['cbc_traverse_qz']],st_sierravest:[['cq_summit_vest','Fleece vest'],['st_stavangervest']],
   st_cascades:[['cq_tempest'],['st_cruise']],st_nautilusjkt:[['cq_elevation','Insulated puffer'],['st_basecampjkt']],st_steelheadcap:[['st_summitcap']],
