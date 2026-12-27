@@ -637,6 +637,11 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     hide('.nav-q,.ph-q,.nav-links a[href="/kits/demo/"],a[href="#store"],#store,#qNeedWrap,footer .ai,footer a[onclick*="jdpAsk"]');
     put('#request h2','Open your company store.');put('#request .wf-sub','Free for your company. All we need is your work email.');
     var f=document.querySelector('#request .wf-fine');if(f)f.innerHTML=FACT+' Prefer to talk? <a href="tel:+14166383862">(416)&nbsp;638-3862</a>';})();
+  /* Dec 27 2026: each program tile says what is in it, on a phone too (it was hidden there) */
+  (function(){var W={crew:'Tees, hoodies, jackets and work pants',hivis:'Tees, vests, hoodies and parkas'};
+    for(var k in W){var t=document.querySelector('#programs .pp[href*="program='+k+'"]>span:last-child');if(t)t.textContent=W[k];}
+    var y=document.createElement('style');y.textContent='@media(max-width:900px){#programs .pp>span:last-child{display:block;bottom:auto;top:calc(100% - 50px);font-size:14px;line-height:1.3}#programs .pp b{bottom:56px}}@media(min-width:601px) and (max-width:900px){#programs .pp>span:last-child{top:calc(100% - 42px);font-size:16px}#programs .pp b{bottom:50px}}';
+    document.head.appendChild(y);})();
   /* once we know them, programs and gifts simply open */
   window.JDP_PASS=function(sel){return /data-reco|gfEntry/.test(sel);};
   var X=window.XICOPY;
