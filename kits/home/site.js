@@ -459,9 +459,11 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
       if(R.store){tr('store_open',{kit:R.store.split('/')[2],inst:R.inst?1:0,ms:Date.now()-t0,shared:o.shared?1:0});wait(true,'Opening the '+(R.client||name)+' store\u2026');
         var u=R.store+qs(o);
         if(o.shared){location.replace(u);return;}
-        try{localStorage.setItem(SK,JSON.stringify({u:R.store,co:R.client||name,d:domain}));localStorage.removeItem(KEY);sessionStorage.setItem('jdp_new',R.store);}catch(e){}
+        try{localStorage.setItem(SK,JSON.stringify({u:R.store,co:R.client||name,d:domain}));localStorage.removeItem(KEY);sessionStorage.setItem('jdp_new',R.store);
+          /* they asked for the quote here, so their store opens on the finished quote instead of asking them to tap again */
+          if(o.prog&&o.need&&/[?&]people=\d/.test(o.x||''))sessionStorage.setItem('jdp_ask',JSON.stringify({p:R.store,t:Date.now()}));}catch(e){}
         /* the buyer already told us who they are: don't ask again inside their store */
-        try{var K='jdpkit_contact',old=JSON.parse(localStorage.getItem(K)||'null')||{};if(!old.email)localStorage.setItem(K,JSON.stringify({name:old.name||'',email:known(),company:old.company||R.client||''}));}catch(e){}
+        try{var K='jdpkit_contact',old=JSON.parse(localStorage.getItem(K)||'null')||{};if(!old.email||o.need)localStorage.setItem(K,JSON.stringify({name:old.name||'',email:known(),company:old.company||R.client||''}));}catch(e){}
         return Promise.race([Promise.resolve(N.cap),new Promise(function(r){setTimeout(r,1500);})]).then(function(){location.href=u;});}
       if(R.c)return dressAll(R.c,sureName(domain)||name,sn(o,domain),t0);
       plain(o,R.late);});}
@@ -538,7 +540,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
       /* the store lookup answers in well under a second: let the lead say which store it belongs to, but never wait on it */
       if(!d)holdLead(email,via,product||'',o.need||'');else if(I[d]&&(I[d].store||I[d].inst))send();else{claim(d).then(send);setTimeout(send,6500);window.addEventListener('pagehide',send);}}
     try{localStorage.setItem('jdp_lead_email',email);localStorage.setItem('jdp_exit_v1','converted');}catch(e){}   /* now, not after the network answers */
-    if(o.need)N.need=true;if(product)N.sent[product]=1;
+    if(o.need){N.need=true;N.sent[o.need]=1;}if(product)N.sent[product]=1;
     if(!d){N.st='site';N.o=o;bar();if(!doorOn()){var b=$('cxbIn');if(b&&window.CX&&CX.open)try{b.focus();}catch(e){}}return 'freemail';}
     wear(d,name,o);return true;}
   /* a follow-up from someone we already have goes to the inbox only: the intake makes one record per post */
@@ -572,7 +574,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   var IN='#jdpAskF{display:flex;gap:8px;width:100%}#jdpAskF input,.r31ask input{flex:1 1 auto;min-width:0;height:50px;box-sizing:border-box;border:1.5px solid #c9ced6;border-radius:10px;padding:0 14px;font:500 16px Inter,sans-serif;color:#0d1117;background:#fff}'+
     '#jdpAskF input:focus,.r31ask input:focus{outline:0;border-color:#0d1117}#jdpAskF .bad,.r31ask .bad{border-color:#c8321f}'+
     '#jdpAskF button,.r31ask button{flex:none;height:50px;border:0;border-radius:10px;padding:0 20px;background:#0f1214;color:#fff;font:700 15.5px Inter,sans-serif;cursor:pointer;white-space:nowrap}'+
-    '.jdpAskP{display:flex;gap:8px;width:100%}.jdpAskP input{flex:1 1 auto;min-width:0;height:50px;box-sizing:border-box;border:1.5px solid #c9ced6;border-radius:10px;padding:0 14px;font:500 16px Inter,sans-serif;color:#0d1117;background:#fff}.jdpAskP input:focus{outline:0;border-color:#0d1117}.jdpAskP .bad{border-color:#c8321f}.jdpAskP button{flex:none;height:50px;border:0;border-radius:10px;padding:0 18px;background:#0f1214;color:#fff;font:700 15.5px Inter,sans-serif;cursor:pointer;white-space:nowrap}'+
+    '@media(max-width:860px){.p43demo .p32s .p32buy{display:block!important}.p43demo .p32bar .pvadd{background:#0f1214;color:#fff}}.jdpAskP{display:flex;flex-direction:column;gap:8px;width:100%}.jdpAskP input{flex:none;width:100%;height:50px;box-sizing:border-box;border:1.5px solid #c9ced6;border-radius:10px;padding:0 14px;font:500 16px Inter,sans-serif;color:#0d1117;background:#fff}.jdpAskP input:focus{outline:0;border-color:#0d1117}.jdpAskP .bad{border-color:#c8321f}.jdpAskP button{flex:none;height:52px;border:0;border-radius:10px;padding:0 18px;background:#0f1214;color:#fff;font:700 15.5px Inter,sans-serif;cursor:pointer;white-space:nowrap}'+
     '.r31ask{margin-top:14px;max-width:520px}.r31ask form{display:flex;gap:8px}.r31ask i{display:block;font:400 13px Inter,sans-serif;color:#6b7280;margin-top:8px}'+
     '@media(max-width:820px){.jdpAskOn .r5ftx{display:none!important}.jdpAskOn #jdpAskF{flex:1 1 100%;grid-column:1/-1}#jdpAskF button,.r31ask button{padding:0 14px;font-size:15px}.r31ask i{display:none}}';
   function wire(form,via,get){var i=form.querySelector('input');
@@ -580,14 +582,19 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     form.addEventListener('submit',function(e){e.preventDefault();e.stopPropagation();var g=get();if(!give(i.value,via,g.p,{item:g.k})){i.classList.add('bad');i.value='';i.placeholder='Enter your work email';i.focus();}else i.blur();});
     if(N.typed)i.value=N.typed;}
   function progOf(d){var p=d.getElementById('progv');return p&&p.classList.contains('on')&&p.dataset.prog?p:null;}
-  function dressProg(d){var p=progOf(d);if(!p)return;[].forEach.call(p.querySelectorAll('.p32buy'),function(w){
-    var b=w.querySelector('.pvadd');if(!b)return;
-    if(known()){var f0=w.querySelector('form');if(f0)f0.remove();b.style.display='';var t=N.sent[p.dataset.lab]?'\u2713 Sent to Steven':'Quote this for me';if(b.textContent!==t)b.textContent=t;return;}
+  /* Dec 27 2026: one email field per screen. It lives in the price card; the phone's bottom bar has one full button that takes them to it
+     (the field used to share the bar with the total and shrank to a sliver). What was sent is remembered by the order, not the program. */
+  function dressProg(d){var p=progOf(d);if(!p)return;var kn=known(),W=d.defaultView,wide='Get my quote';[].forEach.call(p.querySelectorAll('.p32buy'),function(w){
+    var b=w.querySelector('.pvadd'),bar=!!w.closest('.p32bar');if(!b)return;
+    if(kn||bar){var f0=w.querySelector('form');if(f0)f0.remove();b.style.display='';var t=kn&&N.sent[p.dataset.det]?'\u2713 Sent to Steven':wide;if(b.textContent!==t)b.textContent=t;return;}
     b.style.display='none';if(w.querySelector('form'))return;
     var F=d.createElement('form');F.className='jdpAskP';F.noValidate=true;F.innerHTML='<input type="email" placeholder="Work email" aria-label="Work email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"><button type="submit">Get my quote</button>';
     w.insertBefore(F,b);var i=F.querySelector('input');i.addEventListener('input',function(){i.classList.remove('bad');N.typed=i.value;warm(i.value);});if(N.typed)i.value=N.typed;
     F.addEventListener('submit',function(e){e.preventDefault();e.stopPropagation();var q=progOf(d)||p;
-      if(!give(i.value,'Catalog \u2014 program',q.dataset.nm||'',{prog:q.dataset.prog,x:q.dataset.x||'',need:q.dataset.det||''})){i.classList.add('bad');i.value='';i.placeholder='Enter your work email';i.focus();}else i.blur();});});}
+      if(!give(i.value,'Catalog \u2014 program',q.dataset.nm||'',{prog:q.dataset.prog,x:q.dataset.x||'',need:q.dataset.det||''})){i.classList.add('bad');i.value='';i.placeholder='Enter your work email';i.focus();}else i.blur();});});
+    var bb=p.querySelector('.p32bar'),cb=p.querySelector('.p32s .p32buy');
+    if(bb&&cb&&!cb.__io&&W.IntersectionObserver){cb.__io=1;new W.IntersectionObserver(function(x){bb.classList.toggle('hid',x[x.length-1].isIntersecting);},{root:p,threshold:.6}).observe(cb);}}
+  function toEmail(d){var p=progOf(d),i=p&&p.querySelector('.p32s form input');if(!i)return;d.getElementById('p43s').scrollIntoView({block:'center',behavior:'smooth'});setTimeout(function(){try{i.focus({preventScroll:true});}catch(e){}},420);}
   function dress(d){
     dressProg(d);
     if(known()&&!mine()){var hp=d.querySelector('.r31h p');if(hp&&hp.style.display!=='none')hp.style.display='none';}
@@ -604,7 +611,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     var q=d.getElementById('shQuote');if(q&&q.style.display!=='none')q.style.display='none';}
   function enter(){var f=frame(),d;try{d=f.contentDocument;}catch(e){return;}if(!d||d.__v21||!d.body||!/\/kits\/demo\//.test(f.contentWindow.location.pathname))return;d.__v21=1;
     var s=d.createElement('style');s.textContent=IN;(d.head||d.documentElement).appendChild(s);
-    d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.pvadd');if(!a||!known())return;var p=progOf(d);if(!p)return;e.preventDefault();e.stopPropagation();window.jdpAsk('program',p.dataset.lab);dressProg(d);},true);
+    d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.pvadd');if(!a)return;var p=progOf(d);if(!p)return;e.preventDefault();e.stopPropagation();if(!known())return toEmail(d);window.jdpAsk('program',p.dataset.lab,p.dataset.det);dressProg(d);},true);
     d.addEventListener('click',function(e){var k=e.target.closest&&e.target.closest('[data-key]');if(k)N.key=k.getAttribute('data-key');},true);
     var im=/[?&]item=([^&#]+)/.exec(f.contentWindow.location.search);if(im)N.key=decodeURIComponent(im[1]);
     var busy=0;new (f.contentWindow.MutationObserver)(function(){if(busy)return;busy=1;f.contentWindow.requestAnimationFrame(function(){busy=0;dress(d);first(d);});}).observe(d.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
@@ -618,9 +625,9 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
 
   /* ---- the existing asks ---- */
   var ask=window.jdpAsk;
-  window.jdpAsk=function(kind,label){var em=known();
+  window.jdpAsk=function(kind,label,det){var em=known();
     if(em&&window.CX&&CX.open&&/^(item|program|gifts|samples)$/.test(kind)){var l=label||(kind==='gifts'?'Employee gifts':'Sample visit');
-      if(!N.sent[l]){N.sent[l]=1;note((kind==='samples'?'Wants to see samples: ':'Wants a quote for: ')+l,'\u21AA '+em+' wants a quote \u00b7 '+l);tr('one_tap',{kind:kind});}
+      var sk=det||l;if(!N.sent[sk]){N.sent[sk]=1;note((kind==='samples'?'Wants to see samples: ':'Wants a quote for: ')+l+(det?'. '+det:''),'\u21AA '+em+' wants a quote \u00b7 '+l);tr('one_tap',{kind:kind});}
       try{dress(frame().contentDocument);}catch(e){}try{toastMsg('Sent to Steven: '+l);}catch(e){}return false;}
     if(!(window.CX&&CX.open)&&!/^(item|samples)$/.test(kind)){enterAt(TILE[label]||{});return false;}
     return ask.apply(this,arguments);};
