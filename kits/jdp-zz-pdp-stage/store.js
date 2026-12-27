@@ -16319,14 +16319,14 @@ wireProgram=function(el,id){var pid=id.replace(/^prog_/,''),I=function(){return 
   each('[data-p43c]',function(b){I()[b.dataset.k].colour=b.dataset.p43c;jdpTrack('program_colour');redo('[data-k="'+cssEsc(b.dataset.k)+'"][data-p43c="'+cssEsc(b.dataset.p43c)+'"]');});
   each('[data-p43all]',function(b){var k=b.dataset.p43all;P43ALL[k]=1;redo('[data-k="'+cssEsc(k)+'"].on');});
   each('[data-p43t]',function(b){var t=b.dataset.p43t;Object.keys(I()).forEach(function(k){var w=p43ToneOf(k,t,I()[k]);if(w)I()[k].colour=w;});jdpTrack('program_colour',{t:t});redo('[data-p43t="'+t+'"]');});
-  each('[data-p43off]',function(b){var k=b.dataset.p43off;pvOff(id)[k]=true;delete I()[k].pq;jdpTrack('program_toggle',{p:pid,k:k,on:0});redo();toast(p43Lab(id,k)+' removed. It\u2019s under \u201cAdd more\u201d.');});
-  each('[data-p43on]',function(b){var k=b.dataset.p43on;delete pvOff(id)[k];jdpTrack('program_toggle',{p:pid,k:k,on:1});redo();toast(p43Lab(id,k)+' added');});
+  each('[data-p43off]',function(b){var k=b.dataset.p43off,pq=I()[k].pq;pvOff(id)[k]=true;delete I()[k].pq;jdpTrack('program_toggle',{p:pid,k:k,on:0});redo();p43Say(p43Lab(id,k)+' removed',function(){delete pvOff(id)[k];if(pq)I()[k].pq=pq;redo();});});
+  each('[data-p43on]',function(b){var k=b.dataset.p43on;delete pvOff(id)[k];jdpTrack('program_toggle',{p:pid,k:k,on:1});redo();p43Say(p43Lab(id,k)+' added');});
   each('[data-p43sw]',function(b){p43SwapSheet(id,b.dataset.p43sw);});
   el.querySelectorAll('[data-p43q]').forEach(function(i){var k=i.dataset.p43q,mn=((BYKEY[bkey(k)]||{}).layer==='promo'?BYKEY[bkey(k)].moq:0)||moq();
     i.addEventListener('focus',function(){try{i.select();}catch(e){}});
     i.addEventListener('input',function(){var v=Math.min(99999,parseInt(i.value,10)||0);if(v>=mn){if(v===getHC())delete I()[k].pq;else I()[k].pq=v;p32Upd(id);}});
-    i.addEventListener('change',function(){var v=Math.min(99999,parseInt(i.value,10)||0);if(i.value.trim()==='0'){pvOff(id)[k]=true;delete I()[k].pq;redo();toast(p43Lab(id,k)+' removed. It\u2019s under \u201cAdd more\u201d.');return;}
-      if(v&&v<mn){v=mn;toast('The minimum is '+mn+' per style');}if(!v||v===getHC())delete I()[k].pq;else I()[k].pq=v;
+    i.addEventListener('change',function(){var v=Math.min(99999,parseInt(i.value,10)||0);if(i.value.trim()==='0'){var pq=0;pvOff(id)[k]=true;delete I()[k].pq;redo();p43Say(p43Lab(id,k)+' removed',function(){delete pvOff(id)[k];if(pq)I()[k].pq=pq;redo();});return;}
+      if(v&&v<mn){v=mn;p43Say('The minimum is '+mn+' per style');}if(!v||v===getHC())delete I()[k].pq;else I()[k].pq=v;
       p43Save(id);jdpTrack('program_qty',{k:k,n:v});i.value=(p32Calc(id,getHC()).L[k]||{}).q||'';p32Upd(id);});
     i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();i.blur();}});});
   var hi=document.getElementById('pvHC');function set(n,from){setHC(n);if(hi!==from)hi.value=n&&[12,25,50,100].indexOf(n)<0?n:'';p32Upd(id);}
@@ -16337,7 +16337,7 @@ wireProgram=function(el,id){var pid=id.replace(/^prog_/,''),I=function(){return 
   if(em){em.addEventListener('input',function(){P43EM=em.value;em.classList.remove('err');er.hidden=true;});em.addEventListener('focus',function(){jdpTrack('lead_focus',{src:'program'});});
     em.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();document.getElementById('pvQuoteHero').click();}});}
   each('.pvadd',function(){var n=getHC(),cust=pvOnKeys(id).every(function(k){return I()[k].pq;});
-    if(!n&&!cust&&!CFG.demo){var pp=document.getElementById('p43pp');pp.classList.add('ask');pp.scrollIntoView({block:'center',behavior:'smooth'});toast('How many people are you outfitting?');jdpTrack('program_ask_people');return;}
+    if(!n&&!cust&&!CFG.demo){var pp=document.getElementById('p43pp');pp.classList.add('ask');pp.scrollIntoView({block:'center',behavior:'smooth'});jdpTrack('program_ask_people');return;}
     if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em.value.trim())){var had=em.value.trim(),far=em.getBoundingClientRect(),seen=far.top>60&&far.bottom<innerHeight-90;
       if(!seen)document.getElementById('p43s').scrollIntoView({block:innerWidth>860?'start':'center',behavior:'smooth'});
       if(had||seen){em.classList.add('err');er.textContent=had?'That email doesn\u2019t look complete. Check it and try again.':'Add your work email so we know where to send it.';er.hidden=false;}
@@ -16347,11 +16347,14 @@ wireProgram=function(el,id){var pid=id.replace(/^prog_/,''),I=function(){return 
   var rs=document.getElementById('p43rs');if(rs)rs.addEventListener('click',function(){p43Reset(id);jdpTrack('program_reset');refreshProgram();el.scrollTop=0;});
   document.getElementById('pvShare').addEventListener('click',function(){var u=programUrl(id);jdpTrack('program_share');
     try{if(navigator.share&&matchMedia('(hover:none)').matches){navigator.share({title:p32Name(id),url:u}).catch(function(){});return;}
-      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(function(){toast('Link copied. It opens this exact set.');},function(){window.prompt('Copy this link',u);});return;}}catch(e){}window.prompt('Copy this link',u);});
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(function(){p43Say('Link copied. It opens this exact set.');},function(){window.prompt('Copy this link',u);});return;}}catch(e){}window.prompt('Copy this link',u);});
   /* phones: one button on screen at a time */
   if(P43IO)P43IO.disconnect();P43IO=null;var bar=el.querySelector('.p32bar');if(!CFG.demo&&bar&&window.IntersectionObserver){P43IO=new IntersectionObserver(function(x){bar.classList.toggle('hid',x[0].isIntersecting);},{root:el,threshold:.6});P43IO.observe(document.getElementById('pvQuoteHero'));}
   p32Upd(id);};
-var P43IO=null;
+var P43IO=null,P43TT=0;
+/* a short note above the bar, with Undo when something was taken out */
+function p43Say(m,undo){var w=document.querySelector('.p43say');if(w)w.remove();clearTimeout(P43TT);w=document.createElement('div');w.className='p43say';w.setAttribute('role','status');w.innerHTML='<span>'+esc(m)+'</span>'+(undo?'<button type="button">Undo</button>':'');document.body.appendChild(w);
+  if(undo)w.querySelector('button').addEventListener('click',function(){w.remove();undo();});P43TT=setTimeout(function(){w.remove();},undo?6000:2800);}
 
 /* ---- 6. ONTO THE QUOTE. The lines land with the quantities shown here. Sending the same set again replaces its lines instead of
    stacking a second copy, and a piece that was removed leaves the quote too. */
@@ -16449,6 +16452,8 @@ function p32Link(id,s){openProgram(id);var pid=pvProgId(id);if(!programOpen())re
 .p43ok{list-style:none;margin:14px 0 0;padding:0}.p43ok li{position:relative;padding:3px 0 3px 22px;font-size:13.5px;line-height:1.4;color:#3f4753}.p43ok li:before{content:"";position:absolute;left:3px;top:8px;width:9px;height:5px;border:solid var(--ink);border-width:0 0 2px 2px;transform:rotate(-45deg)}
 .p32sh{border:0;background:none;padding:0;height:40px;margin-top:6px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .p32bar{display:none}
+.p43say{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;gap:6px;background:#0d1117;color:#fff;border-radius:12px;padding:4px 18px;min-height:44px;box-sizing:border-box;font:600 15px Inter,system-ui,sans-serif;max-width:calc(100vw - 32px)}.p43say button{border:0;background:none;color:#fff;font:700 15px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;height:44px;padding:0 0 0 12px;cursor:pointer}
+@media(max-width:860px){.p43say{bottom:148px;white-space:nowrap}}
 .p43ov{position:fixed;inset:0;z-index:100000;background:rgba(13,17,23,.5);display:grid;place-items:center;padding:20px;font-family:Inter,system-ui,sans-serif;color:var(--ink)}
 .p43dl{background:#fff;border-radius:18px;width:min(620px,100%);max-height:calc(100dvh - 40px);overflow:auto;padding:20px 24px 12px;box-sizing:border-box}
 .p43dh{display:flex;align-items:center;justify-content:space-between}.p43dh h2{font-size:22px;font-weight:800;letter-spacing:-.025em;margin:0;text-transform:none;color:var(--ink)}.p43dx{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;margin-right:-12px;color:var(--ink)}
