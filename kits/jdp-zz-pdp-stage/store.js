@@ -15770,7 +15770,7 @@ function czIntent(txt){var t=' '+String(txt||'').toLowerCase().replace(/[\u2018\
   Object.keys(A).forEach(function(k){if(A[k]==='')delete A[k];});
   return {c:c,A:Object.assign(A,czSlots(c,t)),q:q};}
 function czSlots(c,t){var A={},id=czId(c),g=czGrp(t),M=CZ_GMAP[id],w=czTemp(t);t=' '+t+' ';
-  if(M&&g.length){A._g=g.map(function(x){return {office:'office staff',drive:/tech|install|plumb|electric|service/.test(t)?'service techs':'drivers',ware:/plant|factory|production|fabricat/.test(t)?'plant staff':(/warehouse|shipping/.test(t)?'warehouse staff':'shop staff'),out:'outdoor crews'}[x];});var r=[];g.forEach(function(x){if(M[x]&&r.indexOf(M[x])<0)r.push(M[x]);});if(r.length){if(id==='uniform'){if(r.length===1)A.team=r[0];}else A.who=r;}}
+  if(M&&g.length){A._g=g.map(function(x){return {office:'office staff',drive:/tech|install|plumb|electric|service/.test(t)?'service techs':'drivers',ware:/plant|factory|production|fabricat/.test(t)?'plant staff':(/warehouse|shipping/.test(t)?'warehouse staff':'shop staff'),out:'outdoor crews'}[x];});var r=[];g.forEach(function(x){var m=M[x]||(id==='pants'&&x==='drive'?(/driver|trucker|courier|deliver/.test(t)?'shop':'trades'):'');if(m&&r.indexOf(m)<0)r.push(m);});if(r.length){if(id==='uniform'){if(r.length===1)A.team=r[0];}else A.who=r;}}
   if(/\bwomen|\bladies|\bfemale/.test(t)&&!(/\bmen('?s)?\b/.test(t.replace(/women/g,''))===false&&false))A.lad='1';
   var wet=/waterproof|rain(?!bow)|\bwet\b/.test(t);
   if(id==='jackets'){if(w)A.warm=String(w);if(wet)A.rain='1';else if(/mostly dry/.test(t))A.rain='0';if(/freezer|cold storage/.test(t))A.work='frz';else if(/canvas|\bduck\b/.test(t))A.work='canvas';}
