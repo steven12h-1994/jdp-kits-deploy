@@ -225,11 +225,16 @@ function colourwayScore(col,recent,load,assigned,needModel){
 /* A NEW PRODUCT REACHES EVERY STORE WHEN THE CATALOGUE SHIPS (2026-12-27). Each store page carries its own saved item list,
    so adding a style used to mean rewriting ~1,170 pages. A catalogue item this page's list doesn't hold yet is added here,
    at the end of its layer, with the same settings the page sync writes. Accessories already work this way (gaSeedPromo). */
+/* RETIRED STYLES (Steven, 2026-12-27: Red Kap comes off except the six work shirts). `off` in the catalogue takes a style off every
+   shelf, search, advisor and program in every store at load; the record stays so a quote that already holds it still opens and
+   prices. `repl` names what we sell instead: an old link lands there. */
+function offTo(k){var it=BYKEY[bkey(k)];if(!it||!it.off||cartHasAny(bkey(k)))return k;return it.repl&&BYKEY[it.repl]?it.repl:'';}
 function seedNewItems(){
   if(!CFG||!CFG.order)return;var o=CFG.order,have={};
+  Object.keys(o).forEach(function(L){o[L]=(o[L]||[]).filter(function(k){return !(BYKEY[k]||{}).off;});});
   Object.keys(o).forEach(function(L){(o[L]||[]).forEach(function(k){have[k]=1;});});
   CFG.items=CFG.items||{};var lg=((CFG.logos||[])[0]||{}).id||'full';
-  Object.keys(BYKEY).forEach(function(k){var it=BYKEY[k];if(!it||have[k]||it.layer==='promo'||!it.layer||!it.cols||!it.cols.length)return;
+  Object.keys(BYKEY).forEach(function(k){var it=BYKEY[k];if(!it||it.off||have[k]||it.layer==='promo'||!it.layer||!it.cols||!it.cols.length)return;
     (o[it.layer]=o[it.layer]||[]).push(k);
     if(!CFG.items[k]){var st=it.std||{},n=0;CFG.items[k]={colour:it.cols[0].name,decos:(it.places||[]).filter(function(p){return p.logo;}).map(function(p){
       return {pl:p.id,lg:lg,ink:'auto',method:(st.method&&st.pl===p.id)?st.method:'embroidery',on:!(n++)};})};}});
@@ -3035,6 +3040,8 @@ function sxResultsHead(q,R,keys,total){
       esc(L.b)+' aisle <span aria-hidden="true">→</span></button>';
   }
   var notes=[],fix=sxUnderstood(R.P);
+  if(/red ?kap|dura-?kap/i.test(q)&&BYKEY.wr_e6001&&ALLKEYS.indexOf('wr_e6001')>=0)
+    h+='<div class="sxwr"><a class="wrbt" href="'+esc(location.pathname)+'?q=wrtk'+mktParam('&')+'"><img src="'+gurl((BYKEY.wr_e5140||BYKEY.wr_e6001).cols[0].front)+'" alt=""><span><em>We recommend</em><b>WRTK work shirts, pants and jackets</b><i>Our main workwear range. Comparable pieces cost less than Red Kap.</i></span><u aria-hidden="true">\u2192</u></a></div>';
   if(fix)notes.push('Showing results for <b>'+esc(fix)+'</b>.');
   if(R.relaxed)notes.push('We don’t carry <b>'+esc(R.relaxed.dropped)+'</b>'+
     (R.relaxed.unknown?'':' in that combination')+' — these match the rest of your search.'+
@@ -3235,7 +3242,7 @@ var XPERT={
   'Hi-Vis Jackets & Parkas':{a:'Match the jacket to the season: quilted for cold, softshell for spring and fall, 3-in-1 for all year.',p:[
     ['tj2','A hi-vis softshell for spring and fall.'],['freezer','Quilted warmth for a crew on a budget.'],['tj3','A 3-in-1 that covers the whole year.']]},
   'Winter Parkas':{a:'',p:[['cs_l01250','An insulated hi-vis parka for deep winter.'],['tp1','Winter warmth at the best price.'],['tp6','A 6-in-1 for crews out in every season.']]},
-  'Work Shirts':{a:'',p:[['rk_sp24','An industrial work shirt built for laundering.'],['shirt','A clean twill button-up on a budget.'],['rk_sc30','Wrinkle-resistant cotton for supervisors.']]},
+  'Work Shirts':{a:'',p:[['wr_e5140','The stretch work shirt we\u2019d put on most crews.'],['wr_e5040','The same stretch shirt with long sleeves.'],['rk_sp24','Red Kap, for teams on a uniform laundry service.']]},
   'Canvas & Shackets':{a:'',p:[['cs_l00910','A canvas bomber for the yard.'],['st_highlandshacket','The lightest, lowest-cost shacket.'],['st_oxide','Sherpa-lined canvas — the one people ask for.']]},
   'Parkas':{a:'',p:[['cs_l01100','A heavy-duty parka for outdoor crews.'],['cs_l01080','Deep-winter warmth at the best price.'],['cs_l01100','—']]},
   'Vests':{a:'',p:[['st_basecampvest','A warm quilted vest for outdoor crews.'],['cs_l01040','A warm vest at the best price.'],['cs_l00915','Sherpa-lined canvas for the yard.']]},
@@ -3250,8 +3257,8 @@ var XPERT={
     ['st_deluge','A waterproof laptop backpack for commuters.'],['st_roadwarrior','A computer backpack for staff on the road.'],['sp_bg125','A 17-inch laptop backpack for people who carry everything.']]},
   'Duffels & Tool Bags':{a:'',p:[['st_nautilus70','A waterproof duffel that also carries as a backpack.'],['st_nautilus35','A smaller waterproof duffel for the gym or an overnight.'],['st_nautilus110','The big one for a week away on site.']]},
   'Coolers & Lunch':{a:'',p:[['st_magellan30','A 30-can cooler for team events.'],['st_aquacooler12','The everyday lunch cooler.'],['st_saturna24','A roll-top cooler backpack.']]},
-  'Work Pants':{a:'Pants carry no logo. Pick by fabric: poly-cotton for laundering, canvas for durability.',p:[
-    ['ff_rippant','A stretch ripstop work pant that moves with you.'],['rk_pt20','An industrial pant built for uniform laundering.'],['dk_874x','The classic Dickies 874.']]},
+  'Work Pants':{a:'Pants carry no logo.',p:[
+    ['wr_e6001','The stretch work pant for most teams, in men\u2019s and women\u2019s cuts.'],['wr_e8001','The same pant with cargo pockets.'],['wr_e8150','Knee pad pouches for crews who kneel.']]},
   'Joggers & Sweatpants':{a:'',p:[['cs_p00587','A soft everyday sweatpant.'],['cs_p00595','The lowest-cost sweatpant.'],['cs_p00865','A performance French-terry jogger.']]}
 };
 function xpFacts(it){
@@ -3292,7 +3299,7 @@ function xpCardHtml(x){
     '<div class="xprole">'+esc(XP_ROLE[x.role])+'</div>'+
     '<button type="button" class="xpimg" data-xpopen="'+esc(x.k)+'" aria-label="See '+esc(it.name)+'">'+(o?('<img class="g" src="'+o.g+'" alt="" loading="lazy">'+o.lg):'')+'</button>'+
     '<div class="xpb"><b class="xpn">'+esc(it.name)+'</b><span class="xpbr">'+esc(it.brand||it.sku||'')+'</span>'+
-      '<div class="xpp"><b>'+money(x.p)+'</b><i>/pc at '+moq()+', logo included</i></div>'+
+      '<div class="xpp"><b>'+money(x.p)+'</b><i>/pc at '+moq()+(lgInc(x.k)==='your logo included'?', logo included':', no logo')+'</i></div>'+
       '<div class="xpfor"><span>Choose it for</span>'+esc(x.why)+'</div>'+
       (facts.length?('<ul class="xpf">'+facts.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul>'):'')+
       '<div class="xpbtns"><button type="button" class="xpadd" data-xpadd="'+esc(x.k)+'">+ Add to quote</button>'+
@@ -3649,7 +3656,7 @@ function caMainHtml(cfg,A,x){
       '<ul class="jaw">'+why.slice(0,4).map(function(w){return '<li>'+esc(w)+'</li>';}).join('')+'</ul>'+
       caSwatchHtml(r.k)+
       (cfg.extra?(function(){try{return cfg.extra.call(cfg,it,A,x.role)||'';}catch(e){return '';}})():'')+
-      '<div class="camfoot"><div class="camp"><b>'+money(r.p)+'</b><i>per piece at '+moq()+'+, your logo included</i>'+caTierHtml(r.k)+'</div>'+
+      '<div class="camfoot"><div class="camp"><b>'+money(r.p)+'</b><i>per piece at '+moq()+'+, '+lgInc(r.k)+'</i>'+caTierHtml(r.k)+'</div>'+
         '<div class="cambtns"><button type="button" class="caadd'+(inQ?' done':'')+'" data-caadd="'+esc(r.k)+'">'+(inQ?'✓ In your quote':'Add to quote')+'</button>'+
         '<button type="button" class="xpsee" data-xpopen="'+esc(r.k)+'">Colours &amp; sizes</button></div></div>'+
     '</div></article>';
@@ -4005,7 +4012,7 @@ var CA_PIC={
   'tops.who':{office:'st_nevadass',mixed:'st_apollo',outdoor:'st_equinoxtee',events:'crewtee'},
   'tops.look':{polo:'st_monterey',tee:'st_stockton_ss',woven:'shirt'},
   'tops.twash':{home:'shirt',ind:'rk_sp24'},
-  'hivis.who':{road:'tvest',site:'tee',yard:'cs_l01150',night:'tj3',visit:'rk_vyv6'},
+  'hivis.who':{road:'tvest',site:'tee',yard:'cs_l01150',night:'tj3',visit:'tv3'},
   'hivis.kind':{vest:'tvest',tee:'tee',layer:'hoodie',jacket:'tj3'},
   'hivis.snag':{1:'tvest',0:'surveyor'},
   'hivis.season':{hot:'tt1',mild:'hoodie',cold:'tp1',wet:'rain'},
@@ -4018,8 +4025,8 @@ var CA_PIC={
   'vests.vwork':{gen:'vest',abr:'cs_l00915',frz:'cs_l01040'},
   'headwear.use':{sun:'st_summitcap',cold:'st_avalantebeanie',year:'st_steelheadcap'},
   'headwear.look':{struct:'at_skye',soft:'at_dadhat',trucker:'at_sonic',perf:'at_recyfive'},
-  'pants.who':{light:'dk_874x',shop:'rk_pt2a',trades:'ff_rippant'},
-  'pants.cargo':{1:'rk_pt88',0:'dk_874x'},
+  'pants.who':{light:'wr_e6900',shop:'wr_e6001',trades:'wr_e8150'},
+  'pants.cargo':{1:'wr_e8001',0:'wr_e6001'},
   'fr.who':{elec:'ff_frshirt',oil:'ff_frcoverall',hot:'ff_frcotcov',cold:'ff_freureka'},
   'fr.kind':{shirt:'ff_frshirt',layer:'ff_frhoodie',outer:'ff_frcoverall6',pants:'ff_frpant'},
   'fr.hv':{1:'ff_frvest',0:'ff_frcoverall'},
@@ -4225,7 +4232,7 @@ function caRowHtml(cfg,A,x){
       (mine?'<span class="cpcbadge you">Your choice</span>':'<span class="cpcbadge">✓ Our pick</span>')+'</header>'+
     '<div class="cpcbody">'+
       '<div class="cpcvis"><button type="button" class="cpcimg" data-xpopen="'+esc(k)+'" aria-label="See '+esc(it.name)+' with your logo">'+
-        '<span class="capfl" aria-hidden="true"></span><span class="capst">'+caThumb(k)+'</span><span class="cpclogo">Shown with your logo</span></button>'+
+        '<span class="capfl" aria-hidden="true"></span><span class="capst">'+caThumb(k)+'</span><span class="cpclogo">'+(lgInc(k)==='your logo included'?'Shown with your logo':'Supplied without a logo')+'</span></button>'+
         caSwatches2(k)+'</div>'+
       '<div class="cpcinfo"><h4 class="cpcname">'+esc(caShort(it.name))+'</h4><span class="cpcbr">'+esc(it.brand||it.sku||'')+(it.msku?(' · '+esc(it.msku)+(it.wsku?(' / '+esc(it.wsku)):'')):'')+'</span>'+
         (why?('<p class="cpcwhy"><b>Why it fits'+(x.lab&&!cfg.roleLabs?(' '+esc(x.lab.split(' + ')[0].replace(/^The /,'').toLowerCase())):'')+'</b>'+esc(why)+'</p>'):'')+
@@ -4234,7 +4241,7 @@ function caRowHtml(cfg,A,x){
         caFamHtml(cfg,A,x)+(cfg.pairHtml?(function(){try{return cfg.pairHtml(x,A)||'';}catch(e){return '';}})():'')+(nt?('<p class="cpnote">'+esc(nt)+'</p>'):'')+
         '<button type="button" class="jalink cpcmore" data-xpopen="'+esc(k)+'">Full details, sizes &amp; logo placements →</button></div>'+
       '<div class="cpcbuy">'+(cfg.roles?'':('<span class="cpql">People in this group</span>'+caStepper(esc(x.role),q)))+
-        '<div class="cpcprice"><b data-cpu="'+esc(x.role)+'">'+money(u)+'</b><i data-cpq="'+esc(x.role)+'">per piece at '+q+', your logo included</i></div>'+
+        '<div class="cpcprice"><b data-cpu="'+esc(x.role)+'">'+money(u)+'</b><i data-cpq="'+esc(x.role)+'">per piece at '+q+', '+lgInc(k)+'</i></div>'+
         '<div class="cpcline"><span>Line total</span><b data-cpl="'+esc(x.role)+'">'+money(u*q)+'</b></div>'+
         '<div class="cpctiers" data-cpt="'+esc(x.role)+'">'+caTierStrip(k,q)+'</div></div>'+
     '</div>'+
@@ -4255,7 +4262,7 @@ function caProgHtml(cfg,A,P){var ok=P.filter(function(x){return !x.none;}),T=caT
     P.map(function(x){return caRowHtml(cfg,A,x);}).join('')+
     /* nothing this store can price (round 14): no $0.00 estimate and no ordering steps -- the source-it card is the next step */
     (!ok.length?'</div>':('<div class="cptot"><div class="cptott"><b>Program estimate <span data-cptot="1">'+money(T.t)+'</span></b>'+
-      '<i><span data-cptn="1">'+(cfg.roles?(kq+' people · '+ok.length+' pieces each'):(T.n+' pieces'))+'</span> · <span data-cpavg="1">'+money(ppl?T.t/ppl:0)+'</span> per person · your logo included · before one-time setup, tax &amp; freight</i></div>'+
+      '<i><span data-cptn="1">'+(cfg.roles?(kq+' people · '+ok.length+' pieces each'):(T.n+' pieces'))+'</span> · <span data-cpavg="1">'+money(ppl?T.t/ppl:0)+'</span> per person'+(ok.every(function(x){return lgInc(x.main.k)==='your logo included';})?' · your logo included':'')+' · before one-time setup, tax &amp; freight</i></div>'+
       (ok.length?('<button type="button" class="jaall cpadd'+(allIn?' done':'')+'" data-caall="1">'+(allIn?'✓ Added — view my quote →':'Add the program to my quote →')+'</button>'):'')+'</div>'+
     (allIn?'<div class="cpadded">Added to your quote, in the colours and quantities above. Keep adding anything else you need — then send it all from your quote.</div>':'')+
     '<ol class="cpnext"><li><b>Add to your quote</b><span>Colours, quantities and sizes carry over — change anything there.</span></li>'+
@@ -4355,7 +4362,7 @@ function caScrollIn(el){var r=el.getBoundingClientRect();if(r.top<56)window.scro
 function caRefreshTotals(el,cfg,A){var P=caLabelled(cfg,A),T=caTotals(cfg,A,P),kq=cfg.roles?caQtyOf(cfg,A,'_kit'):0,ppl=cfg.roles?kq:T.n;
   P.forEach(function(x){if(x.none||x.fr)return;var q=caQtyOf(cfg,A,cfg.roles?'_kit':x.role),u=caUnit(x.main.k,q),r=x.role;
     var bu=el.querySelector('[data-cpu="'+r+'"]'),bq=el.querySelector('[data-cpq="'+r+'"]'),bl=el.querySelector('[data-cpl="'+r+'"]'),bt=el.querySelector('[data-cpt="'+r+'"]');
-    if(bu)bu.textContent=money(u);if(bq)bq.textContent='per piece at '+q+', your logo included';if(bl)bl.textContent=money(u*q);if(bt)bt.innerHTML=caTierStrip(x.main.k,q);
+    if(bu)bu.textContent=money(u);if(bq)bq.textContent='per piece at '+q+', '+lgInc(x.main.k);if(bl)bl.textContent=money(u*q);if(bt)bt.innerHTML=caTierStrip(x.main.k,q);
     el.querySelectorAll('[data-cpad^="'+r+'|"]').forEach(function(s){var k=s.getAttribute('data-cpad').split('|')[1],d=caUnit(k,q)-u,lo=d<-0.49;
       s.className='cpcad'+(lo?' lo':(d>0.49?' hi':''));s.textContent=Math.abs(d)<0.5?'Same price':((lo?'Save ':'+')+money(Math.abs(d))+'/pc');});});
   el.querySelectorAll('[data-cptot]').forEach(function(t){t.textContent=money(T.t);});
@@ -4575,7 +4582,7 @@ ca:{
 'abr|cool':{p:'cs_l01055',ang:'A 600 gsm softshell bonded to sherpa fleece and finished to resist abrasion — built for rough, colder work.',alts:[['cs_l00910','Traditional canvas','Big Red — cotton canvas, sherpa lined'],['cs_l07200','Lighter','Navigator — stretch softshell for active days']]},
 'abr|cold':{p:'cs_l01055',ang:'Abrasion-resistant softshell bonded to sherpa fleece — the rugged answer for colder, abrasive work.',alts:[['cs_l01110','Heavy-duty insulated','Champion — 3M Thinsulate in a heavy-duty bomber'],['cs_l00910','Traditional canvas','Big Red — cotton canvas, sherpa lined']]},
 'abr|deep':{p:'cs_l01110',ang:'Deep cold and rough work: heavy-duty 3M Thinsulate in a bomber cut that keeps arms free.',alts:[['cs_l01100','Parka length','Defender — the same build, longer coverage'],['cs_l01055','Abrasion-resistant','Boulder — sherpa-bonded softshell for rough work']]},
-'canvas|cool':{p:'cs_l00910',ang:'Traditional workwear styling: a cotton-canvas bomber with a sherpa lining and a detachable hood.',alts:[['st_oxide','Stormtech canvas','Oxide — sherpa-lined canvas jacket'],['st_tradesmith','Canvas work jacket','Tradesmith — sherpa-lined canvas, light thermal fill']]},
+'canvas|cool':{p:'cs_l00910',ang:'Traditional workwear styling: a cotton-canvas bomber with a sherpa lining and a detachable hood.',alts:[['wr_e1750','Stretch duck','WRTK — stretch duck twill with a sherpa lining'],['st_oxide','Stormtech canvas','Oxide — sherpa-lined canvas jacket']]},
 'canvas|cold':{p:'cs_l00910',ang:'Traditional workwear styling: a cotton-canvas bomber with a sherpa lining and a detachable hood.',alts:[['st_tradesmith','Canvas work jacket','Tradesmith — sherpa-lined canvas, light thermal fill'],['cs_l01110','Warmer','Champion — heavy-duty 3M Thinsulate bomber']]},
 'canvas|deep':{p:'cs_l00910',ang:'The canvas look in deep cold: Big Red’s sherpa-lined canvas — layer underneath for long hours outside.',alts:[['cs_l01110','Warmer','Champion — heavy-duty 3M Thinsulate bomber'],['cs_l01100','Warmest','Defender — heavy-duty parka']]},
 'frz|any':{p:'cs_l01025',only:true,ang:'A quilted freezer jacket from Canada Sportswear’s freezer range, for cold-storage and freezer work.',alts:[['cs_l01090','Modern quilted','Nomad — stylized quilted freezer jacket']],
@@ -5220,8 +5227,8 @@ ca:{
 'tee|outdoor':{p:'st_baseline',ang:'Cotton with H2X-DRY wicking and UPF 50+ sun protection for long days outside.',alts:[['cs_s05935','Lightweight performance','Coast — 100% polyester performance jersey'],['cs_s05937','Long-sleeve sun cover','Shore — performance long-sleeve tee']]},
 'tee|events':{p:'crewtee',ang:'160 gsm cotton at the friendliest price — built for a crowd.',alts:[['cs_s05935','Performance','Coast — polyester performance jersey'],['cs_s05670','Premium feel','Horizon — 240 gsm garment-dyed vintage wash']]},
 'woven|office':{p:'shirt',ang:'A wrinkle-resistant, stain-release poly-cotton twill — a crisp button-up that survives the workday.',alts:[['st_sonora_shirt','Modern stretch','Sonora — 4-way stretch knit button-up with H2X-DRY'],['ashton','Short sleeve','Ashton — the same easy-care twill, short sleeves']]},
-'woven|mixed':{p:'ashton',ang:'Short-sleeve easy-care twill, wrinkle-resistant with stain release — tidy in and out all day.',alts:[['st_logan','Snap-front','Logan — cotton-poly snap-front shirt'],['rk_sp24','Industrial wash','Red Kap — made for uniform laundry services']]},
-'woven|outdoor':{p:'st_logan',ang:'A cotton-poly snap-front work shirt with character — at home in the yard.',alts:[['st_cambridge','Flannel','Cambridge — woven flannel for cooler days'],['rk_sp24','Industrial wash','Red Kap — made for uniform laundry services']]},
+'woven|mixed':{p:'wr_e5140',ang:'A 5.5 oz stretch work shirt with two flap pockets, in matching men’s and women’s cuts — it moves when they reach and lift.',note:'Black or navy. 3XL to 5XL come as separate plus-size listings.',alts:[['ashton','Lighter twill','Ashton — easy-care twill, wrinkle-resistant with stain release'],['rk_sp24','More colours','Red Kap — six colours, and made for uniform laundry services']]},
+'woven|outdoor':{p:'wr_e5040',ang:'A 5.5 oz stretch work shirt with long sleeves and two flap pockets, in matching men’s and women’s cuts.',note:'Black or navy. 3XL to 5XL come as separate plus-size listings.',alts:[['wr_2241','Flannel','WRTK — brushed plaid flannel with a snap front, for cooler days'],['rk_sp14','More colours','Red Kap — six colours, and made for uniform laundry services']]},
 'woven|events':{p:'ashton',ang:'Easy-care twill that arrives looking sharp — short sleeves for a long day on your feet.',alts:[['shirt','Long sleeve','Camden — the same twill, long sleeves'],['st_sonora_shirt','Modern stretch','Sonora — stretch knit button-up']]},
 'woven|mixed|ind':{p:'rk_sp24',ang:'Built for industrial laundering: wrinkle-resistant Touchtex poly-cotton that comes back from the service looking right.',alts:[['rk_sx20','Flex panels','Red Kap MIMIX — flex panels for reaching and lifting'],['dk_2574','Stain release','Dickies — traditional work shirt with stain release']]},
 'woven|outdoor|ind':{p:'rk_sp24',ang:'Built for industrial laundering: wrinkle-resistant Touchtex poly-cotton that comes back from the service looking right.',alts:[['rk_sx20','Flex panels','Red Kap MIMIX — flex panels for reaching and lifting'],['dk_2574','Stain release','Dickies — traditional work shirt with stain release']]}},
@@ -5314,7 +5321,19 @@ var CUR_QZ={
 'gift|1':{p:'cbc_prospect_qz',ang:'A featherlight jacquard-textured stretch quarter-zip from Cutter & Buck, with UPF 50+ — the polished gift that gets worn.',alts:[['cbc_drift_qz','Premium','Cutter & Buck Drift — pebble-textured knit'],['st_volanteqz','Value','Volante — H2X-DRY stretch jersey']]},
 'gift|2':{p:'cbc_traverse_qz',ang:'Cutter & Buck Traverse: a recycled-stretch double-knit quarter-zip people keep reaching for.',alts:[['cbc_drift_qz','Textured knit','Cutter & Buck Drift — pebble-textured knit'],['st_milanoqz','Value','Milano — brushed-back stretch, sizes to 6XL']]},
 'gift|3':{p:'cbc_mainsail_hz',ang:'A heathered sweater-knit fleece half-zip, brushed inside, with a zip chest pocket — the executive layer people keep for years.',alts:[['st_avalanteqz','Value','Avalante — 320 gsm sweater-knit fleece'],['cbc_peshastin_hz','Grid fleece','Cutter & Buck Peshastin — recycled grid fleece']]}};
-var CUR_ANG=Object.assign({},curAngFrom({ca:CUR_QZ}),curAngFrom(CUR_TOPS),curAngFrom(CUR_LAYERS),curAngFrom(CUR_VESTS));
+/* WORK PANTS (2026-12-27): WRTK leads. A uniform laundry is the one exception -- WRTK publishes no industrial-laundry rating, and
+   neither does Dickies for these two, so the poly-cotton twill is offered with that said plainly. */
+var PANT_WASH='Dickies doesn\u2019t publish an industrial-laundry rating for this pant. Check it with your laundry service, or ask us to source one that\u2019s rated.';
+var CUR_PANTS={
+'light|0':{p:'wr_e6001',ang:'A clean-front stretch twill pant with a 4-way stretch crotch and a stain-resistant, water-repellent finish, in men’s and women’s cuts.',alts:[['wr_e6900','Dressier','WRTK — looks like a dress pant, with 4-way stretch'],['wr_e3197','Jeans','WRTK — straight-fit stretch denim']]},
+'light|1':{p:'wr_e8001',ang:'The stretch work pant with layered cargo pockets for a phone and small tools, in men’s and women’s cuts.',alts:[['wr_e8179','For drivers','WRTK — 4-way stretch with a grip waistband'],['wr_e6001','No cargo pockets','WRTK — the same stretch twill with a clean front']]},
+'shop|0':{p:'wr_e6001',ang:'An 8 oz stretch twill pant with a 4-way stretch crotch and a stain-resistant, water-repellent finish, in men’s and women’s cuts.',alts:[['wr_e8200','Cotton duck','WRTK — carpenter pant in stretch duck'],['wr_e3197','Jeans','WRTK — straight-fit stretch denim']]},
+'shop|1':{p:'wr_e8001',ang:'The stretch work pant with layered cargo pockets for a phone and small tools, in men’s and women’s cuts.',alts:[['wr_e8100','More stretch','WRTK — 4-way stretch panels at the waist and behind the knee'],['wr_e8179','For drivers','WRTK — 4-way stretch with a grip waistband']]},
+'trades|0':{p:'wr_e8200',ang:'A carpenter pant in 97% cotton duck, with enough stretch to work in.',alts:[['wr_e6001','Lower cost','WRTK — stretch twill, in men’s and women’s cuts'],['wr_e8150','Knee pad pouches','WRTK — stretch canvas with Cordura knee pouches']]},
+'trades|1':{p:'wr_e8100',ang:'A cargo pant with 4-way stretch panels at the waist and behind the knee, so it moves when a crew bends, climbs and kneels.',alts:[['wr_e8001','Lower cost','WRTK — the everyday stretch cargo'],['wr_e8150','Knee pad pouches','WRTK — stretch canvas with Cordura knee pouches']]},
+'ind|0':{p:'dk_874x',only:true,note:PANT_WASH,ang:'A 13.7 oz poly-cotton twill that resists wrinkles, with stain release.',alts:[['dk_lp60','Cargo pockets','Dickies — relaxed-fit twill cargo']]},
+'ind|1':{p:'dk_lp60',only:true,note:PANT_WASH,ang:'A 12.9 oz poly-cotton twill cargo that resists wrinkles, with stain release.',alts:[['dk_874x','No cargo pockets','Dickies 874 — flat-front twill']]}};
+var CUR_ANG=Object.assign({},curAngFrom({ca:CUR_PANTS}),curAngFrom({ca:CUR_QZ}),curAngFrom(CUR_TOPS),curAngFrom(CUR_LAYERS),curAngFrom(CUR_VESTS));
 (function(){var C={};CADV.forEach(function(c){C[c.id]=c;});
   var lad=function(it,A){return !(A.lad==='1'&&!hasLadies(it));},
       tog={id:'lad',lab:'Women’s cut needed',sub:'Only show styles with a matching women’s cut'},
@@ -5323,7 +5342,10 @@ var CUR_ANG=Object.assign({},curAngFrom({ca:CUR_QZ}),curAngFrom(CUR_TOPS),curAng
   if(C.tops){C.tops.curate=function(A,role){var L=A.look||'polo',ind=L==='woven'&&A.twash==='ind'&&(role==='mixed'||role==='outdoor');
       var M=CUR_TOPS[curMkt()]||{};return caRow(M[L+'|'+role+(ind?'|ind':'')]||(ind?null:undefined));};
     C.tops.curOk=lad;C.tops.toggles=[tog];wrapScore(C.tops);ang(C.tops);}
+  if(C.pants){C.pants.curate=function(A,role){return curMkt()==='us'?null:caRow(CUR_PANTS[(A.wash==='ind'?'ind':role)+'|'+(A.cargo==='1'?'1':'0')]);};
+    C.pants.curOk=lad;C.pants.toggles=[tog];wrapScore(C.pants);ang(C.pants);}
   if(C.layers){C.layers.curate=function(A,role){
+      if(A.style==='crew'&&A.warm==='3'&&(role==='outdoor'||role==='mixed')&&curMkt()==='ca')return caRow({p:'wr_1820',ang:'A laminated-fleece crewneck made to go over a work shirt, in sizes to 4XL.',alts:[]});
       if(A.style==='qz'){if(A.outer==='1'&&(role==='outdoor'||role==='mixed'))return caRow(CUR_QZ.outer);return caRow(CUR_QZ[role+'|'+(A.warm||'2')]);}
       if(A.style&&A.style!=='auto')return null;var M=CUR_LAYERS[curMkt()]||{};
       if(A.outer==='1'&&(role==='outdoor'||role==='mixed'))return caRow(M.outer);return caRow(M[role+'|'+(A.warm||'2')]);};
@@ -5493,8 +5515,8 @@ CADV.push({id:'bags',tile:'Backpack, duffel or cooler — by what it has to carr
       alt:'Answer “No” to FR hi-vis to see our FR pants, or choose “Coveralls, vests & rainwear” for an FR hi-vis coverall.'};
     return null;};})();
 (function(){var M={'uniform.team':{office:'st_sonora',tech:'st_monterey',shop:'st_stocktonhoody',outdoor:'st_vortex'},
-  'uniform.parts':{shirt:'st_monterey',layer:'st_montereyqz',vest:'st_avalantevest',jacket:'softshell',pants:'dk_874x',cap:'st_steelheadcap'},
-  'uniform.look':{polo:'st_monterey',tee:'st_baseline',woven:'shirt'},
+  'uniform.parts':{shirt:'st_monterey',layer:'st_montereyqz',vest:'st_avalantevest',jacket:'softshell',pants:'wr_e6001',cap:'st_steelheadcap'},
+  'uniform.look':{polo:'st_monterey',tee:'st_baseline',get woven(){return isUS()?'shirt':'wr_e5140';}},
   'uniform.wx':{1:'st_pacifica',2:'softshell',3:'st_tundrajkt',4:'st_denali'},
   'uniform.rain':{0:'st_orbiter',1:'st_vertex'},'uniform.wash':{home:'shirt',ind:'rk_sp24'},
   'event.occ':{booth:'st_sonora',recruit:'st_monterey',community:'crewtee',celebrate:'st_baseline'},
@@ -5688,7 +5710,7 @@ var SHELF_FAM={'Polos':{noun:'polos',intro:'Every polo we carry, grouped by fabr
       if(p>=50||/polyester|performance|interlock|stretch|water[- ]repellent/.test(t))return 'tech';return 'everyday';}},
   'Shirts':{noun:'shirts',intro:'Every shirt we carry, grouped by how it\u2019s worn. Tap one to narrow it down \u2014 every price includes your logo.',fams:[
     {id:'office',lab:'Button-downs & dress shirts',sub:'Crisp wovens and knit shirts \u2014 office, front desk and client-facing teams'},
-    {id:'work',lab:'Work & uniform shirts',sub:'Industrial work shirts in poplin, twill and ripstop \u2014 plant, service and trades'},
+    {id:'work',lab:'Work & uniform shirts',sub:'Stretch, twill and ripstop work shirts \u2014 plant, service and trades',lead:['wr_e5140','wr_e5040']},
     {id:'check',lab:'Flannel & check',sub:'Plaid and check shirts \u2014 site offices, dealerships and casual Fridays'}],map:{},
     rule:function(it){var n=String(it.name||'').toLowerCase(),k=String((it.fab&&typeof it.fab==='object'&&it.fab.knit)||'').toLowerCase(),b=String(it.brand||it.sku||'').toLowerCase();
       if(/flannel|plaid|check/.test(n+' '+k))return 'check';if(/red kap|dickies|forcefield|wrtk/.test(b)||/work shirt|industrial|ripstop|crew shirt/.test(n))return 'work';return 'office';}},
@@ -7716,6 +7738,7 @@ function pdpCss(){
   document.head.appendChild(s);}
 
 function openSheet(key,wantCol,fromKey){
+  var _to=offTo(key);if(!_to){toast('That style is no longer in our range. Ask us and we\u2019ll source it.');return;}if(_to!==key){key=_to;wantCol=null;}
   jdpTrack('sheet',{k:key});
   // Accepts a CART key (so the kit's edit pencil reopens that exact fit) or a plain product key.
   var _ck=key;key=bkey(key);
@@ -8584,7 +8607,7 @@ function renderSheet(){
   var head='<div class="pdpH"><h2>'+esc(item.name)+'</h2>'+
     '<div class="shsku">'+esc(meta)+shareBtnHtml(SHEETKEY)+'</div>'+
     '<div class="r5price"><b>'+money(unit)+'</b><small>/pc</small><span>'+(deco?'your logo included':'blank, no logo')+'</span>'+
-      (fromP<unit-0.004?('<em>'+money(fromP)+' at '+topcol+'+</em>'):'')+'</div></div>';
+      (fromP<unit-0.004?('<em>'+money(fromP)+' at '+topcol+'+</em>'):'')+'</div>'+wrBetterHtml(SH.key,unit,tot)+'</div>';
   /* ---- media: mockup, real-orders badge, gallery, REAL ORDERS ---- */
   var faceTog=hasBack?'<div class="ftog"><button class="pchip'+(SH.face==='front'?' on':'')+'" data-face="front">Front</button><button class="pchip'+(SH.face==='back'?' on':'')+'" data-face="back">Back</button></div>':'';
   var mediaRow=(item.scenic||item.video)?('<div class="shmedia">'+
@@ -8806,6 +8829,15 @@ function swapPreview(){var im=document.getElementById('shimg');if(im){im.classLi
 function pantAcc(k){return /knee pads/i.test((BYKEY[k]||{}).name||'');}
 function padsFor(it){if(!it)return [];var pouch=/knee pad pouch|holster pockets/i.test(it.name||'');
   return Object.keys(BYKEY).filter(function(k){return k!==it.key&&(pantAcc(it.key)?(/knee pad pouch|holster pockets/i.test(BYKEY[k].name||'')&&ALLKEYS.indexOf(k)>=0):(pouch&&pantAcc(k)&&ALLKEYS.indexOf(k)>=0));});}
+/* WRTK BEFORE RED KAP (Steven, 2026-12-27: "position wrtk as better than red kap"). On a Red Kap shirt the WRTK twin is offered in
+   one line, with the facts that favour it and the live price difference. Red Kap keeps the two jobs it does better: more colours, and
+   a uniform laundry. */
+var WR_FOR={rk_sp24:'wr_e5140',rk_sx20:'wr_e5140',rk_sy20:'wr_e5140',rk_sc40:'wr_e5140',rk_sp14:'wr_e5040',rk_sc30:'wr_e5040'};
+function wrBetterHtml(key,unit,q){var k=WR_FOR[key],it=k&&BYKEY[k];if(!it||it.off||ALLKEYS.indexOf(k)<0)return '';
+  var u=0;try{u=unitPrice(k,vmOf(k).decos,Math.max(moq(),q||0));}catch(e){}var d=unit-u;
+  return '<button type="button" class="wrbt" data-twin="'+esc(k)+'"><img src="'+gurl(it.cols[0].front)+'" alt=""><span><em>We recommend</em><b>WRTK '+esc(it.name)+'</b><i>'+
+    'Stretch fabric, men\u2019s and women\u2019s cuts'+(u>0&&d>=1?', '+money(d)+' less a piece':'')+'</i></span><u aria-hidden="true">\u2192</u></button>';}
+(function(){var s=document.createElement('style');s.id='wrCss';s.textContent='.wrbt{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:8px 12px 8px 8px;border:1px solid var(--line,#dfe3e8);border-radius:12px;background:#fff;text-align:left;font:inherit;color:inherit;cursor:pointer}.wrbt:hover{border-color:var(--a)}.wrbt img{width:52px;height:52px;object-fit:contain;flex:none}.wrbt span{flex:1;min-width:0;display:block}.wrbt em,.wrbt b,.wrbt i{display:block;font-style:normal}.wrbt em{font-size:12px;font-weight:700;color:var(--a)}.wrbt b{font-size:14px;line-height:1.3}.wrbt i{font-size:13px;line-height:1.35;color:var(--mut,#5b6472)}.wrbt u{text-decoration:none;font-weight:700}.sxwr{max-width:560px}a.wrbt,a.wrbt *{text-decoration:none!important}';document.head.appendChild(s);})();
 function altHome(it){try{var c=classify(it);return (BUCKETS[c.mega]||{})[c.sub]?{mega:c.mega,sub:c.sub}:null;}catch(e){return null;}}
 function altLists(key){
   var it=BYKEY[key];if(!it||it.layer==='promo'||pantAcc(key))return null;
@@ -8815,6 +8847,7 @@ function altLists(key){
   var withP=pool.map(function(k){return {k:k,p:sxPrice(k)};});
   var lower=withP.filter(function(x){return x.p<me-0.49;}).sort(function(a,b){return b.p-a.p;}).slice(0,4);
   var upper=withP.filter(function(x){return x.p>me+0.49;}).sort(function(a,b){return a.p-b.p;}).slice(0,4);
+  if(WR_FOR[key]){var wf=function(x){return /^wr_/.test(x.k)?0:1;};lower=withP.filter(function(x){return x.p<me-0.49;}).sort(function(a,b){return wf(a)-wf(b)||b.p-a.p;}).slice(0,4);}
   if(!lower.length&&!upper.length)return null;
   return {home:home,me:me,lower:lower,upper:upper};
 }
@@ -11063,7 +11096,7 @@ var PROG_SPECS=[
      catalogue or maker facts only. Steven's 2026-10-02 four pieces are all still in each core kit. */
   {id:'crew',name:'Crew Uniform Program',
    who:'the crew on the tools',
-   sub:'Everything a crew wears from the first warm day to deep winter: tee, hoodie, vest, two jackets and a cap.',
+   sub:'Everything a crew wears from the first warm day to deep winter: tee, hoodie, vest, two jackets, work pants and a cap.',
    items:[
      {k:'cs_s05280', lab:'Heavyweight tee',
       why:'A 280 gsm heavyweight cotton tee with a drop shoulder, XS to 4XL in eight colours. Crews wear tees most days, so this is the piece your logo is seen on most often.'},
@@ -11075,8 +11108,14 @@ var PROG_SPECS=[
       why:'Lightweight wind and rain cover for the nine months a parka is too much — 8,000 mm water-repellent and windproof, five colours, both cuts.'},
      {k:'cs_l03170', lab:'Insulated jacket',
       why:'The same idea for winter: 100 g recycled insulation through the body and 80 g in the sleeves, an 8,000 mm windproof shell and a removable hood.'},
+     {k:'wr_e6001',  lab:'Work pants', col:'Black',
+      why:'WRTK’s stretch twill work pant with a 4-way stretch crotch and a stain-resistant, water-repellent finish. Men’s and women’s cuts. Supplied without a logo.'},
      {k:'cs_h08200', lab:'Cap',
       why:'A snapback cotton-twill cap in 22 colours with your logo on the front — the cheapest way to put the brand on every head on site.'},
+     {k:'wr_e5140',  lab:'Work shirt', opt:1,
+      why:'WRTK’s 5.5 oz stretch work shirt with two flap pockets, in men’s and women’s cuts — for crews who need a collar.'},
+     {k:'wr_1687',   lab:'Quilted flannel jacket', opt:1,
+      why:'WRTK’s brushed flannel jacket with a quilted lining and a fleece hood. Men’s to 5XL, women’s to 3XL.'},
      {k:'cs_s05895', lab:'Long-sleeve tee', opt:1,
       why:'160 gsm cotton and recycled-polyester jersey with a soft peached hand, XS to 4XL — sleeves for the shoulder seasons.'},
      {k:'cs_l02185', lab:'Rain jacket', opt:1,
@@ -11100,6 +11139,8 @@ var PROG_SPECS=[
       why:'Stormtech’s quilted thermal vest — windproof and water-repellent, and the office-program staple because it looks put-together indoors and out. Men’s and ladies’ cuts.'},
      {k:'st_cruise',          lab:'Softshell jacket', col:'Black',
       why:'Stormtech’s waterproof Cruise softshell — the client-facing shell, structured and cut to look sharp over a polo. Men’s and ladies’ cuts.'},
+     {k:'wr_e6900',           lab:'Dress-look pants', opt:1, col:'Black',
+      why:'WRTK’s Corporate Stretch Pants look like a dress pant and move like a work pant, in 4-way stretch. Supplied without a logo.'},
      {k:'cbc_rainier_puffer', lab:'Winter puffer', opt:1,
       why:'Cutter & Buck’s Rainier: a nylon shell with PrimaLoft Silver insulation made from 70% recycled polyester, wind- and water-resistant, with a hood that packs into the collar. XS to 5XL.'},
      {k:'st_roadwarrior',     lab:'Laptop backpack', opt:1,
@@ -11125,6 +11166,8 @@ var PROG_SPECS=[
       why:'CSA Z96 Class 1 cotton with the arms covered — for shoulder seasons and any site where sleeves are the rule.'},
      {k:'rain',   lab:'Hi-vis rain jacket', opt:1,
       why:'CSA Z96 Class 2 (ANSI 107 Class 3) rain jacket, S to 5XL, for wet-weather days on site.'},
+     {k:'wr_e8001', lab:'Work pants (not hi-vis)', opt:1, col:'Black',
+      why:'WRTK’s stretch cargo work pant for under the hi-vis tops. It has no reflective tape and no CSA rating. Supplied without a logo.'},
      {k:'rp90',   lab:'Hi-vis rain pants', opt:1,
       why:'CSA Z96 Class 3 rain pants — worn with the rain jacket they cover crews head to toe in the wet. Supplied without a logo.'},
      {k:'cs_h08010', lab:'Toque', opt:1,
@@ -14564,7 +14607,8 @@ function gaFacts(k){var it=BYKEY[k],f=[];if(!it)return f;var n=it.name||'',K=gaK
 function gaShot(k,col){var it=BYKEY[k];if(!it)return '';var h='';try{h=caThumb(k,col);}catch(e){}
   if(!h){var c=colInList(it.cols||[],col)||(it.cols||[])[0]||{};if(c.front)h='<img class="g" src="'+gurl(c.front)+'" alt="" loading="lazy">';}
   return h;}
-function gaLogoTag(k){return (gaPromo(k)&&BYKEY[k].noov)?'Sample logo shown — yours goes here':'Shown with your logo';}
+function lgInc(k){var it=BYKEY[k]||{};return (it.layer==='promo'||hasDecoPlace(it))?'your logo included':'supplied without a logo';}
+function gaLogoTag(k){if(lgInc(k)!=='your logo included')return 'Supplied without a logo';return (gaPromo(k)&&BYKEY[k].noov)?'Sample logo shown — yours goes here':'Shown with your logo';}
 function gaBrand(k){var it=BYKEY[k]||{};return it.layer==='promo'?(it.sku==='Gift Set'?'Ready-boxed gift set':(it.brand||'')):(it.brand||it.sku||'');}
 function gaHasSizes(k){var it=BYKEY[k];if(gaKind(k)!=='wear')return false;try{return !!(it&&!oneSize(it));}catch(e){return true;}}
 
@@ -15693,8 +15737,8 @@ var CZ_GMAP={jackets:{office:'office',drive:'drivers',ware:'warehouse',out:'outd
 var CZ_PROD=[['fr',/\bfr\b|flame|arc[- ]?(rated|flash)|flash fire|\bhrc\b/],['hivis',/hi[- ]?vi[sz]|high[- ]?vis|safety (vest|gear|shirt|jacket|hoodie)|reflective|\bcsa\b|flaggers?\b|traffic (vest|control)/],
   ['outerwear',/jackets?\b|parkas?\b|\bcoats?\b|soft ?shells?|\bshells?\b|rain ?(wear|gear|coat)|shackets?|bombers?\b|windbreakers?/],
   ['layers',/hood(ie|y|ies)|sweat ?shirts?|fleece|quarter[- ]?zips?|1\/4|half[- ]?zips?|crew ?necks?|sweaters?|full[- ]?zips?|pullovers?/],
-  ['vests',/\bvests?\b/],['tops',/\bpolos?\b|t-?shirts?\b|\btees?\b|button[- ]?(up|down)s?|dress shirts?|work shirts?|golf shirts?|(?:^|[^-t])\bshirts?\b/],
-  ['bottoms',/\bpants?\b|trousers?|\bcargos?\b/],['headwear',/\bhats?\b|\bcaps?\b|toques?|tuques?|beanies?|truckers? (hat|cap)|snapbacks?/],
+  ['vests',/\bvests?\b/],['tops',/\bpolos?\b|t-?shirts?\b|\btees?\b|button[- ]?(up|down)s?|dress shirts?|work shirts?|golf shirts?|\bflannels?\b(?! (?:jackets?|lined))|(?:^|[^-t])\bshirts?\b/],
+  ['bottoms',/\bpants?\b|trousers?|\bcargos?\b|\bjeans?\b/],['headwear',/\bhats?\b|\bcaps?\b|toques?|tuques?|beanies?|truckers? (hat|cap)|snapbacks?/],
   ['bags',/\bbags?\b|back ?packs?|duff(el|le)s?|\btotes?\b|\bcoolers?\b/],['giftsets',/gift (sets?|box(es)?)|welcome (kits?|box|packs?)|onboarding|new[- ]hire/],
   ['drinkware',/bottles?\b|tumblers?|\bmugs?\b|drinkware|thermos|\bcups?\b/],['notebooks',/notebooks?|journals?|padfolios?|portfolios?/],['pens',/\bpens?\b/],['tech',/charg(er|ing)|power ?banks?|trackers?\b|\btech gifts?/],
   ['golf',/\bgolf\b/],['event',/trade ?shows?|conference|\bbooth\b|job fair|recruiting (event|fair)|volunteers?\b|charity|community day|company (bbq|picnic|party)|\bevents?\b/],
@@ -15726,12 +15770,12 @@ function czIntent(txt){var t=' '+String(txt||'').toLowerCase().replace(/[\u2018\
   Object.keys(A).forEach(function(k){if(A[k]==='')delete A[k];});
   return {c:c,A:Object.assign(A,czSlots(c,t)),q:q};}
 function czSlots(c,t){var A={},id=czId(c),g=czGrp(t),M=CZ_GMAP[id],w=czTemp(t);t=' '+t+' ';
-  if(M&&g.length){A._g=g.map(function(x){return {office:'office staff',drive:/tech|install|plumb|electric|service/.test(t)?'service techs':'drivers',ware:/plant|factory|production|fabricat/.test(t)?'plant staff':(/warehouse|shipping/.test(t)?'warehouse staff':'shop staff'),out:'outdoor crews'}[x];});var r=[];g.forEach(function(x){if(M[x]&&r.indexOf(M[x])<0)r.push(M[x]);});if(r.length){if(id==='uniform'){if(r.length===1)A.team=r[0];}else A.who=r;}}
+  if(M&&g.length){A._g=g.map(function(x){return {office:'office staff',drive:/tech|install|plumb|electric|service/.test(t)?'service techs':'drivers',ware:/plant|factory|production|fabricat/.test(t)?'plant staff':(/warehouse|shipping/.test(t)?'warehouse staff':'shop staff'),out:'outdoor crews'}[x];});var r=[];g.forEach(function(x){var m=M[x]||(id==='pants'&&x==='drive'?(/driver|trucker|courier|deliver/.test(t)?'shop':'trades'):'');if(m&&r.indexOf(m)<0)r.push(m);});if(r.length){if(id==='uniform'){if(r.length===1)A.team=r[0];}else A.who=r;}}
   if(/\bwomen|\bladies|\bfemale/.test(t)&&!(/\bmen('?s)?\b/.test(t.replace(/women/g,''))===false&&false))A.lad='1';
   var wet=/waterproof|rain(?!bow)|\bwet\b/.test(t);
   if(id==='jackets'){if(w)A.warm=String(w);if(wet)A.rain='1';else if(/mostly dry/.test(t))A.rain='0';if(/freezer|cold storage/.test(t))A.work='frz';else if(/canvas|\bduck\b/.test(t))A.work='canvas';}
   if(id==='uniform'){if(w)A.wx=String(w);if(wet)A.rain='1';if(/\bpolos?\b/.test(t))A.look='polo';else if(/t-?shirts?\b|\btees?\b/.test(t))A.look='tee';else if(/button|work shirts?|dress shirts?/.test(t))A.look='woven';}
-  if(id==='tops'){if(/\bpolos?\b|golf shirt/.test(t))A.look='polo';else if(/t-?shirts?\b|\btees?\b/.test(t))A.look='tee';else if(/button|dress shirts?|work shirts?/.test(t))A.look='woven';
+  if(id==='tops'){if(/\bpolos?\b|golf shirt/.test(t))A.look='polo';else if(/t-?shirts?\b|\btees?\b/.test(t))A.look='tee';else if(/button|dress shirts?|work shirts?|flannel/.test(t))A.look='woven';
     if(!A.who&&/trade ?show|\bevents?\b|volunteer|conference|community day/.test(t))A.who=['events'];}
   if(id==='layers'){if(/quarter[- ]?zip|1\/4|half[- ]?zip/.test(t))A.style='qz';else if(/full[- ]?zip/.test(t))A.style='fz';else if(/crew ?neck/.test(t))A.style='crew';else if(/hood(ie|y|ies)/.test(t))A.style='hood';
     if(/heavy ?weight|\bheavy\b/.test(t))A.warm='3';else if(/mid ?weight/.test(t))A.warm='2';else if(/light ?weight|\blight layer/.test(t))A.warm='1';if(!A.who&&/\bgifts?\b/.test(t))A.who=['gift'];}
@@ -15836,7 +15880,7 @@ function czCard(tn,i,r,many){
       '<dl>'+F.map(function(f){return '<div>'+(f[0]?'<dt>'+esc(f[0])+'</dt>':'')+'<dd>'+esc(f[1])+'</dd></div>';}).join('')+'</dl>'+
       '<button type="button" class="czlk" data-czopen="'+esc(k)+'">Full details and photos</button></div></div>'+
     '<div class="czbuy"><div class="czstep"><button type="button" data-czq="-1" aria-label="Fewer">−</button><input type="text" inputmode="numeric" value="'+r.q+'" data-czqi="1" aria-label="Quantity"><button type="button" data-czq="1" aria-label="More">+</button></div>'+
-      '<div class="czpr"><b>'+money(r.p)+'</b> each<i>'+money(r.p*r.q)+' for '+r.q+', logo included</i></div>'+
+      '<div class="czpr"><b>'+money(r.p)+'</b> each<i>'+money(r.p*r.q)+' for '+r.q+(lgInc(k)==='your logo included'?', logo included':', no logo')+'</i></div>'+
       (T.slice(on+1).length?'<div class="cztr">'+T.slice(on+1,on+3).map(function(t){return '<span>'+t.q+'+ pieces <b>'+money(t.p)+'</b></span>';}).join('')+'</div>':'')+
       (many?'':'<button type="button" class="czgo add'+(inQ?' done':'')+'" data-czadd="'+esc(r.role)+'">'+(inQ?'View my quote':'Add to my quote')+'</button>')+'</div>'+
     (r.note?'<p class="cznote">'+esc(r.note)+'</p>':'')+
@@ -15859,8 +15903,8 @@ function czResHtml(tn,i,live){var R=czRows(tn);if(!R.length)return '<p>Those pic
   h+='<div class="czcards'+(many?' many':'')+'">'+R.map(function(r){return czCard(tn,i,r,many||R.length>1);}).join('')+'</div>';
   if(one&&one.box&&!isUS()&&one.cur===one.set[0]){h+='<div class="czbox"><b>'+esc(one.box.title||'Make it a gift box')+'</b>'+one.box.adds.map(function(k){var inn=cartHasAny(k);return '<div>'+czShot(k)+'<span>'+esc(caShort(BYKEY[k].name))+'<i>'+money(gaUnit(k,one.q))+' each</i></span><button type="button" class="czlk" data-czaddk="'+esc(k)+'|'+one.q+'"'+(inn?' disabled':'')+'>'+(inn?'Added':'Add')+'</button></div>';}).join('')+'</div>';}
   if(many){var all=ok.every(function(r){return cartHasAny(r.cur.k);}),ppl=kit?ok[0].q:0;
-    h+='<div class="cztot"><div><b>'+money(tot)+'</b><i>'+(kit&&ok.every(function(r){return r.q===ppl;})?(money(tot/ppl)+' per person, '+ppl+' people'):(ok.reduce(function(a,r){return a+r.q;},0)+' pieces'))+', logo included</i></div><button type="button" class="czgo add'+(all?' done':'')+'" data-czaddall="1">'+(all?'View my quote':'Add all '+ok.length+' to my quote')+'</button></div>';}
-  if(ok.length)h+='<p class="czfine2">'+(tn.n?'':'Priced at the minimum until you give me a headcount. ')+(tn.n&&tn.n<moq()&&ok.some(function(r){return !gaPromo(r.cur.k);})?('Our minimum is '+moq()+' pieces a style, so that’s what I’ve priced. '):'')+'One-time logo setup, tax and freight are itemized on your quote.</p>';
+    h+='<div class="cztot"><div><b>'+money(tot)+'</b><i>'+(kit&&ok.every(function(r){return r.q===ppl;})?(money(tot/ppl)+' per person, '+ppl+' people'):(ok.reduce(function(a,r){return a+r.q;},0)+' pieces'))+(ok.every(function(r){return lgInc(r.cur.k)==='your logo included';})?', logo included':'')+'</i></div><button type="button" class="czgo add'+(all?' done':'')+'" data-czaddall="1">'+(all?'View my quote':'Add all '+ok.length+' to my quote')+'</button></div>';}
+  if(ok.length)h+='<p class="czfine2">'+(tn.n?'':'Priced at the minimum until you give me a headcount. ')+(tn.n&&tn.n<moq()&&ok.some(function(r){return !gaPromo(r.cur.k);})?('Our minimum is '+moq()+' pieces a style, so that’s what I’ve priced. '):'')+(ok.some(function(r){return lgInc(r.cur.k)==='your logo included';})?'One-time logo setup, tax and freight are':'Tax and freight are')+' itemized on your quote.</p>';
   if(live){h+=czSumChips(tn);var s=[];
     if(ok.length){if(ok.some(function(r){return r.set.some(function(o){return gaUnit(o.k,r.q)<r.p-0.49;});}))s.push('Something cheaper');if(ok.some(function(r){return r.set.some(function(o){return gaUnit(o.k,r.q)>r.p+0.49;});}))s.push('A step up');
       if(G.ca&&!tn.A.lad&&(G.ca.toggles||[]).some(function(x){return x.id==='lad';})&&ok.some(function(r){return !hasLadies(BYKEY[r.cur.k]);}))s.push('With women’s cuts');}
@@ -15881,7 +15925,7 @@ function czTurn(i){var tn=CZ.T[i],live=i===CZ.T.length-1;if(!tn)return '';
   }catch(e){b='<p>Something went wrong showing that. Try again, or ask Steven.</p>'+czPersonHtml();}
   return '<div class="czt a'+(tn.k==='res'?' res':'')+'" data-i="'+i+'"><span class="czav" aria-hidden="true">'+caSvg('spark',16)+'</span><div class="czb">'+b+'</div></div>';}
 function czPrompts(){var us=isUS();var L=us?['Polos for our office team','Winter jackets for 40 drivers','Hoodies for the warehouse','Dress a whole service team','Client gifts under $90','Laptop backpacks for new hires']
-    :['Winter jackets for 40 drivers','Hi-vis for a night road crew','Polos for our office team','Dress a whole service team','Client gifts under $90','Toques and hoodies for the shop'];
+    :['Winter jackets for 40 drivers','Hi-vis for a night road crew','Work pants for 25 installers','Polos for our office team','Dress a whole service team','Client gifts under $90','Toques and hoodies for the shop'];
   return L.filter(function(t){var I=czIntent(t);return I&&I.c;});}
 function czBar(home){return '<form class="czbar" id="czForm" autocomplete="off"><textarea id="czIn" rows="1" maxlength="400" placeholder="'+(home?'Tell me what your team needs':'Reply or ask anything')+'" aria-label="Message the Advisor" enterkeyhint="send"></textarea>'+
     '<button type="submit" class="czsend" aria-label="Send" disabled>'+czIco(CZ_UP,20)+'</button></form>';}
@@ -16109,6 +16153,7 @@ function p32Name(id){return P32_NM[id]||pvShort((LISTS[id]||{}).name);}
 function p32Lab(c){var m=/^([^\u2014]{1,40}?)\s*\u2014/.exec(String((c||{}).why||''));return m?m[1].trim():'';}
 function p32Sub(id){var it=(LISTS[id]||{}).items||{},w=Object.keys(it).filter(function(k){return !it[k].opt;}).map(function(k){return p32Lab(it[k])||(BYKEY[bkey(k)]||{}).name||'';}).filter(Boolean);
   w=w.map(function(x,i){return i&&!/^CSA/.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x;});return w.length>1?w.slice(0,-1).join(', ')+' and '+w[w.length-1]+'.':(w[0]||'');}
+function p32Lg(ks){return ks.every(function(k){return lgInc(bkey(k))==='your logo included';})?'logo included':'with your logo on every decorated piece';}
 function p32P(v){return Math.abs(v-Math.round(v))<.005?money0(v):money(v);}
 /* the ticked pieces, sized and priced exactly as they will land on the quote */
 function p32Calc(id,n,all){var src=(LISTS[id]||{}).items||{},tmp={},old=CART,o={L:{},pp:0,setup:0,goods:0,n:0};
@@ -16152,8 +16197,8 @@ function p32Upd(id){var el=document.getElementById('progv');if(!el)return;var n=
   var ks=pvOnKeys(id).filter(function(k){return S.L[k];}),qn=Math.max(m,n||0),sum=document.getElementById('p32sum'),est=document.getElementById('pvEst');
   if(sum)sum.innerHTML=!ks.length?'<p class="p32no">Add a piece to see the price.</p>':'<ul>'+ks.map(function(k){var l=S.L[k];return '<li><span>'+(n?l.q+' \u00d7 ':'')+esc(p32Lab(L[k])||BYKEY[bkey(k)].name)+'</span><b>'+(n?money0(l.t):p32P(l.u))+'</b></li>';}).join('')+
       (n&&S.setup?'<li><span>Logo setup, one time</span><b>'+money0(S.setup)+'</b></li>':'')+'</ul>'+
-      (n?'<div class="p32tot"><span>Total</span><b>'+money0(S.total)+'</b></div><p class="p32note">'+(n<m?'Priced at our '+m+'-piece minimum per style.':'About '+money0(S.total/n)+' a person, logo included.')+'</p>'
-        :'<div class="p32tot"><span>Per person</span><b>'+money0(S.pp)+'</b></div><p class="p32note">One of each, logo included, at '+m+' people. The price drops as you add people.</p>');
+      (n?'<div class="p32tot"><span>Total</span><b>'+money0(S.total)+'</b></div><p class="p32note">'+(n<m?'Priced at our '+m+'-piece minimum per style.':'About '+money0(S.total/n)+' a person, '+p32Lg(ks)+'.')+'</p>'
+        :'<div class="p32tot"><span>Per person</span><b>'+money0(S.pp)+'</b></div><p class="p32note">One of each, '+p32Lg(ks)+', at '+m+' people. The price drops as you add people.</p>');
   if(est)est.innerHTML=!ks.length?'<b>Nothing added</b>':(n?'<b>'+money0(S.total)+'</b><i>'+(n<m?m+' of each':n+' people')+'</i>':'<b>'+money0(S.pp)+'</b><i>a person</i>');
   el.querySelectorAll('.pvadd').forEach(function(b){b.disabled=!ks.length;b.textContent='Add '+ks.length+' piece'+(ks.length===1?'':'s')+(b.id==='pvQuoteHero'?' to my quote':' to quote');});
   el.dataset.prog=id.replace(/^prog_/,'');el.dataset.x=p32X(id);el.dataset.nm=p32Name(id);el.dataset.det=ks.length+' piece'+(ks.length===1?'':'s')+(n?', '+n+' people':'');el.dataset.lab=p32Name(id)+' program \u00b7 '+ks.length+' piece'+(ks.length===1?'':'s')+(n?' \u00b7 '+n+' people':'');}
