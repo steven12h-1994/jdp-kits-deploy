@@ -3041,7 +3041,7 @@ function sxResultsHead(q,R,keys,total){
   }
   var notes=[],fix=sxUnderstood(R.P);
   if(/red ?kap|dura-?kap/i.test(q)&&BYKEY.wr_e6001&&ALLKEYS.indexOf('wr_e6001')>=0)
-    h+='<div class="sxwr"><a class="wrbt" href="'+esc(location.pathname)+'?q=wrtk'+mktParam('&')+'"><img src="'+gurl(BYKEY.wr_e6001.cols[0].front)+'" alt=""><span><em>We recommend</em><b>WRTK work shirts, pants and jackets</b><i>Stretch workwear, most of it at a lower price than Red Kap</i></span><u aria-hidden="true">\u2192</u></a></div>';
+    h+='<div class="sxwr"><a class="wrbt" href="'+esc(location.pathname)+'?q=wrtk'+mktParam('&')+'"><img src="'+gurl((BYKEY.wr_e5140||BYKEY.wr_e6001).cols[0].front)+'" alt=""><span><em>We recommend</em><b>WRTK work shirts, pants and jackets</b><i>Our main workwear range. Comparable pieces cost less than Red Kap.</i></span><u aria-hidden="true">\u2192</u></a></div>';
   if(fix)notes.push('Showing results for <b>'+esc(fix)+'</b>.');
   if(R.relaxed)notes.push('We don’t carry <b>'+esc(R.relaxed.dropped)+'</b>'+
     (R.relaxed.unknown?'':' in that combination')+' — these match the rest of your search.'+
@@ -8837,7 +8837,7 @@ function wrBetterHtml(key,unit,q){var k=WR_FOR[key],it=k&&BYKEY[k];if(!it||it.of
   var u=0;try{u=unitPrice(k,vmOf(k).decos,Math.max(moq(),q||0));}catch(e){}var d=unit-u;
   return '<button type="button" class="wrbt" data-twin="'+esc(k)+'"><img src="'+gurl(it.cols[0].front)+'" alt=""><span><em>We recommend</em><b>WRTK '+esc(it.name)+'</b><i>'+
     'Stretch fabric, men\u2019s and women\u2019s cuts'+(u>0&&d>=1?', '+money(d)+' less a piece':'')+'</i></span><u aria-hidden="true">\u2192</u></button>';}
-(function(){var s=document.createElement('style');s.id='wrCss';s.textContent='.wrbt{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:8px 12px 8px 8px;border:1px solid var(--line,#dfe3e8);border-radius:12px;background:#fff;text-align:left;font:inherit;color:inherit;cursor:pointer}.wrbt:hover{border-color:var(--a)}.wrbt img{width:52px;height:52px;object-fit:contain;flex:none}.wrbt span{flex:1;min-width:0;display:block}.wrbt em,.wrbt b,.wrbt i{display:block;font-style:normal}.wrbt em{font-size:12px;font-weight:700;color:var(--a)}.wrbt b{font-size:14px;line-height:1.3}.wrbt i{font-size:13px;line-height:1.35;color:var(--mut,#5b6472)}.wrbt u{text-decoration:none;font-weight:700}.sxwr{max-width:560px}';document.head.appendChild(s);})();
+(function(){var s=document.createElement('style');s.id='wrCss';s.textContent='.wrbt{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:8px 12px 8px 8px;border:1px solid var(--line,#dfe3e8);border-radius:12px;background:#fff;text-align:left;font:inherit;color:inherit;cursor:pointer}.wrbt:hover{border-color:var(--a)}.wrbt img{width:52px;height:52px;object-fit:contain;flex:none}.wrbt span{flex:1;min-width:0;display:block}.wrbt em,.wrbt b,.wrbt i{display:block;font-style:normal}.wrbt em{font-size:12px;font-weight:700;color:var(--a)}.wrbt b{font-size:14px;line-height:1.3}.wrbt i{font-size:13px;line-height:1.35;color:var(--mut,#5b6472)}.wrbt u{text-decoration:none;font-weight:700}.sxwr{max-width:560px}a.wrbt,a.wrbt *{text-decoration:none!important}';document.head.appendChild(s);})();
 function altHome(it){try{var c=classify(it);return (BUCKETS[c.mega]||{})[c.sub]?{mega:c.mega,sub:c.sub}:null;}catch(e){return null;}}
 function altLists(key){
   var it=BYKEY[key];if(!it||it.layer==='promo'||pantAcc(key))return null;
