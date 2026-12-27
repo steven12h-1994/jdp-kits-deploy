@@ -11074,7 +11074,7 @@ var PROG_SPECS_US=[
      {k:'st_roadwarrior',lab:'Laptop backpack',opt:1,why:'Stormtech’s Road Warrior computer backpack — the bag a sales team carries to every client meeting.'},
      {k:'st_summitcap',lab:'Cap',opt:1,why:'Stormtech’s Summit Cap in recycled nylon, unstructured with an adjustable strap — for golf days and events.'}
    ]},
-  {id:'weather',name:'All-Weather Program',who:'the teams who work outside',
+  {id:'weather',tone:'black',name:'All-Weather Program',who:'the teams who work outside',
    sub:'From the first wet morning to deep winter — a shell, a softshell, a quilted jacket, a 3-in-1 and a beanie.',
    items:[
      {k:'st_axis',lab:'Waterproof shell',col:'Black',why:'Stormtech’s Axis jacket — a waterproof, breathable shell for rain days. Men’s and ladies’ cuts.'},
@@ -11228,7 +11228,7 @@ function progBuild(spec){
 }
 
 /* the seeded pieces of one program. `tone` opens the whole set in one colour, so it reads as a uniform */
-function p43Items(spec){var items={};progBuild(spec).forEach(function(r){var it=BYKEY[r.k]||{},c=(!r.col&&spec.tone&&it.layer!=='promo'&&p43ToneOf(r.k,spec.tone))||progColourFor(r.k,r.col);
+function p43Items(spec){var items={};progBuild(spec).forEach(function(r){var it=BYKEY[r.k]||{},has=r.col&&p43Cols(r.k,{}).some(function(x){return x.name===r.col;}),c=(!has&&spec.tone&&it.layer!=='promo'&&p43ToneOf(r.k,spec.tone))||progColourFor(r.k,r.col);
   items[r.k]={qty:(it.layer==='promo')?(it.moq||moq()):moq(),colour:c,dc:c,decos:recCartDecos(r.k),why:r.lab+' \u2014 '+r.why};if(r.opt)items[r.k].opt=1;});return items;}
 var PROGSEEDED=false;
 /* RETIRE A PROGRAM THAT NO LONGER EXISTS. Programs are seeded into the visitor's own localStorage,
@@ -16188,7 +16188,8 @@ function p43Alts(id,k){var I=p43It(id),o=(I[k]||{}).o||k,L=[[o,(I[k]||{}).ol||''
 var P43_TONE={black:['Black','#16181b',/^(true |deep )?black\b/i],navy:['Navy','#1b2742',/navy|^midnight\b/i],grey:['Grey','#55595f',/^(charcoal|graphite|gunmetal|granite|dolphin|carbon|pure slate|slate|steel|dark gr[ae]y|gr[ae]y|storm gr[ae]y|elemental gr[ae]y|concrete)\b/i],
   orange:['Orange','#ff6a13',/^(hi-?vis|fluorescent|safety)?\s*orange\b/i],lime:['Lime yellow','#d3f21b',/^(hi-?vis|fluorescent|safety)?\s*(lime|yellow)\b/i]};
 function p43Cols(k,c){var it=BYKEY[bkey(k)];if(!it)return [];return (it.layer==='promo')?(it.cols||[]):(curColsOf(it,(c||{}).fit)||it.cols||[]);}
-function p43ToneOf(k,t,c){var T=P43_TONE[t],cs=p43Cols(k,c),hv=t==='orange'||t==='lime',r=cs.filter(function(x){var n=x.name||'';return T[2].test(n)&&(hv?!/black|navy|\//i.test(n):!PROG_ACCENT.test(n));});
+function p43ToneOf(k,t,c){var T=P43_TONE[t],cs=p43Cols(k,c),hv=t==='orange'||t==='lime',r=cs.filter(function(x){var n=x.name||'';if(hv)return T[2].test(n)&&!/black|navy|\//i.test(n);
+    return n.split('/').every(function(x){return T[2].test(x.trim());})&&!PROG_ACCENT.test(n.replace(/\//g,' '))&&!/azure|blue|camo|khaki|caramel|white/i.test(n);});
   var ex=r.filter(function(x){return x.name.toLowerCase()===T[0].toLowerCase();});return (ex[0]||r[0]||{}).name||'';}
 function p43Tones(id){var hv=/hivis/.test(id),I=p43It(id),ks=pvOnKeys(id);return (hv?['orange','lime']:['black','navy','grey']).filter(function(t){
   return ks.filter(function(k){return p43ToneOf(k,t,I[k]);}).length>=Math.max(2,Math.ceil(ks.length/2));});}
@@ -16277,7 +16278,7 @@ programHtml=function(id){var L=LISTS[id];if(!L)return '';var n=getHC(),off=pvOff
       (p43Changed(id)?'<button type="button" class="p43rs" id="p43rs">Start over with our picks</button>':'')+'</main>'+
     '<aside class="p32s" id="p43s"><div class="p32sc"><div id="p32sum" aria-live="polite"></div>'+
       (dir?'<label class="p43em" for="p43em">Work email<input id="p43em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@company.com" value="'+esc(P43EM||'')+'" aria-describedby="p43er"></label><p class="p43er" id="p43er" role="alert" hidden></p>':'')+
-      (oth?'<p class="p43oth">You already have '+oth+' other style'+(oth===1?'':'s')+' on your quote. This joins '+(oth===1?'it':'them')+'.</p>':'')+buy('pvQuoteHero')+
+      (oth&&!CFG.demo?'<p class="p43oth">You already have '+oth+' other style'+(oth===1?'':'s')+' on your quote. This joins '+(oth===1?'it':'them')+'.</p>':'')+buy('pvQuoteHero')+
       '<ul class="p43ok"><li>No payment now</li><li>Free proof before anything is made</li><li>Sizes are estimated, and you can edit them on the quote</li></ul>'+
       '<button type="button" class="p32sh" id="pvShare">Share this set</button></div></aside></div>'+
     '<div class="p32bar"><div class="p32est" id="pvEst"></div>'+buy('pvQuote')+'</div></div>';};
