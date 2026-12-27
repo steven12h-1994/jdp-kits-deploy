@@ -16412,7 +16412,14 @@ function p32Link(id,s){openProgram(id);var pid=pvProgId(id);if(!programOpen())re
     if(on){var W=on.split(',').map(qdec),I=p43It(pid);Object.keys(I).forEach(function(k){if((W.indexOf(k)>=0)===!!I[k].opt)S.t[k]=1;});}
     p43Apply(pid,{sw:S.sw});if(P43_TONE[t]){var J=p43It(pid);Object.keys(J).forEach(function(k){var x=p43ToneOf(k,t,J[k]);if(x)J[k].colour=x;});}
     delete S.sw;p43Apply(pid,S);p43Save(pid);}
-  refreshProgram();}
+  refreshProgram();p43Asked(pid,n);}
+/* Website Manager, Dec 27 2026: a buyer who already tapped "Get my quote" with their email on the homepage lands on the finished quote.
+   kits/home/site.js leaves jdp_ask in this tab only, once, for a minute. The store's saved quote is read first: if it holds other
+   items the page stays open and says "Add to my quote", exactly as if they had come here directly. */
+function p43Asked(id,n){var a=null;try{a=JSON.parse(sessionStorage.getItem('jdp_ask')||'null');sessionStorage.removeItem('jdp_ask');}catch(e){}
+  var em=quickLeadEmail();if(!a||a.p!==location.pathname||Date.now()-a.t>60000||!n||CFG.demo||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))return;
+  p43Say('Opening your quote\u2026');var go=0,run=function(){if(go)return;go=1;if(programOpen()&&PV_ID===id&&p43Direct(id)){jdpTrack('program_quote',{p:id.replace(/^prog_/,''),n:n,k:pvOnKeys(id).length,src:'home'});p43Send(id,n,em);}};
+  setTimeout(run,5000);try{syncBoardsFromServer().then(run,run);}catch(e){run();}}
 (function(){var s=document.createElement('style');s.id='p32Css';s.textContent=`
 .p32{max-width:1320px;margin:0 auto;padding:0 28px 60px;color:var(--ink);font-family:Inter,system-ui,sans-serif}
 .p32 button,.p43ov button{font-family:inherit;cursor:pointer}.p32 button:focus-visible,.p32 input:focus-visible,.p32 summary:focus-visible,.p43ov button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
@@ -16494,6 +16501,7 @@ function p32Link(id,s){openProgram(id);var pid=pvProgId(id);if(!programOpen())re
   .p32est{flex:none;display:flex;flex-direction:column;line-height:1.15}.p32est b{font-size:20px;font-weight:800;letter-spacing:-.03em}.p32est i{font-style:normal;font-size:13px;color:#5b6472;margin-top:2px}
   .p32bar .p32buy{flex:1;margin:0;min-width:0}.p32bar .pvcta{height:48px;padding:0 10px}
   .p43ov{place-items:end stretch;padding:0}.p43dl{border-radius:18px 18px 0 0;width:100%;max-height:88dvh;padding:12px 16px calc(14px + env(safe-area-inset-bottom))}.p43ov li{grid-template-columns:84px minmax(0,1fr) auto;gap:12px}.p43si{width:84px;height:84px}.p43sp em{display:block;margin:2px 0 0}.p43ov li i{font-size:13px;margin-bottom:4px}.p43ov li button{padding:0 14px}}
+@media(max-width:400px){.p32im{width:34%}.p32f{gap:6px;flex-wrap:wrap}.p43q{gap:5px}.p43q input{width:50px}}
 `;document.head.appendChild(s);})();
 
 /* ---- THE SAMPLE STORE CAN WEAR THE VISITOR'S LOGO. The homepage finds the logo on the visitor's own website from their work email,
