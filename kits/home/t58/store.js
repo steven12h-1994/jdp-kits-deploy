@@ -16465,13 +16465,13 @@ var P43D=null;
 function p43Key(){return 'jdp_prog_'+SLUG+(isUS()?'_us':'');}
 function p43Load(){if(P43D)return P43D;try{P43D=JSON.parse(localStorage.getItem(p43Key())||'{}')||{};}catch(e){P43D={};}return P43D;}
 function p43State(id){var I=p43It(id),S=p44S(id),s={};['lv','se','pl'].forEach(function(f){if(S[f])s[f]=S[f];});
-  Object.keys(I).forEach(function(k){var c=I[k],a=c.o||k;if(c.us)(s.sw=s.sw||{})[a]=k;if(c.pq)(s.q=s.q||{})[a]=c.pq;if(c.dx)(s.d=s.d||{})[a]=c.decos;if(c.colour!==c.dc)(s.c=s.c||{})[a]=c.colour;if(c.ut)(s.t=s.t||{})[a]=c.ut;});return s;}
+  Object.keys(I).forEach(function(k){var c=I[k],a=c.o||k;if(c.us)(s.sw=s.sw||{})[a]=k;if(c.pq)(s.q=s.q||{})[a]=c.pq;if(c.pe)(s.e=s.e||{})[a]=c.pe;if(c.dx)(s.d=s.d||{})[a]=c.decos;if(c.colour!==c.dc)(s.c=s.c||{})[a]=c.colour;if(c.ut)(s.t=s.t||{})[a]=c.ut;});return s;}
 function p43Save(id){id=pvProgId(id);var D=p43Load(),s=p43State(id);if(Object.keys(s).length)D[id]=s;else delete D[id];try{localStorage.setItem(p43Key(),JSON.stringify(D));}catch(e){}}
 /* us = the buyer chose it, so a price level leaves it alone */
 function p43Swap(id,k,to,lab,us){id=pvProgId(id);var L=LISTS[id];if(!L||!L.items[k]||!BYKEY[to]||L.items[to])return false;var old=L.items[k],o=old.o||k,ol=old.ol||p32Lab(old),off=pvOff(id),N={};
   Object.keys(L.items).forEach(function(x){if(x!==k){N[x]=L.items[x];return;}
     var t=Object.keys(P43_TONE).filter(function(t){return p43ToneOf(k,t,old)===old.colour;})[0],same=p43Cols(to,{}).some(function(x){return x.name===old.colour;}),e={qty:moq(),colour:(t&&p43ToneOf(to,t))||(same?old.colour:progColour(to)),decos:p44Decos(id,to),why:(lab||ol)+' \u2014 '};
-    e.dc=p44Col(p44Spec(id),to,((p44Spec(id).items||[]).filter(function(x){return x.k===to;})[0]||{}).col);if(us){var S=p44S(id),w=(S.lv&&p44To(o,S.lv))||[o];if(w[0]!==to)e.us=1;}if(to!==o){e.o=o;e.ol=ol;}else e.why=ol+' \u2014 ';if(old.opt)e.opt=1;if(old.pq)e.pq=old.pq;if(old.ut)e.ut=old.ut;N[to]=e;});
+    e.dc=p44Col(p44Spec(id),to,((p44Spec(id).items||[]).filter(function(x){return x.k===to;})[0]||{}).col);if(us){var S=p44S(id),w=(S.lv&&p44To(o,S.lv))||[o];if(w[0]!==to)e.us=1;}if(to!==o){e.o=o;e.ol=ol;}else e.why=ol+' \u2014 ';if(old.opt)e.opt=1;if(old.pq)e.pq=old.pq;if(old.pe)e.pe=old.pe;if(old.ut)e.ut=old.ut;N[to]=e;});
   if(off[k]){delete off[k];off[to]=1;}
   L.items=N;if(ALID===id)CART=N;return true;}
 function p43Apply(id,s){id=pvProgId(id);if(!LISTS[id]||!s)return;
@@ -16479,6 +16479,7 @@ function p43Apply(id,s){id=pvProgId(id);if(!LISTS[id]||!s)return;
   Object.keys(s.sw||{}).forEach(function(a){var alt=p44Find(a,s.sw[a]),I=p43It(id),k=Object.keys(I).filter(function(x){return (I[x].o||x)===a;})[0];if(alt&&k&&k!==alt[0])p43Swap(id,k,alt[0],alt[1],1);});
   var I=p43It(id);Object.keys(I).forEach(function(k){var c=I[k],a=c.o||k;
     if((s.q||{})[a]>0)c.pq=Math.max(moq(),Math.min(99999,s.q[a]|0));
+    if((s.e||{})[a]>0)c.pe=Math.min(20,s.e[a]|0);
     if((s.d||{})[a]){c.decos=s.d[a];c.dx=1;}
     if((s.c||{})[a]&&p43Cols(k,c).some(function(x){return x.name===s.c[a];}))c.colour=s.c[a];
     var w=(s.t||{})[a];if(w)c.ut=w===1?(c.opt?'on':'off'):w;});   /* 1 = saved before Dec 29 2026 */
@@ -16488,7 +16489,7 @@ function p43Reset(id){id=pvProgId(id);delete PV_OFF[id];delete P44S[id];delete p
 var _seed43=seedPrograms;seedPrograms=function(){if(PROGSEEDED)return;_seed43();if(!PROGSEEDED)return;try{var D=p43Load();programIds().forEach(function(id){if(D[id])p43Apply(id,D[id]);});}catch(e){}};
 
 /* how many of this piece each person gets (round 50), and the same thing in words: "3 tees, 2 hoodies, 1 jacket" */
-function p50Per(id,k){id=pvProgId(id);var c=p43It(id)[k]||{},o=c.o||k,P=p44Spec(id).per||{},se=p44S(id).se||'';return Math.max(1,(se&&P[se+':'+o])||P[o]||1);}
+function p50Per(id,k){id=pvProgId(id);var c=p43It(id)[k]||{},o=c.o||k,P=p44Spec(id).per||{},se=p44S(id).se||'';return Math.max(1,c.pe||(se&&P[se+':'+o])||P[o]||1);}
 function p50Want(id,k,n){return Math.max(moq(),(n||0)*p50Per(id,k));}
 function p50List(id){var n=getHC(),W=[],Q={};if(PV_ID==='team')n=(tmLoad()[id.replace(/^prog_/,'')])|0;
   pvOnKeys(id).forEach(function(k){var c=p43It(id)[k]||{},w=p43Lab(id,k).toLowerCase().replace(/\s*\(.*$/,'').replace(/^(heavyweight|hi-vis|csa|tear-away|button-down|insulated|winter|quilted|puffy|heavy-duty|waterproof|3-in-1) /,'').replace(/^softshell jacket$/,'jacket'),q=c.pq?(n?c.pq/n:0):p50Per(id,k);if(!Q[w]){Q[w]={q:0,x:0};W.push(w);}Q[w].q+=q;if(c.pq)Q[w].x+=c.pq;});
@@ -16510,7 +16511,7 @@ function p43Unpack(s){var o={};String(s||'').split(',').forEach(function(x){var 
 function p32X(id,solo){id=pvProgId(id);var n=solo?0:getHC(),s=p43State(id),I=p43It(id),T='',C={};
   if(s.c){var K=pvOnKeys(id),bad=function(t){return K.filter(function(k){return I[k].colour!==((t&&p43ToneOf(k,t,I[k]))||I[k].dc);}).length;};
     p43Tones(id).forEach(function(t){if(bad(t)<bad(T))T=t;});pvOnKeys(id).forEach(function(k){if(I[k].colour!==((T&&p43ToneOf(k,T,I[k]))||I[k].dc))C[I[k].o||k]=I[k].colour;});}
-  return (n?'&people='+n:'')+(s.t?'&on='+pvOnKeys(id).map(function(k){return encodeURIComponent(I[k].o||k);}).join(','):'')+(s.q?'&qty='+p43Pack(s.q):'')+(T?'&tone='+T:'')+(Object.keys(C).length?'&col='+p43Pack(C):'')+(s.sw?'&swap='+p43Pack(s.sw):'')+(s.se?'&season='+s.se:'')+(s.lv?'&level='+(s.lv==='v'?'value':'premium'):'')+(s.pl?'&logo='+s.pl:'');}
+  return (n?'&people='+n:'')+(s.t?'&on='+pvOnKeys(id).map(function(k){return encodeURIComponent(I[k].o||k);}).join(','):'')+(s.q?'&qty='+p43Pack(s.q):'')+(s.e?'&each='+p43Pack(s.e):'')+(T?'&tone='+T:'')+(Object.keys(C).length?'&col='+p43Pack(C):'')+(s.sw?'&swap='+p43Pack(s.sw):'')+(s.se?'&season='+s.se:'')+(s.lv?'&level='+(s.lv==='v'?'value':'premium'):'')+(s.pl?'&logo='+s.pl:'');}
 programUrl=function(id){return location.origin+location.pathname+'?program='+String(id).replace(/^prog_/,'')+p32X(id)+mktParam('&');};
 
 /* ---- 5. THE PAGE. What is in the set is a card. Everything else is one short list underneath. */
@@ -16700,13 +16701,13 @@ var _close32=closeProgram;closeProgram=function(){if(!programOpen())return;tmCom
 function p32Pop(){if(programOpen()&&!/[?&]program=/.test(location.search)){var h=location.href;closeProgram();try{history.replaceState(history.state,'',h);}catch(e){}}}
 /* ?program=crew&people=40&on=vault,chill&qty=chill:20&tone=navy&col=vault:Grey&swap=chill:vest : the same set, exactly as it was left */
 /* what a link changed in a set, applied to that set */
-function p32Set(pid,s){pid=pvProgId(pid);if(s.charAt(0)!=='&'&&s.charAt(0)!=='?')s='&'+s;var g=function(k){var m=new RegExp('[?&]'+k+'=([^&#]+)').exec(s);return m?m[1]:'';},n=/^\d{1,5}$/.test(g('people'))?+g('people'):0,on=g('on'),q=g('qty'),c=g('col'),w=g('swap'),t=g('tone'),se=/^(warm|cold)$/.test(g('season'))?g('season'):'',lv={value:'v',premium:'p'}[g('level')]||'',pl=/^(front|back|sleeve)$/.test(g('logo'))?g('logo'):'';
-  if(on||q||c||w||t||se||lv||pl){p43Reset(pid);var S={q:p43Unpack(q),c:p43Unpack(c),t:{},pl:pl};
+function p32Set(pid,s){pid=pvProgId(pid);if(s.charAt(0)!=='&'&&s.charAt(0)!=='?')s='&'+s;var g=function(k){var m=new RegExp('[?&]'+k+'=([^&#]+)').exec(s);return m?m[1]:'';},n=/^\d{1,5}$/.test(g('people'))?+g('people'):0,on=g('on'),q=g('qty'),ea=g('each'),c=g('col'),w=g('swap'),t=g('tone'),se=/^(warm|cold)$/.test(g('season'))?g('season'):'',lv={value:'v',premium:'p'}[g('level')]||'',pl=/^(front|back|sleeve)$/.test(g('logo'))?g('logo'):'';
+  if(on||q||ea||c||w||t||se||lv||pl){p43Reset(pid);var S={q:p43Unpack(q),e:p43Unpack(ea),c:p43Unpack(c),t:{},pl:pl};
     var SW=p43Unpack(w);if(on){var W=on.split(',').map(qdec),I=p43It(pid);W.slice().forEach(function(k){if(I[k])return;Object.keys(I).some(function(a){if(W.indexOf(a)<0&&p44Find(a,k)){W.push(a);SW[a]=k;return true;}});});   /* a link to a piece that is now a swap */
       Object.keys(I).forEach(function(k){var y=W.indexOf(k)>=0;if(y!==p44In(pid,k,I[k].opt,se)||(y&&S.q[k]))S.t[k]=y?'on':'off';});}
     p43Apply(pid,{lv:lv,se:se,sw:SW});if(P43_TONE[t]){var J=p43It(pid);Object.keys(J).forEach(function(k){var x=p43ToneOf(k,t,J[k]);if(x)J[k].colour=x;});}
     p43Apply(pid,S);p43Save(pid);}
-  return n||on||q||c||w||t||se||lv||pl?{n:n}:null;}
+  return n||on||q||ea||c||w||t||se||lv||pl?{n:n}:null;}
 function p32Link(id,s){if(id==='team')return tmLink(s);openProgram(id);var pid=pvProgId(id);if(!programOpen())return;var r=p32Set(pid,s);if(!r)return;if(r.n)setHC(r.n);
   refreshProgram();p43Asked(pid,r.n);}
 /* Website Manager, Dec 27 2026: a buyer who already tapped "Get my quote" with their email on the homepage lands on the finished quote.
@@ -16835,7 +16836,7 @@ function tmLoad(){if(TM)return TM;TM={};var Q=p45Pn((LISTS[p43Tid()]||{}).items)
 function tmList(){return tmIds().map(function(id){return [id,(tmLoad()[id.replace(/^prog_/,'')])|0];});}
 /* put a group's pieces on a list. The same style in two groups (a vest for the crew and for the office) keeps a line for each, so nobody is dropped. */
 function p45Put(D,id,n){var src=p43It(id),pid=id.replace(/^prog_/,'');pvOnKeys(id).forEach(function(k){if(!BYKEY[bkey(k)])return;try{var e=JSON.parse(JSON.stringify(src[k]));e.per=p50Per(id,k);p43Line(k,e,n);if(e.per<2)delete e.per;e.prog=pid;e.pn=n||0;e.plab=p43Lab(id,k);
-  ['why','opt','o','ol','dc','dx','us','ut'].forEach(function(f){delete e[f];});if(e.pq)e.pc=1;delete e.pq;var ck=k,i=2;while(D[ck]&&(D[ck].tp||(D[ck].prog&&D[ck].prog!==1&&D[ck].prog!==pid)))ck=ckey(bkey(k),fitOfKey(k),i++);D[ck]=e;}catch(x){}});}
+  ['why','opt','o','ol','dc','dx','us','ut','pe'].forEach(function(f){delete e[f];});if(e.pq)e.pc=1;delete e.pq;var ck=k,i=2;while(D[ck]&&(D[ck].tp||(D[ck].prog&&D[ck].prog!==1&&D[ck].prog!==pid)))ck=ckey(bkey(k),fitOfKey(k),i++);D[ck]=e;}catch(x){}});}
 /* everyone entered counts once: 60 field crew + 40 hi-vis + 20 office is 120 people (it used to assume the hi-vis crew was the field crew) */
 function p45Paf(D){var P=p45Pn(D),hc=p45Sum(P)+Object.keys(D).reduce(function(t,k){return t+(D[k].px||0);},0);if(hc)Object.keys(D).forEach(function(k){var e=D[k];if(!e.pn)return;if(e.pc||e.per>1||e.pn!==hc)e.paf=e.pc?e.qty/hc:e.pn*(e.per||1)/hc;else delete e.paf;});return hc;}
 /* what a group's link carries: only what the buyer changed */
@@ -17228,6 +17229,9 @@ function owRead(txt,src){var t=owPre(owNorm(txt)),K={you:txt},q=/\?|^\s*(what|ho
   var left=t.replace(/[^a-z0-9]/g,''),any=owAny();
   if((neg.length||gone.length)&&any&&!owNum(t)&&(left.length<4||!czIntent(t))){var s1=owSnap(),T1=[],a1=owAct(owG(t));gone.forEach(function(p){if(TM[p]){delete TM[p];T1.push('Removed: '+owNm('prog_'+p)+'.');}});
     neg.forEach(function(w){var hit=0;(a1.length?a1:owAct()).forEach(function(id){owPieces(id,w[0],w[1],true).forEach(function(k){p44Tog(id,k,0);p43Save(id);hit=1;});});owRows().forEach(function(r){if(r.m.c===w[0]){owDrop(r);hit=1;}});T1.push(hit?'Removed the '+w[2]+'.':'There are no '+w[2]+' on your order.');});trk('remove');owGo();return owSay({t:T1.length?T1:['That group isn\u2019t on your order.'],undo:s1,you:txt});}
+  if(any){var ea=/\b(\d{1,2})\s+(?:x\s+)?([a-z][a-z -]{2,28}?)\s+(?:each|apiece|a person|per (?:person|head|guy|employee|worker))\b/.exec(t),pd=ea&&CZ_PROD.filter(function(p){return CZ_WEAR[p[0]]&&p[1].test(ea[2]);})[0],ne=ea?Math.min(20,+ea[1]):0;
+    if(pd&&ne){var s2=owSnap(),in2=[];owAct(owG(t.replace(ea[0],' '))).forEach(function(id){owPieces(id,pd[0],ea[2],true).slice(0,1).forEach(function(k){var c2=p43It(id)[k];delete c2.pq;c2.pe=ne;p43Save(id);in2.push(owNm(id));});});
+      if(in2.length){trk('each');owGo();return owSay({t:['Set to '+ne+' '+ea[2].trim()+' each for the '+owJ(in2)+'.'],undo:s2,you:txt});}}}
   K.neg=neg;
   var I=czIntent(t),n=owNum(t);if(I&&I.c==='giftsets'&&!/gift|kit|box|pack/.test(t)){I=null;t=t.replace(/new[- ]hires?|onboarding/g,' ');}
   if(OW_NO.test(t)&&!(I&&I.c&&I.c!=='uniform'))return owLost(txt,K);
