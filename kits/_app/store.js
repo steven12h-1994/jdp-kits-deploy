@@ -938,7 +938,7 @@ function setupKey(d,it){
      under-charge instead. The item's spec string describes its DEFAULT placement, so its width is
      only borrowed when the deco actually sits on that placement. */
   var p=it?placeOf(it,d.pl):null;
-  var lab=String((p&&p.label)||d.pl||'').trim().toLowerCase();
+  var lab=String((p&&(p.fl||p.label))||d.pl||'').trim().toLowerCase();   /* p.fl: the name the fee was always counted under */
   var spec=String((it&&it.method)||''),w='';
   if(lab&&spec.toLowerCase().indexOf(lab)>=0){
     var m=spec.match(/([\d.]+)"\s*wide/);
@@ -1192,6 +1192,25 @@ function saveCart(){
 
 /* ---------- overlay (garment photo + logo at a placement) ---------- */
 function placeInList(places,pid){for(var i=0;i<places.length;i++)if(places[i].id===pid)return places[i];return null;}
+/* ---- THE LOGO'S REAL SIZE (Round 49, Dec 29 2026) --------------------------------------------------------------------------
+   Every standard chest logo used to say 3.5" wide whatever its shape, and nothing tied the picture to that number. The size now comes from
+   the logo's own proportions inside the space the position allows, and the picture is drawn from the same inches: p.wf is the width on this
+   photo, in %, of a logo p.wi inches wide. Setup fees still key on the catalogue's own spec (setupKey), so a price never moves with a shape.
+   On chests: up to 4.25" wide and 2.25" high; squarer badges may go to 3" x 3". p.mx = the space on a particular position. */
+function lgRef(p){if(p.wi)return p.wi;var l=String(p.label||'').toLowerCase();return /chest/.test(l)?4.25:/hip/.test(l)?3:/front panel|side panel/.test(l)?(parseFloat(p.size)||4):/back/.test(l)?(parseFloat(p.size)||11):/sleeve/.test(l)?2.5:4;}
+function lgAr(L){var a=+(L&&L.ar);return a>0?a:2;}
+function lgBox(p,ar){if(p.mx)return p.mx;var l=String(p.label||'').toLowerCase(),m=/([\d.]+)"\s*x\s*([\d.]+)"/.exec(p.size||''),w=parseFloat(p.size)||0;
+  if(m)return [+m[1],+m[2]];if(/chest/.test(l)&&!p.norender)return [4.25,ar>=1.8?2.25:ar<=1?3:3-(ar-1)/.8*.75];
+  return /hip/.test(l)?[3,2]:/sleeve/.test(l)?[w||2.5,w||2.5]:/back/.test(l)?[w||11,w||11]:[w||4,/front/.test(l)?3:(w||4)];}
+function lgSize(p,L){var ar=lgAr(L),b=lgBox(p,ar),w=Math.min(b[0],b[1]*ar);return {w:w,h:w/ar};}
+function lgN(x){x=Math.round(x*20)/20;return String(+x.toFixed(2));}
+function lgTxt(p,L){var s=lgSize(p,L);return lgN(s.w)+'" wide \u00d7 '+lgN(s.h)+'" high';}
+/* what to say about a position: the logo's size there; a second mark (a name, a sleeve badge) keeps the catalogue's own words */
+function pSize(p,lg){if(!p||!p.logo)return (p&&p.size)||'';if(p.id==='rchest'&&p.norender)return p.size||'';return lgTxt(p,logoOf(lg));}
+function pTop(p,s){if(!p.zt)return p.cy;var h=p.wf*(s.w/lgRef(p))/(s.w/s.h);return Math.min((p.zt+p.zb)/2,p.zt+5+h/2);}
+/* the cloth a logo actually sits on: the reflective tape on a hi-vis chest, the dark hem panel on a two-tone jacket */
+function pCol(p,col){return p.tape?{name:'tape',rgb:'#c6c9cd'}:p.zc?{name:'hem',rgb:p.zc}:col;}
+function stdTxt(it,t){t=String(t||'');var s=it&&it.std,p=s&&s.pl?placeOf(it,s.pl):null;return p&&p.logo?t.replace(/[\d.]+"\s*wide/,lgTxt(p,logoOf())):t;}
 function overlayHtml(item,vm,colName,faces,colsOverride,placesOverride){
   var cols=colsOverride||item.cols;var places=placesOverride||item.places;var col=colInList(cols,colName);var face=faces||'front';var hasBack=!!col.back;
   if(face==='back'&&!hasBack)face='front';
@@ -1205,9 +1224,8 @@ function overlayHtml(item,vm,colName,faces,colsOverride,placesOverride){
        and invoice fast. Tune a position's geometry, drop its norender flag, and it draws. */
     if(p.norender)return;
     if(face==='back'&&!hasBack)return;
-    var L=logoOf(d.lg),src=inkUrl(L,d.ink,col,d.method,d.colours);
-    var wf=p.wf*(CFG.logo_scale||1);
-    lg+='<img class="l" src="'+src+'" style="left:'+p.cx+'%;top:'+p.cy+'%;width:'+wf+'%" alt="">';});
+    var L=logoOf(d.lg),src=inkUrl(L,d.ink,pCol(p,col),d.method,d.colours),z=lgSize(p,L);
+    lg+='<img class="l" src="'+src+'" style="left:'+p.cx+'%;top:'+(+pTop(p,z).toFixed(2))+'%;width:'+(+(p.wf*z.w/lgRef(p)).toFixed(2))+'%" alt="">';});
   return {g:gurl(photo),lg:lg,hasBack:hasBack};
 }
 
@@ -1245,7 +1263,7 @@ function incParts(it,decos){
     if(d.method==='screen'){var n=d.colours||1;how+=' · '+n+' colour'+(n===1?'':'s');}
     /* A second logo (a wordmark on the back, say) is named, exactly as the quote names it. */
     var art=(logos.length>1&&d.lg&&d.lg!==prime)?logoLabel(logoOf(d.lg)):'';
-    return {where:p.label||d.pl,how:how,face:p.face||'front',size:p.size||'',art:art};
+    return {where:p.label||d.pl,how:how,face:p.face||'front',size:pSize(p,d.lg),at:p.at||'',art:art};
   });
 }
 function incGlyph(it,part){
@@ -4252,7 +4270,7 @@ function caStepper(attr,v){return '<div class="cpstep"><button type="button" cla
        one tap to choose; the full spec table stays one tap away.
    The band on top states the program in four numbers (groups, pieces, estimate, average per person), and the foot
    says exactly what happens next. Nothing is invented: every fact comes from caSpec/caWarmInfo/caTiers/caTrade. */
-function caDecoTxt(it){var m=String(it.method||'').trim();if(m)return m.replace(/\s*·\s*/g,' · ');var s=it.std||{};return s.label||'Embroidered · left chest';}
+function caDecoTxt(it){var m=String(it.method||'').trim();if(m)return stdTxt(it,m).replace(/\s*·\s*/g,' · ');var s=it.std||{};return stdTxt(it,s.label)||'Embroidered · left chest';}
 function caFacts(it){var S=caSpec(it),W=caWarmInfo(it),R=[];
   if(it.fr&&(it.fr.atpv||it.fr.limited))R.push(['Arc rating',it.fr.atpv?('ATPV '+it.fr.atpv+' cal/cm²'+(it.fr.cat?(' · CAT '+it.fr.cat):'')):'Not arc-rated — outer layer only']);
   if(it.csa)R.push(['Hi-vis',String(it.csa).replace(/\s*\(.*$/,'')]);
@@ -8011,13 +8029,13 @@ var CFG_WORKSHIRT=[CFG_SHIRT[0],
    logo could possibly go. That is the question the card has to answer. */
 var CFG_HIVIS_VEST=[
   {id:'lcb',  name:'{P} + name across the back', tag:'Most popular',
-   sub:'Logo embroidered onto the left-chest reflective tape, company name printed across the back — how a crew is identified from either side.',
+   sub:'Logo embroidered onto the left-chest reflective tape, company name printed across the lower back — how a crew is identified from either side.',
    spots:[{pl:'PRIMARY',method:'embroidery'},{pl:'backyoke',method:'screen',colours:1}]},
   {id:'lc',   name:'{P} only',
    sub:'One embroidered logo on the left-chest reflective tape. The simplest vest program.',
    spots:[{pl:'PRIMARY',method:'embroidery'}]},
   {id:'crew', name:'{P} + employee name + company on the back',
-   sub:'Logo left chest, the wearer\u2019s name on the right chest, company across the back. Managed uniforms.',
+   sub:'Logo left chest, the wearer\u2019s name on the right chest, company across the lower back. Managed uniforms.',
    spots:[{pl:'PRIMARY',method:'embroidery'},{pl:'rchest',method:'embroidery'},{pl:'backyoke',method:'screen',colours:1}]}
 ];
 /* THE HI-VIS TEE, per Steven 2026-09-08: "hi-vis t shirt logo placement is Front + Back ·
@@ -8028,7 +8046,7 @@ var CFG_HIVIS_VEST=[
    asked for, and it costs a second embroidery run rather than a second screen. */
 var CFG_HIVIS_TEE=[
   {id:'fb', name:'Front + back', tag:'Recommended',
-   sub:'Screen printed on the front and across the back, clear of the reflective tape. What most traffic-shirt programs order.',
+   sub:'Screen printed on the front and across the lower back, below the reflective tape. What most traffic-shirt programs order.',
    spots:[{pl:'PRIMARY',method:'screen',colours:1},{pl:'backyoke',method:'screen',colours:1}]},
   {id:'fo', name:'Front only',
    sub:'One screen print on the front. The lowest-cost way to get the crew into branded hi-vis.',
@@ -8090,7 +8108,7 @@ var CONFIGS={
      spots:[{pl:'PRIMARY',method:'embroidery'},{pl:'sleeve',method:'embroidery'}]}
   ],
   outer:[
-    {id:'lc',  name:'{P} logo',   sub:'One embroidered logo, 4" wide. The standard on outerwear.',    tag:'Most popular',
+    {id:'lc',  name:'{P} logo',   sub:'One embroidered logo. The standard on outerwear.',    tag:'Most popular',
      spots:[{pl:'PRIMARY',method:'embroidery'}]},
     {id:'fb',  name:'Chest + full back', sub:'Adds a large back mark — crew recognition at distance.',
      spots:[{pl:'PRIMARY',method:'embroidery'},{pl:'back',method:'screen',colours:1}]},
@@ -8113,7 +8131,7 @@ var CONFIGS={
   hivis:[
     {id:'lc',   name:'{P} logo',   sub:'Embroidered — thread is never mistaken for reflective tape.', tag:'Most popular',
      spots:[{pl:'PRIMARY',method:'embroidery'}]},
-    {id:'by',   name:'Logo + name on back', sub:'Company name screen printed across the back yoke, above the reflective tape.',
+    {id:'by',   name:'Logo + name on back', sub:'Company name screen printed across the lower back, below the reflective tape.',
      spots:[{pl:'PRIMARY',method:'embroidery'},{pl:'backyoke',method:'screen',colours:1}]},
     {id:'crew', name:'Full crew ID',      sub:'Logo, employee name, and company name across the back.',
      spots:[{pl:'PRIMARY',method:'embroidery'},{pl:'rchest',method:'embroidery'},{pl:'backyoke',method:'screen',colours:1}]}
@@ -8266,7 +8284,7 @@ function defaultDecoLabel(key){
   key=bkey(key);var it=BYKEY[key]||{};
   var c=stdCfgOf(key);
   if(c)return configWhere(c,it);
-  return (it.std&&it.std.label)||'';
+  return stdTxt(it,it.std&&it.std.label);
 }
 /* Which configuration the sheet is currently in — matched on the exact set of live positions and
    their methods, so a hand-restored cart line lights up the right card or none of them. */
@@ -8311,7 +8329,7 @@ function applyConfig(id){
 function configWhere(cfg,it){
   return cfg.decos.map(function(d){
     var p=placeOf(it,d.pl),lab=(p&&p.label)||d.pl;
-    var sz=(p&&p.size)?(' '+p.size):'';
+    var sz=pSize(p,d.lg);if(sz)sz=' '+sz;
     var m=(d.method==='screen')?('screen print'+((d.colours||1)>1?(' '+d.colours+'-colour'):'')):
           (d.method==='heat_transfer'?(isUS()?'heat transfer':'DTF heat transfer'):(d.method==='patch'?'faux leather patch':'embroidery'));
     return lab+sz+' · '+m;
@@ -8379,7 +8397,7 @@ function inkPickerHtml(){
     }).join('');
     return '<div class="inkloc">'+
       ((many||multi)?('<div class="inklh"><b>'+esc(p?p.label:pl)+'</b>'+
-        ((p&&p.size)?('<i>'+esc(p.size)+'</i>'):'')+'</div>'):'')+
+        (pSize(p)?('<i>'+esc(pSize(p))+'</i>'):'')+'</div>'):'')+
       '<div class="inkrow" role="group" aria-label="Ink colours'+(p?(' for '+esc(p.label)):'')+'">'+
         chips+'</div>'+
       artPickerHtml(pl)+
@@ -8747,7 +8765,7 @@ function renderSheet(){
   else if(ac){lsum=ac.name;lsub=configWhere(ac,item);
     var _lead=String(ac.name).replace(/\s+logo$/i,'').toLowerCase(),_parts=lsub.split(' \u00b7 ');
     if(_parts.length===2&&_parts[0].toLowerCase()===_lead&&lsub.indexOf('\u2022')<0)lsub=_parts[1].charAt(0).toUpperCase()+_parts[1].slice(1);}
-  else if(_st&&_st.method){lsum=_st.loc;lsub='Embroidered'+(_st.size?(' \u00b7 '+_st.size):'');}
+  else if(_st&&_st.method){lsum=_st.loc;lsub='Embroidered'+(_st.size?(' \u00b7 '+(pSize(placeOf(item,_st.pl))||_st.size)):'');}
   else{var _ps=incParts(item,decos);lsum=_ps.length?_ps.map(function(p){return p.where;}).join(' + '):'Your logo';
     lsub=_ps.length?_ps.map(function(p){return p.how;}).join(' + '):'';}
   var canChg=deco&&(cfgs.length>1||activeScreenPls().length>0);
