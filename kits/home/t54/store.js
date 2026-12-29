@@ -16130,16 +16130,16 @@ function czTeam(txt,base){try{if(!LISTS)loadLists();seedPrograms();}catch(e){}va
   if(CZ_PROD.some(function(p){return ['uniform','hivis','event'].indexOf(p[0])<0&&p[1].test(t);}))return null;
   t.split(/[,;:\n+&]|\band\b|\bplus\b/).forEach(function(c){var g=CZ_TG.filter(function(x){return x[1].test(c)&&(x[0]!=='weather'||ids.indexOf('weather')>=0);})[0],n=czNum(c.replace(/\b(crews?|teams?|groups?|sites?|locations?)\b/g,'xx'));
     if(base&&g&&/\b(no|without|remove|drop|skip)\b/.test(c)){if(P[g[0]]){delete P[g[0]];got++;}return;}
-    if(!n)return;if(g&&ids.indexOf(g[0])>=0){P[g[0]]=(base&&!(P['_'+g[0]])?0:(P[g[0]]||0))+n;if(base)P['_'+g[0]]=1;got++;}else bare.push([n,c.trim()]);});
+    if(!n)return;if(g&&ids.indexOf(g[0])>=0){P[g[0]]=(base&&!(P['_'+g[0]])?0:(P[g[0]]||0))+n;if(base)P['_'+g[0]]=1;got++;}else if(!/\$|budget|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\b(per|a) person\b/.test(c))bare.push([n,c.trim()]);});
   Object.keys(P).forEach(function(k){if(k.charAt(0)==='_')delete P[k];});
   var sum=p45Sum(P);bare.forEach(function(b){if(b[0]!==sum)odd.push(b[1]);});
-  if(!got||(!base&&Object.keys(P).length<2)||!Object.keys(P).length)return null;return {P:P,x:odd};}
+  if(!got||(!base&&Object.keys(P).length<2)||!Object.keys(P).length)return null;var bm=/\$\s?(\d{2,4})\s*(each|a head|(a|per) (person|head|employee))/.exec(t);return {P:P,x:odd,b:bm?+bm[1]:0};}
 function czTeamSum(P){var k=TM,o=null;try{TM=P;o=tmCalc();}catch(e){}finally{TM=k;}return o;}
-function czTeamHtml(tn){var o=czTeamSum(tn.P),L=tmIds().map(function(id){return [TM_G[id][1],tn.P[id.replace(/^prog_/,'')]|0];}).filter(function(x){return x[1];}).map(function(x){return x[1]+' '+x[0].charAt(0).toLowerCase()+x[0].slice(1);});if(!o||!o.n)return '<p>Tell me how many people are in each group.</p>';
+function czTeamHtml(tn){var o=czTeamSum(tn.P),L=tmIds().map(function(id){return [TM_G[id][1],tn.P[id.replace(/^prog_/,'')]|0];}).filter(function(x){return x[1];}).map(function(x){return x[1].toLocaleString('en-CA')+' '+x[0].charAt(0).toLowerCase()+x[0].slice(1);});if(!o||!o.n)return '<p>Tell me how many people are in each group.</p>';
   return '<p>'+esc((tn.up?'Updated: ':'Got it: ')+(L.length>1?L.slice(0,-1).join(', ')+' and ':'')+L[L.length-1])+'.</p><p>That\u2019s about <b>'+money0(o.total)+(isUS()?' USD':'')+'</b>, or '+money0(o.total/o.n)+' a person. Your logo is included and the gear is already picked, and you can change any of it.</p>'+
-    (tn.x&&tn.x.length?'<p>I couldn\u2019t place \u201c'+esc(tn.x.join('\u201d or \u201c'))+'\u201d. Add them to the closest group.</p>':'')+'<div style="margin-top:14px"><button type="button" class="czgo" data-cztm="1">See the whole quote</button></div>';}
+    (tn.b&&o.total/o.n>tn.b+1?'<p>You mentioned $'+tn.b+' a person. Open a group and choose \u201cValue\u201d to bring the price down.</p>':'')+(tn.x&&tn.x.length?'<p>I couldn\u2019t place \u201c'+esc(tn.x.join('\u201d or \u201c'))+'\u201d. Add them to the closest group.</p>':'')+'<div style="margin-top:14px"><button type="button" class="czgo" data-cztm="1">Open this quote</button></div>';}
 function czAnswer(txt,src){var lt=null;for(var li=CZ.T.length-1;li>=0;li--)if(CZ.T[li].r==='a'){lt=CZ.T[li];break;}
-  var tmv=czTeam(txt,lt&&lt.k==='team'?lt.P:null);if(tmv){CZ.wait='';CZ.res=-1;CZ.c='';CZ.A={};CZ.n=0;CZ.nk=0;CZ.q=[];try{jdpTrack('adv_chat',{i:'team',n:p45Sum(tmv.P),src:src||'typed'});}catch(e){}return czPush([{r:'a',k:'team',P:tmv.P,x:tmv.x,up:lt&&lt.k==='team'?1:0}]);}
+  var tmv=czTeam(txt,lt&&lt.k==='team'?lt.P:null);if(tmv){CZ.wait='';CZ.res=-1;CZ.c='';CZ.A={};CZ.n=0;CZ.nk=0;CZ.q=[];try{jdpTrack('adv_chat',{i:'team',n:p45Sum(tmv.P),src:src||'typed'});}catch(e){}return czPush([{r:'a',k:'team',P:tmv.P,x:tmv.x,b:tmv.b||(lt&&lt.k==='team'?lt.b:0)||0,up:lt&&lt.k==='team'?1:0}]);}
   var t=txt.toLowerCase().replace(/[\u2018\u2019]/g,"'"),I=czIntent(txt),n=czNum(t),hasRes=CZ.res>=0&&!CZ.wait,done='';
   function trk(w){try{jdpTrack('adv_chat',{i:w,c:CZ.c||'',src:src||'typed'});}catch(e){}}
   if(/^\s*(start over|new chat|reset|clear)\b/.test(t)){trk('reset');return czReset();}
