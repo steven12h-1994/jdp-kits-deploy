@@ -15,7 +15,7 @@ var DRY=false;try{var _dm=/[?&]dry=([01])(?=&|#|$)/.exec(location.search);if(_dm
 if(DRY)(function(){
   var SS=window.sessionStorage,P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem,GONE='\u0000gone',log=window.__dry=[];
   try{(JSON.parse(g.call(SS,'jdp_dry_log')||'[]')||[]).forEach(function(x){log.push(x);});}catch(e){}
-  function note(kind,u,b){log.push({t:Date.now(),kind:kind,url:String(u).replace(/^https?:\/\//,'').slice(0,160),body:typeof b==='string'?b.slice(0,20000):(b?'[file]':'')});try{s.call(SS,'jdp_dry_log',JSON.stringify(log.slice(-40)));}catch(e){}}
+  function note(kind,u,b){log.push({t:Date.now(),kind:kind,url:String(u).replace(/^https?:\/\//,'').slice(0,160),body:typeof b==='string'?b.slice(0,300000):(b?'[file]':'')});try{s.call(SS,'jdp_dry_log',JSON.stringify(log.slice(-40).map(function(x){return Object.assign({},x,{body:x.body.slice(0,20000)});})));}catch(e){}}
   /* what the store remembers on this device goes to the tab only, on top of what is already there */
   P.getItem=function(k){if(this!==window.localStorage)return g.call(this,k);var v=g.call(SS,'dry:'+k);return v===GONE?null:(v!==null?v:g.call(this,k));};
   P.setItem=function(k,v){if(this!==window.localStorage)return s.call(this,k,v);s.call(SS,'dry:'+k,String(v));};
@@ -6611,7 +6611,7 @@ function buildStore(){
    /* Same reasoning as the shots: the flex row is declared inline so a late stylesheet cannot
       leave the strip stacked under the headline at full width. */
    /* round 13: demo and landing stores share the three-door first screen (r12HeroHtml carries their lead CTA) */
-   r12HeroHtml()+
+   '<div id="p45ag"></div>'+r12HeroHtml()+
    /* The value strip is gone. It stacked three more claims directly beneath a hero that already
       carries three trust chips AND the sample offer -- six competing assertions above the fold, which
       reads as sales noise to an enterprise buyer rather than reassurance. Two of the three were weak
@@ -12390,12 +12390,12 @@ function recoHeroHtml(){
             :(who[0]||'');
   var hd={lbl:'',
           h:'Ready-made programs',
-          p:'Pick a set. Change anything. Get your quote.'};
+          p:'Already chosen and priced. Change anything you like.'};
   return '<section class="recohero'+(generated?' gen':'')+'"><div class="w">'+
     (hd.lbl?'<div class="rhlbl">'+hd.lbl+'</div>':'')+
     '<h2 class="rhh">'+hd.h+'</h2>'+
     '<p class="rhsub">'+hd.p+'</p>'+
-    '<div class="rhcards">'+cards+'</div></div></section>';
+    p45Hero()+'<div class="rhcards">'+cards+'</div></div></section>';
 }
 
 /* ---- the hero's "who and what next" -------------------------------------------------------------- */
@@ -12605,6 +12605,7 @@ function renderRecoHero(){
      the quote). A demo landing page keeps them -- it has no advisor in its hero. */
   el.innerHTML=recoHeroHtml();
   try{r12Fill();}catch(e){}
+  el.querySelectorAll('[data-p45t]').forEach(function(b){b.addEventListener('click',function(){tmOpen('programs');});});
   el.querySelectorAll('[data-reco]').forEach(function(b){
     b.addEventListener('click',function(){openProgram(b.dataset.reco);});});
   wireHeroNext();
@@ -13676,7 +13677,9 @@ function orderText(c){c=c||{};
   if(isUS())lines.push('*** US STORE — prices in USD. Garments + decoration by STORMTECH USA (supplier decorator), per their 2026 decoration price list. ***','');
   /* The money and the link first. Nobody should scroll six thousand characters to find the total. */
   lines.push('SUMMARY');
-  if(p43ProgLine())lines.push('  Program: '+p43ProgLine());
+  if(qL().qre)lines.push('  REPEAT of the order from '+p45Day(qL().qre.t)+' (it was '+money(qL().qre.was)+')');
+  if(p43ProgLine())lines.push('  '+(Object.keys(p45Pn(CART)).length>1?'Whole team: ':'Program: ')+p43ProgLine());
+  if(qHcOf())lines.push('  People: '+qHcOf()+' · '+money((sub+setup)/qHcOf())+' a person');
   lines.push('  '+styleCount()+' styles'+(styles>styleCount()?(' ('+styles+' lines)'):'')+' · '+pieces+' pieces');
   lines.push('  Apparel: '+money(sub)+(setup>0?('   One-time setup: '+money(setup)):''));
   lines.push('  Estimated total: '+money(sub+setup));
@@ -13810,7 +13813,7 @@ function qSumHtml(L,sub,pcs,setup){
       '<div class="qsums"><span><b>'+styleCount()+'</b> style'+(styleCount()===1?'':'s')+'</span><span><b>'+pcs+'</b> pieces</span>'+
         (hc>0?('<span><b>'+money0(tot/hc)+'</b> per person</span>'):'')+'</div>'+
       '<ul class="qsumok"><li>'+QL.li+'</li><li>'+(ql==='none'?'Confirmed in writing first':'Free proof before anything is made')+'</li><li>No payment now</li></ul>'+
-      (qSent()?qSentTop(qSent()):'')+'<div class="qsumcta">'+(qSent()?'':'<a class="qgo qsumgo" href="#qact">'+qVerb(L)+' →</a>')+
+      (qSent()?qSentTop(qSent()):p45ReTop(tot))+'<div class="qsumcta">'+(qSent()?'':qL().qre&&!APPROVER?'<button type="button" class="qgo qsumgo" id="p45go">Send this order</button>':'<a class="qgo qsumgo" href="#qact">'+qVerb(L)+' →</a>')+
         '<button type="button" class="qsumsh" data-qshare="summary"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>Send to your team</button></div>'+
       (trustOn()?('<div class="qsumtr">'+trustRatingHtml('qsumrt')+'<span>'+esc(JDP_TRUST.teams)+' teams outfitted since '+JDP_TRUST.since+'</span></div>'):'')+'</div>'+
     '<div class="qsumimgs">'+L.map(function(l){return '<button type="button" class="qsumim" data-qed="'+esc(l.ck)+'" title="View or change '+esc(l.e.name)+'">'+qThumbHtml(l.it,l.c,l.e.promo,112)+
@@ -13830,11 +13833,11 @@ function quoteDocHtml(){
   var L=quoteLines(),sub=0,pcs=0;L.forEach(function(l){sub+=l.e.revenue;pcs+=l.e.qty;});
   var setup=cartSetup(),sb=setupBreakdown(),T=JDP_TRUST,saved={},hc=qHcOf(),tot=sub+setup;
   try{saved=JSON.parse(localStorage.getItem('jdpkit_contact')||'{}');}catch(e){}
-  var mark=heroMarkHtml('qmark');
+  var mark=heroMarkHtml('qmark'),PG=p45Groups(L);if(PG){L=[];PG.forEach(function(g){g.at=L.length;L=L.concat(g.L);});}
   var rows=L.map(function(l,i){
     var tiers=l.vol.length>1?('<span class="qtiers" aria-label="Volume pricing">'+l.vol.map(function(t){
       return t.on?('<em class="on">'+t.q+' pcs <b>'+money(t.p)+'</b></em>'):('<em>'+t.q+'+ <b>'+money(t.p)+'</b></em>');}).join('')+'</span>'):'';
-    return '<tr id="qln-'+esc(bslug(l.ck))+'"><td class="qn">'+(i+1)+'</td>'+
+    return (PG?PG.filter(function(g){return g.at===i;}).map(p45Head).join(''):'')+'<tr id="qln-'+esc(bslug(l.ck))+'"><td class="qn">'+(i+1)+'</td>'+
       '<td class="qimg"><button type="button" class="qthb" data-qed="'+esc(l.ck)+'" aria-label="View or change '+esc(l.e.name)+'">'+l.thumb+'</button></td>'+
       '<td class="qitem"><button type="button" class="qname" data-qed="'+esc(l.ck)+'">'+esc(l.c.plab||l.e.name)+'</button>'+(l.c.plab&&l.c.plab!==l.e.name?'<i>'+esc(l.e.name)+'</i>':'')+
         '<i>'+esc([l.it.brand||l.it.sku,l.sku].filter(Boolean).join(' · '))+'</i>'+
@@ -13866,8 +13869,8 @@ function quoteDocHtml(){
         '<div><span>Prepared by</span><b>Steven · Just Deals Promotions</b><i>'+esc(T.phone)+'</i></div></div>'+
       '<table class="qtab" id="qtab"><thead><tr><th>#</th><th></th><th>Item</th><th>Qty</th><th>Unit'+(isUS()?' (USD)':'')+'</th><th>Amount'+(isUS()?' (USD)':'')+'</th></tr></thead><tbody>'+rows+'</tbody></table>'+
       '<div class="qtools"><button type="button" class="qlnk" id="qMore">+ Add items</button>'+
-        '<span class="qhc"><label for="qHC">People</label><input id="qHC" type="number" inputmode="numeric" min="1" placeholder="e.g. 40" value="'+(hc||'')+'">'+
-        '<button type="button" id="qHCgo">Set one each</button></span></div>'+
+        (PG?'<input id="qHC" type="hidden" value="'+(hc||'')+'"><button type="button" id="qHCgo" hidden></button></div>':'<span class="qhc"><label for="qHC">People</label><input id="qHC" type="number" inputmode="numeric" min="1" placeholder="e.g. 40" value="'+(hc||'')+'">'+
+        '<button type="button" id="qHCgo">Set one each</button></span></div>')+
       '<div class="qtot"><div><span>Subtotal · '+pcs+' pieces</span><b>'+money(sub)+'</b></div>'+
         (setup>0?('<div><span>One-time logo setup</span><b>'+money(setup)+'</b></div>'+
           '<div class="qsb">'+sb.map(function(x){return esc(x.label)+' — '+money(x.amount);}).join('<br>')+'<br>Once per logo, not per piece.</div>'):'')+
@@ -13897,7 +13900,7 @@ function quoteDocHtml(){
       '<div class="qside">Questions? Call <a href="tel:'+esc(T.tel)+'">'+esc(T.phone)+'</a> or <a href="mailto:'+esc(T.email)+'?subject='+encodeURIComponent('Quote '+QREF+' — '+(CFG.client||''))+'">email Steven</a>.</div>'+
     '</aside></div>')+
     '<div class="qmbar"><div><b>'+money(tot)+(isUS()?' USD':'')+'</b><span>'+pcs+' pieces'+(hc>0?(' · '+money0(tot/hc)+'/person'):'')+'</span></div>'+
-      (qSent()?'<button type="button" class="qgo" data-qshare="bar">Share ↗</button>':'<a class="qgo" href="#qact">'+(qAsk()?'Request':'Approve')+' →</a>')+'</div>'+
+      (qSent()?'<button type="button" class="qgo" data-qshare="bar">Share ↗</button>':qL().qre&&!APPROVER?'<button type="button" class="qgo p45go2">Send this order</button>':'<a class="qgo" href="#qact">'+(qAsk()?'Request':'Approve')+' →</a>')+'</div>'+
   '</div>';
 }
 function quoteEmptyHtml(){
@@ -14161,7 +14164,7 @@ function openQShare(src){
     if(img&&i){i.src=img;i.hidden=false;if(l)l.remove();}else if(l)l.parentNode.remove();});
 }
 function wireQuote(el){
-  document.getElementById('qBack').addEventListener('click',function(){var g=P43Q;P43Q=null;closeQuote();if(g&&LISTS[g]&&LISTS[g].prog)openProgram(g);});qProbe();
+  document.getElementById('qBack').addEventListener('click',function(){var g=P43Q;P43Q=null;closeQuote();if(g==='team')tmOpen();else if(g&&LISTS[g]&&LISTS[g].prog)openProgram(g);});qProbe();
   if(!document.getElementById('qPdf')){wireQuoteEdit(el);return;}
   document.getElementById('qPdf').addEventListener('click',function(){
     jdpTrack('quote_pdf');
@@ -14171,13 +14174,13 @@ function wireQuote(el){
     setTimeout(function(){try{window.print();}catch(e){}document.documentElement.classList.remove('qprint');document.title=t;},50);});
   el.querySelectorAll('[data-qshare]').forEach(function(x){x.addEventListener('click',function(){openQShare(x.dataset.qshare);});});
   var hc=document.getElementById('qHC'),go=document.getElementById('qHCgo');
-  var upd=function(){var n=parseInt(hc.value,10)||0;if(n<1){hc.focus();return;}applyHeadcount(n);qL().qhc=n;try{persistLists();}catch(e){}jdpTrack('quote_qty',{n:n});
+  var upd=function(){var n=parseInt(hc.value,10)||0;if(n<1){hc.focus();return;}applyHeadcount(n);qL().qhc=n;var _P=Object.keys(p45Pn(CART));if(_P.length===1)Object.keys(CART).forEach(function(k){if(CART[k].prog===_P[0]&&CART[k].pn)CART[k].pn=n;});try{saveCart();}catch(e){}jdpTrack('quote_qty',{n:n});
     QREF=stableRef();var st=el.scrollTop;el.innerHTML=quoteDocHtml();wireQuote(el);el.scrollTop=st;
     toast('Quote updated for '+n+' people'+(KEPT_SIZES?(' · kept your sizes on '+KEPT_SIZES+' line'+(KEPT_SIZES===1?'':'s')):''));};
   go.addEventListener('click',upd);hc.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();upd();}});
   var qf=document.getElementById('qForm');if(qf)qf.addEventListener('submit',function(e){e.preventDefault();sendFormalQuote();});
   var qp2=document.getElementById('qPdf2');if(qp2)qp2.addEventListener('click',function(){document.getElementById('qPdf').click();});
-  wireQuoteEdit(el);
+  wireQuoteEdit(el);p45WireQ(el,function(){QREF=stableRef();var st=el.scrollTop;el.innerHTML=quoteDocHtml();wireQuote(el);el.scrollTop=st;refreshCartUI();});
   var qm=document.getElementById('qMkt');if(qm)qm.addEventListener('click',function(){setMarket(!isUS(),'quote');});
   var em=document.getElementById('qEmail');if(em)em.addEventListener('input',function(){em.classList.remove('err');var er=document.getElementById('qEmailErr');if(er)er.hidden=true;});
 }
@@ -14188,18 +14191,18 @@ function sendFormalQuote(){
     var er=document.getElementById('qEmailErr');if(er){er.hidden=false;er.textContent=c.email?'That email doesn’t look complete — check it and try again.':'Enter your work email — the written confirmation goes there.';}
     return;}
   try{quoteSnapshot();}catch(x){}
-  if(!APPROVER){qL().qsent={ref:QREF,email:c.email,st:'sending'};}var _p43=P43Q&&!APPROVER;
+  if(!APPROVER){qL().qsent={ref:QREF,email:c.email,st:'sending',t:Date.now()};}var _p43=P43Q&&!APPROVER;
   persistContact(c);try{localStorage.setItem('jdp_lead_sent','1');}catch(x){}
   /* The subject used to end "please confirm" and read like an invoice phish; the first formal quote ever
      sent landed in Spam while every lead email from the same sender reached the inbox. It now reads like them. */
-  var body=orderText(c),subj=(APPROVER?'\u2705 Quote APPROVED — ':'\ud83e\uddfe New quote request — ')+(c.company||CFG.client)+' — '+money(cartSubtotal()+cartSetup())+(isUS()?' USD':'')+' — '+QREF+(c.name?' — '+c.name:'');
+  var body=orderText(c),subj=(APPROVER?'\u2705 Quote APPROVED — ':qL().qre?'\ud83d\udd01 Repeat order — ':'\ud83e\uddfe New quote request — ')+(c.company||CFG.client)+' — '+money(cartSubtotal()+cartSetup())+(isUS()?' USD':'')+' — '+QREF+(c.name?' — '+c.name:'');
   var payload={name:c.name||'(not given)',email:c.email,company:c.company,_subject:subj,_template:'table',_captcha:'false',
     reference:QREF,profit_report:profitReportText(),kit:body,kit_link:location.href.split('#')[0].split('?')[0],their_list:quoteShareUrl(),
     sizes_from:(Object.keys(CART).some(function(k){return (CART[k]||{}).szset;})?'buyer entered sizes on some lines':'all sizes estimated from headcount')};
   var btn=document.getElementById('qGo'),f=document.getElementById('qFile'),file=(f&&f.files&&f.files[0])||null;if(_p43&&!file){qSentPaint();btn=document.getElementById('qGo');}btn.disabled=true;btn.innerHTML='Sending…';
   var done=false,fell=false;
   var ok=function(){if(done||fell)return;done=true;jdpTrack('sent',{src:'quote',n:cartCount()});
-    if(!APPROVER){(qL().qsent||{}).st='sent';try{persistLists();}catch(x){}qSentPaint();return;}
+    if(!APPROVER){(qL().qsent||{}).st='sent';delete qL().qre;try{persistLists();}catch(x){}qSentPaint();return;}
     var a=document.getElementById('qact');
     if(a)a.innerHTML='<div class="qok"><span>✓</span><h3>Sent — reference '+esc(QREF)+'</h3>'+
       '<p>Steven will confirm this quote in writing to <b>'+esc(c.email)+'</b>, usually within '+esc(JDP_TRUST.reply)+'. No payment now.</p>'+
@@ -14495,6 +14498,7 @@ function go(cfg){
       /* a visitor who left mid-program comes back to their own quote, or every card would say 'In quote' for pieces they never added */
       try{if(isTemplate(ALID)&&!PV_ID&&!/[?&](program|b|board)=/.test(location.search))toQuoteList();}catch(e){}
       jdpTrack('view',jdpViewCtx());
+      try{p45Fetch().then(function(l){if(l&&/[?&]reorder=1/.test(location.search)){try{history.replaceState(history.state,'',location.pathname);}catch(e){}p45Again({t:l.t,q:l});}});}catch(e){}
       var _bm=location.search.match(/[?&]board=([^&#]+)/);
       if(_bm){try{openBoard(decodeURIComponent(_bm[1]));}catch(e){}}
       /* ?b=<slug> is the live-board link. The legacy ?list=... links stay working via SHARED, so
@@ -16399,7 +16403,7 @@ function p32Calc(id,n,all){var src=p43It(id),tmp={},old=CART,o={L:{},pp:0,setup:
 function p43Changed(id){return Object.keys(p43State(pvProgId(id))).length>0;}
 function p43Pack(o){return Object.keys(o||{}).map(function(k){return encodeURIComponent(k)+':'+encodeURIComponent(o[k]);}).join(',');}
 function p43Unpack(s){var o={};String(s||'').split(',').forEach(function(x){var i=x.indexOf(':');if(i>0)o[qdec(x.slice(0,i))]=qdec(x.slice(i+1));});return o;}
-function p32X(id){id=pvProgId(id);var n=getHC(),s=p43State(id),I=p43It(id),T='',C={};
+function p32X(id,solo){id=pvProgId(id);var n=solo?0:getHC(),s=p43State(id),I=p43It(id),T='',C={};
   if(s.c){var K=pvOnKeys(id),bad=function(t){return K.filter(function(k){return I[k].colour!==((t&&p43ToneOf(k,t,I[k]))||I[k].dc);}).length;};
     p43Tones(id).forEach(function(t){if(bad(t)<bad(T))T=t;});pvOnKeys(id).forEach(function(k){if(I[k].colour!==((T&&p43ToneOf(k,T,I[k]))||I[k].dc))C[I[k].o||k]=I[k].colour;});}
   return (n?'&people='+n:'')+(s.t?'&on='+pvOnKeys(id).map(function(k){return encodeURIComponent(I[k].o||k);}).join(','):'')+(s.q?'&qty='+p43Pack(s.q):'')+(T?'&tone='+T:'')+(Object.keys(C).length?'&col='+p43Pack(C):'')+(s.sw?'&swap='+p43Pack(s.sw):'')+(s.se?'&season='+s.se:'')+(s.lv?'&level='+(s.lv==='v'?'value':'premium'):'')+(s.pl?'&logo='+s.pl:'');}
@@ -16451,12 +16455,12 @@ function p43Tid(){return (PV_BACK&&LISTS[PV_BACK]&&!isTemplate(PV_BACK))?PV_BACK
 /* a line this set put there: marked with the set, or (before Dec 27 2026) with a plain 1 and one of its own pieces */
 function p43Mine(id,k,e){var I=p43It(id);return e.prog===id.replace(/^prog_/,'')||(e.prog===1&&(!!I[k]||Object.keys(I).some(function(x){return I[x].o===k;})));}
 function p43Other(id){var I=(LISTS[p43Tid()]||{}).items||{},on=pvOnKeys(id);return Object.keys(I).filter(function(k){return BYKEY[bkey(k)]&&!p43Mine(id,k,I[k])&&on.indexOf(k)<0;}).length;}
-function p43Direct(id){return !CFG.demo&&!jdpStaff()&&!p43Other(id);}
+function p43Direct(id){return !CFG.demo&&!jdpStaff()&&!(id==='team'?tmOther():p43Other(id));}
 programHtml=function(id){var L=LISTS[id];if(!L)return '';var n=getHC(),off=pvOff(id),ks=Object.keys(L.items||{}).filter(function(k){return BYKEY[bkey(k)];}),on=ks.filter(function(k){return !off[k];}),rest=ks.filter(function(k){return off[k];}),ids=programIds(),T=JDP_TRUST,oth=p43Other(id),dir=p43Direct(id);
   rest.sort(function(a,b){return (L.items[a].opt?1:0)-(L.items[b].opt?1:0);});if(P43EM===null)P43EM=quickLeadEmail();
-  var buy=function(i){return '<div class="p32buy"><button type="button" class="pvcta pvadd" id="'+i+'"></button></div>';};
-  return '<div class="p32'+(CFG.demo?' p43demo':'')+'"><header class="p32hd"><button type="button" class="p32bk" id="pvBack"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>All programs</span></button>'+
-      (ids.length>1?'<div class="p32tabs" role="tablist" aria-label="Programs">'+ids.map(function(x){return '<button type="button" role="tab" class="'+(x===id?'on':'')+'" aria-selected="'+(x===id?'true':'false')+'" data-pvsw="'+esc(x)+'">'+esc(p32Name(x))+'</button>';}).join('')+'</div>':'')+'</header>'+
+  if(TM_EDIT){dir=false;oth=0;}var buy=function(i){return TM_EDIT?'<div class="p32buy"><button type="button" class="pvcta tmsv" id="'+i+'">Save and go back</button></div>':'<div class="p32buy"><button type="button" class="pvcta pvadd" id="'+i+'"></button></div>';};
+  return '<div class="p32'+(CFG.demo&&!TM_EDIT?' p43demo':'')+'"><header class="p32hd"><button type="button" class="p32bk" id="pvBack"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>'+(TM_EDIT?'Back to your team':'All programs')+'</span></button>'+
+      (TM_EDIT?'<div class="p32tabs"><button type="button" class="on" tabindex="-1">'+esc((TM_G[id]||[])[1]||p32Name(id))+'</button></div>':ids.length>1?'<div class="p32tabs" role="tablist" aria-label="Programs">'+ids.map(function(x){return '<button type="button" role="tab" class="'+(x===id?'on':'')+'" aria-selected="'+(x===id?'true':'false')+'" data-pvsw="'+esc(x)+'">'+esc(p32Name(x))+'</button>';}).join('')+'</div>':'')+'</header>'+
     '<div class="p32g"><main><div class="p32t"><h1>'+esc(p32Name(id))+'</h1><p>Our picks'+(P43_WHO[id]?' for '+P43_WHO[id]:'')+'. Keep, swap or remove anything.</p></div>'+
       p44SetHtml(id,n)+
       (on.length?'<ol class="p32l">'+on.map(pvCardHtml).join('')+'</ol>':'<p class="p43none">Nothing in this set yet. Add a piece below.</p>')+
@@ -16487,12 +16491,12 @@ function p32Upd(id){var el=document.getElementById('progv');if(!el)return;var n=
       '<p class="p32note">Includes '+p32Lg(ks)+(set&&S.setup?' and one-time logo setup':'')+'. Before tax and freight.'+(n&&n<m?' Priced at our '+m+'-piece minimum per style.':'')+p46Bk(ks,I)+'</p>'+nx+
       (set?'<details class="p43brk" id="p43brk"'+(open?' open':'')+'><summary>See the breakdown</summary><ul>'+ks.map(function(k){var l=S.L[k];return '<li><span>'+l.q+' \u00d7 '+esc(p43Lab(id,k))+'</span><b>'+money0(l.t)+'</b></li>';}).join('')+(S.setup?'<li><span>Logo setup, one time</span><b>'+money0(S.setup)+'</b></li>':'')+'</ul></details>':'');
   if(est)est.innerHTML=!ks.length?'<b>Nothing added</b>':(set?'<b>'+money0(S.total)+'</b><i>'+(n?'about '+money0(S.total/n)+' a person':S.pcs+' pieces')+'</i>':'<b>'+money0(S.pp)+'</b><i>a person</i>');
-  var dir=p43Direct(id);el.querySelectorAll('.pvadd').forEach(function(b){b.disabled=!ks.length;b.textContent=(dir||CFG.demo)?'Get my quote':'Add to my quote';});
+  var dir=p43Direct(id);el.querySelectorAll('.pvadd').forEach(function(b){b.disabled=!ks.length;b.textContent=(dir||CFG.demo)?'Get my quote':Object.keys((LISTS[p43Tid()]||{}).items||{}).some(function(k){return p43Mine(id,k,LISTS[p43Tid()].items[k]);})?'Update my quote':'Add to my quote';});
   try{if(/[?&]program=/.test(location.search))history.replaceState(history.state,'',programUrl(id));}catch(e){}   /* a refresh or a copied address opens the set as it is now */
   el.dataset.prog=id.replace(/^prog_/,'');el.dataset.x=p32X(id);el.dataset.nm=p32Name(id);
   el.dataset.det=ks.map(function(k){return (set?S.L[k].q+' \u00d7 ':'')+p43Lab(id,k);}).join(', ')+(set?' \u00b7 '+money0(S.total)+cur:'')+(n?' \u00b7 '+n+' people':'')+(p44Txt(id)?' \u00b7 '+p44Txt(id):'');
   el.dataset.lab=p32Name(id)+' program \u00b7 '+ks.length+' piece'+(ks.length===1?'':'s')+(n?' \u00b7 '+n+' people':'');}
-refreshProgram=function(){var el=document.getElementById('progv');if(!el||!PV_ID||!LISTS||!LISTS[PV_ID])return;var st=el.scrollTop;if(ALID!==PV_ID)switchList(PV_ID);el.innerHTML=programHtml(PV_ID);wireProgram(el,PV_ID);el.scrollTop=st;};
+refreshProgram=function(){if(tmOn())return tmRender();var el=document.getElementById('progv');if(!el||!PV_ID||!LISTS||!LISTS[PV_ID])return;var st=el.scrollTop;if(ALID!==PV_ID)switchList(PV_ID);el.innerHTML=programHtml(PV_ID);wireProgram(el,PV_ID);el.scrollTop=st;};
 /* the swap sheet: what they have, what else we would pick, and the difference in dollars */
 function p43SwapSheet(id,k){var I=p43It(id),n=getHC(),cur=I[k],u0=(p32Calc(id,n,1).L[k]||{}),q=u0.q||moq(),lab=p43Lab(id,k),back=document.activeElement,ov=document.createElement('div');ov.className='p43ov';
   function row(key,l,now){var it=BYKEY[key],c=now?cur:{colour:'',decos:p44Decos(id,key)},tag=p44Tag(cur.o||k,key);if(!now){var t=Object.keys(P43_TONE).filter(function(t){return p43ToneOf(k,t,cur)===cur.colour;})[0];c.colour=(t&&p43ToneOf(key,t))||progColour(key);}
@@ -16507,7 +16511,7 @@ function p43SwapSheet(id,k){var I=p43It(id),n=getHC(),cur=I[k],u0=(p32Calc(id,n,
   ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('.p43dx'))return close();var b=e.target.closest('[data-to]');if(!b)return;
     if(p43Swap(id,k,b.dataset.to,b.dataset.lab,1)){p43Save(id);jdpTrack('program_swap',{k:k,to:b.dataset.to});close();refreshProgram();var c=document.querySelector('#progv [data-p43sw="'+cssEsc(b.dataset.to)+'"]');if(c)c.focus({preventScroll:true});}else close();});}
 wireProgram=function(el,id){var pid=id.replace(/^prog_/,''),I=function(){return p43It(id);};
-  document.getElementById('pvBack').addEventListener('click',function(){closeProgram();});
+  document.getElementById('pvBack').addEventListener('click',function(){if(TM_EDIT)tmBack();else closeProgram();});el.querySelectorAll('.tmsv').forEach(function(b){b.addEventListener('click',tmBack);});
   el.querySelectorAll('[data-pvsw]').forEach(function(b){b.addEventListener('click',function(){if(b.dataset.pvsw===id)return;jdpTrack('program_switch');openProgram(b.dataset.pvsw);});});
   var tb=el.querySelector('.p32tabs .on');if(tb&&tb.parentNode.scrollWidth>tb.parentNode.clientWidth)tb.parentNode.scrollLeft=tb.offsetLeft-tb.parentNode.offsetLeft-20;
   var each=function(s,f){el.querySelectorAll(s).forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();f(b,e);});});},
@@ -16561,18 +16565,8 @@ function p43Say(m,undo){var w=document.querySelector('.p43say');if(w)w.remove();
 
 /* ---- 6. ONTO THE QUOTE. The lines land with the quantities shown here. Sending the same set again replaces its lines instead of
    stacking a second copy, and a piece that was removed leaves the quote too. */
-addProgramToQuote=function(id,n,quiet){id=pvProgId(id);var sy=document.querySelector('.p43say');if(sy)sy.remove();var src=p43It(id),keys=pvOnKeys(id);if(!keys.length)return;var pid=id.replace(/^prog_/,''),tid=p43Tid(),D=LISTS[tid].items;
-  Object.keys(D).forEach(function(k){if(p43Mine(id,k,D[k])&&keys.indexOf(k)<0)delete D[k];});
-  keys.forEach(function(k){try{var e=JSON.parse(JSON.stringify(src[k]));p43Line(k,e,n);e.prog=pid;e.pn=n||0;e.plab=p43Lab(id,k);['why','opt','o','ol','dc','dx','us','ut'].forEach(function(f){delete e[f];});if(e.pq)e.pc=1;delete e.pq;D[k]=e;}catch(x){}});
-  /* crews wear the crew and hi-vis sets together; the client-facing set is for other people */
-  var P={};Object.keys(D).forEach(function(k){var e=D[k];if(e.pn&&e.prog&&e.prog!==1)P[e.prog]=e.pn;});
-  var hc=Math.max(P.crew||0,P.hivis||0,P.weather||0)+(P.premium||0);
-  if(hc)Object.keys(D).forEach(function(k){var e=D[k];if(!e.pn)return;if(e.pc||e.pn!==hc)e.paf=e.qty/hc;else delete e.paf;});
-  ALID=tid;CART=D;if(hc)LISTS[tid].qhc=hc;LISTS[tid].updated=Date.now();persistLists();if(n>0)setHC(n);
-  saveCart();refreshCartUI();PV_BACK=null;P43Q=id;
-  var el=document.getElementById('progv');if(el)el.classList.remove('on');PV_ID=null;
-  try{if(/[?&]program=/.test(location.search))history.replaceState({},'',viewUrl());}catch(x){}
-  openQuote('program');P43Q=id;if(!quiet)toast('Added to your quote');};
+addProgramToQuote=function(id,n,quiet){id=pvProgId(id);var sy=document.querySelector('.p43say');if(sy)sy.remove();if(!pvOnKeys(id).length)return;var tid=p43Tid(),D=LISTS[tid].items;
+  Object.keys(D).forEach(function(k){if(p43Mine(id,k,D[k]))delete D[k];});p45Put(D,id,n);if(n>0)setHC(n);p45Done(tid,D,id,quiet);};
 var P43Q=null;
 /* the product sheet, opened from a set, changes the set: colour, quantity and logo positions come back to the card */
 function p43InSet(k){return !!(programOpen()&&PV_ID&&p43It(PV_ID)[k]);}
@@ -16582,8 +16576,8 @@ function p43Use(lines){var id=PV_ID,k=SH.key,c=p43It(id)[k],n=0,D=[];if(lines.le
   if(n===getHC()||(!getHC()&&n===moq()))delete c.pq;else c.pq=n;p44Tog(id,k,1);p43Save(id);jdpTrack('program_sheet',{k:k});closeAll();document.body.style.overflow='hidden';refreshProgram();p43Say(p43Lab(id,k)+' updated');}
 /* the request goes out from the program page; the finished quote opens straight away with the news on top */
 function p43Send(id,n,email){var s={};try{s=JSON.parse(localStorage.getItem('jdpkit_contact')||'{}')||{};}catch(e){}persistContact({name:s.name||'',email:email,company:s.company||CFG.client||''});
-  addProgramToQuote(id,n,1);var L=qL();if(L.qsent&&L.qsent.ref===QREF&&L.qsent.st==='sent')return;sendFormalQuote();}
-function p43ProgLine(){var o={};Object.keys(CART||{}).forEach(function(k){var e=CART[k];if(e&&e.pn&&e.prog&&e.prog!==1)o[e.prog]=e.pn;});
+  if(id==='team')tmAdd(1);else addProgramToQuote(id,n,1);var L=qL();if(L.qsent&&L.qsent.ref===QREF&&L.qsent.st==='sent')return;sendFormalQuote();}
+function p43ProgLine(){var o=p45Pn(CART);
   return Object.keys(o).map(function(p){return (P32_NM['prog_'+p]||p)+' for '+o[p]+' people';}).join(', ');}
 /* on the quote: a buyer who built it asks for it; a buyer we sent it to approves it */
 function qAsk(){return !APPROVER&&!qSeller()&&!qStaffEdit();}
@@ -16591,23 +16585,26 @@ function qVerb(L){return qAsk()?'Request this quote':(qLogoState(L)==='none'?'Ap
 function qSent(){var s=(qL()||{}).qsent;return s&&s.ref===QREF&&!APPROVER?s:null;}
 function qSentHtml(s){return '<div class="qok"><span>\u2713</span><h3>Sent \u2014 reference '+esc(QREF)+'</h3><p>Steven will confirm this quote in writing to <b>'+esc(s.email)+'</b>, usually within '+esc(JDP_TRUST.reply)+'. No payment now.</p>'+
   '<button type="button" class="qbtn" id="qPdf2"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Keep a PDF copy</button></div>';}
-function qSentTop(s){return '<div class="p43sent'+(s.st==='sent'?'':' go')+'" role="status">'+(s.st==='sent'?'<b>\u2713 Sent to Steven</b><span>He\u2019ll confirm it in writing to '+esc(s.email)+', usually within '+esc(JDP_TRUST.reply)+'.</span>':'<b>Sending to Steven\u2026</b><span>Your quote is ready below.</span>')+'</div>';}
+function qSentTop(s){return '<div class="p43sent'+(s.st==='sent'?'':' go')+'" role="status">'+(s.st==='sent'?'<b>\u2713 Sent to Steven</b><span>He\u2019ll confirm it in writing to '+esc(s.email)+', usually within '+esc(JDP_TRUST.reply)+'.</span>'+(s.t&&Date.now()-s.t>432e5?'<button type="button" class="p45rb" data-p45re="'+s.t+'">Order the same again</button>':''):'<b>Sending to Steven\u2026</b><span>Your quote is ready below.</span>')+'</div>';}
 function qSentPaint(){var el=document.getElementById('qdoc');if(!el||!el.classList.contains('on')||!cartCount())return;var st=el.scrollTop;el.innerHTML=quoteDocHtml();wireQuote(el);el.scrollTop=st;}
 
 /* opening a program is a real step: Back returns to the page before it, and the Programs tab stays lit */
 var _open32=openProgram;openProgram=function(id){id=pvProgId(id);if(!LISTS)loadLists();if(!LISTS[id]){try{seedPrograms();}catch(e){}}if(!LISTS[id]){openProgView('link');return;}
   var was=programOpen(),push=!was&&!VPOP&&VURLOK&&window.self===window.top;if(push){try{history.pushState({jdpv:1},'',location.href);}catch(e){}}
   _open32(id);JVIEW='prog';VKEY=null;try{jvSync();}catch(e){}};
-var _close32=closeProgram;closeProgram=function(){if(!programOpen())return;_close32();try{jvSync();}catch(e){}};
+var _close32=closeProgram;closeProgram=function(){if(!programOpen())return;tmCommit();_close32();try{jvSync();}catch(e){}};
 function p32Pop(){if(programOpen()&&!/[?&]program=/.test(location.search)){var h=location.href;closeProgram();try{history.replaceState(history.state,'',h);}catch(e){}}}
 /* ?program=crew&people=40&on=vault,chill&qty=chill:20&tone=navy&col=vault:Grey&swap=chill:vest : the same set, exactly as it was left */
-function p32Link(id,s){openProgram(id);var pid=pvProgId(id);if(!programOpen())return;var g=function(k){var m=new RegExp('[?&]'+k+'=([^&#]+)').exec(s);return m?m[1]:'';},n=/^\d{1,5}$/.test(g('people'))?+g('people'):0,on=g('on'),q=g('qty'),c=g('col'),w=g('swap'),t=g('tone'),se=/^(warm|cold)$/.test(g('season'))?g('season'):'',lv={value:'v',premium:'p'}[g('level')]||'',pl=/^(front|back|sleeve)$/.test(g('logo'))?g('logo'):'';if(!n&&!on&&!q&&!c&&!w&&!t&&!se&&!lv&&!pl)return;if(n)setHC(n);
+/* what a link changed in a set, applied to that set */
+function p32Set(pid,s){pid=pvProgId(pid);if(s.charAt(0)!=='&'&&s.charAt(0)!=='?')s='&'+s;var g=function(k){var m=new RegExp('[?&]'+k+'=([^&#]+)').exec(s);return m?m[1]:'';},n=/^\d{1,5}$/.test(g('people'))?+g('people'):0,on=g('on'),q=g('qty'),c=g('col'),w=g('swap'),t=g('tone'),se=/^(warm|cold)$/.test(g('season'))?g('season'):'',lv={value:'v',premium:'p'}[g('level')]||'',pl=/^(front|back|sleeve)$/.test(g('logo'))?g('logo'):'';
   if(on||q||c||w||t||se||lv||pl){p43Reset(pid);var S={q:p43Unpack(q),c:p43Unpack(c),t:{},pl:pl};
     var SW=p43Unpack(w);if(on){var W=on.split(',').map(qdec),I=p43It(pid);W.slice().forEach(function(k){if(I[k])return;Object.keys(I).some(function(a){if(W.indexOf(a)<0&&p44Find(a,k)){W.push(a);SW[a]=k;return true;}});});   /* a link to a piece that is now a swap */
       Object.keys(I).forEach(function(k){var y=W.indexOf(k)>=0;if(y!==p44In(pid,k,I[k].opt,se)||(y&&S.q[k]))S.t[k]=y?'on':'off';});}
     p43Apply(pid,{lv:lv,se:se,sw:SW});if(P43_TONE[t]){var J=p43It(pid);Object.keys(J).forEach(function(k){var x=p43ToneOf(k,t,J[k]);if(x)J[k].colour=x;});}
     p43Apply(pid,S);p43Save(pid);}
-  refreshProgram();p43Asked(pid,n);}
+  return n||on||q||c||w||t||se||lv||pl?{n:n}:null;}
+function p32Link(id,s){if(id==='team')return tmLink(s);openProgram(id);var pid=pvProgId(id);if(!programOpen())return;var r=p32Set(pid,s);if(!r)return;if(r.n)setHC(r.n);
+  refreshProgram();p43Asked(pid,r.n);}
 /* Website Manager, Dec 27 2026: a buyer who already tapped "Get my quote" with their email on the homepage lands on the finished quote.
    kits/home/site.js leaves jdp_ask in this tab only, once, for a minute. The store's saved quote is read first: if it holds other
    items the page stays open and says "Add to my quote", exactly as if they had come here directly. */
@@ -16709,6 +16706,169 @@ function p43Asked(id,n){var a=null;try{a=JSON.parse(sessionStorage.getItem('jdp_
   .p32bar .p32buy{flex:1;margin:0;min-width:0}.p32bar .pvcta{height:48px;padding:0 10px}
   .p43ov{place-items:end stretch;padding:0}.p43dl{border-radius:18px 18px 0 0;width:100%;max-height:88dvh;padding:12px 16px calc(14px + env(safe-area-inset-bottom))}.p43ov li{grid-template-columns:84px minmax(0,1fr) auto;gap:12px}.p43si{width:84px;height:84px}.p43sp em{display:block;margin:2px 0 0}.p43ov li i{font-size:13px;margin-bottom:4px}.p43ov li button{padding:0 14px}}
 @media(max-width:400px){.p32im{width:34%}.p32f{gap:6px;flex-wrap:wrap}.p43q{gap:5px}.p43q input{width:50px}}
+`;document.head.appendChild(s);})();
+
+/* ===== ROUND 45 · ONE QUOTE FOR THE WHOLE WORKFORCE (Steven, 2026-12-29: "Make Just Deals the easiest way for a company to outfit its
+   entire workforce ... Fully branded, priced workforce quote in under 60 seconds and 10 clicks. Repeat order in under 30 seconds.")
+   A buyer with a field crew, a hi-vis crew and an office had to open three programs, give three headcounts and go back twice, and Steven
+   got a request for the first third of the order. Now: how many people in each group, one work email, one button, one finished quote.
+   Our picks, colours and logo positions are already set; "Change" opens that group's program page with every setting on it.
+   It lives in #progv like a program, with the same contract for kits/home/site.js (data-prog="team", data-x, data-det ...).
+   ?program=team&crew=60&hivis=40&office=20 (US: &outdoor=). crewx=, hivisx= ... carry what the buyer changed in that group. ===== */
+var TM_G={prog_crew:['crew','Field crew'],prog_hivis:['hivis','Hi-vis crew'],prog_premium:['office','Office & client-facing'],prog_weather:['outdoor','Outdoor crew']},TM=null,TM_EDIT='',TM_HC=0,TM_TR={};
+function tmOn(){return programOpen()&&PV_ID==='team';}
+function tmIds(){return Object.keys(TM_G).filter(function(id){return LISTS&&LISTS[id]&&LISTS[id].prog;});}
+function tmKey(){return 'jdp_team_'+SLUG+(isUS()?'_us':'');}
+function tmSave(){try{localStorage.setItem(tmKey(),JSON.stringify(TM));}catch(e){}}
+function tmN(v){return Math.max(0,Math.min(99999,parseInt(v,10)||0));}
+/* people on the quote, by group */
+function p45Pn(I){var P={};Object.keys(I||{}).forEach(function(k){var e=I[k];if(e&&e.pn&&e.prog&&e.prog!==1&&BYKEY[bkey(k)])P[e.prog]=e.pn;});return P;}
+function p45Sum(P){return Object.keys(P).reduce(function(t,p){return t+(P[p]|0);},0);}
+function tmLoad(){if(TM)return TM;TM={};var Q=p45Pn((LISTS[p43Tid()]||{}).items),S=null;try{S=JSON.parse(localStorage.getItem(tmKey())||'null');}catch(e){}
+  tmIds().forEach(function(id){var p=id.replace(/^prog_/,''),n=Object.keys(Q).length?Q[p]:(S||{})[p];if(n>0)TM[p]=tmN(n);});return TM;}
+function tmList(){return tmIds().map(function(id){return [id,(tmLoad()[id.replace(/^prog_/,'')])|0];});}
+/* put a group's pieces on a list. The same style in two groups (a vest for the crew and for the office) keeps a line for each, so nobody is dropped. */
+function p45Put(D,id,n){var src=p43It(id),pid=id.replace(/^prog_/,'');pvOnKeys(id).forEach(function(k){if(!BYKEY[bkey(k)])return;try{var e=JSON.parse(JSON.stringify(src[k]));p43Line(k,e,n);e.prog=pid;e.pn=n||0;e.plab=p43Lab(id,k);
+  ['why','opt','o','ol','dc','dx','us','ut'].forEach(function(f){delete e[f];});if(e.pq)e.pc=1;delete e.pq;var ck=k,i=2;while(D[ck]&&D[ck].prog&&D[ck].prog!==1&&D[ck].prog!==pid)ck=ckey(bkey(k),fitOfKey(k),i++);D[ck]=e;}catch(x){}});}
+/* everyone entered counts once: 60 field crew + 40 hi-vis + 20 office is 120 people (it used to assume the hi-vis crew was the field crew) */
+function p45Paf(D){var P=p45Pn(D),hc=p45Sum(P);if(hc)Object.keys(D).forEach(function(k){var e=D[k];if(!e.pn)return;if(e.pc||e.pn!==hc)e.paf=e.qty/hc;else delete e.paf;});return hc;}
+function tmCalc(){var D={},old=CART,o={G:{},total:0,setup:0,n:0,pcs:0};tmList().forEach(function(x){if(x[1]>0){p45Put(D,x[0],x[1]);o.n+=x[1];}});CART=D;
+  try{Object.keys(D).forEach(function(k){var it=BYKEY[bkey(k)],c=D[k],t=0,q=c.qty;if(it.layer==='promo'){var z=promoQuote(it,c);t=z.goods+z.decoRun;q=z.qty;}else t=unitPrice(k,c.decos,tierQty(k))*c.qty;var g=o.G[c.prog]=o.G[c.prog]||{t:0,q:0};g.t+=t;g.q+=q;o.total+=t;o.pcs+=q;});o.setup=cartSetup();o.total+=o.setup;}catch(e){}finally{CART=old;}
+  return o;}
+function tmOther(){var I=(LISTS[p43Tid()]||{}).items||{},ids=tmIds();return Object.keys(I).filter(function(k){return BYKEY[bkey(k)]&&!ids.some(function(id){return p43Mine(id,k,I[k]);});}).length;}
+/* what a group's link carries: only what the buyer changed */
+function tmX(){var L=tmList(),s=L.reduce(function(t,x){return t+x[1];},0);return (s?'&people='+s:'')+L.map(function(x){var g=TM_G[x[0]][0];return (x[1]?'&'+g+'='+x[1]:'')+(x[1]&&p43Changed(x[0])?'&'+g+'x='+encodeURIComponent(p32X(x[0],1)):'');}).join('');}
+function tmUrl(){return location.origin+location.pathname+'?program=team'+tmX()+mktParam('&');}
+function tmHtml(){var n=0,L=tmList(),oth=tmOther(),dir=p43Direct('team'),dm=!!CFG.demo;if(P43EM===null)P43EM=quickLeadEmail();
+  var buy=function(i){return '<div class="p32buy"><button type="button" class="pvcta pvadd" id="'+i+'"></button></div>';};
+  return '<div class="p32 p45'+(dm?' p43demo':'')+'"><header class="p32hd"><button type="button" class="p32bk" id="pvBack"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>All programs</span></button></header>'+
+    '<div class="p32g"><main><div class="p32t"><h1>Outfit your whole team</h1><p>How many people are in each group? We\u2019ve picked the gear.</p></div><ul class="p45l">'+
+    L.map(function(x,i){var id=x[0],g=TM_G[id],ks=pvOnKeys(id);return '<li class="p45r"><button type="button" class="p45im" data-tmed="'+id+'" aria-label="See the '+esc(g[1])+' set">'+ks.slice(0,3).map(function(k){return '<span>'+p43Stage(k,p43It(id)[k]||{})+'</span>';}).join('')+'</button>'+
+      '<div class="p45tx"><label for="tm'+i+'">'+esc(g[1])+'</label><p data-tmc="'+id+'"></p><button type="button" class="p45ch" data-tmed="'+id+'">'+(p43Changed(id)?'Your ':'')+ks.length+' piece'+(ks.length===1?'':'s')+'. <u>Change</u></button></div>'+
+      '<input id="tm'+i+'" data-tm="'+id+'" type="number" inputmode="numeric" min="0" placeholder="0" enterkeyhint="'+(i<L.length-1?'next':'done')+'" aria-label="'+esc(g[1])+': number of people" value="'+(x[1]||'')+'"></li>';}).join('')+'</ul></main>'+
+    '<aside class="p32s" id="p43s"><div class="p32sc"><div id="p32sum" aria-live="polite"></div>'+
+      (dir?'<label class="p43em" for="p43em">Work email<input id="p43em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="you@company.com" value="'+esc(P43EM||'')+'" aria-describedby="p43er"></label><p class="p43er" id="p43er" role="alert" hidden></p>':'')+
+      (oth&&!dm?'<p class="p43oth">You already have '+oth+' other style'+(oth===1?'':'s')+' on your quote. This joins '+(oth===1?'it':'them')+'.</p>':'')+buy('pvQuoteHero')+
+      '<ul class="p43ok"><li>No payment now</li><li>Free proof before anything is made</li><li>Sizes are estimated, and you can edit them on the quote</li></ul></div></aside></div>'+
+    '<div class="p32bar"><div class="p32est" id="pvEst"></div>'+buy('pvQuote')+'</div></div>';}
+function tmUpd(){var el=document.getElementById('progv');if(!el||!tmOn())return;var o=tmCalc(),L=tmList(),cur=isUS()?' USD':'',m=moq(),ks=[];
+  L.forEach(function(x){var p=x[0].replace(/^prog_/,''),c=el.querySelector('[data-tmc="'+x[0]+'"]'),g=o.G[p];pvOnKeys(x[0]).forEach(function(k){if(x[1])ks.push(k);});
+    if(c)c.innerHTML=g?'<b>'+money0(g.t)+'</b> \u00b7 '+money0(g.t/x[1])+' a person'+(x[1]<m?' <i>'+m+'-piece minimum</i>':''):'<b>'+money0(p32Calc(x[0],0).pp)+'</b> a person';});
+  var lg=ks.length&&L.filter(function(x){return x[1];}).every(function(x){return p32Lg(pvOnKeys(x[0]))==='your logo on every piece';})?'your logo on every piece':'your logo on every decorated piece',sum=document.getElementById('p32sum'),est=document.getElementById('pvEst');
+  if(sum)sum.innerHTML=o.n?'<div class="p32tot"><b>'+money0(o.total)+cur+'</b><span>About '+money0(o.total/o.n)+' a person for '+o.n+' '+(o.n===1?'person':'people')+'</span></div><p class="p32note">Includes '+lg+(o.setup?' and '+money0(o.setup)+' one-time logo setup':'')+'. Before tax and freight.</p>':'<p class="p32no p45no">Enter your headcount to see the total.</p>';
+  if(est)est.innerHTML=o.n?'<b>'+money0(o.total)+'</b><i>about '+money0(o.total/o.n)+' a person</i>':'<b>$0</b><i>enter your headcount</i>';
+  var dir=p43Direct('team'),on=Object.keys(p45Pn((LISTS[p43Tid()]||{}).items)).length;el.querySelectorAll('.pvadd').forEach(function(b){b.textContent=(dir||CFG.demo)?'Get my quote':on?'Update my quote':'Add to my quote';});
+  try{if(/[?&]program=/.test(location.search))history.replaceState(history.state,'',tmUrl());}catch(e){}
+  el.dataset.prog='team';el.dataset.x=tmX();el.dataset.nm='Whole-team';
+  el.dataset.det=L.filter(function(x){return x[1];}).map(function(x){return x[1]+' '+TM_G[x[0]][1].toLowerCase()+(p44Txt(x[0])?' ('+p44Txt(x[0])+')':'');}).join(', ')+(o.n?' \u00b7 '+money0(o.total)+cur+' \u00b7 '+o.n+' people':'');
+  el.dataset.lab='Whole-team quote'+(o.n?' \u00b7 '+o.n+' people':'');}
+function tmRender(){var el=document.getElementById('progv');if(!el)return;el.innerHTML=tmHtml();tmWire(el);tmUpd();}
+function tmOpen(src){if(!LISTS)loadLists();try{seedPrograms();}catch(e){}if(tmIds().length<2){openProgView('link');return;}
+  var was=programOpen();if(!was&&!VPOP&&VURLOK&&window.self===window.top){try{history.pushState({jdpv:1},'',location.href);}catch(e){}}
+  if(isTemplate(ALID))switchList((PV_BACK&&LISTS[PV_BACK]&&!isTemplate(PV_BACK))?PV_BACK:personalListId());
+  PV_BACK=(ALID&&LISTS[ALID]&&!isTemplate(ALID))?ALID:null;if(!was)TM=null;tmLoad();try{closeBoard();closeBoards();}catch(e){}
+  var el=document.getElementById('progv');if(!el){el=document.createElement('div');el.id='progv';el.className='boardov progov';document.body.appendChild(el);}
+  PV_ID='team';el.classList.add('on');el.scrollTop=0;document.body.style.overflow='hidden';JVIEW='prog';VKEY=null;try{jvSync();}catch(e){}
+  try{history.replaceState(history.state,'',tmUrl());}catch(e){}tmRender();if(src)jdpTrack('team_open',{src:src});}
+/* "Change" opens that group's program page for that many people; Save (or the phone's Back) returns here with the changes kept */
+function tmEdit(id){var n=(tmLoad()[id.replace(/^prog_/,'')])|0;tmSave();jdpTrack('team_group',{c:id.replace(/^prog_/,'')});
+  if(VURLOK&&window.self===window.top)try{history.pushState({jdpv:1},'',location.href);}catch(e){}TM_HC=getHC();TM_EDIT=id;setHC(n);openProgram(id);}
+function tmCommit(){if(!TM_EDIT)return;var n=getHC(),p=TM_EDIT.replace(/^prog_/,'');if(n)tmLoad()[p]=n;p43Save(TM_EDIT);setHC(TM_HC);TM_EDIT='';tmSave();}
+function tmBack(){var pop=VURLOK&&window.self===window.top;tmCommit();if(pop&&history.state&&history.state.jdpv){history.back();return;}tmOpen();}
+function tmWire(el){
+  document.getElementById('pvBack').addEventListener('click',function(){closeProgram();});
+  var F=[].slice.call(el.querySelectorAll('[data-tm]')),em=document.getElementById('p43em'),er=document.getElementById('p43er');
+  F.forEach(function(i,ix){i.addEventListener('focus',function(){try{i.select();}catch(e){}});
+    i.addEventListener('input',function(){var p=i.dataset.tm.replace(/^prog_/,''),n=tmN(i.value);if(n)TM[p]=n;else delete TM[p];el.classList.remove('p45ask');tmSave();tmUpd();});
+    i.addEventListener('change',function(){jdpTrack('team_people',{c:i.dataset.tm.replace(/^prog_/,''),n:tmN(i.value)});});
+    i.addEventListener('keydown',function(e){if(e.key!=='Enter')return;e.preventDefault();var x=F[ix+1]||(em&&!em.value?em:null);if(x)x.focus();else i.blur();});});
+  el.querySelectorAll('[data-tmed]').forEach(function(b){b.addEventListener('click',function(){tmEdit(b.dataset.tmed);});});
+  if(em){em.addEventListener('input',function(){P43EM=em.value;em.classList.remove('err');er.hidden=true;});em.addEventListener('focus',function(){jdpTrack('lead_focus',{src:'team'});});
+    em.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();document.getElementById('pvQuoteHero').click();}});}
+  el.querySelectorAll('.pvadd').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();var L=tmList(),n=L.reduce(function(t,x){return t+x[1];},0);
+    if(!n&&!CFG.demo){el.classList.add('p45ask');if(F[0])F[0].focus();jdpTrack('program_ask_people');return;}
+    if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em.value.trim())){em.classList.add('err');er.textContent=em.value.trim()?'That email doesn\u2019t look complete. Check it and try again.':'Add your work email so we know where to send it.';er.hidden=false;em.focus();return;}
+    jdpTrack('program_quote',{p:'team',n:n,k:L.filter(function(x){return x[1];}).length});
+    if(em)p43Send('team',n,em.value.trim());else tmAdd();});});}
+/* the whole team onto the quote in one go. A group left blank comes off it. */
+function tmAdd(quiet){var L=tmList(),tid=p43Tid(),D=LISTS[tid].items;tmSave();if(!L.some(function(x){return x[1];}))return;
+  L.forEach(function(x){Object.keys(D).forEach(function(k){if(p43Mine(x[0],k,D[k]))delete D[k];});});L.forEach(function(x){if(x[1])p45Put(D,x[0],x[1]);});p45Done(tid,D,'team',quiet);}
+function p45Done(tid,D,back,quiet){ALID=tid;CART=D;var hc=p45Paf(D);if(hc){LISTS[tid].qhc=hc;setHC(hc);}LISTS[tid].updated=Date.now();persistLists();saveCart();refreshCartUI();PV_BACK=null;
+  var el=document.getElementById('progv');if(el)el.classList.remove('on');PV_ID=null;try{if(/[?&]program=/.test(location.search))history.replaceState({},'',viewUrl());}catch(x){}
+  openQuote('program');P43Q=back;if(!quiet)toast('Your quote is updated');}
+/* a link: headcounts, and what was changed in each group */
+function tmLink(s){if(TM_EDIT){tmCommit();tmOpen();return;}if(!LISTS)loadLists();try{seedPrograms();}catch(e){}
+  var g=function(k){var m=new RegExp('[?&]'+k+'=([^&#]+)').exec(s);return m?m[1]:'';},T={},any=0;
+  tmIds().forEach(function(id){var c=TM_G[id][0],n=/^\d{1,5}$/.test(g(c))?+g(c):0,x=g(c+'x');if(n){T[id.replace(/^prog_/,'')]=n;any=1;}if(x)try{p32Set(id,qdec(x));}catch(e){}});
+  var was=tmOn();if(any&&!was){TM=null;try{localStorage.setItem(tmKey(),JSON.stringify(T));}catch(e){}}tmOpen(VPOP?'':'link');if(any){TM=T;tmRender();}
+  p43Asked('team',tmList().reduce(function(t,x){return t+x[1];},0));}
+
+/* ---- THE QUOTE, BY GROUP. Two or more groups: each has its own heading, headcount, cost and way back in. ---- */
+function p45Groups(L){var P=p45Pn(CART),ps=['crew','hivis','weather','premium'].filter(function(p){return P[p];}),R=[];if(ps.length<2)return null;
+  ps.forEach(function(p){var x=L.filter(function(l){return l.c.prog===p;});if(x.length)R.push({p:p,n:P[p],L:x,t:x.reduce(function(t,l){return t+l.e.revenue;},0)});});
+  var o=L.filter(function(l){return !(l.c.pn&&ps.indexOf(l.c.prog)>=0);});if(o.length)R.push({p:'',n:0,L:o,t:o.reduce(function(t,l){return t+l.e.revenue;},0)});return R.length>1?R:null;}
+function p45Nm(p){return (TM_G['prog_'+p]||[])[1]||p;}
+function p45Head(g){if(!g.p)return '<tr class="p45g"><td colspan="6"><div class="p45gd"><div><b>Also on this quote</b></div><strong>'+money(g.t)+'</strong></div></td></tr>';
+  return '<tr class="p45g"><td colspan="6"><div class="p45gd"><div><b>'+esc(p45Nm(g.p))+'</b><label><input type="number" inputmode="numeric" min="1" value="'+g.n+'" data-p45n="'+g.p+'" aria-label="People in '+esc(p45Nm(g.p))+'"> people</label><span class="p45pr">'+g.n+' people</span></div>'+
+    '<div class="p45gr"><strong>'+money(g.t)+'</strong><i>'+money0(g.t/g.n)+' a person</i></div>'+(APPROVER?'':'<button type="button" class="p45gc" data-p45c="'+g.p+'">Change this set</button>')+'</div></td></tr>';}
+/* a new headcount for one group: everything that was one each stays one each, anything else keeps its ratio, typed sizes are kept */
+function p45Set(p,n){n=Math.max(1,tmN(n));var D=CART,kept=0;Object.keys(D).forEach(function(k){var e=D[k],it=BYKEY[bkey(k)];if(!it||e.prog!==p||!e.pn)return;var mn=it.layer==='promo'?(it.moq||1):moq(),r=e.qty===Math.max(mn,e.pn)?1:e.qty/e.pn;
+    if(e.szset){kept++;e.pn=n;return;}e.pn=n;e.qty=Math.max(mn,Math.round(n*r));if(it.layer!=='promo'&&!oneSize(it)){e.sizes=spreadSizes(e.qty,e.fit,it);e.qty=sizeSum(e.sizes);}});
+  var hc=p45Paf(D);qL().qhc=hc;setHC(hc);if(TM)TM[p]=n;try{var S=JSON.parse(localStorage.getItem(tmKey())||'{}')||{};S[p]=n;localStorage.setItem(tmKey(),JSON.stringify(S));}catch(e){}saveCart();jdpTrack('quote_group',{c:p,n:n});return kept;}
+function p45WireQ(el,again){el.querySelectorAll('[data-p45n]').forEach(function(i){i.addEventListener('focus',function(){try{i.select();}catch(e){}});
+    i.addEventListener('change',function(){var n=tmN(i.value);if(!n){i.value=p45Pn(CART)[i.dataset.p45n]||'';return;}var k=p45Set(i.dataset.p45n,n);again();if(k)toast('Kept the sizes you typed on '+k+' line'+(k===1?'':'s'));});
+    i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();i.blur();}});});
+  el.querySelectorAll('[data-p45c]').forEach(function(b){b.addEventListener('click',function(){var p=b.dataset.p45c;closeQuote();TM=null;tmOpen();tmEdit('prog_'+p);});});
+  var a=document.getElementById('p45go');if(a)a.addEventListener('click',function(){var e=document.getElementById('qEmail');if(e&&/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.value.trim())){a.disabled=true;a.textContent='Sending\u2026';sendFormalQuote();}else{var t=document.getElementById('qact');if(t)t.scrollIntoView({block:'start',behavior:'smooth'});setTimeout(function(){try{e.focus({preventScroll:true});}catch(x){}},420);}});
+  var a2=el.querySelector('.p45go2');if(a2)a2.addEventListener('click',function(){a.click();});
+  el.querySelectorAll('[data-p45re]').forEach(function(b){b.addEventListener('click',function(){var L=qL();p45Again({t:b.dataset.p45re/1000,q:rqOrder(),same:1});});});}
+
+/* ---- ORDER AGAIN. The last order asked for in this store, from our own saved copy (kits/_api/requests.php), so it is there on any
+   device. Everyone who opens the store sees what the saved quote already shows them: pieces and prices, never who asked. ---- */
+var P45L=null;
+function p45Day(t){var d=new Date(t*1000),M=['January','February','March','April','May','June','July','August','September','October','November','December'];return M[d.getMonth()]+' '+d.getDate()+(d.getFullYear()!==new Date().getFullYear()?', '+d.getFullYear():'');}
+function p45Fetch(){if(CFG.demo||CFG.noreorder)return Promise.resolve(null);return fetch(apiBase()+'/requests.php?kit='+encodeURIComponent(jdpKit())+'&last=1'+(isUS()?'&us=1':''),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var l=j&&j.last;P45L=(l&&l.items&&Object.keys(l.items).some(function(k){return BYKEY[bkey(k)];}))?l:null;p45Card();return P45L;}).catch(function(){return null;});}
+function p45Card(){var h=document.getElementById('p45ag');if(!h)return;var l=P45L;if(!l){h.innerHTML='';return;}
+  var ks=Object.keys(l.items).filter(function(k){return BYKEY[bkey(k)];}),st={};ks.forEach(function(k){st[bkey(k)]=1;});var n=Object.keys(st).length,pic=ks.slice(0,3).map(function(k){try{return '<span>'+p43Stage(k,l.items[k])+'</span>';}catch(e){return '';}}).join('');
+  if(!h.firstChild)jdpTrack('reorder_view');
+  h.innerHTML='<div class="w"><div class="p45ac"><div class="p45ai" aria-hidden="true">'+pic+'</div><div class="p45at"><b><span>Last request, </span>'+esc(p45Day(l.t))+'</b><p>'+(l.hc?l.hc+' people \u00b7 ':'')+'<span>'+n+' style'+(n===1?'':'s')+' \u00b7 </span>'+money0(l.total)+'</p></div><button type="button" id="p45ab">Order again</button></div></div>';
+  document.getElementById('p45ab').addEventListener('click',function(){p45Again({t:l.t,q:l});});}
+/* the same pieces, colours, sizes and people at today's prices, on the quote. Whatever was on the quote comes back with Undo. */
+function p45Again(a){var q=a.q;if(!q||!q.items)return;var tid=toQuoteList(),L=LISTS[tid],old=JSON.stringify(asItems(L.items)),oldH=L.qhc,I={},miss=0;Object.keys(q.items).forEach(function(k){var it=BYKEY[bkey(k)];if(!it||it.off){miss++;return;}I[k]=JSON.parse(JSON.stringify(q.items[k]));});
+  if(!Object.keys(I).length)return;var differ=old!=='{}'&&old!==JSON.stringify(I)&&!((L.qsent||{}).st==='sent'&&!a.same&&L.qsig===quoteSig());
+  L.items=I;CART=I;L.qhc=q.hc||p45Sum(p45Pn(I))||0;if(L.qhc)setHC(L.qhc);delete L.qref;delete L.qsig;delete L.qsent;delete L.qsnap;L.qre={t:a.t,was:+q.total||0,miss:miss};TM=null;saveCart();refreshCartUI();jdpTrack('reorder',{n:Object.keys(I).length});openQuote('again');
+  if(differ)p43Say('This replaced what was on your quote.',function(){L.items=JSON.parse(old);CART=L.items;L.qhc=oldH;delete L.qre;delete L.qref;delete L.qsig;saveCart();refreshCartUI();quoteRefresh();});}
+function p45ReTop(tot){var r=qL().qre;if(!r||qSent()||APPROVER)return '';var d=Math.round(tot-r.was);return '<div class="p43sent go p45rt"><b>Same order as '+esc(p45Day(r.t))+'</b><span>'+(Math.abs(d)<1?'Same price as last time.':'Priced for today. Last time it was '+money0(r.was)+'.')+(r.miss?' '+r.miss+' style'+(r.miss===1?' is':'s are')+' no longer available, so '+(r.miss===1?'it\u2019s':'they\u2019re')+' not included.':'')+' Change people, sizes or colours below if you need to.</span></div>';}
+/* the Programs tab: the whole team first, single sets under it */
+function p45Hero(){if(tmIds().length<2)return '';var N=tmIds().map(function(id){return TM_G[id][1].replace(/ crew$/,'').replace('Office & client-facing','office');}),w=N.map(function(x,i){return i?x.toLowerCase():x;});w=w.slice(0,-1).join(', ')+' and '+w[w.length-1];
+  return '<button type="button" class="p45h" data-p45t="1"><span class="p45hi" aria-hidden="true">'+tmIds().map(function(id){var k=pvOnKeys(id)[id==='prog_hivis'?2:1];return k?'<span>'+p43Stage(k,p43It(id)[k])+'</span>':'';}).join('')+'</span><span class="p45ht"><b>Outfit your whole team</b><i>'+esc(w)+' on one quote. Just tell us how many people.</i></span><span class="p45hg">Start</span></button><h3 class="p45or">Or start with one set</h3>';}
+(function(){var s=document.createElement('style');s.id='p45Css';s.textContent=`
+.p45l{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.p45r{display:grid;grid-template-columns:auto minmax(0,1fr) 112px;gap:22px;align-items:center;border-bottom:1px solid var(--line);padding:16px 0}
+.p45im{display:flex;gap:4px;border:0;background:none;padding:0}.p45im>span{position:relative;display:block;width:92px;height:92px;overflow:hidden}.p45im .bstage{position:absolute;inset:0;display:block;width:100%;height:100%}
+.p45tx label{display:block;font-size:19px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}.p45tx p{font-size:15px;line-height:1.4;color:#5b6472;margin:3px 0 0}.p45tx p b{color:var(--ink);font-weight:700}.p45tx p i{font-style:normal;white-space:nowrap}
+.p45ch{border:0;background:none;padding:0;height:34px;font-size:14px;font-weight:500;color:#5b6472;text-align:left}.p45ch u{color:var(--ink);font-weight:600;text-underline-offset:3px}
+.p45r>input{width:100%;height:60px;box-sizing:border-box;border:1.5px solid #cfd4db;border-radius:12px;background:#fff;font:700 24px Inter,system-ui,sans-serif;letter-spacing:-.02em;color:var(--ink);text-align:center;padding:0}.p45r>input::placeholder{color:#9aa1ae;font-weight:600}.p45r>input:not(:placeholder-shown){border-color:var(--ink)}
+.p45ask .p45r>input{border-color:#b42318}.p45ask .p32t p{color:#b42318}.p45no{font-size:16px;color:var(--ink)}
+.qtab tr.p45g td{padding:22px 0 8px;border-bottom:2px solid #0d1117}.p45gd{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}.p45gd>div:first-child{display:flex;align-items:center;gap:14px;flex:1;min-width:220px}.p45gd b{font-size:18px;font-weight:800;letter-spacing:-.02em;color:#0d1117}.p45gd label{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:500;color:#5b6472;white-space:nowrap}
+.p45gd input{width:68px;height:40px;box-sizing:border-box;border:1.5px solid #cfd4db;border-radius:9px;font:600 16px Inter,system-ui,sans-serif;text-align:center;color:#0d1117;background:#fff;padding:0;-moz-appearance:textfield}.p45gd input::-webkit-inner-spin-button{display:none}.p45pr{display:none}
+.p45gr{text-align:right;display:flex;flex-direction:column}.p45gd strong{font-size:17px;font-weight:800;letter-spacing:-.02em;color:#0d1117}.p45gr i{font-style:normal;font-size:13.5px;color:#5b6472}
+.p45gc,.p45rb{border:0;background:none;padding:0 2px;height:40px;font:600 14px Inter,system-ui,sans-serif;color:#0d1117;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#p45go{border:0;cursor:pointer}
+.p45ac{display:flex;align-items:center;gap:18px;border:1px solid var(--line);border-radius:16px;background:#fff;padding:10px 14px 10px 12px}.p45ai{display:flex;gap:2px}.p45ai>span{position:relative;display:block;width:60px;height:60px;overflow:hidden}.p45ai .bstage{position:absolute;inset:0;display:block;width:100%;height:100%}
+.p45at{flex:1;min-width:0}.p45at b{display:block;font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}.p45at p{font-size:14.5px;line-height:1.4;color:#5b6472;margin:2px 0 0}
+#p45ab{flex:none;height:48px;padding:0 22px;border:0;border-radius:11px;background:var(--a);color:#fff;font:700 15.5px Inter,system-ui,sans-serif;cursor:pointer}#p45ab:focus-visible,.p45h:focus-visible,.p45gd button:focus-visible,.p45gd input:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+html:not(.jv-home) #p45ag{display:none}#p45ag:not(:empty){padding:18px 0 0;background:#fff}
+.p45h{display:flex;align-items:center;gap:22px;width:100%;box-sizing:border-box;border:2px solid var(--ink);border-radius:16px;background:#fff;padding:14px 22px 14px 16px;text-align:left;font-family:Inter,system-ui,sans-serif;color:var(--ink);cursor:pointer}.p45hi{display:flex;gap:4px;flex:none}.p45hi>span{position:relative;display:block;width:96px;height:96px;overflow:hidden}.p45hi .bstage{position:absolute;inset:0;display:block;width:100%;height:100%}
+.p45ht{flex:1;min-width:0}.p45ht b{display:block;font-size:23px;font-weight:800;letter-spacing:-.03em;line-height:1.15}.p45ht i{display:block;font-style:normal;font-size:15.5px;line-height:1.4;color:#5b6472;margin-top:4px}.p45hg{flex:none;height:48px;display:inline-flex;align-items:center;padding:0 26px;border-radius:11px;background:var(--a);color:#fff;font-size:16px;font-weight:700}
+.p45or{font:700 16px Inter,system-ui,sans-serif;color:var(--ink);letter-spacing:-.01em;text-transform:none;margin:26px 0 12px}
+@media(max-width:1180px){.p45im>span+span+span{display:none}}
+@media(max-width:860px){.p45 .p32t{padding:14px 0 12px}.p45 .p32t h1{font-size:28px}.p45r{grid-template-columns:62px minmax(0,1fr) 84px;gap:12px;padding:9px 0}.p45im>span{width:62px;height:62px}.p45im>span+span{display:none}.p45tx label{font-size:17px}.p45tx p{font-size:14px;margin-top:1px}.p45tx p i{display:block}.p45ch{height:30px;font-size:13.5px}.p45r>input{height:54px;font-size:22px}
+  .p45 .p32s{padding:12px 0 0;margin:0}.p45gc{white-space:nowrap}.p45 .p32sc{border:0;border-radius:0;padding:0}.p45:not(.p43demo) .p32sc #p32sum,.p45:not(.p43demo) .p32sc .p32buy{display:none}.p45 .p43em{margin-top:0}.p45 .p32bar{margin-top:14px}.p45 .p43ok{margin-top:10px}
+  .p45ac{gap:8px;padding:7px 8px 7px 6px;border-radius:13px}.p45ai>span{width:44px;height:44px}.p45ai>span+span,.p45at span{display:none}.p45at b{font-size:15.5px}.p45at p{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#p45ab{height:44px;padding:0 14px;font-size:14.5px}#p45ag:not(:empty){padding-top:10px}
+  .p45h{flex-wrap:wrap;gap:10px 14px;padding:12px 14px 14px}.p45hi>span{width:84px;height:84px}.p45ht{flex-basis:100%}.p45hg{width:100%;justify-content:center}
+  .qtab tr.p45g{display:block;border:0!important;padding:0!important;margin:0}.qtab tr.p45g td{display:block;width:100%!important;box-sizing:border-box;grid-column:1/-1;float:none;text-align:left;padding:20px 0 10px!important}.p45gd>div:first-child{min-width:0;flex-basis:100%;justify-content:space-between}.p45gr{flex:1;text-align:left}}
+@media print{.p45gd label,.p45gc,.p45rt{display:none!important}.p45pr{display:inline!important;font-size:14px;color:#5b6472}.qtab tr.p45g{break-after:avoid}}
 `;document.head.appendChild(s);})();
 
 /* ---- THE SAMPLE STORE CAN WEAR THE VISITOR'S LOGO. The homepage finds the logo on the visitor's own website from their work email,
