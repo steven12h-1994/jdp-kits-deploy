@@ -11127,18 +11127,25 @@ function catTileImg(cat){
    named list is also auditable -- you can read it against his message and see they match.
    A key that is not in a given store is skipped, and a program with fewer than three surviving
    pieces does not render, so a scoped-down store degrades to fewer cards rather than to a gap. */
+/* ROUND 50 (Website Manager, Dec 29 2026; Steven: "a fully branded, accurately priced quote ... that the prospect is delighted with", "challenge every
+   assumption"). WHAT ONE PERSON GETS. Every set was one of everything: a field worker got ONE tee, a vest and TWO jackets. Nobody outfits a crew like
+   that, so the first price a buyer saw was for the wrong order. Now `per` says how many of each piece a person needs: five tops for a five-day week,
+   one jacket for the season, two pairs of pants. Based on what Canadian employers issue: City of Toronto (Local 416) starts outdoor staff with 5 tees or
+   3 tees + 2 sweatshirts, 4 pants and 1 winter jacket. The vest and second jacket are one tap away under "Add more". 'cold:key' / 'warm:key' = that season only.
+   THE HI-VIS VEST STAYS: the hi-vis tee is CSA Class 1, and the vest is what makes it Class 2. */
 /* US PROGRAMS: built from the Stormtech range a US store carries (Stormtech USA has no CSA hi-vis, so
    the third program is weather rather than site compliance). Steven to confirm the picks. */
 var PROG_SPECS_US=[
   /* ROUND 13: core kit + recommended add-ons (opt:1), as for Canada. Stormtech USA has no CSA hi-vis, so the third
      program stays weather. */
-  {id:'crew',warm:['st_baseline', 'st_sonora', 'st_axis', 'st_steelheadcap'],cold:['st_stockton_ls', 'st_treeline', 'st_sierravest', 'st_vortex', 'st_avalantebeanie'],tone:'black',name:'Crew Uniform Program',who:'the crew on the tools',
-   sub:'Everything a crew wears from the first warm day to deep winter: tee, quarter-zip, vest, two jackets and a cap.',
+  {id:'crew',per:{st_baseline:3,st_stocktonhoody:2,'cold:st_stockton_ls':3,'warm:st_sonora':2},warm:['st_baseline', 'st_sonora', 'st_axis', 'st_steelheadcap'],cold:['st_stockton_ls', 'st_stocktonhoody', 'st_vortex', 'st_avalantebeanie'],tone:'black',name:'Crew Uniform Program',who:'the crew on the tools',
+   sub:'A work week for each person: three tees, two hoodies, an insulated jacket and a cap.',
    items:[
      {k:'st_baseline',lab:'Tee',why:'Stormtech’s Baseline tee — 180 gsm enzyme-washed cotton jersey, moisture-wicking with UPF 50+, S to 5XL. The piece your logo is seen on most.'},
-     {k:'st_treeline',lab:'Quarter-zip',why:'Stormtech’s Treeline performance quarter-zip — the layer a crew lives in from fall to spring. Men’s and ladies’ cuts.'},
-     {k:'st_sierravest',lab:'Quilted vest',col:'Black',why:'Stormtech’s Sierra thermal vest — warmth with the arms free that stays on indoors and goes under a jacket outside. Men’s and ladies’ cuts.'},
-     {k:'st_cascades',lab:'Softshell jacket',col:'Black',why:'Stormtech’s Cascades softshell — wind and light-rain cover for the months a parka is too much. Men’s and ladies’ cuts.'},
+     {k:'st_stocktonhoody',lab:'Hoodie',why:'Stormtech’s Stockton — 240 gsm cotton-polyester terry fleece with UPF 50+, S to 5XL.'},
+     {k:'st_treeline',lab:'Quarter-zip',opt:1,why:'Stormtech’s Treeline performance quarter-zip — the layer a crew lives in from fall to spring. Men’s and ladies’ cuts.'},
+     {k:'st_sierravest',lab:'Quilted vest',opt:1,col:'Black',why:'Stormtech’s Sierra thermal vest — warmth with the arms free that stays on indoors and goes under a jacket outside. Men’s and ladies’ cuts.'},
+     {k:'st_cascades',lab:'Softshell jacket',opt:1,col:'Black',why:'Stormtech’s Cascades softshell — wind and light-rain cover for the months a parka is too much. Men’s and ladies’ cuts.'},
      {k:'st_nautilusjkt',lab:'Insulated jacket',col:'Black',why:'Stormtech’s Nautilus quilted jacket — real winter warmth that still moves. Men’s and ladies’ cuts.'},
      {k:'st_steelheadcap',lab:'Cap',why:'Stormtech’s Steelhead canvas cap with your logo on the front — the brand on every head on site.'},
      {k:'st_sonora',lab:'Polo',opt:1,why:'Stormtech’s Sonora polo — a stretch cotton and recycled-polyester piqué with UPF 40+. Men’s and ladies’ cuts.'},
@@ -11147,29 +11154,30 @@ var PROG_SPECS_US=[
      {k:'st_flatiron',lab:'Heavy-duty work jacket',opt:1,col:'Black',why:'Stormtech’s Flatiron — a 350 gsm water-repellent cotton shell with a diamond-quilted lining.'},
      {k:'st_vortex',lab:'Winter parka',opt:1,col:'Black',why:'Stormtech’s Vortex HD 3-in-1 parka — a waterproof shell and a zip-out liner. Men’s and ladies’ cuts.'},
      {k:'st_olympiarain',lab:'Rain pants',opt:1,col:'Black',why:'Stormtech’s Olympia rain pant — waterproof, breathable and fully seam-sealed. Supplied without a logo.'},
-     {k:'st_stocktonhoody',lab:'Hoodie',opt:1,why:'Stormtech’s Stockton — 240 gsm cotton-polyester terry fleece with UPF 50+, S to 5XL.'},
      {k:'st_axis',lab:'Rain shell',col:'Black',opt:1,why:'Stormtech’s Axis jacket — a waterproof, breathable shell for rain days. Men’s and ladies’ cuts.'},
      {k:'st_avalantebeanie',lab:'Beanie',opt:1,why:'Stormtech’s Avalante knit beanie with your logo, for the months the cap stays in the truck.'},
      {k:'st_aquacooler24',lab:'Cooler backpack',opt:1,why:'Stormtech’s Aquarius 24 cooler backpack — lunch for the day, carried hands-free.'}
    ]},
-  {id:'premium',warm:['cbc_advantage_polo', 'cbc_skyline_shirt', 'cbc_traverse_qz', 'st_summitcap'],cold:['cbc_skyline_shirt', 'cbc_traverse_qz', 'vest', 'cbc_rainier_puffer'],name:'Premium · In Front of the Client',who:'the people in front of your clients',
-   sub:'Sales, management and anyone whose first impression is the company’s — polo, button-down, quarter-zip, vest and softshell.',
+  {id:'premium',per:{cbc_advantage_polo:2,'cold:cbc_skyline_shirt':2},warm:['cbc_advantage_polo', 'cbc_skyline_shirt', 'cbc_traverse_qz', 'st_summitcap'],cold:['cbc_skyline_shirt', 'cbc_traverse_qz', 'cbc_rainier_puffer'],name:'Premium · In Front of the Client',who:'the people in front of your clients',
+   sub:'Sales, management and anyone whose first impression is the company’s — two polos, a button-down and a quarter-zip each.',
    items:[
      {k:'cbc_advantage_polo',lab:'Polo',col:'Liberty Navy',why:'Cutter & Buck’s Advantage piqué — cotton, recycled polyester and a little stretch, the polo that still looks pressed at the end of a client day. Men’s and ladies’ cuts.'},
      {k:'cbc_skyline_shirt',lab:'Button-down shirt',why:'Cutter & Buck’s Skyline: an end-on-end stretch woven that is moisture-wicking and wrinkle-resistant, with a PFAS-free soil-release finish. Men’s and ladies’ cuts.'},
      {k:'cbc_traverse_qz',lab:'Quarter-zip',col:'Black',why:'Cutter & Buck’s Traverse — a 200 gsm recycled stretch quarter-zip with moisture wicking and UPF 50+. Men’s and ladies’ cuts.'},
-     {k:'vest',lab:'Quilted vest',col:'Black',why:'Stormtech’s Nautilus quilted vest — windproof and water-repellent, the office-program staple because it looks put-together indoors and out. Men’s and ladies’ cuts.'},
-     {k:'st_cruise',lab:'Softshell jacket',col:'Black',why:'Stormtech’s waterproof Cruise softshell — the client-facing shell, structured and cut to look sharp over a polo. Men’s and ladies’ cuts.'},
+     {k:'vest',lab:'Quilted vest',opt:1,col:'Black',why:'Stormtech’s Nautilus quilted vest — windproof and water-repellent, the office-program staple because it looks put-together indoors and out. Men’s and ladies’ cuts.'},
+     {k:'st_cruise',lab:'Softshell jacket',opt:1,col:'Black',why:'Stormtech’s waterproof Cruise softshell — the client-facing shell, structured and cut to look sharp over a polo. Men’s and ladies’ cuts.'},
      {k:'cbc_rainier_puffer',lab:'Winter puffer',opt:1,why:'Cutter & Buck’s Rainier: PrimaLoft Silver insulation from 70% recycled polyester in a wind- and water-resistant nylon shell. XS to 5XL.'},
      {k:'st_roadwarrior',lab:'Laptop backpack',opt:1,why:'Stormtech’s Road Warrior computer backpack — the bag a sales team carries to every client meeting.'},
      {k:'st_summitcap',lab:'Cap',opt:1,why:'Stormtech’s Summit Cap in recycled nylon, unstructured with an adjustable strap — for golf days and events.'}
    ]},
-  {id:'weather',warm:['st_axis', 'st_cirrus', 'st_olympiarain'],cold:['st_sierravest', 'st_stavanger', 'st_vortex', 'st_avalantebeanie'],tone:'black',name:'All-Weather Program',who:'the teams who work outside',
-   sub:'From the first wet morning to deep winter — a shell, a softshell, a quilted jacket, a 3-in-1 and a beanie.',
+  {id:'weather',per:{st_stockton_ls:3,st_stocktonhoody:2},warm:['st_stockton_ls', 'st_axis', 'st_olympiarain'],cold:['st_stockton_ls', 'st_stocktonhoody', 'st_vortex', 'st_avalantebeanie'],tone:'black',name:'All-Weather Program',who:'the teams who work outside',
+   sub:'For people outside all day: three long-sleeve tees, two hoodies, a 3-in-1 parka and a beanie each.',
    items:[
-     {k:'st_axis',lab:'Waterproof shell',col:'Black',why:'Stormtech’s Axis jacket — a waterproof, breathable shell for rain days. Men’s and ladies’ cuts.'},
-     {k:'st_cirrus',lab:'Softshell jacket',col:'Black',why:'Stormtech’s Cirrus bonded softshell — wind cover with stretch for people in and out of vehicles. Men’s and ladies’ cuts.'},
-     {k:'st_stavanger',lab:'Quilted jacket',col:'Black',why:'Stormtech’s Stavanger quilted jacket — built for real cold. Men’s and ladies’ cuts.'},
+     {k:'st_stockton_ls',lab:'Long-sleeve tee',why:'Stormtech’s Stockton long-sleeve tee for the shoulder seasons.'},
+     {k:'st_stocktonhoody',lab:'Hoodie',why:'Stormtech’s Stockton — 240 gsm cotton-polyester terry fleece with UPF 50+, S to 5XL.'},
+     {k:'st_axis',lab:'Waterproof shell',opt:1,col:'Black',why:'Stormtech’s Axis jacket — a waterproof, breathable shell for rain days. Men’s and ladies’ cuts.'},
+     {k:'st_cirrus',lab:'Softshell jacket',opt:1,col:'Black',why:'Stormtech’s Cirrus bonded softshell — wind cover with stretch for people in and out of vehicles. Men’s and ladies’ cuts.'},
+     {k:'st_stavanger',lab:'Quilted jacket',opt:1,col:'Black',why:'Stormtech’s Stavanger quilted jacket — built for real cold. Men’s and ladies’ cuts.'},
      {k:'st_vortex',lab:'3-in-1 parka',col:'Black',why:'Stormtech’s Vortex HD 3-in-1 — a waterproof shell and a zip-out liner, worn three ways; your logo goes on both layers. Men’s and ladies’ cuts.'},
      {k:'st_avalantebeanie',lab:'Beanie',why:'Stormtech’s Avalante knit beanie with your logo — the piece the whole team wears all winter.'},
      {k:'st_sierravest',lab:'Quilted vest',col:'Black',opt:1,why:'Stormtech’s Sierra thermal vest — a warm mid-layer under the shell. Men’s and ladies’ cuts.'},
@@ -11184,17 +11192,17 @@ var PROG_SPECS=[
      The per-person number a buyer sees stays the honest price of the core kit; the add-ons widen the program
      without inflating it. Core order follows how a uniform is worn, base layer out. Every `why` restates
      catalogue or maker facts only. Steven's 2026-10-02 four pieces are all still in each core kit. */
-  {id:'crew',warm:['cs_s05280', 'c3_88181', 'cs_l02185', 'wr_e6001', 'wr_e4100', 'cs_h08200'],cold:['cs_s05895', 'vault', 'chill', 'cs_l01100', 'wr_e6001', 'cs_h08000'],tone:'black',name:'Crew Uniform Program',
+  {id:'crew',per:{cs_s05280:3,vault:2,wr_e6001:2,'cold:cs_s05895':3,'warm:c3_88181':2},warm:['cs_s05280', 'c3_88181', 'cs_l02185', 'wr_e6001', 'cs_h08200'],cold:['cs_s05895', 'vault', 'cs_l01100', 'wr_e6001', 'cs_h08000'],tone:'black',name:'Crew Uniform Program',
    who:'the crew on the tools',
-   sub:'Everything a crew wears from the first warm day to deep winter: tee, hoodie, vest, two jackets, work pants and a cap.',
+   sub:'A work week for each person: three tees, two hoodies, an insulated jacket, two pairs of work pants and a cap.',
    items:[
      {k:'cs_s05280', lab:'Heavyweight tee',
       why:'A 280 gsm heavyweight cotton tee with a drop shoulder, XS to 4XL in eight colours. Crews wear tees most days, so this is the piece your logo is seen on most often.'},
      {k:'vault',     lab:'Hoodie',
       why:'The layer a crew lives in from September to May. 280 gsm cotton-polyester fleece in 18 colours — order deeper than you think.'},
-     {k:'chill',     lab:'Puffy vest',
+     {k:'chill',     lab:'Puffy vest', opt:1,
       why:'Warmth with the arms free — 180 g polyester insulation that stays on indoors and goes under a jacket outside. Men’s and ladies’ cuts.'},
-     {k:'softshell', lab:'Softshell jacket',
+     {k:'softshell', lab:'Softshell jacket', opt:1,
       why:'Lightweight wind and rain cover for the nine months a parka is too much — 8,000 mm water-repellent and windproof, five colours, both cuts.'},
      {k:'cs_l03170', lab:'Insulated jacket',
       why:'The same idea for winter: 100 g recycled insulation through the body and 80 g in the sleeves, an 8,000 mm windproof shell and a removable hood.'},
@@ -11236,9 +11244,9 @@ var PROG_SPECS=[
      {k:'sp_dw334',  lab:'Insulated bottle', opt:1,
       why:'A 21 oz double-wall vacuum-insulated bottle in recycled stainless steel, with your logo on the front.'}
    ]},
-  {id:'premium',warm:['cbc_advantage_polo', 'cbc_skyline_shirt', 'cbc_traverse_qz', 'st_summitcap'],cold:['cbc_skyline_shirt', 'cbc_traverse_qz', 'vest', 'cbc_rainier_puffer'],name:'Premium · In Front of the Client',
+  {id:'premium',per:{cbc_advantage_polo:2,'cold:cbc_skyline_shirt':2},warm:['cbc_advantage_polo', 'cbc_skyline_shirt', 'cbc_traverse_qz', 'st_summitcap'],cold:['cbc_skyline_shirt', 'cbc_traverse_qz', 'cbc_rainier_puffer'],name:'Premium · In Front of the Client',
    who:'the people in front of your clients',
-   sub:'Sales, management and anyone whose first impression is the company’s — polo, button-down, quarter-zip, vest and softshell.',
+   sub:'Sales, management and anyone whose first impression is the company’s — two polos, a button-down and a quarter-zip each.',
    items:[
      {k:'cbc_advantage_polo', lab:'Polo', col:'Liberty Navy',
       why:'Cutter & Buck’s cotton-blend piqué — 52% cotton, 45% recycled polyester, 3% spandex — the polo that still looks pressed at the end of a client day. GRS-certified recycled, OEKO-TEX Standard 100.'},
@@ -11246,9 +11254,9 @@ var PROG_SPECS=[
       why:'Cutter & Buck’s Skyline: an end-on-end stretch woven that is moisture-wicking and wrinkle-resistant, with a PFAS-free soil-release finish. Men’s and ladies’ cuts.'},
      {k:'cbc_traverse_qz',    lab:'Quarter-zip', col:'Black',
       why:'A 200 gsm double-knit quarter-zip in 70% recycled polyester with stretch, moisture wicking and UPF 50+. Ten colours, men’s and ladies’ — the layer that reads considered, not casual.'},
-     {k:'vest',               lab:'Quilted vest', col:'Black',
+     {k:'vest',               lab:'Quilted vest', opt:1, col:'Black',
       why:'Stormtech’s quilted thermal vest — windproof and water-repellent, and the office-program staple because it looks put-together indoors and out. Men’s and ladies’ cuts.'},
-     {k:'st_cruise',          lab:'Softshell jacket', col:'Black',
+     {k:'st_cruise',          lab:'Softshell jacket', opt:1, col:'Black',
       why:'Stormtech’s waterproof Cruise softshell — the client-facing shell, structured and cut to look sharp over a polo. Men’s and ladies’ cuts.'},
      {k:'wr_e6900',           lab:'Dress-look pants', opt:1, col:'Black',
       why:'WRTK’s Corporate Stretch Pants look like a dress pant and move like a work pant, in 4-way stretch. Supplied without a logo.'},
@@ -11259,9 +11267,9 @@ var PROG_SPECS=[
      {k:'st_summitcap',       lab:'Cap', opt:1,
       why:'Stormtech’s Summit Cap in recycled nylon, unstructured with an adjustable strap — for golf days and events.'}
    ]},
-  {id:'hivis',warm:['tee', 'tt4', 'tvest', 'rain'],cold:['tt4', 'hoodie', 'tj2', 'tp1', 'cs_h08010'],name:'CSA Hi-Vis Program',
+  {id:'hivis',per:{tee:3,hoodie:2,'cold:tt4':3,'warm:tt4':2},warm:['tee', 'tt4', 'tvest', 'rain'],cold:['tt4', 'tvest', 'hoodie', 'tp1', 'cs_h08010'],name:'CSA Hi-Vis Program',
    who:'the crews who have to be site-legal',
-   sub:'Site-legal from the first warm day to deep winter: tee, tear-away vest, hoodie, softshell and winter parka.',
+   sub:'A work week for each person: three hi-vis tees, a tear-away vest, two hi-vis hoodies and a winter parka.',
    items:[
      {k:'tee',    lab:'Hi-vis tee',
       why:'CSA Z96 Class 1 cotton traffic tee, S to 5XL — the base layer under the vest on warm days.'},
@@ -11269,7 +11277,7 @@ var PROG_SPECS=[
       why:'CSA Z96 Class 2 five-point tear-away vest that breaks away if it is caught — the piece that makes any shirt site-legal.'},
      {k:'hoodie', lab:'Hi-vis hoodie',
       why:'CSA Z96 Class 2. Compliance and warmth in one layer, so nobody covers their hi-vis with a personal hoodie and stops being compliant.'},
-     {k:'tj2',    lab:'Hi-vis softshell',
+     {k:'tj2',    lab:'Hi-vis softshell', opt:1,
       why:'CSA Z96 Class 2 wind and rain protection that is not a parka — the nine-month jacket.'},
      {k:'tp1',    lab:'Winter parka',
       why:'CSA Z96 Class 2 winter parka — the line that stops a crew buying their own coats in January.'},
@@ -11483,7 +11491,7 @@ function boardPerPerson(id){
       }
     }catch(e){return;}
     if(!u)return;
-    t+=u;
+    t+=L.prog?u*p50Per(id,k):u;
     if(!lo||u<lo)lo=u;
   });
   return pick?lo:t;
@@ -16457,13 +16465,13 @@ var P43D=null;
 function p43Key(){return 'jdp_prog_'+SLUG+(isUS()?'_us':'');}
 function p43Load(){if(P43D)return P43D;try{P43D=JSON.parse(localStorage.getItem(p43Key())||'{}')||{};}catch(e){P43D={};}return P43D;}
 function p43State(id){var I=p43It(id),S=p44S(id),s={};['lv','se','pl'].forEach(function(f){if(S[f])s[f]=S[f];});
-  Object.keys(I).forEach(function(k){var c=I[k],a=c.o||k;if(c.us)(s.sw=s.sw||{})[a]=k;if(c.pq)(s.q=s.q||{})[a]=c.pq;if(c.dx)(s.d=s.d||{})[a]=c.decos;if(c.colour!==c.dc)(s.c=s.c||{})[a]=c.colour;if(c.ut)(s.t=s.t||{})[a]=c.ut;});return s;}
+  Object.keys(I).forEach(function(k){var c=I[k],a=c.o||k;if(c.us)(s.sw=s.sw||{})[a]=k;if(c.pq)(s.q=s.q||{})[a]=c.pq;if(c.pe)(s.e=s.e||{})[a]=c.pe;if(c.dx)(s.d=s.d||{})[a]=c.decos;if(c.colour!==c.dc)(s.c=s.c||{})[a]=c.colour;if(c.ut)(s.t=s.t||{})[a]=c.ut;});return s;}
 function p43Save(id){id=pvProgId(id);var D=p43Load(),s=p43State(id);if(Object.keys(s).length)D[id]=s;else delete D[id];try{localStorage.setItem(p43Key(),JSON.stringify(D));}catch(e){}}
 /* us = the buyer chose it, so a price level leaves it alone */
 function p43Swap(id,k,to,lab,us){id=pvProgId(id);var L=LISTS[id];if(!L||!L.items[k]||!BYKEY[to]||L.items[to])return false;var old=L.items[k],o=old.o||k,ol=old.ol||p32Lab(old),off=pvOff(id),N={};
   Object.keys(L.items).forEach(function(x){if(x!==k){N[x]=L.items[x];return;}
     var t=Object.keys(P43_TONE).filter(function(t){return p43ToneOf(k,t,old)===old.colour;})[0],same=p43Cols(to,{}).some(function(x){return x.name===old.colour;}),e={qty:moq(),colour:(t&&p43ToneOf(to,t))||(same?old.colour:progColour(to)),decos:p44Decos(id,to),why:(lab||ol)+' \u2014 '};
-    e.dc=p44Col(p44Spec(id),to,((p44Spec(id).items||[]).filter(function(x){return x.k===to;})[0]||{}).col);if(us){var S=p44S(id),w=(S.lv&&p44To(o,S.lv))||[o];if(w[0]!==to)e.us=1;}if(to!==o){e.o=o;e.ol=ol;}else e.why=ol+' \u2014 ';if(old.opt)e.opt=1;if(old.pq)e.pq=old.pq;if(old.ut)e.ut=old.ut;N[to]=e;});
+    e.dc=p44Col(p44Spec(id),to,((p44Spec(id).items||[]).filter(function(x){return x.k===to;})[0]||{}).col);if(us){var S=p44S(id),w=(S.lv&&p44To(o,S.lv))||[o];if(w[0]!==to)e.us=1;}if(to!==o){e.o=o;e.ol=ol;}else e.why=ol+' \u2014 ';if(old.opt)e.opt=1;if(old.pq)e.pq=old.pq;if(old.pe)e.pe=old.pe;if(old.ut)e.ut=old.ut;N[to]=e;});
   if(off[k]){delete off[k];off[to]=1;}
   L.items=N;if(ALID===id)CART=N;return true;}
 function p43Apply(id,s){id=pvProgId(id);if(!LISTS[id]||!s)return;
@@ -16471,6 +16479,7 @@ function p43Apply(id,s){id=pvProgId(id);if(!LISTS[id]||!s)return;
   Object.keys(s.sw||{}).forEach(function(a){var alt=p44Find(a,s.sw[a]),I=p43It(id),k=Object.keys(I).filter(function(x){return (I[x].o||x)===a;})[0];if(alt&&k&&k!==alt[0])p43Swap(id,k,alt[0],alt[1],1);});
   var I=p43It(id);Object.keys(I).forEach(function(k){var c=I[k],a=c.o||k;
     if((s.q||{})[a]>0)c.pq=Math.max(moq(),Math.min(99999,s.q[a]|0));
+    if((s.e||{})[a]>0)c.pe=Math.min(20,s.e[a]|0);
     if((s.d||{})[a]){c.decos=s.d[a];c.dx=1;}
     if((s.c||{})[a]&&p43Cols(k,c).some(function(x){return x.name===s.c[a];}))c.colour=s.c[a];
     var w=(s.t||{})[a];if(w)c.ut=w===1?(c.opt?'on':'off'):w;});   /* 1 = saved before Dec 29 2026 */
@@ -16479,14 +16488,21 @@ function p43Reset(id){id=pvProgId(id);delete PV_OFF[id];delete P44S[id];delete p
   progSpecs().forEach(function(sp){if('prog_'+sp.id===id)LISTS[id].items=p43Items(sp);});if(ALID===id)CART=LISTS[id].items;}
 var _seed43=seedPrograms;seedPrograms=function(){if(PROGSEEDED)return;_seed43();if(!PROGSEEDED)return;try{var D=p43Load();programIds().forEach(function(id){if(D[id])p43Apply(id,D[id]);});}catch(e){}};
 
+/* how many of this piece each person gets (round 50), and the same thing in words: "3 tees, 2 hoodies, 1 jacket" */
+function p50Per(id,k){id=pvProgId(id);var c=p43It(id)[k]||{},o=c.o||k,P=p44Spec(id).per||{},se=p44S(id).se||'';return Math.max(1,c.pe||(se&&P[se+':'+o])||P[o]||1);}
+function p50Want(id,k,n){return Math.max(moq(),(n||0)*p50Per(id,k));}
+function p50List(id){var n=getHC(),W=[],Q={};if(PV_ID==='team')n=(tmLoad()[id.replace(/^prog_/,'')])|0;
+  pvOnKeys(id).forEach(function(k){var c=p43It(id)[k]||{},w=p43Lab(id,k).toLowerCase().replace(/\s*\(.*$/,'').replace(/^(heavyweight|hi-vis|csa|tear-away|button-down|insulated|winter|quilted|puffy|heavy-duty|waterproof|3-in-1) /,'').replace(/^softshell jacket$/,'jacket'),q=c.pq?(n?c.pq/n:0):p50Per(id,k);if(!Q[w]){Q[w]={q:0,x:0};W.push(w);}Q[w].q+=q;if(c.pq)Q[w].x+=c.pq;});
+  var L=W.map(function(w){var z=Q[w],whole=Math.abs(z.q-Math.round(z.q))<.01&&z.q>=1,q=whole?Math.round(z.q):0;if(!whole)return (z.x?z.x+' ':'')+(/s$/.test(w)?w:w+'s')+' in total';return q+' '+(q===1||/s$/.test(w)?w:w+'s');});
+  return L.length>7?L.slice(0,6).join(', ')+' and '+(L.length-6)+' more':L.join(', ');}
 /* ---- 4. THE NUMBERS, by the same functions the quote uses, so the two can never disagree. */
 function p43Line(k,c,n){var it=BYKEY[bkey(k)];if(it.layer==='promo'){c.qty=Math.max(it.moq||1,c.pq||n||0);return;}
-  var q=Math.max(moq(),c.pq||n||0);delete c.sizes;delete c.szset;c.qty=q;if((n||c.pq)&&!oneSize(it)){c.sizes=spreadSizes(q,c.fit,it);c.qty=sizeSum(c.sizes);}}
+  var q=Math.max(moq(),c.pq||(n||0)*(c.per||1));delete c.sizes;delete c.szset;c.qty=q;if((n||c.pq)&&!oneSize(it)){c.sizes=spreadSizes(q,c.fit,it);c.qty=sizeSum(c.sizes);}}
 function p32Calc(id,n,all){var src=p43It(id),tmp={},old=CART,o={L:{},pp:0,setup:0,goods:0,n:0,pcs:0};
-  (all?Object.keys(src):pvOnKeys(id)).forEach(function(k){if(!BYKEY[bkey(k)])return;tmp[k]=JSON.parse(JSON.stringify(src[k]));o.n++;});
+  (all?Object.keys(src):pvOnKeys(id)).forEach(function(k){if(!BYKEY[bkey(k)])return;tmp[k]=JSON.parse(JSON.stringify(src[k]));tmp[k].per=p50Per(id,k);o.n++;});
   CART=tmp;try{Object.keys(tmp).forEach(function(k){try{p43Line(k,tmp[k],n);}catch(e){}});
     Object.keys(tmp).forEach(function(k){var it=BYKEY[bkey(k)],c=tmp[k],u=0,t=0;try{if(it.layer==='promo'){var q=promoQuote(it,c);u=q.perPiece||0;t=q.goods+q.decoRun;}else{u=unitPrice(k,c.decos,tierQty(k));t=u*c.qty;}}catch(e){}
-      o.L[k]={q:c.qty,u:u,t:t};o.goods+=t;o.pp+=u;o.pcs+=c.qty;});
+      o.L[k]={q:c.qty,u:u,t:t};o.goods+=t;o.pp+=u*(c.per||1);o.pcs+=c.qty;});
     try{o.setup=cartSetup();}catch(e){}}finally{CART=old;}
   o.total=o.goods+o.setup;return o;}
 function p43Changed(id){return Object.keys(p43State(pvProgId(id))).length>0;}
@@ -16495,7 +16511,7 @@ function p43Unpack(s){var o={};String(s||'').split(',').forEach(function(x){var 
 function p32X(id,solo){id=pvProgId(id);var n=solo?0:getHC(),s=p43State(id),I=p43It(id),T='',C={};
   if(s.c){var K=pvOnKeys(id),bad=function(t){return K.filter(function(k){return I[k].colour!==((t&&p43ToneOf(k,t,I[k]))||I[k].dc);}).length;};
     p43Tones(id).forEach(function(t){if(bad(t)<bad(T))T=t;});pvOnKeys(id).forEach(function(k){if(I[k].colour!==((T&&p43ToneOf(k,T,I[k]))||I[k].dc))C[I[k].o||k]=I[k].colour;});}
-  return (n?'&people='+n:'')+(s.t?'&on='+pvOnKeys(id).map(function(k){return encodeURIComponent(I[k].o||k);}).join(','):'')+(s.q?'&qty='+p43Pack(s.q):'')+(T?'&tone='+T:'')+(Object.keys(C).length?'&col='+p43Pack(C):'')+(s.sw?'&swap='+p43Pack(s.sw):'')+(s.se?'&season='+s.se:'')+(s.lv?'&level='+(s.lv==='v'?'value':'premium'):'')+(s.pl?'&logo='+s.pl:'');}
+  return (n?'&people='+n:'')+(s.t?'&on='+pvOnKeys(id).map(function(k){return encodeURIComponent(I[k].o||k);}).join(','):'')+(s.q?'&qty='+p43Pack(s.q):'')+(s.e?'&each='+p43Pack(s.e):'')+(T?'&tone='+T:'')+(Object.keys(C).length?'&col='+p43Pack(C):'')+(s.sw?'&swap='+p43Pack(s.sw):'')+(s.se?'&season='+s.se:'')+(s.lv?'&level='+(s.lv==='v'?'value':'premium'):'')+(s.pl?'&logo='+s.pl:'');}
 programUrl=function(id){return location.origin+location.pathname+'?program='+String(id).replace(/^prog_/,'')+p32X(id)+mktParam('&');};
 
 /* ---- 5. THE PAGE. What is in the set is a card. Everything else is one short list underneath. */
@@ -16514,7 +16530,7 @@ pvCardHtml=function(k){var id=PV_ID,it=BYKEY[bkey(k)];if(!it)return '';var c=p43
   var sw=cols.length>1?'<div class="p32sw" role="group" aria-label="Colour for the '+esc(lab)+'">'+show.map(function(q){var s=q===col;return '<button type="button" class="bsw'+(s?' on':'')+'" aria-pressed="'+(s?'true':'false')+'" data-p43c="'+esc(q.name)+'" data-k="'+esc(k)+'" title="'+esc(q.name)+'" aria-label="'+esc(q.name)+'" style="background:'+esc(q.rgb||'#ccc')+'"></button>';}).join('')+
     (cols.length>show.length?'<button type="button" class="p32mc" data-p43all="'+esc(k)+'" aria-label="Show all '+cols.length+' colours">+'+(cols.length-show.length)+'</button>':'')+'</div>':'';
   var meta=[];if(lab!==it.name)meta.push(esc(it.name));if(it.csa)meta.push(p43Csa(it));if(it.wcols&&it.wcols.length)meta.push('men\u2019s &amp; ladies\u2019');
-  if(!hasDecoPlace(it)&&it.layer!=='promo')meta.push('no logo');else if(p44Where(k,c))meta.push(p44Where(k,c));
+  if(!hasDecoPlace(it)&&it.layer!=='promo')meta.push('no logo');else if(p44Where(k,c))meta.push(p44Where(k,c));if(!c.pq&&p50Per(id,k)>1)meta.unshift('<b class="p50e">'+p50Per(id,k)+' each</b>');
   return '<li class="bcard p32c on" data-bk="'+esc(k)+'"><button type="button" class="p32im" data-pvopen="'+esc(k)+'" aria-label="See the '+esc(it.name)+'">'+p43Stage(k,c)+'</button>'+
     '<button type="button" class="p43x" data-p43off="'+esc(k)+'" aria-label="Remove the '+esc(lab)+'" title="Remove">'+P43_X+'</button>'+
     '<div class="p32b"><h3>'+esc(lab)+'</h3><p>'+meta.join(' \u00b7 ')+'</p>'+sw+
@@ -16576,7 +16592,7 @@ function p32Upd(id){var el=document.getElementById('progv');if(!el)return;var n=
   /* the next price break, only while everyone gets one of everything and the total is a real one */
   var nx='';if(n>=m&&!cust&&ks.length){var nt=nextTier(n);if(nt){var B=p32Calc(id,nt),a=S.total/n,b=B.total/nt;if(a-b>=1)nx='<p class="p43nx">At '+nt+' people it drops to about '+money0(b)+' a person.</p>';}}
   if(sum)sum.innerHTML=!ks.length?'<p class="p32no">Add a piece to see the price.</p>':
-      '<div class="p32tot">'+(set?'<b>'+money0(S.total)+cur+'</b><span>'+(n?'About '+money0(S.total/n)+' a person for '+n+' '+(n===1?'person':'people'):S.pcs+' pieces')+'</span>':'<b>'+money0(S.pp)+cur+'</b><span>a person for one of each, at '+m+' people</span>')+'</div>'+
+      '<div class="p32tot">'+(set?'<b>'+money0(S.total)+cur+'</b><span>'+(n?'About '+money0(S.total/n)+' a person for '+n+' '+(n===1?'person':'people'):S.pcs+' pieces')+'</span>':'<b>'+money0(S.pp)+cur+'</b><span>a person, at '+m+' people</span>')+'</div>'+
       '<p class="p32note">Includes '+p32Lg(ks)+(set&&S.setup?' and one-time logo setup':'')+'. Before tax and freight.'+(n&&n<m?' Priced at our '+m+'-piece minimum per style.':'')+p46Bk(ks,I)+'</p>'+nx+
       (set?'<details class="p43brk" id="p43brk"'+(open?' open':'')+'><summary>See the breakdown</summary><ul>'+ks.map(function(k){var l=S.L[k];return '<li><span>'+l.q+' \u00d7 '+esc(p43Lab(id,k))+'</span><b>'+money0(l.t)+'</b></li>';}).join('')+(S.setup?'<li><span>Logo setup, one time</span><b>'+money0(S.setup)+'</b></li>':'')+'</ul></details>':'');
   if(est)est.innerHTML=!ks.length?'<b>Nothing added</b>':(set?'<b>'+money0(S.total)+'</b><i>'+(n?'about '+money0(S.total/n)+' a person':S.pcs+' pieces')+'</i>':'<b>'+money0(S.pp)+'</b><i>a person</i>');
@@ -16620,9 +16636,9 @@ wireProgram=function(el,id){var pid=id.replace(/^prog_/,''),I=function(){return 
   each('[data-p43sw]',function(b){p43SwapSheet(id,b.dataset.p43sw);});
   el.querySelectorAll('[data-p43q]').forEach(function(i){var k=i.dataset.p43q,mn=((BYKEY[bkey(k)]||{}).layer==='promo'?BYKEY[bkey(k)].moq:0)||moq();
     i.addEventListener('focus',function(){try{i.select();}catch(e){}});
-    i.addEventListener('input',function(){var v=Math.min(99999,parseInt(i.value,10)||0);if(v>=mn){if(v===getHC())delete I()[k].pq;else I()[k].pq=v;p32Upd(id);}});
+    i.addEventListener('input',function(){var v=Math.min(99999,parseInt(i.value,10)||0);if(v>=mn){if(v===p50Want(id,k,getHC()))delete I()[k].pq;else I()[k].pq=v;p32Upd(id);}});
     i.addEventListener('change',function(){var v=Math.min(99999,parseInt(i.value,10)||0);if(i.value.trim()==='0'){var pq=0;p44Tog(id,k,0);delete I()[k].pq;redo();p43Say(p43Lab(id,k)+' removed',function(){p44Tog(id,k,1);if(pq)I()[k].pq=pq;redo();});return;}
-      if(v&&v<mn){v=mn;p43Say('The minimum is '+mn+' per style');}if(!v||v===getHC())delete I()[k].pq;else I()[k].pq=v;p44Tog(id,k,1);
+      if(v&&v<mn){v=mn;p43Say('The minimum is '+mn+' per style');}if(!v||v===p50Want(id,k,getHC()))delete I()[k].pq;else I()[k].pq=v;p44Tog(id,k,1);
       p43Save(id);jdpTrack('program_qty',{k:k,n:v});i.value=(p32Calc(id,getHC()).L[k]||{}).q||'';p32Upd(id);});
     i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();i.blur();}});});
   var hi=document.getElementById('pvHC');function set(n,from){setHC(n);if(hi!==from)hi.value=n&&[12,25,50,100].indexOf(n)<0?n:'';p32Upd(id);}
@@ -16662,7 +16678,7 @@ function p43InSet(k){return !!(programOpen()&&PV_ID&&p43It(PV_ID)[k])||!!owSheet
 function p43Use(lines){if(tmOn())return owUse(lines);var id=PV_ID,k=SH.key,c=p43It(id)[k],n=0,D=[];if(lines.length>1){toast('One colour per piece here. You can split colours on the quote.');return;}
   Object.keys(SH.D).forEach(function(pl){var d=SH.D[pl];if(d.on)D.push({pl:pl,lg:d.lg,ink:d.ink,method:d.method,colours:d.colours||1,on:true});});n=lineQty(lines[0]);
   if(D.length&&JSON.stringify(D)!==JSON.stringify(c.decos)){c.decos=D;c.dx=1;}if(p43Cols(k,c).some(function(x){return x.name===lines[0].colour;}))c.colour=lines[0].colour;
-  if(n===getHC()||(!getHC()&&n===moq()))delete c.pq;else c.pq=n;p44Tog(id,k,1);p43Save(id);jdpTrack('program_sheet',{k:k});closeAll();document.body.style.overflow='hidden';refreshProgram();p43Say(p43Lab(id,k)+' updated');}
+  if(n===p50Want(id,k,getHC())||(!getHC()&&n===moq()))delete c.pq;else c.pq=n;p44Tog(id,k,1);p43Save(id);jdpTrack('program_sheet',{k:k});closeAll();document.body.style.overflow='hidden';refreshProgram();p43Say(p43Lab(id,k)+' updated');}
 /* the request goes out from the program page; the finished quote opens straight away with the news on top */
 function p43Send(id,n,email){var s={};try{s=JSON.parse(localStorage.getItem('jdpkit_contact')||'{}')||{};}catch(e){}persistContact({name:s.name||'',email:email,company:s.company||CFG.client||''});
   if(id==='team')tmAdd(1);else addProgramToQuote(id,n,1);var L=qL();if(L.qsent&&L.qsent.ref===QREF&&L.qsent.st==='sent')return;sendFormalQuote();}
@@ -16685,13 +16701,13 @@ var _close32=closeProgram;closeProgram=function(){if(!programOpen())return;tmCom
 function p32Pop(){if(programOpen()&&!/[?&]program=/.test(location.search)){var h=location.href;closeProgram();try{history.replaceState(history.state,'',h);}catch(e){}}}
 /* ?program=crew&people=40&on=vault,chill&qty=chill:20&tone=navy&col=vault:Grey&swap=chill:vest : the same set, exactly as it was left */
 /* what a link changed in a set, applied to that set */
-function p32Set(pid,s){pid=pvProgId(pid);if(s.charAt(0)!=='&'&&s.charAt(0)!=='?')s='&'+s;var g=function(k){var m=new RegExp('[?&]'+k+'=([^&#]+)').exec(s);return m?m[1]:'';},n=/^\d{1,5}$/.test(g('people'))?+g('people'):0,on=g('on'),q=g('qty'),c=g('col'),w=g('swap'),t=g('tone'),se=/^(warm|cold)$/.test(g('season'))?g('season'):'',lv={value:'v',premium:'p'}[g('level')]||'',pl=/^(front|back|sleeve)$/.test(g('logo'))?g('logo'):'';
-  if(on||q||c||w||t||se||lv||pl){p43Reset(pid);var S={q:p43Unpack(q),c:p43Unpack(c),t:{},pl:pl};
+function p32Set(pid,s){pid=pvProgId(pid);if(s.charAt(0)!=='&'&&s.charAt(0)!=='?')s='&'+s;var g=function(k){var m=new RegExp('[?&]'+k+'=([^&#]+)').exec(s);return m?m[1]:'';},n=/^\d{1,5}$/.test(g('people'))?+g('people'):0,on=g('on'),q=g('qty'),ea=g('each'),c=g('col'),w=g('swap'),t=g('tone'),se=/^(warm|cold)$/.test(g('season'))?g('season'):'',lv={value:'v',premium:'p'}[g('level')]||'',pl=/^(front|back|sleeve)$/.test(g('logo'))?g('logo'):'';
+  if(on||q||ea||c||w||t||se||lv||pl){p43Reset(pid);var S={q:p43Unpack(q),e:p43Unpack(ea),c:p43Unpack(c),t:{},pl:pl};
     var SW=p43Unpack(w);if(on){var W=on.split(',').map(qdec),I=p43It(pid);W.slice().forEach(function(k){if(I[k])return;Object.keys(I).some(function(a){if(W.indexOf(a)<0&&p44Find(a,k)){W.push(a);SW[a]=k;return true;}});});   /* a link to a piece that is now a swap */
       Object.keys(I).forEach(function(k){var y=W.indexOf(k)>=0;if(y!==p44In(pid,k,I[k].opt,se)||(y&&S.q[k]))S.t[k]=y?'on':'off';});}
     p43Apply(pid,{lv:lv,se:se,sw:SW});if(P43_TONE[t]){var J=p43It(pid);Object.keys(J).forEach(function(k){var x=p43ToneOf(k,t,J[k]);if(x)J[k].colour=x;});}
     p43Apply(pid,S);p43Save(pid);}
-  return n||on||q||c||w||t||se||lv||pl?{n:n}:null;}
+  return n||on||q||ea||c||w||t||se||lv||pl?{n:n}:null;}
 function p32Link(id,s){if(id==='team')return tmLink(s);openProgram(id);var pid=pvProgId(id);if(!programOpen())return;var r=p32Set(pid,s);if(!r)return;if(r.n)setHC(r.n);
   refreshProgram();p43Asked(pid,r.n);}
 /* Website Manager, Dec 27 2026: a buyer who already tapped "Get my quote" with their email on the homepage lands on the finished quote.
@@ -16819,10 +16835,10 @@ function tmLoad(){if(TM)return TM;TM={};var Q=p45Pn((LISTS[p43Tid()]||{}).items)
   tmIds().forEach(function(id){var p=id.replace(/^prog_/,''),n=Object.keys(Q).length?Q[p]:(S||{})[p];if(n>0)TM[p]=tmN(n);});return TM;}
 function tmList(){return tmIds().map(function(id){return [id,(tmLoad()[id.replace(/^prog_/,'')])|0];});}
 /* put a group's pieces on a list. The same style in two groups (a vest for the crew and for the office) keeps a line for each, so nobody is dropped. */
-function p45Put(D,id,n){var src=p43It(id),pid=id.replace(/^prog_/,'');pvOnKeys(id).forEach(function(k){if(!BYKEY[bkey(k)])return;try{var e=JSON.parse(JSON.stringify(src[k]));p43Line(k,e,n);e.prog=pid;e.pn=n||0;e.plab=p43Lab(id,k);
-  ['why','opt','o','ol','dc','dx','us','ut'].forEach(function(f){delete e[f];});if(e.pq)e.pc=1;delete e.pq;var ck=k,i=2;while(D[ck]&&(D[ck].tp||(D[ck].prog&&D[ck].prog!==1&&D[ck].prog!==pid)))ck=ckey(bkey(k),fitOfKey(k),i++);D[ck]=e;}catch(x){}});}
+function p45Put(D,id,n){var src=p43It(id),pid=id.replace(/^prog_/,'');pvOnKeys(id).forEach(function(k){if(!BYKEY[bkey(k)])return;try{var e=JSON.parse(JSON.stringify(src[k]));e.per=p50Per(id,k);p43Line(k,e,n);if(e.per<2)delete e.per;e.prog=pid;e.pn=n||0;e.plab=p43Lab(id,k);
+  ['why','opt','o','ol','dc','dx','us','ut','pe'].forEach(function(f){delete e[f];});if(e.pq)e.pc=1;delete e.pq;var ck=k,i=2;while(D[ck]&&(D[ck].tp||(D[ck].prog&&D[ck].prog!==1&&D[ck].prog!==pid)))ck=ckey(bkey(k),fitOfKey(k),i++);D[ck]=e;}catch(x){}});}
 /* everyone entered counts once: 60 field crew + 40 hi-vis + 20 office is 120 people (it used to assume the hi-vis crew was the field crew) */
-function p45Paf(D){var P=p45Pn(D),hc=p45Sum(P)+Object.keys(D).reduce(function(t,k){return t+(D[k].px||0);},0);if(hc)Object.keys(D).forEach(function(k){var e=D[k];if(!e.pn)return;if(e.pc||e.pn!==hc)e.paf=e.qty/hc;else delete e.paf;});return hc;}
+function p45Paf(D){var P=p45Pn(D),hc=p45Sum(P)+Object.keys(D).reduce(function(t,k){return t+(D[k].px||0);},0);if(hc)Object.keys(D).forEach(function(k){var e=D[k];if(!e.pn)return;if(e.pc||e.per>1||e.pn!==hc)e.paf=e.pc?e.qty/hc:e.pn*(e.per||1)/hc;else delete e.paf;});return hc;}
 /* what a group's link carries: only what the buyer changed */
 function tmUrl(){return location.origin+location.pathname+'?program=team'+tmX()+mktParam('&');}
 /* "Change" opens that group's program page for that many people; Save (or the phone's Back) returns here with the changes kept */
@@ -16846,7 +16862,7 @@ function p45Head(g){if(!g.p)return '<tr class="p45g"><td colspan="6"><div class=
   return '<tr class="p45g"><td colspan="6"><div class="p45gd"><div><b>'+esc(p45Nm(g.p))+'</b><label><input type="number" inputmode="numeric" min="1" value="'+g.n+'" data-p45n="'+g.p+'" aria-label="People in '+esc(p45Nm(g.p))+'"> people</label><span class="p45pr">'+g.n+' people</span></div>'+
     '<div class="p45gr"><strong>'+money(g.t)+'</strong><i>'+money0(g.t/g.n)+' a person</i></div>'+(APPROVER?'':'<button type="button" class="p45gc" data-p45c="'+g.p+'">Change this set</button>')+'</div></td></tr>';}
 /* a new headcount for one group: everything that was one each stays one each, anything else keeps its ratio, typed sizes are kept */
-function p45Set(p,n){n=Math.max(1,tmN(n));var D=CART,kept=0;Object.keys(D).forEach(function(k){var e=D[k],it=BYKEY[bkey(k)];if(!it||e.prog!==p||!e.pn)return;var mn=it.layer==='promo'?(it.moq||1):moq(),r=e.qty===Math.max(mn,e.pn)?1:e.qty/e.pn;
+function p45Set(p,n){n=Math.max(1,tmN(n));var D=CART,kept=0;Object.keys(D).forEach(function(k){var e=D[k],it=BYKEY[bkey(k)];if(!it||e.prog!==p||!e.pn)return;var mn=it.layer==='promo'?(it.moq||1):moq(),r=!e.pc&&e.per?e.per:e.qty===Math.max(mn,e.pn)?1:e.qty/e.pn;
     if(e.szset){kept++;e.pn=n;return;}e.pn=n;e.qty=Math.max(mn,Math.round(n*r));if(it.layer!=='promo'&&!oneSize(it)){e.sizes=spreadSizes(e.qty,e.fit,it);e.qty=sizeSum(e.sizes);}});
   var hc=p45Paf(D);qL().qhc=hc;setHC(hc);if(TM)TM[p]=n;try{var S=JSON.parse(localStorage.getItem(tmKey())||'{}')||{};S[p]=n;localStorage.setItem(tmKey(),JSON.stringify(S));}catch(e){}saveCart();jdpTrack('quote_group',{c:p,n:n});return kept;}
 function p45WireQ(el,again){el.querySelectorAll('[data-p45n]').forEach(function(i){i.addEventListener('focus',function(){try{i.select();}catch(e){}});
@@ -16881,7 +16897,7 @@ function p45Hero(){if(tmIds().length<2)return '';var N=tmIds().map(function(id){
 .p45r{display:grid;grid-template-columns:auto minmax(0,1fr) 112px;gap:22px;align-items:center;border-bottom:1px solid var(--line);padding:16px 0}
 .p45im{display:flex;gap:4px;border:0;background:none;padding:0}.p45im>span{position:relative;display:block;width:92px;height:92px;overflow:hidden}.p45im .bstage{position:absolute;inset:0;display:block;width:100%;height:100%}
 .p45tx label{display:block;font-size:19px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}.p45tx p{font-size:15px;line-height:1.4;color:#5b6472;margin:3px 0 0}.p45tx p b{color:var(--ink);font-weight:700}.p45tx p i{font-style:normal;white-space:nowrap}
-.p45ch{border:0;background:none;padding:0;height:34px;font-size:14px;font-weight:500;color:#5b6472;text-align:left}.p45ch u{color:var(--ink);font-weight:600;text-underline-offset:3px}
+.p45ch{border:0;background:none;padding:0;height:34px;font-size:14px;font-weight:500;color:#5b6472;text-align:left}.p45 .p45r .p45tx .p45ch{height:auto;min-height:34px;line-height:1.35;display:inline-block}.p45 .p45r.p47k .p45tx .p45ch{display:flex;align-items:center}.p50e{color:var(--ink);font-weight:600}.p45ch u{color:var(--ink);font-weight:600;text-underline-offset:3px}
 .p45r>input{width:100%;height:60px;box-sizing:border-box;border:1.5px solid #cfd4db;border-radius:12px;background:#fff;font:700 24px Inter,system-ui,sans-serif;letter-spacing:-.02em;color:var(--ink);text-align:center;padding:0}.p45r>input::placeholder{color:#9aa1ae;font-weight:600}.p45r>input:not(:placeholder-shown){border-color:var(--ink)}
 .p45ask .p45r>input{border-color:#b42318}.p45ask .p32t p{color:#b42318}.p45no{font-size:16px;color:var(--ink)}
 .qtab tr.p45g td{padding:22px 0 8px;border-bottom:2px solid #0d1117}.p45gd{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}.p45gd>div:first-child{display:flex;align-items:center;gap:14px;flex:1;min-width:220px}.p45gd b{font-size:18px;font-weight:800;letter-spacing:-.02em;color:#0d1117}.p45gd label{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:500;color:#5b6472;white-space:nowrap}
@@ -16991,7 +17007,7 @@ function tmHtml(){var L=tmList(),dir=p43Direct('team'),dm=!!CFG.demo,R=owRows();
   return '<div class="p32 p45 p47'+(dm?' p43demo':'')+'"><header class="p32hd"><button type="button" class="p32bk" id="pvBack"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Store</span></button></header>'+
     '<div class="p32g"><main><div class="p32t"><h1>Who are you outfitting?</h1><p>'+(L.length?'How many people? We\u2019ve picked the gear.':'Tell us what they need and how many.')+'</p></div><ul class="p45l">'+
     L.map(function(x,i){var id=x[0],g=TM_G[id],ks=pvOnKeys(id);return '<li class="p45r"><button type="button" class="p45im" data-tmed="'+id+'" aria-label="See the '+esc(g[1])+' set">'+ks.slice(0,3).map(function(k){return '<span>'+p43Stage(k,p43It(id)[k]||{})+'</span>';}).join('')+'</button>'+
-      '<div class="p45tx"><label for="tm'+i+'">'+esc(g[1])+'</label><p data-tmc="'+id+'"></p><button type="button" class="p45ch" data-tmed="'+id+'">'+(p43Changed(id)?'Your ':'')+ks.length+' piece'+(ks.length===1?'':'s')+'. <u>Change</u></button></div>'+
+      '<div class="p45tx"><label for="tm'+i+'">'+esc(g[1])+'</label><p data-tmc="'+id+'"></p><button type="button" class="p45ch" data-tmed="'+id+'">'+'<span class="p50l">'+esc(p50List(id))+'.</span> <u>Change</u></button></div>'+
       '<input id="tm'+i+'" data-tm="'+id+'" type="number" inputmode="numeric" min="0" placeholder="0" enterkeyhint="'+(i<L.length-1?'next':'done')+'" aria-label="'+esc(g[1])+': number of people" value="'+(x[1]||'')+'"></li>';}).join('')+
     R.map(owRowHtml).join('')+'<li class="p47o" id="owOth" hidden></li></ul><div class="p47w" id="owW">'+owSayHtml()+owBarHtml()+'</div></main>'+
     '<aside class="p32s" id="p43s"><div class="p32sc"><div id="p32sum" aria-live="polite"></div>'+
@@ -17213,6 +17229,10 @@ function owRead(txt,src){var t=owPre(owNorm(txt)),K={you:txt},q=/\?|^\s*(what|ho
   var left=t.replace(/[^a-z0-9]/g,''),any=owAny();
   if((neg.length||gone.length)&&any&&!owNum(t)&&(left.length<4||!czIntent(t))){var s1=owSnap(),T1=[],a1=owAct(owG(t));gone.forEach(function(p){if(TM[p]){delete TM[p];T1.push('Removed: '+owNm('prog_'+p)+'.');}});
     neg.forEach(function(w){var hit=0;(a1.length?a1:owAct()).forEach(function(id){owPieces(id,w[0],w[1],true).forEach(function(k){p44Tog(id,k,0);p43Save(id);hit=1;});});owRows().forEach(function(r){if(r.m.c===w[0]){owDrop(r);hit=1;}});T1.push(hit?'Removed the '+w[2]+'.':'There are no '+w[2]+' on your order.');});trk('remove');owGo();return owSay({t:T1.length?T1:['That group isn\u2019t on your order.'],undo:s1,you:txt});}
+  if(any){var ea=/\b(\d{1,2})\s+(?:x\s+)?([a-z][a-z -]{2,28}?)\s+(?:each|apiece|a person|per (?:person|head|guy|employee|worker))\b/.exec(t),pd=ea&&CZ_PROD.filter(function(p){return CZ_WEAR[p[0]]&&p[1].test(ea[2]);})[0],ne=ea?Math.min(20,+ea[1]):0;
+    if(pd&&ne){var s2=owSnap(),in2=[],H=[],stm=ea[2].trim().replace(/^t-?shirts?$/,'tee').replace(/^.* /,'').replace(/s$/,''),ex=function(h){return p43Lab(h[0],h[1]).toLowerCase().indexOf(stm)>=0;};owAct(owG(t.replace(ea[0],' '))).forEach(function(id){owPieces(id,pd[0],ea[2],true).slice(0,1).forEach(function(k){H.push([id,k]);});});if(H.some(ex))H=H.filter(ex);
+      H.forEach(function(h){var c2=p43It(h[0])[h[1]];delete c2.pq;c2.pe=ne;p43Save(h[0]);in2.push(owNm(h[0]));});
+      if(in2.length){trk('each');owGo();return owSay({t:['Set to '+ne+' '+ea[2].trim()+' each for the '+owJ(in2)+'.'],undo:s2,you:txt});}}}
   K.neg=neg;
   var I=czIntent(t),n=owNum(t);if(I&&I.c==='giftsets'&&!/gift|kit|box|pack/.test(t)){I=null;t=t.replace(/new[- ]hires?|onboarding/g,' ');}
   if(OW_NO.test(t)&&!(I&&I.c&&I.c!=='uniform'))return owLost(txt,K);
