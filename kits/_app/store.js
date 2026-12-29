@@ -1051,6 +1051,8 @@ function loadLists(){
   var raw=null;try{raw=JSON.parse(localStorage.getItem(LKEY())||'null');}catch(e){}
   if(raw&&raw.lists&&Object.keys(raw.lists).length){
     LISTS=raw.lists;ALID=raw.active||Object.keys(raw.lists)[0];
+    /* sample store: until Dec 29 2026 every website visitor shared one saved list. Anyone who came before still holds a copy: empty it once. */
+    if(CFG&&CFG.demo)Object.keys(LISTS).forEach(function(k){var l=LISTS[k];if(l&&l.rev){l.items={};['rev','qhc','qsent','qref','qsig','qsnap'].forEach(function(f){delete l[f];});}});
     // repair any board already stored with an array container (see asItems)
     Object.keys(LISTS).forEach(function(k){
       if(LISTS[k])LISTS[k].items=asItems(LISTS[k].items);});
@@ -14192,12 +14194,16 @@ function sendFormalQuote(){
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c.email)){var e=document.getElementById('qEmail');e.classList.add('err');e.focus();
     var er=document.getElementById('qEmailErr');if(er){er.hidden=false;er.textContent=c.email?'That email doesn’t look complete — check it and try again.':'Enter your work email — the written confirmation goes there.';}
     return;}
+  /* a request from the sample store: it says who it is from (it used to read "Your Company"), and the homepage around it records the lead, so
+     the buyer gets their own store like everyone else (Website Manager, Dec 29 2026) */
+  if(CFG.demo){if(!v('qCompany'))c.company=(/^your (company|team)$/i.test(CFG.client||'')?'':CFG.client)||dCompanyFromSite(dSiteFromEmail(c.email))||'';
+    try{if(window.parent!==window&&window.parent.jdpStoreQuote){var _hc=qHcOf();window.parent.jdpStoreQuote(c.email,Object.keys(CART).map(function(k){var it=BYKEY[bkey(k)];return it?((CART[k]||{}).qty||0)+' \u00d7 '+it.name:'';}).filter(Boolean).join(', ')+' \u00b7 '+money0(cartSubtotal()+cartSetup())+(isUS()?' USD':'')+(_hc?' \u00b7 '+_hc+' people':''));}}catch(x){}}
   try{quoteSnapshot();}catch(x){}
   if(!APPROVER){qL().qsent={ref:QREF,email:c.email,st:'sending',t:Date.now()};}var _p43=P43Q&&!APPROVER;
-  persistContact(c);try{localStorage.setItem('jdp_lead_sent','1');}catch(x){}
+  persistContact(CFG.demo?{name:c.name,email:c.email,company:v('qCompany')}:c);try{localStorage.setItem('jdp_lead_sent','1');}catch(x){}
   /* The subject used to end "please confirm" and read like an invoice phish; the first formal quote ever
      sent landed in Spam while every lead email from the same sender reached the inbox. It now reads like them. */
-  var body=orderText(c),subj=(APPROVER?'\u2705 Quote APPROVED — ':qL().qre?'\ud83d\udd01 Repeat order — ':'\ud83e\uddfe New quote request — ')+(c.company||CFG.client)+' — '+money(cartSubtotal()+cartSetup())+(isUS()?' USD':'')+' — '+QREF+(c.name?' — '+c.name:'');
+  var body=orderText(c),subj=(APPROVER?'\u2705 Quote APPROVED — ':qL().qre?'\ud83d\udd01 Repeat order — ':'\ud83e\uddfe New quote request — ')+(c.company||(CFG.demo?c.email:CFG.client))+' — '+money(cartSubtotal()+cartSetup())+(isUS()?' USD':'')+' — '+QREF+(c.name?' — '+c.name:'');
   var payload={name:c.name||'(not given)',email:c.email,company:c.company,_subject:subj,_template:'table',_captcha:'false',
     reference:QREF,profit_report:profitReportText(),kit:body,kit_link:location.href.split('#')[0].split('?')[0],their_list:quoteShareUrl(),
     sizes_from:(Object.keys(CART).some(function(k){return (CART[k]||{}).szset;})?'buyer entered sizes on some lines':'all sizes estimated from headcount')};
@@ -16022,7 +16028,7 @@ function czResHtml(tn,i,live){var R=czRows(tn);if(!R.length)return '<p>Those pic
   h+='<div class="czcards'+(many?' many':'')+'">'+R.map(function(r){return czCard(tn,i,r,many||R.length>1);}).join('')+'</div>';
   if(one&&one.box&&!isUS()&&one.cur===one.set[0]){h+='<div class="czbox"><b>'+esc(one.box.title||'Make it a gift box')+'</b>'+one.box.adds.map(function(k){var inn=cartHasAny(k);return '<div>'+czShot(k)+'<span>'+esc(caShort(BYKEY[k].name))+'<i>'+money(gaUnit(k,one.q))+' each</i></span><button type="button" class="czlk" data-czaddk="'+esc(k)+'|'+one.q+'"'+(inn?' disabled':'')+'>'+(inn?'Added':'Add')+'</button></div>';}).join('')+'</div>';}
   if(many){var all=ok.every(function(r){return cartHasAny(r.cur.k);}),ppl=kit?ok[0].q:0;
-    h+='<div class="cztot"><div><b>'+money(tot)+'</b><i>'+(kit&&ok.every(function(r){return r.q===ppl;})?(money(tot/ppl)+' per person, '+ppl+' people'):(ok.reduce(function(a,r){return a+r.q;},0)+' pieces'))+(ok.every(function(r){return lgInc(r.cur.k)==='your logo included';})?', logo included':'')+'</i></div><button type="button" class="czgo add'+(all?' done':'')+'" data-czaddall="1">'+(all?'View my quote':'Add all '+ok.length+' to my quote')+'</button></div>';}
+    h+='<div class="cztot"><div><b>'+money(tot)+'</b><i>'+(kit&&ok.every(function(r){return r.q===ppl;})?(money(tot/ppl)+' per person, '+ppl+' people'):(ok.reduce(function(a,r){return a+r.q;},0)+' pieces'))+(ok.every(function(r){return lgInc(r.cur.k)==='your logo included';})?', logo included':'')+'</i></div><button type="button" class="czgo add'+(all?' done':'')+'" data-czaddall="1">'+(all?'View my quote':'Add '+(ok.length===2?'both':'all '+ok.length)+' to my quote')+'</button></div>';}
   if(ok.length)h+='<p class="czfine2">'+(tn.n?'':'Priced at the minimum until you give me a headcount. ')+(tn.n&&tn.n<moq()&&ok.some(function(r){return !gaPromo(r.cur.k);})?('Our minimum is '+moq()+' pieces a style, so that’s what I’ve priced. '):'')+(ok.some(function(r){return lgInc(r.cur.k)==='your logo included';})?'One-time logo setup, tax and freight are':'Tax and freight are')+' itemized on your quote.</p>';
   if(live){h+=czSumChips(tn);var s=[];
     if(ok.length){if(ok.some(function(r){return r.set.some(function(o){return gaUnit(o.k,r.q)<r.p-0.49;});}))s.push('Something cheaper');if(ok.some(function(r){return r.set.some(function(o){return gaUnit(o.k,r.q)>r.p+0.49;});}))s.push('A step up');
@@ -16255,7 +16261,7 @@ function czAddAll(i,typed){var tn=CZ.T[i],ok=czRows(tn).filter(function(r){retur
   if(!typed&&ok.every(function(r){return cartHasAny(r.cur.k);})){openQuote('advisor');return;}
   if(tn.m)czMuAdd(tn,ok);else ok.forEach(function(r){czAddRow(tn,r);});if(tn.n)setHC(tn.n);try{jdpTrack('ca_add',{c:czId(tn.c),n:ok.length,q:ok.reduce(function(a,r){return a+r.q;},0),src:'chat'});}catch(e){}
   czRedraw(i);czAdded(ok.length);}
-function czAdded(n){CZ.wait='';czPush([{r:'a',k:'say',t:(n>1?'Added all '+n+' to your quote.':'Added to your quote.')+' Sizes and logo placement are set there. What else does the team need?',done:1,sug:['View my quote'].concat((CZ.q||[]).length?['Show me '+CZ_NAME[CZ.q[0]]]:['Hats to match','Hoodies for the same team'].filter(function(s){var I=czIntent(s);return I&&I.c&&I.c!==CZ.c;}))}]);}
+function czAdded(n){CZ.wait='';czPush([{r:'a',k:'say',t:(n>1?'Added '+(n===2?'both':'all '+n)+' to your quote.':'Added to your quote.')+' Sizes and logo placement are set there. What else does the team need?',done:1,sug:['View my quote'].concat((CZ.q||[]).length?['Show me '+CZ_NAME[CZ.q[0]]]:['Hats to match','Hoodies for the same team'].filter(function(s){var I=czIntent(s);return I&&I.c&&I.c!==CZ.c;}))}]);}
 function czAskSteven(){try{jdpTrack('xp_ask',{c:czId(CZ.c)||'chat'});}catch(e){}openSourcing('');var nt=document.getElementById('coNote');if(nt&&!nt.value){var L=['From my chat with the Advisor:'];CZ.T.filter(function(t){return t.r==='u';}).slice(-6).forEach(function(t){L.push('- '+t.t);});
     if(CZ.res>=0)czRows(CZ.T[CZ.res]).forEach(function(r){if(!r.none)L.push('Recommended: '+BYKEY[r.cur.k].name+' × '+r.q);});L.push('Needed by: ');nt.value=L.join('\n');}}
 
