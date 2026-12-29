@@ -6,6 +6,38 @@
 /*JDP_WWW: the catalogue, logo and quote endpoints live on the bare domain; a www page can't fetch them (CORS),
   so every kit hops www -> bare before anything loads (Instagram bio link, Dec 11 2026). */
 if(location.hostname==="www.justdealspromotions.com"){location.replace("https://justdealspromotions.com"+location.pathname+location.search+location.hash);return;}
+/* ---- TEST MODE (?dry=1), Dec 29 2026 -------------------------------------------------------------------------------------
+   A practice run of our own once saved a real quote in a customer's store and sent it. With ?dry=1 nothing leaves this browser tab and
+   nothing is kept: every save, visit record, ad pixel and email is answered here instead. It stays on for the whole tab (homepage ->
+   store included) until ?dry=0 or the tab closes, a badge says so, and window.__dry lists what would have gone out. */
+var DRY=false;try{var _dm=/[?&]dry=([01])(?=&|#|$)/.exec(location.search);if(_dm){if(_dm[1]==='1')sessionStorage.setItem('jdp_dry','1');else{Object.keys(sessionStorage).forEach(function(k){if(/^jdp_dry|^dry:/.test(k))sessionStorage.removeItem(k);});}}
+  DRY=sessionStorage.getItem('jdp_dry')==='1';}catch(e){DRY=/[?&]dry=1/.test(location.search);}
+if(DRY)(function(){
+  var SS=window.sessionStorage,P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem,GONE='\u0000gone',log=window.__dry=[];
+  try{(JSON.parse(g.call(SS,'jdp_dry_log')||'[]')||[]).forEach(function(x){log.push(x);});}catch(e){}
+  function note(kind,u,b){log.push({t:Date.now(),kind:kind,url:String(u).replace(/^https?:\/\//,'').slice(0,160),body:typeof b==='string'?b.slice(0,20000):(b?'[file]':'')});try{s.call(SS,'jdp_dry_log',JSON.stringify(log.slice(-40)));}catch(e){}}
+  /* what the store remembers on this device goes to the tab only, on top of what is already there */
+  P.getItem=function(k){if(this!==window.localStorage)return g.call(this,k);var v=g.call(SS,'dry:'+k);return v===GONE?null:(v!==null?v:g.call(this,k));};
+  P.setItem=function(k,v){if(this!==window.localStorage)return s.call(this,k,v);s.call(SS,'dry:'+k,String(v));};
+  P.removeItem=function(k){if(this!==window.localStorage)return r.call(this,k);s.call(SS,'dry:'+k,GONE);};
+  function js(o,c){return Promise.resolve(new Response(JSON.stringify(o),{status:c||200,headers:{'Content-Type':'application/json'}}));}
+  function mem(k,v){k='dry:srv:'+k;try{if(v===undefined)return JSON.parse(g.call(SS,k)||'null');s.call(SS,k,JSON.stringify(v));}catch(e){}return null;}
+  var F=window.fetch;
+  window.fetch=function(u,o){var url=String((u&&u.url)||u),m=String((o&&o.method)||(u&&u.method)||'GET').toUpperCase(),q=function(k){var x=new RegExp('[?&]'+k+'=([^&#]*)').exec(url);return x?decodeURIComponent(x[1]):'';};
+    if(m==='GET'||m==='HEAD'){var h=null;   /* read back what this practice run "saved" */
+      if(/\/boards\.php/.test(url)&&q('b')){h=mem('b:'+q('kit')+':'+q('b'));if(h)return h.gone?js({ok:false},404):js({ok:true,board:h});}
+      if(/\/requests\.php/.test(url)&&q('last')){h=mem('last:'+q('kit')+(q('us')?':us':''));if(h)return js({ok:true,last:h});}
+      if(/[?&](mk|tick|send|d)=/.test(url)&&/\/_api\//.test(url)){note('blocked',url,'');return js({ok:true,dry:true});}
+      return F.apply(window,arguments);}
+    var b=o&&o.body,B={};note('request',url,b);try{if(typeof b==='string')B=JSON.parse(b)||{};}catch(e){}
+    if(/\/boards\.php/.test(url)){if(/delete=1/.test(url)){mem('b:'+q('kit')+':'+q('b'),{gone:1});return js({ok:true,deleted:true});}
+      var rev=(B.rev|0)+1;mem('b:'+B.kit+':'+B.b,{name:B.name,items:B.items||{},by:B.by||'',hc:B.hc||0,rev:rev,updated:Math.floor(Date.now()/1000)});return js({ok:true,b:B.b,rev:rev,updated:Math.floor(Date.now()/1000)});}
+    if(/\/requests\.php/.test(url)){if(B.q&&B.q.items)mem('last:'+B.kit+(B.q.us?':us':''),Object.assign({t:Math.floor(Date.now()/1000)},B.q));return js({ok:true,id:B.id,mailed:!!B.st});}
+    return new Promise(function(z){setTimeout(function(){js({ok:true,success:'true',dry:true}).then(z);},250);});};
+  try{navigator.sendBeacon=function(u,b){note('visit',u,'');try{if(b&&b.text)b.text().then(function(t){log.push({t:Date.now(),kind:'visit',url:'events.php',body:t});});}catch(e){}return true;};}catch(e){}
+  var badge=function(){if(document.getElementById('dryb')||!document.body)return;var d=document.createElement('div');d.id='dryb';d.setAttribute('style','position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:2147483000;background:#ffd43b;color:#111;font:700 13px/1.2 Inter,system-ui,sans-serif;padding:6px 12px;border-radius:999px;box-shadow:0 1px 6px rgba(0,0,0,.3);white-space:nowrap;pointer-events:none');d.textContent='Test mode: nothing is saved or sent';document.body.appendChild(d);};
+  if(window.self===window.top){if(document.body)badge();else document.addEventListener('DOMContentLoaded',badge);}
+})();
 document.documentElement.classList.add('js','r11');
 var CATALOG_BASE="https://justdealspromotions.com/kits/_catalog";
 var CFG,CAT,CATVER='',BYKEY={},CART={},SLUG=(location.pathname.split('/').filter(Boolean).pop()||'kit');
@@ -3136,20 +3168,67 @@ function sxExactAisle(R){
 }
 /* Zero results: 4imprint offers a person ("Need help?"). The store's own quote request already
    reaches the team with a note, so it opens as a sourcing request with the search written in. */
+/* ---- EVERY REQUEST IS SAVED HERE FIRST (Dec 29 2026) --------------------------------------------------------------------
+   Every form in the store went to one outside form service and nowhere else: if it failed, the request was gone and nobody knew.
+   fsPost() is now the only way out. It saves our own copy (kits/_api/requests.php), calls the service, and reports back. No answer in
+   10 seconds is "unconfirmed" (the service may still deliver), an error is "failed"; in both cases our server emails Steven from the
+   saved copy. Both emails carry the same reference. Events: send_try, then sent / send_unconfirmed / send_fail.
+   `fd` = the same request with a file attached. Resolves {success:'true'|'false'}: false only if neither route has it. */
+function rqPost(o,ms){return Promise.race([fetch(apiBase()+'/requests.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o),keepalive:!!o.st}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
+  new Promise(function(z){setTimeout(function(){z(null);},ms||5000);})]);}
+function fsPost(P,kind,q,fd){var kit=jdpKit(),rnd=Math.random().toString(36).slice(2,6);if(!P.reference){P.reference=docRef()+'-'+rnd.slice(0,2).toUpperCase();if(fd)fd.append('reference',P.reference);}
+  var id=(String(P.reference).toLowerCase().replace(/[^a-z0-9\-]/g,'').replace(/^-+/,'')+'-'+rnd).slice(-60),X={src:kind};jdpTrack('send_try',X);
+  return rqPost({kit:kit,id:id,kind:kind,p:P,q:q||null,i:jdpStaff()?1:0}).then(function(s){var saved=!!(s&&s.ok),late=0,
+      go=(fd?fetch('https://formsubmit.co/'+JDP_EMAIL,{method:'POST',body:fd,mode:'no-cors'}).then(function(){return {success:'true'};})
+        :fetch('https://formsubmit.co/ajax/'+JDP_EMAIL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(P)}).then(function(r){return r.json();}))
+        .then(function(j){var ok=!!j&&String(j.success)==='true';if(ok&&saved)rqPost({kit:kit,id:id,st:'sent'});return {ok:ok};}).catch(function(){return {ok:false};});
+    return Promise.race([go,new Promise(function(z){setTimeout(function(){z({late:1});},10000);})]).then(function(a){if(a.ok)return {success:'true'};
+      jdpTrack(a.late?'send_unconfirmed':'send_fail',X);if(!saved)return {success:'false'};
+      return rqPost({kit:kit,id:id,st:a.late?'unconfirmed':'fail'},7000).then(function(m){return {success:(m&&m.ok&&(m.mailed||m.was))?'true':'false'};});});});}
+/* the order inside a request, as "Order again" needs it. No name, email or note goes in here. */
+function rqOrder(){try{var n=0,P={},I=JSON.parse(JSON.stringify(asItems(CART)));Object.keys(I).forEach(function(k){var e=I[k],it=BYKEY[bkey(k)];if(!it){delete I[k];return;}n+=it.layer==='promo'?promoQuote(it,e).qty:(e.qty||0);if(e.pn&&e.prog&&e.prog!==1)P[e.prog]=e.pn;delete e.note;delete e.note0;});
+  if(!Object.keys(I).length)return null;return {items:I,g:Object.keys(P).map(function(p){return {p:p,n:P[p]};}),hc:qHcOf(),pcs:n,total:Math.round((cartSubtotal()+cartSetup())*100)/100,us:isUS()?1:0};}catch(e){return null;}}
+
+/* ---- ASK A QUESTION (Dec 29 2026). "Ask us" opened the checkout: product chips, headcount, logo upload. Eleven of the twelve companies
+   that "left checkout" had only wanted to ask something. Now: one box, their work email, Send. Callers that start the message for the
+   buyer still write into #coNote. */
 function openSourcing(q){
-  sxDropHide();jdpTrack('source',{q:q});
-  openCart();openCheckout('form');
-  var empty=!cartCount();
-  var h=document.querySelector('#cart .carth h2');if(h&&empty)h.textContent='Ask us to source it';
-  if(empty){var s=document.querySelector('#cart .cosum');if(s)s.style.display='none';
-    var w=document.querySelector('#cart .cohow');if(w)w.style.display='none';
-    var sb=document.getElementById('emailKit');
-    if(sb)sb.innerHTML=sb.innerHTML.replace(/Send my list[^<]*/,'Send my request ');}
-  var n=document.getElementById('coNote');
-  if(n&&q){n.value='Please source: '+q+'\nHow many / colours / when needed: ';
-    var d=n.closest('details');if(d)d.open=true;}
-  var e=document.getElementById('coEmail');if(e&&!e.value)e.focus();else if(n)n.focus();
-}
+  try{sxDropHide();}catch(e){}if(q)jdpTrack('source',{q:q});jdpTrack('ask_open',{src:q?'search':'button'});
+  document.querySelectorAll('#coNote').forEach(function(x){x.removeAttribute('id');});var o=document.getElementById('askOv');if(o)o.remove();
+  var back=document.activeElement,T=JDP_TRUST,em=quickLeadEmail(),el=document.createElement('div');el.id='askOv';el.className='askov';
+  el.innerHTML='<form class="askb" role="dialog" aria-modal="true" aria-labelledby="askH" novalidate><div class="askh"><h2 id="askH">Ask us anything</h2><button type="button" class="askx" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
+    '<label for="coNote">Your question</label><textarea id="coNote" rows="4" placeholder="Prices, products, delivery, anything"></textarea>'+
+    '<label for="askE">Work email</label><input id="askE" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@company.com" value="'+esc(em)+'"><p class="aske" id="askEr" role="alert" hidden></p>'+
+    '<button type="submit" class="askgo">Send</button><p class="askp">Steven replies in '+esc(T.reply)+(trustOn()?', or call <a href="tel:'+esc(T.tel)+'">'+esc(T.phone)+'</a>':'')+'.</p></form>';
+  document.body.appendChild(el);
+  var f=el.querySelector('form'),n=el.querySelector('#coNote'),e=el.querySelector('#askE'),er=el.querySelector('#askEr'),b=el.querySelector('.askgo'),busy=0;
+  if(q)n.value='I\u2019m looking for: '+q;setTimeout(function(){try{n.focus();n.setSelectionRange(n.value.length,n.value.length);}catch(x){}},60);
+  function close(){document.removeEventListener('keydown',key,true);el.remove();try{if(back&&back.isConnected)back.focus({preventScroll:true});}catch(x){}}
+  function key(x){if(x.key==='Escape'){x.stopPropagation();close();}else if(x.key==='Tab'){var L=[].filter.call(el.querySelectorAll('button,textarea,input,a'),function(y){return y.offsetParent;}),a=L[0],z=L[L.length-1];if(x.shiftKey&&document.activeElement===a){x.preventDefault();z.focus();}else if(!x.shiftKey&&document.activeElement===z){x.preventDefault();a.focus();}}}
+  document.addEventListener('keydown',key,true);el.addEventListener('click',function(x){if(x.target===el||x.target.closest('.askx,.askd'))close();});
+  function bad(i,m){er.textContent=m;er.hidden=false;i.classList.add('err');i.focus();}
+  [n,e].forEach(function(i){i.addEventListener('input',function(){i.classList.remove('err');er.hidden=true;});});
+  f.addEventListener('submit',function(x){x.preventDefault();if(busy)return;var t=n.value.trim(),m=e.value.trim();if(!t)return bad(n,'Write your question first.');
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m))return bad(e,m?'That email doesn\u2019t look complete. Check it and try again.':'Add your work email so we can reply.');
+    busy=1;b.disabled=true;b.textContent='Sending\u2026';var s={};try{s=JSON.parse(localStorage.getItem('jdpkit_contact')||'{}')||{};}catch(z){}
+    var c={name:s.name||'',email:m,company:(CFG.demo?((s.email===m&&s.company)||dCompanyFromSite(dSiteFromEmail(m))):CFG.client)||'',note:t};persistContact({name:s.name||'',email:m,company:c.company});if(CFG.demo)demoLead(c);
+    var ln=cartCount(),P={name:c.name||'(not given)',email:m,company:c.company,_subject:'\u2753 Question \u2014 '+(c.company||m)+' \u2014 '+t.replace(/\s+/g,' ').slice(0,60),_template:'table',_captcha:'false',question:t,they_were_looking_at:(document.querySelector('.sheet.on')&&SH&&BYKEY[bkey(SH.key)])?BYKEY[bkey(SH.key)].name:quoteOpen()?'their quote':programOpen()?'a program':(VIEW.q||(JBROWSE&&JVIEW!=='adv'&&JVIEW!=='prog'))?viewLabel():JVIEW==='adv'?'the Advisor':JVIEW==='prog'?'the programs':'the front page',
+      on_their_quote:ln?styleCount()+' styles, '+money(cartSubtotal()+cartSetup()):'nothing yet',kit_link:location.href.split('#')[0].split('?')[0]};
+    fsPost(P,'ask').then(function(j){if(String(j.success)==='true'){jdpTrack('sent',{src:'ask'});f.innerHTML='<div class="askok" role="status"><b>Sent</b><p>Steven will reply to '+esc(m)+', usually within '+esc(T.reply)+'.</p><button type="button" class="askgo askd">Done</button></div>';var d=f.querySelector('.askd');if(d)d.focus();}
+      else{busy=0;b.disabled=false;b.textContent='Send';bad(b,'That didn\u2019t go through. Try again, or call '+T.phone+'.');}});});}
+(function(){var s=document.createElement('style');s.id='askCss';s.textContent=`
+.askov{position:fixed;inset:0;z-index:100001;background:rgba(13,17,23,.5);display:grid;place-items:center;padding:20px;font-family:Inter,system-ui,sans-serif;color:#0d1117}
+.askb{background:#fff;border-radius:18px;width:min(460px,100%);max-height:calc(100dvh - 40px);overflow:auto;padding:18px 24px 20px;box-sizing:border-box;margin:0}
+.askh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.askh h2{font-size:23px;font-weight:800;letter-spacing:-.025em;margin:0;text-transform:none;color:#0d1117}
+.askx{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;margin-right:-12px;color:#0d1117;cursor:pointer}
+.askb label{display:block;font-size:14.5px;font-weight:700;margin:10px 0 7px}
+.askb textarea,.askb input{display:block;width:100%;box-sizing:border-box;border:1.5px solid #cfd4db;border-radius:10px;background:#fff;padding:12px 14px;font:500 16px/1.45 Inter,system-ui,sans-serif;color:#0d1117;resize:vertical;margin:0}.askb input{height:48px;padding:0 14px}
+.askb textarea::placeholder,.askb input::placeholder{color:#6d7380}.askb .err{border-color:#b42318}.aske{font-size:13.5px;color:#b42318;margin:6px 0 0}
+.askgo{width:100%;height:52px;border:0;border-radius:11px;margin-top:16px;background:var(--a);color:#fff;font:700 16.5px Inter,system-ui,sans-serif;cursor:pointer}.askgo:disabled{opacity:.6;cursor:wait}
+.askb button:focus-visible,.askb a:focus-visible,.askb input:focus-visible,.askb textarea:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.askp{font-size:13.5px;line-height:1.45;color:#5b6472;margin:12px 0 0}.askp a{color:#0d1117;font-weight:600}.askok{padding:8px 0 2px}.askok b{font-size:23px;font-weight:800;letter-spacing:-.025em}.askok p{font-size:15.5px;line-height:1.45;color:#3f4753;margin:6px 0 0;overflow-wrap:anywhere}
+@media(max-width:860px){.askov{place-items:end stretch;padding:0}.askb{width:100%;border-radius:18px 18px 0 0;max-height:92dvh;padding:12px 16px calc(16px + env(safe-area-inset-bottom))}}
+`;document.head.appendChild(s);})();
 
 /* ---- 8. no results: never claim we lack what we stock, always offer a person ------------------
    The old page kept the WRONG word -- "polo shirt" became "We don't stock polo -- but we have 52
@@ -7179,9 +7258,8 @@ function submitSampleVisit(){
     if(btn){btn.disabled=false;btn.innerHTML=btn.dataset.lbl||'Request a sample visit';}
     clipCopy(body);
     window.location.href='mailto:'+JDP_EMAIL+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);}
-  var to=setTimeout(fail,9000);
-  fetch('https://formsubmit.co/ajax/'+JDP_EMAIL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)})
-    .then(function(r){return r.json().catch(function(){return {};});})
+  var to=setTimeout(fail,26000);
+  fsPost(payload,'samples',rqOrder())
     .then(function(j){clearTimeout(to);if(fell)return;done=true;
       if(j&&String(j.success)==='true'){sampSuccess(c);}else{fail();}})
     .catch(function(){clearTimeout(to);fail();});
@@ -9189,7 +9267,7 @@ function jdpPxOn(){
   if(JDP_PX_ON!==null)return JDP_PX_ON;JDP_PX_ON=false;
   try{var kit=jdpKit();if(!kit||(CFG&&(CFG.notrack||CFG.nopixel)))return false;
     if(/^(jdp-)?zz|sigtest|^kit-flow-e2e-test$|^acc-preview$/.test(kit))return false;
-    if(jdpStaff())return false;
+    if(DRY||jdpStaff())return false;
     if(navigator.webdriver||/HeadlessChrome|Browserbase/i.test(navigator.userAgent))return false;
     var id=String((CFG&&CFG.meta_pixel)||JDP_PX_ID);if(!/^\d{10,20}$/.test(id))return false;
     if(!window.fbq){(function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments);};
@@ -12345,11 +12423,10 @@ function quickLead(o,ok){
   var c={name:'',email:email,company:CFG.client||'',note:lines.join('\n')};
   var done=false,fell=false;
   function fin(){if(done||fell)return;done=true;jdpTrack('sent',{src:o.src,n:o.people||0});if(ok)ok(email);}
-  function fail(){if(done||fell)return;fell=true;try{mailtoFallback(c,lines.join('\n'),subj);}catch(e){}jdpTrack('sent',{src:o.src+'_mailto'});if(ok)ok(email);}
-  var to=setTimeout(fail,9000);
+  function fail(){if(done||fell)return;fell=true;try{mailtoFallback(c,lines.join('\n'),subj);}catch(e){}if(ok)ok(email);}
+  var to=setTimeout(fail,26000);
   if(o.btn){o.btn.disabled=true;o.btn.dataset.lbl=o.btn.innerHTML;o.btn.innerHTML='Sending…';}
-  fetch('https://formsubmit.co/ajax/'+JDP_EMAIL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)})
-    .then(function(r){return r.json().catch(function(){return {};});})
+  fsPost(payload,o.src||'lead')
     .then(function(j){clearTimeout(to);if(j&&String(j.success)==='true')fin();else fail();})
     .catch(function(){clearTimeout(to);fail();});
   return true;
@@ -12412,7 +12489,7 @@ function openRfq(){
     if(f)fd.append('attachment',f,f.name);
     var fin=function(){jdpTrack('sent',{src:'rfq'});var fm=document.getElementById('rfqForm');
       if(fm)fm.outerHTML=leadDoneHtml(email,' We’ll reply with a formal, itemized quote.');};
-    fetch('https://formsubmit.co/'+JDP_EMAIL,{method:'POST',body:fd,mode:'no-cors'}).then(fin).catch(function(){
+    fsPost({email:email,company:CFG.client||'',_subject:'RFQ — '+(CFG.client||'')+' — '+email,request:'RFQ / spec from the '+(CFG.client||'')+' store'+(note?('\n'+note):''),file:f?f.name+' (the file itself is only on the form email)':'none'},'rfq',null,fd).then(function(j){if(String(j.success)!=='true')throw 0;fin();}).catch(function(){
       mailtoFallback({name:'',email:email,company:CFG.client||'',note:note},'RFQ from the '+(CFG.client||'')+' store\n'+note+(f?('\n(attach: '+f.name+')'):''),'RFQ — '+(CFG.client||''));});});
 }
 function wireHeroNext(){
@@ -12423,7 +12500,7 @@ function wireHeroNext(){
   var a=document.getElementById('hnAsk');
   if(a&&!a.dataset.w){a.dataset.w='1';a.addEventListener('click',function(){
     jdpTrack('hero_ask');openSourcing('');
-    var h=document.querySelector('#cart .carth h2');if(h&&!cartCount())h.textContent='Tell us what you need';});}
+    });}
   var rq=document.getElementById('hnRfq');
   if(rq&&!rq.dataset.w){rq.dataset.w='1';rq.addEventListener('click',function(){jdpTrack('rfq_open');openRfq();});}
   var f=document.getElementById('hnLead');
@@ -12462,7 +12539,7 @@ function wireHelpDock(){
   document.getElementById('jhAsk').addEventListener('click',function(){p.hidden=true;b.setAttribute('aria-expanded','false');
     jdpTrack('help_ask');openSourcing('');
 
-    var h=document.querySelector('#cart .carth h2');if(h&&!cartCount())h.textContent='Tell us what you need';});
+    });
   document.addEventListener('mousedown',function(e){if(!p.hidden&&!document.getElementById('jhelp').contains(e.target)){p.hidden=true;b.setAttribute('aria-expanded','false');}});
 }
 /* ---- REAL VISITORS vs LINK SCANNERS ------------------------------------------------------------
@@ -14129,13 +14206,12 @@ function sendFormalQuote(){
       '<button type="button" class="qbtn" id="qPdf2"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Keep a PDF copy</button></div>';
     var p2=document.getElementById('qPdf2');if(p2)p2.addEventListener('click',function(){document.getElementById('qPdf').click();});};
   var fail=function(){if(done||fell)return;fell=true;if(!APPROVER){delete qL().qsent;qSentPaint();}mailtoFallback(c,body,subj);};
-  var to=setTimeout(fail,12000);
+  var to=setTimeout(fail,26000);
   if(file){var fd=new FormData();Object.keys(payload).forEach(function(k){fd.append(k,payload[k]);});
     fd.append('attachment',file,file.name);
-    fetch('https://formsubmit.co/'+JDP_EMAIL,{method:'POST',body:fd,mode:'no-cors'})
-      .then(function(){clearTimeout(to);ok();}).catch(function(){clearTimeout(to);fail();});return;}
-  fetch('https://formsubmit.co/ajax/'+JDP_EMAIL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)})
-    .then(function(r){return r.json().catch(function(){return {};});})
+    fsPost(Object.assign({},payload,{file:file.name+' (the file itself is only on the form email)'}),APPROVER?'approve':'quote',rqOrder(),fd)
+      .then(function(j){clearTimeout(to);if(String(j.success)==='true')ok();else fail();}).catch(function(){clearTimeout(to);fail();});return;}
+  fsPost(payload,APPROVER?'approve':'quote',rqOrder())
     .then(function(j){clearTimeout(to);if(j&&String(j.success)==='true')ok();else fail();})
     .catch(function(){clearTimeout(to);fail();});
 }
@@ -14309,7 +14385,7 @@ function submitKit(){
     their_list:shareListUrl()};
   var done=false,fell=false;
   function fail(){if(done||fell)return;fell=true;mailtoFallback(c,body,subj);}
-  var to=setTimeout(fail,9000);   // network stalls -> fallback, never leave them stuck
+  var to=setTimeout(fail,26000);   // network stalls -> fallback, never leave them stuck
 
   /* If they attached artwork, the request MUST go to the non-AJAX endpoint. Verified by sending both
      ways and reading the delivered mail: /ajax/ accepts a multipart POST, answers {"success":"true"}
@@ -14322,13 +14398,12 @@ function submitKit(){
     Object.keys(payload).forEach(function(k){fd.append(k,payload[k]);});
     fd.append('artwork_filename',_file.name);
     fd.append('attachment',_file,_file.name);
-    fetch('https://formsubmit.co/'+JDP_EMAIL,{method:'POST',body:fd,mode:'no-cors'})
-      .then(function(){clearTimeout(to);if(fell)return;done=true;checkoutSuccess(c);})
+    fsPost(Object.assign({},payload,{file:_file.name+' (the file itself is only on the form email)'}),'checkout',CFG.demo?null:rqOrder(),fd)
+      .then(function(j){clearTimeout(to);if(fell)return;if(String(j.success)!=='true')return fail();done=true;checkoutSuccess(c);})
       .catch(function(){clearTimeout(to);fail();});
     return;
   }
-  fetch('https://formsubmit.co/ajax/'+JDP_EMAIL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)})
-    .then(function(r){return r.json().catch(function(){return {};});})
+  fsPost(payload,'checkout',CFG.demo?null:rqOrder())
     .then(function(j){clearTimeout(to);if(fell)return;done=true;
       if(j&&String(j.success)==='true'){checkoutSuccess(c);}else{fail();}})
     .catch(function(){clearTimeout(to);fail();});

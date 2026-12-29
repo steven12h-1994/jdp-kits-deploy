@@ -59,7 +59,8 @@ header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 
 const EV_OK        = ['view','search','search0','sheet','add','board','checkout','sent','source','aisle','alt','added_go','board_quote','hero_programs','hero_ask','faq_ask','sheet_quote','help_open','help_ask','logo_home','program','program_quote','program_switch','program_colour','program_people','program_adopt','program_share','gift_open','gift_variant','filter','filter_open','engaged','lead_focus','exit_show','quote_view','quote_pdf','quote_share','quote_qty','rfq_open','quote_open','quote_more','quote_prog','quote_remove','quote_line_qty','program_toggle','market','market_open','market_hint','band_quote','work_more','gift_lane','gift_quote','quote_sizes','quote_sizes_open','quote_nudge','search_go','search_slash','sheet_qty','sheet_sizes_open','xp_tab','xp_open','xp_add','xp_ask','ja_q','ja_swap','ja_add','pa_open','pa_q','pa_units','pa_swap','pa_add','pa_share','pa_ask','ca_q','ca_swap','ca_add','ca_start','ca_done','ca_reset','ca_add1','ca_col',
-    'ca_result','ca_qty','ca_det','ca_choose','ca_skip','ca_all','adv_go','adv_hero','adv_pick','browse_hero','golf_extras'];
+    'ca_result','ca_qty','ca_det','ca_choose','ca_skip','ca_all','adv_go','adv_hero','adv_pick','browse_hero','golf_extras',
+    'send_try','send_unconfirmed','send_fail','ask_open','ga_ask','ga_add','ga_addbox','program_setting','program_swap','program_swap_open','program_qty','program_reset','program_ask_people','program_sheet','quote_forward','quote_edit','quote_cta','team_open','team_people','reorder_view','reorder','quote_group'];   // Dec 29 2026: the store already sent several of these and they were dropped here
 const EV_PER_HOUR  = 900;        // per IP; a real buyer sends a few dozen
 const RELAY_URL    = 'https://hook.us2.make.com/4x3dsu8tre3t19rg747bzb7cbqwo7ejf';
 const SIG_MODE     = 'mail';     // 'mail' = email Steven directly (until the relay has a store_signal route); 'relay' = ops agent emails
@@ -143,7 +144,7 @@ const LEAD_W = ['view' => 0, 'engaged' => 3, 'search' => 2, 'search0' => 3, 'she
     'ca_add1' => 6, 'ca_det' => 2, 'ca_choose' => 3, 'ca_qty' => 3, 'xp_add' => 5, 'xp_ask' => 4, 'gift_quote' => 8,
     'sheet_quote' => 8, 'band_quote' => 6, 'board_quote' => 8, 'help_ask' => 6, 'hero_ask' => 4, 'faq_ask' => 4,
     'pa_add' => 8, 'ja_add' => 8, 'lead_focus' => 4, 'sheet_qty' => 3, 'sheet_sizes_open' => 3, 'quote_open' => 4,
-    'adv_pick' => 2, 'adv_go' => 2, 'filter' => 1, 'aisle' => 1, 'gift_open' => 1, 'quote_line_qty' => 2];
+    'adv_pick' => 2, 'adv_go' => 2, 'send_try' => 24, 'ask_open' => 4, 'team_people' => 4, 'reorder' => 14, 'program_setting' => 2, 'program_swap' => 3, 'program_qty' => 3, 'filter' => 1, 'aisle' => 1, 'gift_open' => 1, 'quote_line_qty' => 2];
 /* Stores we used as a test bench before staff flagging existed (2026-10-14): their older events are our own clicks
    (previews, checkout tests), so the dashboard reads them only from this moment on. */
 const DASH_SINCE = ['farm-girl' => 1792006200];
@@ -613,7 +614,7 @@ function sig_label(string $tr, array $rec, array $x): string {
             return $m[$rec['e']] ?? 'Built a quote';
         case 'checkout_abandon': return 'Opened checkout and did not send the request';
         case 'no_stock': return 'Searched for “' . ($rec['q'] ?? '') . '” and the store showed nothing';
-        case 'sent': return 'Sent a quote request';
+        case 'sent': return ($rec['src'] ?? '') === 'ask' ? 'Asked us a question' : 'Sent a quote request';
     }
     return $tr;
 }
