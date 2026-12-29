@@ -1211,6 +1211,7 @@ function pTop(p,s){if(!p.zt)return p.cy;var h=p.wf*(s.w/lgRef(p))/(s.w/s.h);retu
 /* the cloth a logo actually sits on: the reflective tape on a hi-vis chest, the dark hem panel on a two-tone jacket */
 function pCol(p,col){return p.tape?{name:'tape',rgb:'#c6c9cd'}:p.zc?{name:'hem',rgb:p.zc}:col;}
 function stdTxt(it,t){t=String(t||'');var s=it&&it.std,p=s&&s.pl?placeOf(it,s.pl):null;return p&&p.logo?t.replace(/[\d.]+"\s*wide/,lgTxt(p,logoOf())):t;}
+/* p.cc = {colour: x}: for photos where the maker shot each colour at a different angle, so the tape sits elsewhere */
 function overlayHtml(item,vm,colName,faces,colsOverride,placesOverride){
   var cols=colsOverride||item.cols;var places=placesOverride||item.places;var col=colInList(cols,colName);var face=faces||'front';var hasBack=!!col.back;
   if(face==='back'&&!hasBack)face='front';
@@ -1225,7 +1226,7 @@ function overlayHtml(item,vm,colName,faces,colsOverride,placesOverride){
     if(p.norender)return;
     if(face==='back'&&!hasBack)return;
     var L=logoOf(d.lg),src=inkUrl(L,d.ink,pCol(p,col),d.method,d.colours),z=lgSize(p,L);
-    lg+='<img class="l" src="'+src+'" style="left:'+p.cx+'%;top:'+(+pTop(p,z).toFixed(2))+'%;width:'+(+(p.wf*z.w/lgRef(p)).toFixed(2))+'%" alt="">';});
+    lg+='<img class="l" src="'+src+'" style="left:'+((p.cc&&p.cc[col.name])||p.cx)+'%;top:'+(+pTop(p,z).toFixed(2))+'%;width:'+(+(p.wf*z.w/lgRef(p)).toFixed(2))+'%" alt="">';});
   return {g:gurl(photo),lg:lg,hasBack:hasBack};
 }
 
