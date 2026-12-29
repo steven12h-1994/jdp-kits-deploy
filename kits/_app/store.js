@@ -15904,7 +15904,7 @@ function czSlots(c,t){var A={},id=czId(c),g=czGrp(t),M=CZ_GMAP[id],w=czTemp(t);t
     if(/\bgifts?\b/.test(t))A['for']='gift';else if(/\bevents?\b|giveaway/.test(t))A['for']='event';else if(/\bcrews?\b|\bstaff\b|\bteam\b/.test(t))A['for']='crew';}
   if(id==='pants'||id==='uniform'||id==='tops'){var wh=czWash(t);if(wh)A[id==='tops'?'twash':'wash']=wh;}
   if(id==='pants'){if(/\bcargo/.test(t))A.cargo='1';}
-  if(id==='hivis'){if(/highway|\bnights?\b|night[- ]?time|overnight/.test(t))A.site='night';else if(/\byards?\b|\bdocks?\b|\bplant\b|warehouse|forklift/.test(t)&&!/\broads?\b|traffic|street/.test(t))A.site='yard';
+  if(id==='hivis'){if(/\bclass\s?(3|three|iii)\b|highway|\bnights?\b|night[- ]?time|overnight/.test(t))A.site='night';else if(/\bclass\s?(2|two|ii)\b/.test(t))A.site='day';else if(/\byards?\b|\bdocks?\b|\bplant\b|warehouse|forklift/.test(t)&&!/\broads?\b|traffic|street/.test(t))A.site='yard';
     if(w===4)A.wthr='deep';else if(w===3)A.wthr='cold';else if(/summer|\bhot\b|\bwarm weather/.test(t))A.wthr='warm';if(/\byellow|\blime|\bgreen/.test(t))A.lime='1';}
   if(id==='fr'){var m=/\bcat\s?([1-4])/.exec(t);if(m)A.atpv={1:'4',2:'8',3:'25',4:'25'}[m[1]];else if(/flash fire/.test(t))A.atpv='ff';
     var f=[];if(/electric|utilit|linem[ae]n|substation/.test(t))f.push('elec');if(/\boil\b|\bgas\b|refiner|chemical|wellsite/.test(t))f.push('oil');if(/weld|hot work/.test(t))f.push('hot');if(f.length)A.who=f;}
@@ -17067,6 +17067,7 @@ function tmLink(s){if(TM_EDIT){tmCommit();tmOpen();return;}if(!LISTS)loadLists()
   var g=function(k){var m=new RegExp('[?&]'+k+'=([^&#]+)').exec(s);return m?m[1]:'';},T={},any=0,ask=g('ask'),say=g('say');
   tmIds().forEach(function(id){var c=TM_G[id][0],n=/^\d{1,5}$/.test(g(c))?+g(c):0,x=g(c+'x');if(n){T[id.replace(/^prog_/,'')]=n;any=1;}if(x)try{p32Set(id,qdec(x));}catch(e){}});
   if(ask){var A=owUnpack(ask);if(A.length){OR=owNew();if(/^t[a-z0-9]{3,8}$/.test(g('oid')))OR.id=g('oid');OR.m=A;OR.i=A.length+1;owSave();if(!any)any=1;}}else if(any&&!tmOn()&&OR===null){OR=owNew();owSave();}
+  if(say&&!any&&!VPOP){any=1;OR=owNew();owSave();tmIds().forEach(p43Reset);}
   var was=tmOn();if(any&&!was){TM=null;try{localStorage.setItem(tmKey(),JSON.stringify(T));}catch(e){}}tmOpen(VPOP?'':'link');if(any){TM=T;tmRender();}
   if(say&&!VPOP)owSayTxt(qdec(say).replace(/\+/g,' '),'link');
   p43Asked('team',any?tmCalc().n:tmList().reduce(function(t,x){return t+x[1];},0));}
@@ -17074,7 +17075,7 @@ function tmLink(s){if(TM_EDIT){tmCommit();tmOpen();return;}if(!LISTS)loadLists()
 /* ---- READING WHAT THEY TYPED ---- */
 function owSnap(){var P={};tmIds().forEach(function(id){P[id]=JSON.stringify(p43State(id));});return {TM:JSON.stringify(TM||{}),OR:JSON.stringify(OR),P:P};}
 function owBack(s){TM=JSON.parse(s.TM);OR=JSON.parse(s.OR);tmIds().forEach(function(id){if(JSON.stringify(p43State(id))===s.P[id])return;p43Reset(id);p43Apply(id,JSON.parse(s.P[id]));p43Save(id);});owGo();}
-var OW_G=[['hivis',/hi[- ]?vi[sz]|high[- ]?vis|flaggers?\b|flagging|traffic|\broads?\b|roadside|road ?work|highways?\b|\bpaving\b|\bcsa\b|safety (gear|wear|apparel)/],
+var OW_G=[['hivis',/hi[- ]?vi[sz]|high[- ]?vis|flaggers?\b|flagging|traffic|\broads?\b|roadside|road ?work|highways?\b|\bpaving\b|\bcsa\b|\bclass\s?[123]\b|safety (gear|wear|apparel)/],
   ['premium',/\boffice|\bsales\b|managers?\b|management|front desk|reception|client[- ]?facing|\badmin|executives?\b|corporate|supervisors?\b|estimators?\b|showroom/],
   ['weather',/outdoor|outside/],['crew',/\bcrews?\b|\bfield\b|\btrades?\b(?! ?shows?)|tradespeople|drivers?\b|installers?\b|\btechs?\b|technicians?|warehouse|\bshop\b|\bplant\b|\byard\b|labou?r|mechanics?\b|operators?\b|\bsites?\b(?! (visit|map))|outdoor|outside|welders?\b|roofers?\b|electricians?\b|plumbers?\b|landscap|framers?\b|\bguys\b|contractor|factory|production|construction/]];
 function owG(c){var ids=tmIds();return (OW_G.filter(function(x){return x[1].test(c)&&(x[0]!=='weather'||ids.indexOf('prog_weather')>=0);})[0]||[''])[0];}
@@ -17114,7 +17115,7 @@ function owTell(M,o){o=o||{};var R=owRows(),mine=function(m){return R.filter(fun
   var L=M.map(function(m){return (m.n?m.n.toLocaleString('en-CA')+' ':'')+m.w+(m.g?' for '+m.g:'');}),ok=M.filter(function(m){return mine(m).some(function(r){return !r.none;});});
   if(ok.length===1&&M.length===1){var r1=mine(M[0]).filter(function(r){return !r.none;}),r=r1[0];T.push((o.keep?'Now: ':r1.length>1?'':'Our pick: ')+'**'+esc0(r1.length>1?L[0].charAt(0).toUpperCase()+L[0].slice(1):caShort(BYKEY[r.cur.k].name))+'**'+(r1.length>1?', '+r1.length+' pieces.':'.'+(r.cur.why?' '+r.cur.why.replace(/([^.!?])$/,'$1.'):'')));}
   else if(ok.length)T.push('Added '+owJ(L)+'.');
-  M.forEach(function(m){if(m.c!=='hivis')return;var x=mine(m).filter(function(r){return !r.none;});if(x.length)T.push(czHvLine({c:'hivis',A:m.A},x,false));});
+  M.forEach(function(m){if(m.c!=='hivis')return;var x=mine(m).filter(function(r){return !r.none;});if(x.length){var hl=czHvLine({c:'hivis',A:m.A},x,false);if(T.indexOf(hl)<0)T.push(hl);}});
   if(M.length>1){var as=[];M.forEach(function(m){var id=OW_KEYQ[m.c];if(!id||(m.f||[]).indexOf(id)<0)return;var q=owQsOf(m).filter(function(q){return q.id===id;})[0],l=q?czLab(q,m.A[id]):'';if(id==='site')l='daytime work near traffic';if(l&&['look'].indexOf(id)<0)as.push(owLow(l)+' for the '+m.w);});if(as.length)T.push('I\u2019ve priced '+owJ(as)+'. Open \u201cChange\u201d if that\u2019s not right.');}
   M.forEach(function(m){if(m.nocol){T.push('The '+m.w+' we\u2019d pick don\u2019t come in '+m.nocol+'. Open \u201cChange\u201d to see the colours.');delete m.nocol;}});
   M.forEach(function(m){if(m.over){T.push('Our closest '+m.w+' cost more than your budget, so I\u2019ve shown the lowest we\u2019d recommend.');delete m.over;}});
@@ -17135,12 +17136,13 @@ function owWho(n,keep){OW.pend=Object.assign({n:n},keep||{});owSay({t:[n.toLocal
 /* what the sentence says about a set as a whole: take these pieces out, make it warmer, stay inside a budget */
 function owMods(ids,K,T){(K.neg||[]).forEach(function(z){var hit=0;ids.forEach(function(id){owPieces(id,z[0],z[1],true).forEach(function(k){p44Tog(id,k,0);hit=1;});});if(hit)T.push('No '+(z[2]||CZ_NAME[z[0]])+'.');});
   if(K.se){ids.forEach(function(id){if(p44Spec(id)[K.se])p44Season(id,K.se);});T.push(K.se==='cold'?'I\u2019ve set it up for winter.':'I\u2019ve set it up for warm weather.');}
+  if(K.bt&&!K.b)K.b=Math.floor(K.bt/(tmCalc().n||1));
   if(K.b){var o=tmCalc(),pp=o.total/(o.n||1);if(pp>K.b+1){ids.forEach(function(id){p44Level(id,'v');});o=tmCalc();pp=o.total/(o.n||1);T.push(pp>K.b+1?'Our lowest-cost picks come to about '+money0(pp)+' a person, above your $'+K.b+'. Take out a piece or two to get there.':'I used our lower-cost picks to stay inside $'+K.b+' a person.');}}
   owTouch(ids);}
 function owGroups(G,K){K=K||{};var s=K.undo||owSnap(),T=[],ids=[],hv=0;G.forEach(function(x){var id='prog_'+x[0];if(tmIds().indexOf(id)<0){if(x[0]==='hivis')hv+=x[1];return;}TM[x[0]]=x[2]?((TM[x[0]]|0)+x[1]):x[1];ids.push(id);});
   if(ids.length)T.push('Got it: '+owGroupsTxt()+'.');owMods(ids,K,T);
   if(hv)T.push('This store doesn\u2019t carry hi-vis, so those '+hv+' people aren\u2019t in the total. Steven can source it for you.');
-  if(K.night&&TM.hivis){var m=czOn('hivis')?owAdd({c:'hivis',A:{site:'night',parts:['pants'],wthr:K.se==='cold'?'cold':'cool'},n:TM.hivis,w:'hi-vis pants',g:'the hi-vis crew'}):null;T.push('Night and highway work needs CSA Class 3: a sleeved hi-vis top plus hi-vis pants.'+(m&&owRows().some(function(r){return r.m===m&&!r.none;})?' I\u2019ve added the pants.':' Ask Steven about the pants.'));}
+  if(K.night&&TM.hivis){var m=czOn('hivis')?owAdd({c:'hivis',A:{site:'night',parts:['pants'],wthr:K.se==='cold'?'cold':'cool'},n:TM.hivis,w:'hi-vis pants',g:'the hi-vis crew'}):null;T.push((K.c3?'CSA Class 3 means':'Night and highway work needs CSA Class 3:')+' a sleeved hi-vis top plus hi-vis pants.'+(m&&owRows().some(function(r){return r.m===m&&!r.none;})?' I\u2019ve added the pants.':' Ask Steven about the pants.'));}
   if((K.odd||[]).length)T.push('I couldn\u2019t place \u201c'+K.odd.join('\u201d or \u201c')+'\u201d. Add them to the closest group.');
   owGo();if(K.P)return owProducts(K.P,Object.assign({},K,{pre:T,undo:s,P:null}));owSay({t:T,undo:s,ask:hv?1:0,you:K.you});}
 /* products by name */
@@ -17152,16 +17154,18 @@ function owProducts(p,K){var s=K.undo||owSnap(),M=[],post=[],t=owNorm(p),b=czMon
   else{var I=czIntent(t),n=owNum(t),g=czGrpWord(t);if(!n&&g){var gi=owGid(g);n=(TM[gi]|0)||0;}if(!n&&K.n)n=K.n;
     if(I&&I.miss&&['fr','hivis'].indexOf(I.miss)<0)return owLost(p,K);
     if(I&&I.miss){if(K.pre&&K.pre.length)return owSay({t:K.pre.concat(['This store doesn\u2019t carry '+(CZ_NAME[I.miss]||'that')+'. Steven can source it and price it for you.']),undo:s,ask:1,you:K.you});return owSay({t:['This store doesn\u2019t carry '+(CZ_NAME[I.miss]||'that')+'. Steven can source it and price it for you.'],ask:1,you:K.you});}
-    if(I&&I.c==='fr')fr={c:'fr',A:I.A,n:n,w:'FR '+({shirt:'shirts',layer:'hoodies',outer:'jackets',pants:'pants'}[I.A.kind]||'clothing'),g:g};
+    if(I&&I.c==='fr')fr={c:'fr',A:I.A,n:n,w:/coverall/.test(t)?'FR coveralls':'FR '+({shirt:'shirts',layer:'hoodies',outer:'jackets',pants:'pants'}[I.A.kind]||'clothing'),g:g};
     else if(I&&(I.c==='uniform'||(I.q||[]).length)){var L=CZ_PROD.filter(function(x){return ['uniform','event','gifts','fr','hivis'].indexOf(x[0])<0&&x[1].test(t)&&czOn(x[0]);});L.forEach(function(x){M.push({c:x[0],A:czSlots(x[0],t),n:n,w:czWord(x,t),g:g});});}
     else if(I&&I.c){var P=CZ_PROD.filter(function(x){return x[0]===I.c;})[0],w=czWord(P,t)||CZ_NAME[I.c];if(I.c==='hivis'){var y=CZ_PROD.filter(function(x){return CZ_WEAR[x[0]]&&x[1].test(t);})[0];w='hi-vis '+(y?czWord(y,t):'vests');if(!I.A.parts&&!y)I.A.parts=['vest'];}
       else if(['gifts','event','golf','giftsets','tech'].indexOf(I.c)>=0)w={gifts:'gifts',event:'event gear',golf:'golf gear',giftsets:'gift sets',tech:'tech gifts'}[I.c];else if(I.c==='outerwear'&&/winter/.test(t)&&/jacket|coat|parka/.test(w))w='winter '+w;M.push({c:I.c,A:I.A,n:n,w:w,g:g});}}
+  M.forEach(function(x){if(x.c==='hivis'&&K.night&&!x.A.site)x.A.site='night';if(x.c==='outerwear'&&/\brain/.test(x.w)&&!x.A.warm&&!/winter|\bcold\b/.test(t)){x.A.warm='2';x.rn=1;}});
+  var pl8=/logo/.test(t)&&/\b(sleeve|back)\b/.exec(t);if(pl8&&M.length)post.push('For the logo on the '+pl8[1]+', open \u201cChange\u201d, then \u201cDetails, sizes and logo\u201d.');
   var cl=t.split(/[,;&+]|\band\b/),nc=[];if(M.length>1)M.forEach(function(x){var w=x.w.split(' ').pop(),c=cl.filter(function(z){return z.indexOf(w)>=0;})[0],m=c&&CZ_COL.exec(c);x.col=m?m[1]:'';});else M.forEach(function(x){x.col=col;});
-  var O=M.map(function(x){x.b=bud;x.more=more;if(bud&&x.c==='gifts')x.b=0;return owAdd(x);}).filter(Boolean);try{jdpTrack('adv_chat',{i:M.length>1?'multi':'ask',c:M.map(function(x){return x.c;}).join(',')||(fr?'fr':''),src:'team'});}catch(e){}
+  var O=M.map(function(x){x.b=bud;x.more=more;if(bud&&x.c==='gifts')x.b=0;var am=owAdd(x);if(am&&x.rn&&am.f.indexOf('warm')<0)am.f.push('warm');return am;}).filter(Boolean);try{jdpTrack('adv_chat',{i:M.length>1?'multi':'ask',c:M.map(function(x){return x.c;}).join(',')||(fr?'fr':''),src:'team'});}catch(e){}
   if(fr){OW.fr=Object.assign(fr,{undo:s,you:K.you,pre:(K.pre||[]).concat(O.length?['Added '+owJ(O.map(function(m){return (m.n?m.n+' ':'')+m.w+(m.g?' for '+m.g:'');}))+', in regular fabric.']:[])});owGo();return owFr();}
   O.forEach(function(m){var g=owGid(m.g);if(!g||!(TM[g]>0)||!m.n||!CZ_WEAR[m.c])return;var h=owPieces('prog_'+g,m.c,m.w,true)[0];if(h&&p43Lab('prog_'+g,h).toLowerCase().indexOf(m.w.replace(/s$/,'').split(' ').pop())>=0)post.push('The '+owNm('prog_'+g)+' set already has a '+owLow(p43Lab('prog_'+g,h))+', so this is on top of it.');});
-  if(!O.length)return owLost(p,K);owTell(O,{pre:K.pre,post:post,undo:s,ask:ask,you:K.you});}
-function owLost(txt,K){var R=null,ks=[],no=OW_NO.exec(owNorm(txt));if(/^\W*(we |i |just |need |want |looking for |some |new |get |for |our |the |team |company )*(stuff|things|gear|apparel|clothing|clothes|swag|merch|workwear|branded|options|ideas|help)\b/i.test(txt))return owSay({t:['Start with how many people you have in each group above. We\u2019ve already picked the gear.'],need:1,you:K&&K.you});if(no)txt=no[0];try{R=sxRun(txt);}catch(e){}ks=((R&&!R.relaxed&&R.keys)||[]).filter(function(k){var it=BYKEY[k];return it&&!it.eol&&!it.oos;}).slice(0,4);if(ks.length){jdpTrack('adv_chat',{i:'search'});return owSay({t:['This is what the store has for that.'],keys:ks,you:K&&K.you});}
+  if(!O.length)return owLost(p,K);if(K.bt&&tmCalc().total>K.bt)post.push('That\u2019s above your '+money0(K.bt)+' budget. Say \u201csomething cheaper\u201d to bring it down.');owTell(O,{pre:K.pre,post:post,undo:s,ask:ask,you:K.you});}
+function owLost(txt,K){var R=null,ks=[],no=OW_NO.exec(owNorm(txt));if(/^\W*(we |i |just |need |want |looking for |some |new |get |for |our |the |team |company )*(stuff|things|gear|apparel|clothing|clothes|swag|merch|workwear|branded|options|ideas|help)\b/i.test(txt))return owSay({t:['Start with how many people you have in each group above. We\u2019ve already picked the gear.'],need:1,you:K&&K.you});if(no)txt=no[0];try{R=sxRun(txt);}catch(e){}ks=((R&&!R.relaxed&&R.keys)||[]).filter(function(k){var it=BYKEY[k];return it&&!it.eol&&!it.oos;}).slice(0,4);if(ks.length){jdpTrack('adv_chat',{i:'search'});return owSay({t:['This is what the store has for that. Open one to set how many.'],keys:ks,you:K&&K.you});}
   jdpTrack('adv_chat_miss',{q:String(txt).slice(0,80)});if(no)return owSay({t:['I don\u2019t see '+no[0]+' in this store. Steven can source '+(/s$/.test(no[0])?'them':'it')+' and price '+(/s$/.test(no[0])?'them':'it')+' with the rest.'],ask:1,you:K&&K.you});owSay({t:[owAny()?'I\u2019m not sure what to change. Name a piece or a group, like \u201cwarmer jackets\u201d or \u201cadd 10 office\u201d.':'Start with how many people you have in each group above, or name a product and how many.'],ask:1,you:K&&K.you});}
 /* changes to what is already on the order. true = done */
 function owEdit(t,I,n,g,K){var ids=owAct(g&&tmList().some(function(x){return x[1]&&x[0]==='prog_'+g;})?g:''),R=owRows().filter(function(r){return !r.none;}),s=owSnap(),T=[],c=I&&I.miss&&CZ_WEAR[I.miss]?I.miss:I&&I.c&&I.c!=='uniform'&&CZ_WEAR[I.c]?I.c:(I&&I.c==='hivis'?'':(I&&I.c)||''),done=function(x){owTouch(ids);owGo();owSay({t:x,undo:s,you:K.you});return true;};
@@ -17187,11 +17191,22 @@ function owEdit(t,I,n,g,K){var ids=owAct(g&&tmList().some(function(x){return x[1
 /* things buyers ask a workwear supplier for that most stores here don't list: look, then offer to source */
 var OW_NO=/\b(boots?|shoes?|gloves?|glasses|goggles|hard ?hats?|helmets?|socks?|belts?|aprons?|scrubs|lab coats?|towels?|umbrellas?|lanyards?|signs?|decals?|stickers?|banners?|tents?|ear ?plugs|harness(es)?|knee ?pads?)\b/;
 var OW_NEG=/\b(?:no|without|not|minus|except|skip|remove|drop|lose|take out|take off|don'?t need|don'?t want|hold the)\s+(?:the |any |all |those |our )?/;
-function owRead(txt,src){var t=owNorm(txt),K={you:txt},q=/\?|^\s*(what|how|when|where|can|do|does|is|are|which|who)\b/.test(t),trk=function(w){try{jdpTrack('adv_chat',{i:w,c:'',src:src||'typed'});}catch(e){}};
+/* ROUND 48 (Website Manager, Dec 29 2026): what 20 more buyer-style sentences got wrong. Gear for people on roads is hi-vis even when they don't say so:
+   an ordinary black vest is the wrong answer there. "4 crews of 12" is 48. "200 employees, only jackets for the 50 drivers" is 50. */
+var OW_ROAD=/\b(roads?|roadside|road ?work|highways?|paving|asphalt|flaggers?|flagging|traffic|rail(way|road)?)\b/,OW_ISHV=/hi[- ]?vi[sz]|high[- ]?vis|reflective|\bcsa\b|\bansi\b|\bclass\s?[123]\b|safety (vest|gear|shirt|jacket|hoodie)/,OW_HVW=/\b(vests?|jackets?|coats?|parkas?|hood(?:ies?|y)|sweat ?shirts?|t-?shirts?|tees?|shirts?|rain ?(?:gear|wear|coats?|jackets?)|pants|bibs?|coveralls?|soft ?shells?|bombers?|work ?wear)\b/;
+function owPre(t){
+  t=t.replace(/\b(\d{1,3})\s+((?:[a-z-]+\s+){0,2}?)(crews?|teams?|shifts?|sites?|locations?|trucks?|groups?|branches|stores?)\s+(?:of|with|x)\s+(\d{1,4})(?:\s+(?:people|guys|workers|staff|employees))?(?:\s+each)?(?=\W|$)/g,function(m,a,w,k,b){return a*b+' '+(w||'')+(/^crew/.test(k)?'crew':'people');});
+  var o=/\b(\d{1,6}) (?:total )?(?:employees|people|staff|guys|workers)\b(?=.*\b(?:but|only|just)\b.*\bfor (?:the |our |my |about )*\d{1,5} [a-z])/.exec(t);if(o)t=t.slice(0,o.index)+t.slice(o.index+o[1].length);
+  if(OW_ROAD.test(t)&&!OW_NEG.test(t)){var off=/\boffice|\bsales\b|managers?\b|reception|client|corporate|front desk|\badmin/,co=/\b(compan(y|ies)|contractors?|business|firm)\b/.test(t),wide=!off.test(t)&&!/warehouse|\bshop\b|drivers?\b|\bplant\b/.test(t);
+    t=t.split(/([,;:\n+&.]|\band\b|\bplus\b)/).map(function(c){var m=OW_HVW.exec(c);if(!m||OW_ISHV.test(c)||off.test(c)||CZ_PROD[0][1].test(c)||!(wide||OW_ROAD.test(c))||(co&&!/^vest/.test(m[1])))return c;return c.slice(0,m.index)+'hi-vis '+c.slice(m.index);}).join('');}
+  return t;}
+function owRead(txt,src){var t=owPre(owNorm(txt)),K={you:txt},q=/\?|^\s*(what|how|when|where|can|do|does|is|are|which|who)\b/.test(t),trk=function(w){try{jdpTrack('adv_chat',{i:w,c:'',src:src||'typed'});}catch(e){}};
+  if(/^\s*undo\b/.test(t)){var uz=OW.say&&OW.say.undo;if(uz){owBack(uz);OW.say=null;OW.pend=null;OW.fr=null;trk('undo');return owSay({t:['Undone.'],you:txt});}return owSay({t:['There\u2019s nothing to undo.'],you:txt});}
   if(/^\s*(start over|reset|clear( it| all| everything)?)\b/.test(t)){var s0=owSnap();TM={};OR.m=[];tmIds().forEach(p43Reset);OW.fr=OW.pend=null;owGo();return owSay({t:['Cleared.'],undo:s0,you:txt});}
   if(/\bsame (as|order|thing|again)|\blast (year|time|order)|\bre-?order\b|order again|\brepeat\b/.test(t)){trk('reorder');if(P45L){p45Again({t:P45L.t,q:P45L});return;}return owSay({t:['I don\u2019t have a past order from this store. Steven can look it up and re-quote it.'],ask:1,you:txt});}
   /* an answer to an open FR question */
   if(OW.fr){var x=OW.fr,k0=CZ,v=null,qq=null;CZ=czNew();CZ.c='fr';CZ.A=x.A;try{qq=czQ(x.q);v=qq?czReply(qq,t):null;}catch(e){}CZ=k0;if(qq&&v!=null&&!/\d+\s+\w+/.test(t.replace(/cat\s?\d/,''))){x.A[qq.id]=qq.multi?[].concat(v):v;x.you=txt;return owFr();}OW.fr=null;}
+  var bt=/(?:\$\s?(\d{4,6})\b|\bbudget\D{0,14}(\d{4,6})\b)(?!\s*(?:each|a (?:head|person)|per (?:person|head|employee)))/.exec(t);if(bt){K.bt=+(bt[1]||bt[2]);t=t.replace(bt[0],' ');}
   /* what they don't want */
   var neg=[],gone=[];for(var z=0;z<4;z++){var m=OW_NEG.exec(t);if(!m)break;var rest=t.slice(m.index+m[0].length),h=CZ_PROD.filter(function(p){var e=p[1].exec(rest);return e&&e.index<14&&['uniform','event','gifts'].indexOf(p[0])<0;}).sort(function(a,b){return a[1].exec(rest).index-b[1].exec(rest).index;})[0],gg=!h&&owG(rest.split(/[,;.&+]|\band\b/)[0]);
     if(h&&h[0]==='hivis'){gg='hivis';h=null;}if(!h&&!gg)break;var e=h?h[1].exec(rest):null;if(h)neg.push([h[0],rest.slice(0,e.index+20),czWord(h,rest)||CZ_NAME[h[0]]]);else gone.push(gg);t=t.slice(0,m.index)+' , '+(h?rest.slice(e.index+e[0].length).replace(/^\w*/,''):rest.replace(/^[^,;.&+]*/,''));}
@@ -17201,16 +17216,20 @@ function owRead(txt,src){var t=owNorm(txt),K={you:txt},q=/\?|^\s*(what|how|when|
   K.neg=neg;
   var I=czIntent(t),n=owNum(t);if(I&&I.c==='giftsets'&&!/gift|kit|box|pack/.test(t)){I=null;t=t.replace(/new[- ]hires?|onboarding/g,' ');}
   if(OW_NO.test(t)&&!(I&&I.c&&I.c!=='uniform'))return owLost(txt,K);
+  if(/\bcoveralls?\b/.test(t)&&(!I||(I.c==='uniform'&&!(I.A.parts||[]).length)))return owLost('coveralls',K);
   if(/^\s*(\d+|yes|ok|sure)?\s*$/.test(t)===false&&(!I||!I.c||q)&&!n)for(var f=0;f<CZ_FAQ.length;f++)if(CZ_FAQ[f][0].test(t)&&!(any&&/logo/.test(t)&&/\b(back|sleeve|front)\b/.test(t))){var a=CZ_FAQ[f][1]();trk('faq');var ch=(a[1]||[]).map(function(s){return {t:s,f:function(){owSayTxt(s,'chip');}};});return owSay({t:[a[0]],ch:ch,ask:a[2]==='person'?1:0,you:txt});}
+  if(any&&q&&/colou?rs?\b/.test(t)&&!n&&I&&CZ_WEAR[I.c]){trk('faq');return owSay({t:['Open \u201cChange\u201d beside the group or the piece to see every colour.'],you:txt});}
   if(any&&owEdit(t,I,n,I&&I.c&&CZ_WEAR[I.c]?owGid(czGrpWord(t)):owG(t),K)){trk('edit');return;}
   /* the sentence, clause by clause: people in a group, or a product */
-  K.se=/\bwinter|\bcold\b|freez|-\d\d/.test(t)?'cold':/\bsummer\b|hot weather/.test(t)?'warm':'';K.night=/\bnights?\b|overnight|highways?\b/.test(t);var bm=/\$\s?(\d{2,4})\s*(?:each|a head|(?:a|per) (?:person|head|employee|worker|guy))/.exec(t)||/(?:budget|under|max|up to)\D{0,12}\$?\s?(\d{2,4})\s*(?:each|a head|(?:a|per) (?:person|head|employee))/.exec(t);K.b=bm?+bm[1]:0;
+  K.se=/\bwinter|\bcold\b|freez|-\d\d/.test(t)?'cold':/\bsummer\b|hot weather/.test(t)?'warm':'';K.c3=/\bclass\s?(3|three|iii)\b/.test(t);K.night=K.c3||/\bnights?\b|overnight|highways?\b/.test(t);var bm=/\$\s?(\d{2,4})\s*(?:each|a head|(?:a|per) (?:person|head|employee|worker|guy))/.exec(t)||/(?:budget|under|max|up to)\D{0,12}\$?\s?(\d{2,4})\s*(?:each|a head|(?:a|per) (?:person|head|employee))/.exec(t);K.b=bm?+bm[1]:0;
   var more=/\b(add|another|more|extra|plus)\b/.test(t),G=[],bare=[],P=[],gs=[],odd=[],tot=0,rest=[],isP=function(c){var J=czIntent(c);if(/\bsomething warm|\bwarm (gear|stuff|clothes|clothing|layers?|wear)/.test(c))return true;if(!J)return false;if(J.miss)return J.miss!=='hivis'||CZ_PROD.some(function(p){return CZ_WEAR[p[0]]&&p[1].test(c);});if(J.c==='uniform')return !!(J.A.parts||[]).length;if(J.c==='hivis')return !!(J.A.parts||[]).length||!tmIds().some(function(id){return id==='prog_hivis';});return !(J.c==='giftsets'&&!/gift|kit|box|pack/.test(c));};
   t.split(/[,;:\n+&.]|\band\b|\bplus\b/).forEach(function(c){if(!/[a-z0-9]/.test(c))return;var g=owG(c),cn=owNum(c),fx=/\b(half|a third|one third|two thirds|a quarter|three quarters|\d{1,2}\s?%)(?=\W|$)/.exec(c),rs=/\b(the rest|the others?|everyone else|remaining|remainder)\b/.test(c);
     if(P.length||isP(c)){P.push(c);return;}
     if(g&&fx){G.push([g,0,fx[1]]);return;}if(g&&rs){rest.push(g);return;}
     if(g&&cn){G.push([g,cn]);return;}if(g){if(gs.indexOf(g)<0)gs.push(g);return;}if(cn){bare.push([cn,c.trim()]);}});
-  if(P.length){var pt=P.join(' , ');if(!G.length&&bare.length===1&&!owNum(pt))pt=bare[0][0]+' '+pt;if(gs.length&&!czGrpWord(pt)&&!G.length)pt+=' for '+({premium:'office',hivis:'hi-vis crew',weather:'crew',crew:'crew'}[gs[0]]);G=G.filter(function(x){return x[1];}).map(function(x){return [x[0],x[1],more?1:0];});K.b=0;
+  if(P.length){var pt=P.join(' , ');var P0=P[0],lead=function(k){var go=1;return P.map(function(c){if(go&&owNum(c))go=0;return go?k+' '+c:c;}).join(' , ');};
+    if(!G.length&&bare.length===1&&!owNum(P0))pt=P.length>1&&owNum(pt)?lead(bare[0][0]):owNum(pt)?pt:bare[0][0]+' '+pt;
+    else if(G.length===1&&G[0][1]&&!any&&P.length>1&&!owNum(P0)&&!czGrpWord(P0)&&/[,;:.]\s*$/.test(t.slice(0,t.indexOf(P0)))){pt=lead(G[0][1]);if(!czGrpWord(pt))gs=[G[0][0]];G=[];}if(gs.length&&!czGrpWord(pt)&&!G.length)pt+=' for '+({premium:'office',hivis:'hi-vis crew',weather:'crew',crew:'crew'}[gs[0]]);G=G.filter(function(x){return x[1];}).map(function(x){return [x[0],x[1],more?1:0];});K.b=0;
     if(G.length){K.P=pt;K.neg=neg;K.se='';return owGroups(G,K);}return owProducts(pt,K);}
   tot=bare.length?Math.max.apply(null,bare.map(function(b){return b[0];})):0;
   if(G.some(function(x){return x[2];})&&!tot)tot=G.filter(function(x){return !x[2];}).reduce(function(a,x){return Math.max(a,x[1]);},0);
@@ -17220,6 +17239,7 @@ function owRead(txt,src){var t=owNorm(txt),K={you:txt},q=/\?|^\s*(what|how|when|
   if(G.length){bare.forEach(function(b){if(b[0]!==sum&&!(rest.length)&&!(tot===b[0]&&sum<=tot&&/employees|people|staff|total/.test(b[1])&&Math.abs(sum-tot)<2))odd.push(b[1]);});K.odd=odd;trk('team');return owGroups(G,K);}
   if(OW.pend&&!tot&&gs.length===1){var pn=OW.pend;OW.pend=null;trk('who');return owGroups([[gs[0],pn.n]],Object.assign({},pn,K,{neg:(pn.neg||[]).concat(neg),se:K.se||pn.se,night:K.night||pn.night}));}
   if(tot&&OW.pend&&OW.pend.g&&!gs.length){var pg=OW.pend;OW.pend=null;return owGroups([[pg.g,tot]],Object.assign({},pg,{you:txt}));}
+  if(tot&&any&&!gs.length&&/\b(more|another|extra)\b/.test(t)){var a1g=tmList().filter(function(x){return x[1];});if(a1g.length===1&&!owRows().filter(function(r){return !r.none;}).length){trk('team');return owGroups([[a1g[0][0].replace(/^prog_/,''),tot,1]],K);}}
   if(tot){var emp=owRows().filter(function(r){return !r.none&&!r.n;});if(emp.length&&!gs.length){var s2=owSnap();emp.forEach(function(r){owSetN(r,tot);});trk('count');owGo();return owSay({t:['Updated: '+owJ(emp.map(function(r){return tot+' '+owLow(r.ttl);}))+'.'],undo:s2,you:txt});}
     if(gs.length===1){trk('team');return owGroups([[gs[0],tot,more&&any?1:0]],K);}
     var act=tmList().filter(function(x){return x[1];}),rw=owRows().filter(function(r){return !r.none;});if(any&&/make it|instead|change|now\b|actually/.test(t)&&act.length+rw.length===1){var s3=owSnap();if(act.length)TM[act[0][0].replace(/^prog_/,'')]=tot;else owSetN(rw[0],tot);owGo();return owSay({t:['Updated: '+tot+' '+(act.length?owNm(act[0][0]):owLow(rw[0].ttl))+'.'],undo:s3,you:txt});}
