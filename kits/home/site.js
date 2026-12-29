@@ -699,7 +699,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
      doors. The headcounts go straight to the priced set (?program=team); the same page takes a sentence instead. Gifts are a link: they aren't
      part of outfitting a workforce. The old tiles stay in the page, hidden, because their links and labels are shared. */
   (function(){var g=document.querySelector('#programs .pp-g');if(!g||document.getElementById('wtF'))return;
-    var G=[['crew','Field crew','Tees, hoodies, jackets and work pants'],['hivis','Hi-vis crew','CSA tees, vests, hoodies and parkas'],['office','Office & client-facing','Polos, quarter-zips and jackets']],P={crew:'crew',hivis:'hivis',office:'premium'},
+    var G=[['crew','Field crew','3 tees, 2 hoodies, a jacket, 2 pairs of work pants and a cap each'],['hivis','Hi-vis crew','3 hi-vis tees, a vest, 2 hoodies and a parka each'],['office','Office & client-facing','2 polos, a dress shirt and a quarter-zip each']],P={crew:'crew',hivis:'hivis',office:'premium'},
       F=document.createElement('form'),H2=document.querySelector('#programs h2');F.id='wtF';F.className='wt';F.noValidate=true;
     if(H2)H2.textContent='Who are you outfitting?';
     [].forEach.call(document.querySelectorAll('a[href="#programs"]'),function(a){if(a.textContent.trim()==='Programs')a.textContent='Outfit your team';});
