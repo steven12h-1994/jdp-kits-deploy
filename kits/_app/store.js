@@ -16262,7 +16262,8 @@ function p44Pls(id){var L=/hivis/.test(id)?[['front','Front only'],['','Recommen
 /* where the logo goes on this piece, said only when the set asks for more than one position */
 function p44Where(k,c){var D=(c.decos||[]).filter(function(d){return d.on!==false;}),b=D.some(function(d){return /^back/.test(d.pl);}),s=D.some(function(d){return d.pl==='sleeve';});return b?(itemCategory(BYKEY[bkey(k)])==='hivis'?'front':'chest')+' &amp; back logo':s?'chest &amp; sleeve logo':'';}
 function p44In(id,o,opt,se){var a=se?(p44Spec(id)[se]||[]):null;return a&&a.length?a.indexOf(o)>=0:!opt;}
-function p44Tog(id,k,on){var c=p43It(id)[k],off=pvOff(id);if(on)delete off[k];else off[k]=true;if(p44In(id,c.o||k,c.opt,p44S(id).se)===!!on)delete c.ut;else c.ut=on?'on':'off';}
+function p44Tog(id,k,on){var c=p43It(id)[k],off=pvOff(id);if(on)delete off[k];else off[k]=true;if(p44In(id,c.o||k,c.opt,p44S(id).se)===!!on&&!(on&&c.pq))delete c.ut;   /* a piece the buyer gave its own quantity stays through a season change */
+  else c.ut=on?'on':'off';}
 function p44Level(id,lv){p44S(id).lv=lv||'';Object.keys(p43It(id)).forEach(function(k){var c=p43It(id)[k];if(!c||c.us)return;var o=c.o||k,w=(lv&&p44To(o,lv))||[o,''];if(w[0]!==k)p43Swap(id,k,w[0],w[1]);});}
 function p44Season(id,se){p44S(id).se=se||'';var I=p43It(id),off=pvOff(id);Object.keys(I).forEach(function(k){var c=I[k];if(c.ut?c.ut==='on':p44In(id,c.o||k,c.opt,se))delete off[k];else off[k]=true;});}
 function p44Place(id,pl){p44S(id).pl=pl||'';var I=p43It(id);Object.keys(I).forEach(function(k){if(!I[k].dx)I[k].decos=p44Decos(id,k);});}
@@ -16362,7 +16363,7 @@ function p44Seg(id,f,lab,opts,cur,cls){var i='p44'+f;return '<div class="p44f '+
 function p44SetHtml(id,n){var S=p44S(id),T=p43Tones(id),tc=T.filter(function(t){return p43ToneOn(id,t);})[0],pls=p44Pls(id),lv=P44_LV.filter(function(l){return !l[0]||pvOnKeys(id).some(function(k){var c=p43It(id)[k];return !c.us&&p44To(c.o||k,l[0]);});}),sp=p44Spec(id);
   return '<div class="p43set">'+p32People('pvHC',n)+(lv.length>1?p44Seg(id,'lv','Price level',lv,S.lv||'','p44lv'):'')+'<div class="p44r">'+
     (sp.warm?p44Seg(id,'se','Season',P44_SE,S.se||''):'')+
-    (T.length>1?p44Seg(id,'tn','Colour',T.map(function(t){return [t,P43_TONE[t][0],'<b style="background:'+P43_TONE[t][1]+'"></b>'];}),tc===undefined?null:tc):'')+
+    (T.length>1?p44Seg(id,'tn','Colour',T.map(function(t){return [t,t==='lime'?'Lime':P43_TONE[t][0],'<b style="background:'+P43_TONE[t][1]+'"></b>'];}),tc===undefined?null:tc):'')+
     (pls.length>1?p44Seg(id,'pl','Logo placement',pls,S.pl||''):'')+'</div></div>';}
 /* extras are grouped the way a buyer looks for them */
 var P44_GR=['Shirts','Fleece and jackets','Pants and coveralls','Hats, bags and bottles'];
@@ -16392,6 +16393,8 @@ programHtml=function(id){var L=LISTS[id];if(!L)return '';var n=getHC(),off=pvOff
       '<ul class="p43ok"><li>No payment now</li><li>Free proof before anything is made</li><li>Sizes are estimated, and you can edit them on the quote</li></ul>'+
       '<button type="button" class="p32sh" id="pvShare">Share this set</button></div></aside></div>'+
     '<div class="p32bar"><div class="p32est" id="pvEst"></div>'+buy('pvQuote')+'</div></div>';};
+/* back prints cost more with more ink colours, and the website's sample store wears a sample logo: the real quote can differ, so say it here */
+function p46Bk(ks,I){return CFG.demo&&!CFG.mylogo&&ks.some(function(k){return (I[k].decos||[]).some(function(d){return d.on!==false&&/^back/.test(d.pl)&&d.method==='screen';});})?' Back prints are priced here for a '+brandInks()+'-colour logo. Your quote uses your own logo.':'';}
 function p32Lg(ks){return ks.every(function(k){return lgInc(bkey(k))==='your logo included';})?'your logo on every piece':'your logo on every decorated piece';}
 function p32Upd(id){var el=document.getElementById('progv');if(!el)return;var n=getHC(),A=p32Calc(id,n,1),S=p32Calc(id,n),I=p43It(id),m=moq(),act=document.activeElement;
   el.querySelectorAll('[data-p32pr]').forEach(function(x){var l=A.L[x.dataset.p32pr];if(l)x.innerHTML='<b>'+p32P(l.u)+'</b><i> each</i>';});
@@ -16406,7 +16409,7 @@ function p32Upd(id){var el=document.getElementById('progv');if(!el)return;var n=
   var nx='';if(n>=m&&!cust&&ks.length){var nt=nextTier(n);if(nt){var B=p32Calc(id,nt),a=S.total/n,b=B.total/nt;if(a-b>=1)nx='<p class="p43nx">At '+nt+' people it drops to about '+money0(b)+' a person.</p>';}}
   if(sum)sum.innerHTML=!ks.length?'<p class="p32no">Add a piece to see the price.</p>':
       '<div class="p32tot">'+(set?'<b>'+money0(S.total)+cur+'</b><span>'+(n?'About '+money0(S.total/n)+' a person for '+n+' '+(n===1?'person':'people'):S.pcs+' pieces')+'</span>':'<b>'+money0(S.pp)+cur+'</b><span>a person for one of each, at '+m+' people</span>')+'</div>'+
-      '<p class="p32note">Includes '+p32Lg(ks)+(set&&S.setup?' and one-time logo setup':'')+'. Before tax and freight.'+(n&&n<m?' Priced at our '+m+'-piece minimum per style.':'')+'</p>'+nx+
+      '<p class="p32note">Includes '+p32Lg(ks)+(set&&S.setup?' and one-time logo setup':'')+'. Before tax and freight.'+(n&&n<m?' Priced at our '+m+'-piece minimum per style.':'')+p46Bk(ks,I)+'</p>'+nx+
       (set?'<details class="p43brk" id="p43brk"'+(open?' open':'')+'><summary>See the breakdown</summary><ul>'+ks.map(function(k){var l=S.L[k];return '<li><span>'+l.q+' \u00d7 '+esc(p43Lab(id,k))+'</span><b>'+money0(l.t)+'</b></li>';}).join('')+(S.setup?'<li><span>Logo setup, one time</span><b>'+money0(S.setup)+'</b></li>':'')+'</ul></details>':'');
   if(est)est.innerHTML=!ks.length?'<b>Nothing added</b>':(set?'<b>'+money0(S.total)+'</b><i>'+(n?'about '+money0(S.total/n)+' a person':S.pcs+' pieces')+'</i>':'<b>'+money0(S.pp)+'</b><i>a person</i>');
   var dir=p43Direct(id);el.querySelectorAll('.pvadd').forEach(function(b){b.disabled=!ks.length;b.textContent=(dir||CFG.demo)?'Get my quote':'Add to my quote';});
@@ -16437,8 +16440,11 @@ wireProgram=function(el,id){var pid=id.replace(/^prog_/,''),I=function(){return 
   each('[data-pvopen]',function(b){var y=document.querySelector('.p43say');if(y)y.remove();if(ALID!==id)switchList(id);openSheet(b.dataset.pvopen);});
   each('[data-p43c]',function(b){I()[b.dataset.k].colour=b.dataset.p43c;jdpTrack('program_colour');redo('[data-k="'+cssEsc(b.dataset.k)+'"][data-p43c="'+cssEsc(b.dataset.p43c)+'"]');});
   each('[data-p43all]',function(b){var k=b.dataset.p43all;P43ALL[k]=1;redo('[data-k="'+cssEsc(k)+'"].on');});
-  var put=function(f,v,sel){if(f==='tn'){Object.keys(I()).forEach(function(k){var w=p43ToneOf(k,v,I()[k]);if(w)I()[k].colour=w;});jdpTrack('program_colour',{t:v});}
-      else{(f==='lv'?p44Level:f==='se'?p44Season:p44Place)(id,v);jdpTrack('program_setting',{s:f,v:v||'std'});}redo(sel?'select[data-p44="'+f+'"]':'button[data-p44="'+f+'"][data-v="'+v+'"]');};
+  /* a season changes several pieces at once, mostly below the fold: name them, and let the buyer go back */
+  var seSay=function(was,b4){var now=pvOnKeys(id),L=function(ks,o){return ks.filter(function(k){return o.indexOf(k)<0;}).map(function(k){var x=p43Lab(id,k);return x.charAt(0).toLowerCase()+x.slice(1);}).join(', ');},a=L(now,b4),d=L(b4,now);
+    if(a||d)p43Say([a?'Added '+a:'',d?'Removed '+d:''].filter(Boolean).join('. ')+'.',function(){p44Season(id,was);redo();});var w=document.querySelector('.p43say');if(w)w.classList.add('lg');};
+  var put=function(f,v,sel){var was=p44S(id).se||'',b4=pvOnKeys(id).slice();if(f==='tn'){Object.keys(I()).forEach(function(k){var w=p43ToneOf(k,v,I()[k]);if(w)I()[k].colour=w;});jdpTrack('program_colour',{t:v});}
+      else{(f==='lv'?p44Level:f==='se'?p44Season:p44Place)(id,v);jdpTrack('program_setting',{s:f,v:v||'std'});}redo(sel?'select[data-p44="'+f+'"]':'button[data-p44="'+f+'"][data-v="'+v+'"]');if(f==='se')seSay(was,b4);};
   each('button[data-p44]',function(b){put(b.dataset.p44,b.dataset.v);});
   el.querySelectorAll('select[data-p44]').forEach(function(x){x.addEventListener('change',function(){put(x.dataset.p44,x.value,1);});});
   each('[data-p43off]',function(b){var k=b.dataset.p43off,pq=I()[k].pq;p44Tog(id,k,0);delete I()[k].pq;jdpTrack('program_toggle',{p:pid,k:k,on:0});redo();p43Say(p43Lab(id,k)+' removed',function(){p44Tog(id,k,1);if(pq)I()[k].pq=pq;redo();});});
@@ -16448,7 +16454,7 @@ wireProgram=function(el,id){var pid=id.replace(/^prog_/,''),I=function(){return 
     i.addEventListener('focus',function(){try{i.select();}catch(e){}});
     i.addEventListener('input',function(){var v=Math.min(99999,parseInt(i.value,10)||0);if(v>=mn){if(v===getHC())delete I()[k].pq;else I()[k].pq=v;p32Upd(id);}});
     i.addEventListener('change',function(){var v=Math.min(99999,parseInt(i.value,10)||0);if(i.value.trim()==='0'){var pq=0;p44Tog(id,k,0);delete I()[k].pq;redo();p43Say(p43Lab(id,k)+' removed',function(){p44Tog(id,k,1);if(pq)I()[k].pq=pq;redo();});return;}
-      if(v&&v<mn){v=mn;p43Say('The minimum is '+mn+' per style');}if(!v||v===getHC())delete I()[k].pq;else I()[k].pq=v;
+      if(v&&v<mn){v=mn;p43Say('The minimum is '+mn+' per style');}if(!v||v===getHC())delete I()[k].pq;else I()[k].pq=v;p44Tog(id,k,1);
       p43Save(id);jdpTrack('program_qty',{k:k,n:v});i.value=(p32Calc(id,getHC()).L[k]||{}).q||'';p32Upd(id);});
     i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();i.blur();}});});
   var hi=document.getElementById('pvHC');function set(n,from){setHC(n);if(hi!==from)hi.value=n&&[12,25,50,100].indexOf(n)<0?n:'';p32Upd(id);}
@@ -16476,7 +16482,7 @@ wireProgram=function(el,id){var pid=id.replace(/^prog_/,''),I=function(){return 
 var P43IO=null,P43TT=0;
 /* a short note above the bar, with Undo when something was taken out */
 function p43Say(m,undo){var w=document.querySelector('.p43say');if(w)w.remove();clearTimeout(P43TT);w=document.createElement('div');w.className='p43say';w.setAttribute('role','status');w.innerHTML='<span>'+esc(m)+'</span>'+(undo?'<button type="button">Undo</button>':'');document.body.appendChild(w);
-  if(undo)w.querySelector('button').addEventListener('click',function(){w.remove();undo();});P43TT=setTimeout(function(){w.remove();},undo?6000:2800);}
+  if(undo)w.querySelector('button').addEventListener('click',function(){w.remove();undo();});P43TT=setTimeout(function(){w.remove();},undo?(m.length>48?10000:6000):2800);}
 
 /* ---- 6. ONTO THE QUOTE. The lines land with the quantities shown here. Sending the same set again replaces its lines instead of
    stacking a second copy, and a piece that was removed leaves the quote too. */
@@ -16523,7 +16529,7 @@ function p32Pop(){if(programOpen()&&!/[?&]program=/.test(location.search)){var h
 function p32Link(id,s){openProgram(id);var pid=pvProgId(id);if(!programOpen())return;var g=function(k){var m=new RegExp('[?&]'+k+'=([^&#]+)').exec(s);return m?m[1]:'';},n=/^\d{1,5}$/.test(g('people'))?+g('people'):0,on=g('on'),q=g('qty'),c=g('col'),w=g('swap'),t=g('tone'),se=/^(warm|cold)$/.test(g('season'))?g('season'):'',lv={value:'v',premium:'p'}[g('level')]||'',pl=/^(front|back|sleeve)$/.test(g('logo'))?g('logo'):'';if(!n&&!on&&!q&&!c&&!w&&!t&&!se&&!lv&&!pl)return;if(n)setHC(n);
   if(on||q||c||w||t||se||lv||pl){p43Reset(pid);var S={q:p43Unpack(q),c:p43Unpack(c),t:{},pl:pl};
     var SW=p43Unpack(w);if(on){var W=on.split(',').map(qdec),I=p43It(pid);W.slice().forEach(function(k){if(I[k])return;Object.keys(I).some(function(a){if(W.indexOf(a)<0&&p44Find(a,k)){W.push(a);SW[a]=k;return true;}});});   /* a link to a piece that is now a swap */
-      Object.keys(I).forEach(function(k){var y=W.indexOf(k)>=0;if(y!==p44In(pid,k,I[k].opt,se))S.t[k]=y?'on':'off';});}
+      Object.keys(I).forEach(function(k){var y=W.indexOf(k)>=0;if(y!==p44In(pid,k,I[k].opt,se)||(y&&S.q[k]))S.t[k]=y?'on':'off';});}
     p43Apply(pid,{lv:lv,se:se,sw:SW});if(P43_TONE[t]){var J=p43It(pid);Object.keys(J).forEach(function(k){var x=p43ToneOf(k,t,J[k]);if(x)J[k].colour=x;});}
     p43Apply(pid,S);p43Save(pid);}
   refreshProgram();p43Asked(pid,n);}
@@ -16600,6 +16606,7 @@ function p43Asked(id,n){var a=null;try{a=JSON.parse(sessionStorage.getItem('jdp_
 .p32bar{display:none}
 .p43say{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;gap:6px;background:#0d1117;color:#fff;border-radius:12px;padding:4px 18px;min-height:44px;box-sizing:border-box;font:600 15px Inter,system-ui,sans-serif;max-width:calc(100vw - 32px)}.p43say button{border:0;background:none;color:#fff;font:700 15px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;height:44px;padding:0 0 0 12px;cursor:pointer}
 @media(max-width:860px){.p43say{bottom:148px;white-space:nowrap}}
+.p43say.lg{white-space:normal;width:460px;padding:10px 18px;line-height:1.4;justify-content:space-between}
 .p43ov{position:fixed;inset:0;z-index:100000;background:rgba(13,17,23,.5);display:grid;place-items:center;padding:20px;font-family:Inter,system-ui,sans-serif;color:var(--ink)}
 .p43dl{background:#fff;border-radius:18px;width:min(620px,100%);max-height:calc(100dvh - 40px);overflow:auto;padding:20px 24px 12px;box-sizing:border-box}
 .p43dh{display:flex;align-items:center;justify-content:space-between}.p43dh h2{font-size:22px;font-weight:800;letter-spacing:-.025em;margin:0;text-transform:none;color:var(--ink)}.p43dx{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;margin-right:-12px;color:var(--ink)}
@@ -16612,8 +16619,8 @@ function p43Asked(id,n){var a=null;try{a=JSON.parse(sessionStorage.getItem('jdp_
   .p32hd{margin:0 -16px;padding:0 0 0 12px;height:54px;gap:14px}.p32bk span{display:none}.p32bk{width:30px}.p32tabs{gap:20px;padding-right:16px}
   .p32g{display:block}.p32t{padding:18px 0 16px}.p32t p{font-size:15.5px;margin-top:6px}
   .p43set{gap:14px;margin-bottom:16px}.p44lv{width:100%}.p44lv .p44g{display:flex}.p44lv .p44g button{flex:1 1 0;min-width:0;padding:0 4px}.p32 .p32pr0 button,.p32 .p32pr0 input{height:46px}
-  .p44r{display:grid;grid-template-columns:1fr .88fr 1.3fr;gap:8px}.p44r .p44f:only-child{grid-column:1/-1}.p44r .p44g{display:none}.p44r .p44l{font-size:14px;margin-bottom:6px}
-  .p44f select{display:block;width:100%;height:46px;box-sizing:border-box;border:1.5px solid #cfd4db;border-radius:9px;-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%230d1117' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 9px center/10px;padding:0 22px 0 10px;font:600 16px Inter,system-ui,sans-serif;letter-spacing:-.02em;color:var(--ink);text-overflow:ellipsis}.p44f select:focus-visible{outline:3px solid var(--a);outline-offset:2px}.p32pp{width:100%}.p32pr0{grid-template-columns:repeat(4,1fr) 1.45fr}.p32pr0 input{font-size:16px}
+  .p44r{display:grid;grid-template-columns:1fr .99fr 1.68fr;gap:6px}.p44r .p44f:only-child{grid-column:1/-1}.p44r .p44g{display:none}.p44r .p44l{font-size:14px;margin-bottom:6px}
+  .p44f select{display:block;width:100%;height:46px;box-sizing:border-box;border:1.5px solid #cfd4db;border-radius:9px;-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%230d1117' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 6px center/10px;padding:0 17px 0 8px;font:600 16px Inter,system-ui,sans-serif;letter-spacing:-.02em;color:var(--ink);text-overflow:ellipsis}.p44f select:focus-visible{outline:3px solid var(--a);outline-offset:2px}.p32pp{width:100%}.p32pr0{grid-template-columns:repeat(4,1fr) 1.45fr}.p32pr0 input{font-size:16px}
   .p32l{grid-template-columns:minmax(0,1fr);gap:10px}.p32 .p32c{flex-direction:row;align-items:stretch}
   /* phones: the photo is wider and framed on the chest, so the customer reads their own logo (Studio, Dec 25 2026) */
   .p32im{width:38%;max-width:160px;flex:none;aspect-ratio:auto;min-height:158px;overflow:hidden;container-type:inline-size}.p32im .bstage{top:50%;left:4px;width:calc(100% - 4px);height:auto;transform:translateY(-50%)}
