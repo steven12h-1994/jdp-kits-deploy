@@ -17075,7 +17075,7 @@ function tmLink(s){if(TM_EDIT){tmCommit();tmOpen();return;}if(!LISTS)loadLists()
 /* ---- READING WHAT THEY TYPED ---- */
 function owSnap(){var P={};tmIds().forEach(function(id){P[id]=JSON.stringify(p43State(id));});return {TM:JSON.stringify(TM||{}),OR:JSON.stringify(OR),P:P};}
 function owBack(s){TM=JSON.parse(s.TM);OR=JSON.parse(s.OR);tmIds().forEach(function(id){if(JSON.stringify(p43State(id))===s.P[id])return;p43Reset(id);p43Apply(id,JSON.parse(s.P[id]));p43Save(id);});owGo();}
-var OW_G=[['hivis',/hi[- ]?vi[sz]|high[- ]?vis|flaggers?\b|flagging|traffic|\broads?\b|roadside|road ?work|highways?\b|\bpaving\b|\bcsa\b|safety (gear|wear|apparel)/],
+var OW_G=[['hivis',/hi[- ]?vi[sz]|high[- ]?vis|flaggers?\b|flagging|traffic|\broads?\b|roadside|road ?work|highways?\b|\bpaving\b|\bcsa\b|\bclass\s?[123]\b|safety (gear|wear|apparel)/],
   ['premium',/\boffice|\bsales\b|managers?\b|management|front desk|reception|client[- ]?facing|\badmin|executives?\b|corporate|supervisors?\b|estimators?\b|showroom/],
   ['weather',/outdoor|outside/],['crew',/\bcrews?\b|\bfield\b|\btrades?\b(?! ?shows?)|tradespeople|drivers?\b|installers?\b|\btechs?\b|technicians?|warehouse|\bshop\b|\bplant\b|\byard\b|labou?r|mechanics?\b|operators?\b|\bsites?\b(?! (visit|map))|outdoor|outside|welders?\b|roofers?\b|electricians?\b|plumbers?\b|landscap|framers?\b|\bguys\b|contractor|factory|production|construction/]];
 function owG(c){var ids=tmIds();return (OW_G.filter(function(x){return x[1].test(c)&&(x[0]!=='weather'||ids.indexOf('prog_weather')>=0);})[0]||[''])[0];}
@@ -17115,7 +17115,7 @@ function owTell(M,o){o=o||{};var R=owRows(),mine=function(m){return R.filter(fun
   var L=M.map(function(m){return (m.n?m.n.toLocaleString('en-CA')+' ':'')+m.w+(m.g?' for '+m.g:'');}),ok=M.filter(function(m){return mine(m).some(function(r){return !r.none;});});
   if(ok.length===1&&M.length===1){var r1=mine(M[0]).filter(function(r){return !r.none;}),r=r1[0];T.push((o.keep?'Now: ':r1.length>1?'':'Our pick: ')+'**'+esc0(r1.length>1?L[0].charAt(0).toUpperCase()+L[0].slice(1):caShort(BYKEY[r.cur.k].name))+'**'+(r1.length>1?', '+r1.length+' pieces.':'.'+(r.cur.why?' '+r.cur.why.replace(/([^.!?])$/,'$1.'):'')));}
   else if(ok.length)T.push('Added '+owJ(L)+'.');
-  M.forEach(function(m){if(m.c!=='hivis')return;var x=mine(m).filter(function(r){return !r.none;});if(x.length)T.push(czHvLine({c:'hivis',A:m.A},x,false));});
+  M.forEach(function(m){if(m.c!=='hivis')return;var x=mine(m).filter(function(r){return !r.none;});if(x.length){var hl=czHvLine({c:'hivis',A:m.A},x,false);if(T.indexOf(hl)<0)T.push(hl);}});
   if(M.length>1){var as=[];M.forEach(function(m){var id=OW_KEYQ[m.c];if(!id||(m.f||[]).indexOf(id)<0)return;var q=owQsOf(m).filter(function(q){return q.id===id;})[0],l=q?czLab(q,m.A[id]):'';if(id==='site')l='daytime work near traffic';if(l&&['look'].indexOf(id)<0)as.push(owLow(l)+' for the '+m.w);});if(as.length)T.push('I\u2019ve priced '+owJ(as)+'. Open \u201cChange\u201d if that\u2019s not right.');}
   M.forEach(function(m){if(m.nocol){T.push('The '+m.w+' we\u2019d pick don\u2019t come in '+m.nocol+'. Open \u201cChange\u201d to see the colours.');delete m.nocol;}});
   M.forEach(function(m){if(m.over){T.push('Our closest '+m.w+' cost more than your budget, so I\u2019ve shown the lowest we\u2019d recommend.');delete m.over;}});
