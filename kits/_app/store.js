@@ -17189,7 +17189,7 @@ function owEdit(t,I,n,g,K){var ids=owAct(g&&tmList().some(function(x){return x[1
   if(c&&!n&&/\b(add|also|include|need|want|with|plus|and)\b|^\s*\w+\s*$/.test(t)){var ad=[],hv=0;ids.forEach(function(id){if(owPieces(id,c,t,true).length&&!/another|second/.test(t)){hv=(hv||[]).concat([owNm(id)]);return;}var k=owPieces(id,c,t,false)[0];if(k){p44Tog(id,k,1);ad.push(owLow(p43Lab(id,k))+' for '+(tmLoad()[id.replace(/^prog_/,'')])+' '+owNm(id));}});if(ad.length)return done(['Added: '+owJ(ad)+'.']);if(hv){owSay({t:['Already in the set for the '+owJ(hv)+'. Open \u201cChange\u201d to swap it.'],you:K.you});return true;}}
   return false;}
 /* things buyers ask a workwear supplier for that most stores here don't list: look, then offer to source */
-var OW_NO=/\b(boots?|shoes?|gloves?|glasses|goggles|hard ?hats?|helmets?|socks?|belts?|aprons?|scrubs|lab coats?|towels?|umbrellas?|lanyards?|signs?|decals?|stickers?|banners?|tents?|ear ?plugs|harness(es)?|knee ?pads?)\b/;
+var OW_NO=/\b(boots?|shoes?|gloves?|glasses|goggles|hard ?hats?|helmets?|socks?|belts?|aprons?|scrubs|lab coats?|towels?|umbrellas?|lanyards?|signs?|decals?|stickers?|banners?|tents?|ear ?plugs|harness(es)?|knee ?pads?|coveralls?)\b/;
 var OW_NEG=/\b(?:no|without|not|minus|except|skip|remove|drop|lose|take out|take off|don'?t need|don'?t want|hold the)\s+(?:the |any |all |those |our )?/;
 /* ROUND 48 (Website Manager, Dec 29 2026): what 20 more buyer-style sentences got wrong. Gear for people on roads is hi-vis even when they don't say so:
    an ordinary black vest is the wrong answer there. "4 crews of 12" is 48. "200 employees, only jackets for the 50 drivers" is 50. */
