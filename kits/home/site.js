@@ -544,7 +544,8 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   var sfe=window.siteFromEmail;window.siteFromEmail=function(e){var d=sfe(e);return d||(N.co&&N.co.em===String(e||'').trim().toLowerCase()?N.co.d:'');};
   function reload(o){var f=frame(),u='/kits/demo/',q=new URLSearchParams();try{q=new URLSearchParams(f.contentWindow.location.search);}catch(e){}
     if(o.prog){q=new URLSearchParams(qs(o));}else if(o.view||o.cat){q=new URLSearchParams();q.set(o.view?'view':'cat',o.view||o.cat);}q.delete('item');q.delete('c');if(o.item)q.set('item',o.item);q.set('mine',Date.now().toString(36));
-    N.wait=1;var s=u+'?'+q.toString();if(window.CX)CX.src='/kits/demo/';
+    N.wait=1;if(o.prog&&o.need&&/[?&]people=\d/.test(o.x||''))try{var ms=mine();sessionStorage.setItem('jdp_ask',JSON.stringify({p:u,t:Date.now(),sent:1,em:known(),co:(ms&&ms.co)||(N.d?sureName(N.d):'')||(N.co&&N.co.name)||''}));}catch(e){}
+    var s=u+'?'+q.toString();if(window.CX)CX.src='/kits/demo/';
     try{f.contentWindow.location.replace(s);}catch(e){f.src=s;}
     setTimeout(function(){wait(false);},8000);}
   /* the lead carries the company's real name, and says when a store already exists so nobody builds a second one */
@@ -624,11 +625,13 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     b.style.display='none';if(w.querySelector('form'))return;
     var F=d.createElement('form');F.className='jdpAskP';F.noValidate=true;F.innerHTML='<input type="email" placeholder="Work email" aria-label="Work email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"><button type="submit">Get my quote</button>';
     w.insertBefore(F,b);var i=F.querySelector('input');i.addEventListener('input',function(){i.classList.remove('bad');N.typed=i.value;warm(i.value);});if(N.typed)i.value=N.typed;
-    F.addEventListener('submit',function(e){e.preventDefault();e.stopPropagation();var q=progOf(d)||p;
-      if(!give(i.value,'Catalog \u2014 program',q.dataset.nm||'',{prog:q.dataset.prog,x:q.dataset.x||'',need:q.dataset.det||''})){i.classList.add('bad');i.value='';i.placeholder='Enter your work email';i.focus();}else i.blur();});});
+    F.addEventListener('submit',function(e){e.preventDefault();e.stopPropagation();var q=progOf(d)||p;if(noHead(q))return;
+      if(!give(i.value,'Catalog \u2014 program',q.dataset.prog==='team'?'Whole team':q.dataset.nm||'',{prog:q.dataset.prog,x:q.dataset.x||'',need:q.dataset.det||''})){i.classList.add('bad');i.value='';i.placeholder='Enter your work email';i.focus();}else i.blur();});});
     var bb=p.querySelector('.p32bar'),cb=p.querySelector('.p32s .p32buy');
     if(bb&&cb&&!cb.__io&&W.IntersectionObserver){cb.__io=1;new W.IntersectionObserver(function(x){bb.classList.toggle('hid',x[x.length-1].isIntersecting);},{root:p,threshold:.6}).observe(cb);}}
-  function toEmail(d){var p=progOf(d),i=p&&p.querySelector('.p32s form input');if(!i)return;d.getElementById('p43s').scrollIntoView({block:'center',behavior:'smooth'});setTimeout(function(){try{i.focus({preventScroll:true});}catch(e){}},420);}
+  /* the whole-team page has nothing to quote until someone is entered: point at the headcount first */
+  function noHead(p){if(!p||p.dataset.prog!=='team'||/[?&]people=\d/.test(p.dataset.x||''))return false;p.classList.add('p45ask');p.scrollTop=0;var h=p.querySelector('[data-tm]');if(h)try{h.focus({preventScroll:true});}catch(e){}return true;}
+  function toEmail(d){var p=progOf(d),i=p&&p.querySelector('.p32s form input');if(!i||noHead(p))return;d.getElementById('p43s').scrollIntoView({block:'center',behavior:'smooth'});setTimeout(function(){try{i.focus({preventScroll:true});}catch(e){}},420);}
   function dress(d){
     dressProg(d);
     if(known()&&!mine()){var hp=d.querySelector('.r31h p');if(hp&&hp.style.display!=='none')hp.style.display='none';}
@@ -645,7 +648,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     var q=d.getElementById('shQuote');if(q&&q.style.display!=='none')q.style.display='none';}
   function enter(){var f=frame(),d;try{d=f.contentDocument;}catch(e){return;}if(!d||d.__v21||!d.body||!/\/kits\/demo\//.test(f.contentWindow.location.pathname))return;d.__v21=1;
     var s=d.createElement('style');s.textContent=IN;(d.head||d.documentElement).appendChild(s);
-    d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.pvadd');if(!a)return;var p=progOf(d);if(!p)return;e.preventDefault();e.stopPropagation();if(!known())return toEmail(d);window.jdpAsk('program',p.dataset.lab,p.dataset.det);dressProg(d);},true);
+    d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.pvadd');if(!a)return;var p=progOf(d);if(!p)return;e.preventDefault();e.stopPropagation();if(!known())return toEmail(d);if(noHead(p))return;window.jdpAsk('program',p.dataset.lab,p.dataset.det);dressProg(d);},true);
     d.addEventListener('click',function(e){var k=e.target.closest&&e.target.closest('[data-key]');if(k)N.key=k.getAttribute('data-key');},true);
     var im=/[?&]item=([^&#]+)/.exec(f.contentWindow.location.search);if(im)N.key=decodeURIComponent(im[1]);
     var busy=0;new (f.contentWindow.MutationObserver)(function(){if(busy)return;busy=1;f.contentWindow.requestAnimationFrame(function(){busy=0;dress(d);first(d);});}).observe(d.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
@@ -667,7 +670,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     return ask.apply(this,arguments);};
   /* every button on the homepage: their own store if they have one, the catalog if we know them, otherwise the one screen */
   /* Dec 25 2026 (Steven: "when someone clicks a program they should go to the program page") */
-  var TILE={'Crew Uniform Program':{prog:'crew',p:'Crew uniforms'},'CSA Hi-Vis Program':{prog:'hivis',p:'CSA hi-vis'},'Premium \u00b7 In Front of the Client':{prog:'premium',p:'Client-facing apparel'},'Employee Gifts':{view:'gifts',p:'Employee gifts'}};
+  var TILE={'Crew Uniform Program':{prog:'crew',p:'Crew uniforms'},'CSA Hi-Vis Program':{prog:'hivis',p:'CSA hi-vis'},'Premium \u00b7 In Front of the Client':{prog:'premium',p:'Client-facing apparel'},'Employee Gifts':{view:'gifts',p:'Employee gifts'},'Whole Team':{prog:'team',p:'Whole team'}};
   function qs(o){return o.item?'?item='+encodeURIComponent(o.item):o.prog?'?program='+o.prog+(o.x||''):o.view?'?view='+o.view:o.cat?'?cat='+o.cat:'';}
   function enterAt(go){var m=myStore(),sk='';try{sk=sessionStorage.getItem('jdp_door');}catch(e){}
     if(go.p)tr('tile',{p:go.p});
@@ -683,6 +686,11 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     for(var k in W){var t=document.querySelector('#programs .pp[href*="program='+k+'"]>span:last-child');if(t)t.textContent=W[k];}
     var y=document.createElement('style');y.textContent='@media(max-width:900px){#programs .pp>span:last-child{display:block;bottom:auto;top:calc(100% - 50px);font-size:14px;line-height:1.3}#programs .pp b{bottom:56px}}@media(min-width:601px) and (max-width:900px){#programs .pp>span:last-child{top:calc(100% - 42px);font-size:16px}#programs .pp b{bottom:50px}}';
     document.head.appendChild(y);})();
+  /* Dec 29 2026: outfitting everyone? one line above the four sets (one quote for field, hi-vis and office) */
+  (function(){var g=document.querySelector('#programs .pp-g');if(!g||document.getElementById('ppTeam'))return;var a=document.createElement('a');a.id='ppTeam';a.className='pp-team';a.href='/kits/demo/?program=team';
+    a.innerHTML='<span><b>Outfit your whole team</b><i>Enter how many people. See one price for field, hi-vis and office.</i></span><em>Get my total</em>';
+    a.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();window.jdpAsk('program','Whole Team');});g.parentNode.insertBefore(a,g);
+    var y=document.createElement('style');y.textContent='.pp-team{display:flex;align-items:center;justify-content:space-between;gap:16px 32px;background:#0f1214;color:#fff;padding:26px 32px;text-decoration:none}.pp-team span{min-width:0}.pp-team b{display:block;font-weight:500;font-size:26px;line-height:1.15;letter-spacing:-.02em;color:#fff}.pp-team i{display:block;font-style:normal;font-size:16px;line-height:1.4;color:#c9ced6;margin-top:6px}.pp-team em{flex:none;font-style:normal;font-weight:600;font-size:16px;background:#fff;color:#0f1214;border-radius:4px;padding:15px 24px}.pp-team:hover em{background:#e9ebee}.pp-team:focus-visible{outline:3px solid #0f1214;outline-offset:3px}@media(max-width:700px){.pp-team{display:block;padding:22px 20px}.pp-team b{font-size:23px}.pp-team em{display:block;text-align:center;margin-top:16px}}';document.head.appendChild(y);})();
   /* once we know them, programs and gifts simply open */
   window.JDP_PASS=function(sel){return /data-reco|gfEntry/.test(sel);};
   var X=window.XICOPY;
