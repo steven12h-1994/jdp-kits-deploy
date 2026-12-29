@@ -6262,7 +6262,7 @@ function syncViewUrl(){
   VKEY=vk;
 }
 var VKEY=null,VPOP=0,VHOME=null;
-window.addEventListener('popstate',function(){if(!VURLOK)return;VPOP=1;
+window.addEventListener('popstate',function(){try{if(gqPop())return;}catch(e){}if(!VURLOK)return;VPOP=1;
   try{try{closeAll();}catch(e){}try{p32Pop();}catch(e){}
     JVIEW='shop';JBROWSE=false;ADV_CUR='';
     if(!applyViewLink()){if(giftViewOn())setGiftView(false);if(VIEW.q){VIEW.q='';var ts=document.getElementById('topSearch');if(ts)ts.value='';}
@@ -17234,7 +17234,7 @@ function gqMiss(){return Object.keys(GQ.w).filter(function(p){return GQ.w[p]&&!(
 function gqNext(){var e=document.getElementById('gqE'),m=gqMiss(),any=Object.keys(gqN()).length;if(m.length||!any){e.textContent=m.length?'Enter how many people are in '+owJ(m.map(function(p){return owNm('prog_'+p);}))+'.':'Tap at least one group.';if(m.length){var i=document.querySelector('[data-gqn="'+m[0]+'"]');if(i)i.focus();}return;}
   jdpTrack('gq_answer',{c:'who',n:p45Sum(gqN()),k:any});gqGo();}
 /* the phone's Back button steps back a question instead of leaving */
-window.addEventListener('popstate',function(e){if(window.self!==window.top||!GQ||!GQ.on||GQ.i<1||!tmOn())return;e.stopImmediatePropagation();var u=location.origin+location.pathname+'?program=team'+mktParam('&');try{history.pushState({jdpv:1},'',u);}catch(x){}gqBack();},true);
+function gqPop(){if(window.self!==window.top||!GQ||!GQ.on||(GQ.i<1&&!GQ.edit)||!tmOn())return false;try{history.pushState({jdpv:1},'',location.origin+location.pathname+'?program=team'+mktParam('&'));}catch(x){}gqBack();return true;}
 /* the answers, at the top of the finished program */
 function gqChips(){var n=tmList().reduce(function(t,x){return t+x[1];},0);if(!n)return '';var nm=function(L,v){var o=L.filter(function(x){return x[0]===v;})[0];return o?o[1].replace(' weather',''):'Mixed';},c=function(k,a,b){return '<button type="button" data-gqe="'+k+'"><span>'+a+'</span><b>'+b+'</b><u>Edit</u></button>';};
   return '<div class="pr-a">'+c('who','People',n.toLocaleString('en-CA'))+c('se','Weather',nm(GQ_SE,gqCom('se')))+c('lv','Level',nm(GQ_LV,gqCom('lv')))+'</div>';}
