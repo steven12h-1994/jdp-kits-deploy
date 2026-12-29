@@ -11491,7 +11491,7 @@ function boardPerPerson(id){
       }
     }catch(e){return;}
     if(!u)return;
-    t+=u;
+    t+=L.prog?u*p50Per(id,k):u;
     if(!lo||u<lo)lo=u;
   });
   return pick?lo:t;
