@@ -3196,9 +3196,9 @@ function sxExactAisle(R){
    `fd` = the same request with a file attached. Resolves {success:'true'|'false'}: false only if neither route has it. */
 function rqPost(o,ms){return Promise.race([fetch(apiBase()+'/requests.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o),keepalive:!!o.st}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
   new Promise(function(z){setTimeout(function(){z(null);},ms||5000);})]);}
-function fsPost(P,kind,q,fd){var kit=jdpKit(),rnd=Math.random().toString(36).slice(2,6);if(!P.reference){P.reference=docRef()+'-'+rnd.slice(0,2).toUpperCase();if(fd)fd.append('reference',P.reference);}
+function fsPost(P,kind,q,fd){var kit=jdpKit(),pf=PF_SEND;PF_SEND=null;var rnd=Math.random().toString(36).slice(2,6);if(!P.reference){P.reference=docRef()+'-'+rnd.slice(0,2).toUpperCase();if(fd)fd.append('reference',P.reference);}
   var id=(String(P.reference).toLowerCase().replace(/[^a-z0-9\-]/g,'').replace(/^-+/,'')+'-'+rnd).slice(-60),X={src:kind};jdpTrack('send_try',X);
-  return rqPost({kit:kit,id:id,kind:kind,p:P,q:q||null,i:jdpStaff()?1:0}).then(function(s){var saved=!!(s&&s.ok),late=0,
+  return rqPost({kit:kit,id:id,kind:kind,p:P,q:q||null,pf:pf,i:jdpStaff()?1:0}).then(function(s){var saved=!!(s&&s.ok),late=0,
       go=(fd?fetch('https://formsubmit.co/'+JDP_EMAIL,{method:'POST',body:fd,mode:'no-cors'}).then(function(){return {success:'true'};})
         :fetch('https://formsubmit.co/ajax/'+JDP_EMAIL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(P)}).then(function(r){return r.json();}))
         .then(function(j){var ok=!!j&&String(j.success)==='true';if(ok&&saved)rqPost({kit:kit,id:id,st:'sent'});return {ok:ok};}).catch(function(){return {ok:false};});
@@ -13839,7 +13839,7 @@ function qSumHtml(L,sub,pcs,setup){
       '<div class="qsumt"><b>'+money(tot)+(isUS()?' <small>USD</small>':'')+'</b><span>total before tax &amp; freight'+(QL.sum?' · '+QL.sum:'')+'</span></div>'+
       '<div class="qsums"><span><b>'+styleCount()+'</b> style'+(styleCount()===1?'':'s')+'</span><span><b>'+pcs+'</b> pieces</span>'+
         (hc>0?('<span><b>'+money0(tot/hc)+'</b> per person</span>'):'')+'</div>'+
-      '<ul class="qsumok"><li>'+QL.li+'</li><li>'+(ql==='none'?'Confirmed in writing first':'Free proof before anything is made')+'</li><li>No payment now</li></ul>'+
+      '<ul class="qsumok"><li>'+QL.li+'</li><li>'+(ql==='none'?'Confirmed in writing first':'<span data-pfl="top">'+pfLi('top')+'</span>')+'</li><li>No payment now</li></ul>'+
       (qSent()?qSentTop(qSent()):p45ReTop(tot))+'<div class="qsumcta">'+(qSent()?'':qL().qre&&!APPROVER?'<button type="button" class="qgo qsumgo" id="p45go">Send this order</button>':'<a class="qgo qsumgo" href="#qact">'+qVerb(L)+' →</a>')+
         '<button type="button" class="qsumsh" data-qshare="summary"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>Send to your team</button></div>'+
       (trustOn()?('<div class="qsumtr">'+trustRatingHtml('qsumrt')+'<span>'+esc(JDP_TRUST.teams)+' teams outfitted since '+JDP_TRUST.since+'</span></div>'):'')+'</div>'+
@@ -13886,7 +13886,7 @@ function quoteDocHtml(){
       '<div class="qbarbtns"><button type="button" class="qbtn" id="qPdf"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>PDF</span></button>'+
       '<button type="button" class="qbtn" id="qShare" data-qshare="bar"><span>Share ↗</span></button>'+
       (qSent()?'':'<a class="qbtn qsend" href="#qact">'+(qAsk()?'Request':'Approve')+' →</a>')+'</div></div>'+
-    qSumHtml(L,sub,pcs,setup)+
+    qSumHtml(L,sub,pcs,setup)+pfSlot()+
     '<div class="qgrid">'+
     '<article class="qpaper" id="qpaper">'+
       '<header class="qhd"><div><div class="qbrand">Just Deals Promotions</div>'+
@@ -13906,14 +13906,14 @@ function quoteDocHtml(){
       '<ul class="qnotes">'+
         (isUS()?'<li>All prices in US dollars.</li>':'')+
         '<li>'+QLOGO[qLogoState(L)].unit+'</li>'+
-        (qLogoState(L)==='none'?'':'<li>Nothing is made until you approve a free proof of your logo.</li>')+
+        (qLogoState(L)==='none'?'':'<li data-pfl="note">'+pfLi('note')+'</li>')+
         '<li>Taxes and freight extra. We confirm in writing within '+esc(T.reply)+'. Price-match on any written quote for the same job.</li>'+
       '</ul>'+
       '<p class="qplink" id="qPLink"></p>'+
       '<footer class="qfoot">Just Deals Promotions · '+(isUS()?'Since ':'Canadian since ')+T.since+' · '+esc(T.teams)+' teams · '+T.rating.toFixed(1)+'★ on Google</footer>'+
     '</article>'+
     (qSent()&&qSent().st==='sent'?'<aside class="qact" id="qact">'+qSentHtml(qSent())+'</aside></div>':'<aside class="qact" id="qact"><h3>'+(qAsk()?((qL().qsent||{}).st==='sent'?'Send your changes':'Request this quote'):'Approve this quote')+'</h3>'+
-      '<p>We confirm it in writing'+(QLOGO[qLogoState(L)].proof?' and send '+QLOGO[qLogoState(L)].proof:'')+'. No payment now.</p>'+
+      '<p id="qActP">'+pfActP(L)+'</p>'+
       '<form id="qForm" novalidate>'+
         '<label>Work email<input id="qEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" value="'+esc(saved.email||'')+'" placeholder="you@company.com" aria-describedby="qEmailErr"></label>'+
         '<p class="qerrm" id="qEmailErr" role="alert" hidden>Enter your work email — the written confirmation goes there.</p>'+
@@ -14190,7 +14190,7 @@ function openQShare(src){
   qCardEnsure(b).then(function(img){var i=document.getElementById('qShImg'),l=ov.querySelector('.qshld');
     if(img&&i){i.src=img;i.hidden=false;if(l)l.remove();}else if(l)l.parentNode.remove();});
 }
-function wireQuote(el){
+function wireQuote(el){pfKick(el);
   document.getElementById('qBack').addEventListener('click',function(){var g=P43Q;P43Q=null;closeQuote();if(g==='team')tmOpen();else if(g&&LISTS[g]&&LISTS[g].prog)openProgram(g);});qProbe();
   if(!document.getElementById('qPdf')){wireQuoteEdit(el);return;}
   document.getElementById('qPdf').addEventListener('click',function(){
@@ -14226,13 +14226,15 @@ function sendFormalQuote(){
   persistContact(CFG.demo?{name:c.name,email:c.email,company:_qc}:c);try{localStorage.setItem('jdp_lead_sent','1');}catch(x){}
   /* The subject used to end "please confirm" and read like an invoice phish; the first formal quote ever
      sent landed in Spam while every lead email from the same sender reached the inbox. It now reads like them. */
-  var body=orderText(c),subj=(APPROVER?'\u2705 Quote APPROVED — ':qL().qre?'\ud83d\udd01 Repeat order — ':'\ud83e\uddfe New quote request — ')+(c.company||(CFG.demo?c.email:CFG.client))+' — '+money(cartSubtotal()+cartSetup())+(isUS()?' USD':'')+' — '+QREF+(c.name?' — '+c.name:'');
+  var _A=APPROVER||(qSeller()&&!qStaffEdit()),_S=_A?pfState():null;
+  var body=orderText(c),subj=(_A?'\u2705 Quote APPROVED — ':qL().qre?'\ud83d\udd01 Repeat order — ':'\ud83e\uddfe New quote request — ')+(c.company||(CFG.demo?c.email:CFG.client))+' — '+money(cartSubtotal()+cartSetup())+(isUS()?' USD':'')+' — '+QREF+(c.name?' — '+c.name:'');
   var payload={name:c.name||'(not given)',email:c.email,company:c.company,_subject:subj,_template:'table',_captcha:'false',
     reference:QREF,profit_report:profitReportText(),kit:body,kit_link:location.href.split('#')[0].split('?')[0],their_list:quoteShareUrl(),
     sizes_from:(Object.keys(CART).some(function(k){return (CART[k]||{}).szset;})?'buyer entered sizes on some lines':'all sizes estimated from headcount')};
+  if(_S&&_S.ok&&!_S.pend)pfFields(payload,_S,1);
   var btn=document.getElementById('qGo'),f=document.getElementById('qFile'),file=(f&&f.files&&f.files[0])||null;if(_p43&&!file){qSentPaint();btn=document.getElementById('qGo');}btn.disabled=true;btn.innerHTML='Sending…';
   var done=false,fell=false;
-  var ok=function(){if(done||fell)return;done=true;jdpTrack('sent',{src:'quote',n:cartCount()});
+  var ok=function(){if(done||fell)return;done=true;jdpTrack('sent',{src:'quote',n:cartCount()});if(_S&&_S.ok&&!_S.pend){qL().pfok={sig:_S.sig,ref:QREF,t:Date.now()};try{persistLists();}catch(x){}var _ps=document.getElementById('pfSlot');if(_ps&&APPROVER)_ps.innerHTML=pfHtml();}
     if(!APPROVER){(qL().qsent||{}).st='sent';delete qL().qre;try{persistLists();}catch(x){}qSentPaint();return;}
     var a=document.getElementById('qact');
     if(a)a.innerHTML='<div class="qok"><span>✓</span><h3>Sent — reference '+esc(QREF)+'</h3>'+
@@ -14243,9 +14245,9 @@ function sendFormalQuote(){
   var to=setTimeout(fail,26000);
   if(file){var fd=new FormData();Object.keys(payload).forEach(function(k){fd.append(k,payload[k]);});
     fd.append('attachment',file,file.name);
-    fsPost(Object.assign({},payload,{file:file.name+' (the file itself is only on the form email)'}),APPROVER?'approve':'quote',rqOrder(),fd)
+    fsPost(Object.assign({},payload,{file:file.name+' (the file itself is only on the form email)'}),_A?'approve':'quote',rqOrder(),fd)
       .then(function(j){clearTimeout(to);if(String(j.success)==='true')ok();else fail();}).catch(function(){clearTimeout(to);fail();});return;}
-  fsPost(payload,APPROVER?'approve':'quote',rqOrder())
+  fsPost(payload,_A?'approve':'quote',rqOrder())
     .then(function(j){clearTimeout(to);if(j&&String(j.success)==='true')ok();else fail();})
     .catch(function(){clearTimeout(to);fail();});
 }
@@ -14544,7 +14546,7 @@ function go(cfg){
           var _snap=/^(us-)?q-/.test(qdec(_lb[1]));
           if(found&&(_snap||/[?&]quote=1/.test(location.search))){
             var L=LISTS[ALID];if(L&&_snap){var m=String(L.name||'').match(/^Quote (.+)$/);if(m){L.qref=m[1];L.qsig=quoteSig();L.qsent=L.qsig;L.qsnap=qdec(_lb[1]);}}
-            openQuote(_snap?'approver':'link');}
+            openQuote(_snap?'approver':'link');if(_snap&&/[?&]sheet=1/.test(location.search))pfSheet();}
           else if(found)openBoard(ALID);
           else toast('That link isn\u2019t available \u2014 it may have been replaced');});}refreshCartUI();if(curateOn())markCurCards();
       /* A view link only makes sense when a board is not already taking over the screen. */
@@ -16704,12 +16706,158 @@ function p43ProgLine(){var o=p45Pn(CART);
   return Object.keys(o).map(function(p){return (P32_NM['prog_'+p]||p)+' for '+o[p]+' people';}).join(', ');}
 /* on the quote: a buyer who built it asks for it; a buyer we sent it to approves it */
 function qAsk(){return !APPROVER&&!qSeller()&&!qStaffEdit();}
-function qVerb(L){return qAsk()?'Request this quote':(qLogoState(L)==='none'?'Approve this quote':'Approve &amp; get free proofs');}
+function qVerb(L){return qAsk()?'Request this quote':(qLogoState(L)==='none'?'Approve this quote':pfVerb());}
 function qSent(){var s=(qL()||{}).qsent;return s&&s.ref===QREF&&!APPROVER?s:null;}
 function qSentHtml(s){return '<div class="qok"><span>\u2713</span><h3>Sent \u2014 reference '+esc(QREF)+'</h3><p>Steven will confirm this quote in writing to <b>'+esc(s.email)+'</b>, usually within '+esc(JDP_TRUST.reply)+'. No payment now.</p>'+
   '<button type="button" class="qbtn" id="qPdf2"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Keep a PDF copy</button></div>';}
 function qSentTop(s){return '<div class="p43sent'+(s.st==='sent'?'':' go')+'" role="status">'+(s.st==='sent'?'<b>\u2713 Sent to Steven</b><span>He\u2019ll confirm it in writing to '+esc(s.email)+', usually within '+esc(JDP_TRUST.reply)+'.</span>'+(s.t&&Date.now()-s.t>432e5?'<button type="button" class="p45rb" data-p45re="'+s.t+'">Order the same again</button>':''):'<b>Sending to Steven\u2026</b><span>Your quote is ready below.</span>')+'</div>';}
 function qSentPaint(){var el=document.getElementById('qdoc');if(!el||!el.classList.contains('on')||!cartCount())return;var st=el.scrollTop;el.innerHTML=quoteDocHtml();wireQuote(el);el.scrollTop=st;}
+
+
+/* ---- THE PROOF ON THE QUOTE (Round 50, Dec 29 2026) --------------------------------------------------------------------------
+   The first proof used to arrive about four days after the buyer said yes, mostly because the decorator had not been told which logo, how
+   big or where. The quote now carries it: one row per logo setup with the garment, the artwork on its cloth, the size in inches, the
+   position, stitched or printed, and the colours. Seller-sent quotes keep ONE button, which approves the quote, the proof and the sizes.
+   A quote the buyer built gets "Approve proof" once the request has gone to Steven.
+   A proof is shown only when all of it is right: every logo position drawn where it will really go, no lettering too small to stitch, and
+   a print picture with as many colours as the price pays for. Anything else keeps the old wording and the old button. */
+/* what the artwork is made of: its main colours, and the height of its smallest line of lettering (as a share of the logo's width).
+   Letters are found inside each colour, so white words on a green badge count too. */
+function pfRead(d,w,h){var N=w*h,i,q,H={},n=0,x0=w,x1=0,y0=h,y1=0;
+  for(i=0;i<N;i++){q=i*4;if(d[q+3]<140)continue;n++;var X=i%w,Y=(i/w)|0;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y;
+    if(i%w&&i%w<w-1&&i>=w&&i<N-w){var a=Math.max(Math.abs(d[q]-d[q-4]),Math.abs(d[q+1]-d[q-3]),Math.abs(d[q+2]-d[q-2]),Math.abs(d[q]-d[q+w*4]),Math.abs(d[q+1]-d[q+w*4+1]),Math.abs(d[q+2]-d[q+w*4+2]));if(a>14)continue;}
+    var k=(d[q]>>4)<<8|(d[q+1]>>4)<<4|d[q+2]>>4,b=H[k]||(H[k]=[0,0,0,0]);b[0]++;b[1]+=d[q];b[2]+=d[q+1];b[3]+=d[q+2];}
+  if(!n)return null;var W=x1-x0+1,P=[],tot=0;
+  Object.keys(H).map(function(k){var b=H[k];return {s:b[0],r:b[1]/b[0],g:b[2]/b[0],b:b[3]/b[0]};}).sort(function(a,b){return b.s-a.s;}).forEach(function(c){tot+=c.s;var L=rdLab(c.r,c.g,c.b),t=null,bd=1e9;
+    P.forEach(function(p){var D=Math.sqrt(Math.pow(L[0]-p.L[0],2)*.6+Math.pow(L[1]-p.L[1],2)+Math.pow(L[2]-p.L[2],2));if(D<bd){bd=D;t=p;}});
+    if(t&&bd<19)t.s+=c.s;else P.push({s:c.s,r:c.r,g:c.g,b:c.b,L:L});});
+  P=P.filter(function(p){return p.s/tot>=.012;}).sort(function(a,b){return b.s-a.s;});var K=P.slice(0,8),C=new Int8Array(N).fill(-1);
+  for(i=0;i<N;i++){q=i*4;if(d[q+3]<140)continue;var m=-1,md=1e9;for(var j=0;j<K.length;j++){var e=Math.abs(d[q]-K[j].r)+Math.abs(d[q+1]-K[j].g)+Math.abs(d[q+2]-K[j].b);if(e<md){md=e;m=j;}}C[i]=m;}
+  var seen=new Uint8Array(N),st=new Int32Array(N),B=[];
+  for(i=0;i<N;i++){if(C[i]<0||seen[i])continue;var c=C[i],sp=0,ar=0,a0=w,a1=0,b0=h,b1=0;st[sp++]=i;seen[i]=1;
+    while(sp){var u=st[--sp],ux=u%w,uy=(u/w)|0;ar++;if(ux<a0)a0=ux;if(ux>a1)a1=ux;if(uy<b0)b0=uy;if(uy>b1)b1=uy;
+      for(var dy=-1;dy<2;dy++)for(var dx=-1;dx<2;dx++){var vx=ux+dx,vy=uy+dy;if(vx<0||vy<0||vx>=w||vy>=h)continue;var v=vy*w+vx;if(!seen[v]&&C[v]===c){seen[v]=1;st[sp++]=v;}}}
+    var bh=b1-b0+1,bw=a1-a0+1;if(bh>=5&&bw>=2&&ar/(bh*bw)>.22&&ar>bh*1.6)B.push({h:bh,w:bw,y:(b0+b1)/2,x:a0,c:c});}
+  B.sort(function(a,b){return b.h*b.w-a.h*a.w;});B=B.slice(0,500);var best=null;
+  B.forEach(function(o){if(o.w>3*o.h)return;var R=B.filter(function(z){return z.c===o.c&&Math.abs(z.y-o.y)<.4*o.h&&z.h>.6*o.h&&z.h<1.55*o.h&&z.w<3*z.h;}).sort(function(a,b){return a.x-b.x;});
+    /* a word: neighbours close together */
+    var run=[],bestR=[];R.forEach(function(z){var l=run[run.length-1];if(l&&z.x-(l.x+l.w)>1.6*o.h)run=[];run.push(z);if(run.length>bestR.length)bestR=run.slice();});
+    if(bestR.length<5)return;var hs=bestR.map(function(z){return z.h;}).sort(function(a,b){return a-b;}),md=hs[hs.length>>1];if(best===null||md<best)best=md;});
+  return {txt:best===null?null:best/W,pal:P.slice(0,8).map(function(p){return {s:p.s/tot,r:Math.round(p.r),g:Math.round(p.g),b:Math.round(p.b)};}),ar:W/(y1-y0+1),px:W};}
+
+var PF_A={},PF_MINT=.18,PF_MINP=.08;
+/* PF_LIVE 0: built and published but hidden until Ops' inbox rules can file the approvals. ?proof=1 shows it in one tab, for testing. */
+var PF_LIVE=0,PF_FORCE=0;
+function pfPrev(){try{if(/[?&]proof=1/.test(location.search))sessionStorage.setItem('jdp_pf','1');return sessionStorage.getItem('jdp_pf')==='1';}catch(e){return false;}}
+function pfOn(){return (PF_LIVE||PF_FORCE||pfPrev())&&!isUS()&&!CFG.demo&&CFG.proof!==false&&(CFG.logos||[]).length>0;}
+/* a name for the artwork that means the same on every visit (a recoloured copy only has a temporary address) */
+function pfArt(L,src){var R=RDL[L.id]||{};if(R.d&&R.d.u===src)return L.id+':light-parts';if(R.l&&R.l.u===src)return L.id+':dark-parts';return String(src).split('?')[0].split('/').pop();}
+function pfRows(){var G={},O=[],why='',promo=[],n=0;
+  Object.keys(CART).forEach(function(ck){var it=BYKEY[bkey(ck)],c=CART[ck];if(!it)return;if(it.layer==='promo'){promo.push(c.plab||it.name);return;}
+    var D=realDecos(it,c.decos);if(!D.length)return;n++;
+    var col=colInList(curColsOf(it,c.fit),c.colour),P=(c.fit==='womens'&&it.wplaces&&it.wplaces.length)?it.wplaces:it.places;
+    D.forEach(function(d){var p=placeInList(P,d.pl);if(!p||p.norender||p.pf===0||it.noov||((p.face||'front')==='back'&&!col.back)){why=why||'place:'+bkey(ck)+':'+d.pl;return;}
+      var L=logoOf(d.lg),m=mth(d.method),cl=pCol(p,col),src=inkUrl(L,d.ink,cl,d.method,d.colours),s=lgSize(p,L),nc=m==='screen'?(d.colours||1):0,
+        k=[p.label,p.tape?'tape':p.at||'',m,nc,pfArt(L,src),lgN(s.w),lgN(s.h)].join('|'),g=G[k];
+      if(!g){g=G[k]={k:k,p:p,L:L,m:m,n:nc,src:src,s:s,it:it,c:c,col:col,cl:cl,l:[]};O.push(g);}
+      g.l.push({ck:ck,it:it,c:c,nm:c.plab||it.name,cn:c.colour||''});});});
+  return {G:O,why:n?why:'none',promo:promo,sig:O.map(function(g){return g.k+'>'+g.l.map(function(x){return bkey(x.ck)+'/'+x.cn;}).sort().join(',');}).sort().join('||')+'|'+(CFG.logo_ver||'')};}
+function pfState(){if(!pfOn())return {G:[],why:'off',ok:false};var S=pfRows();S.wait=[];if(!S.why)S.G.forEach(function(g){var a=PF_A[g.src];if(a===undefined){S.wait.push(g.src);return;}
+    if(!a){S.why='art';return;}g.a=a;
+    if(a.txt!==null&&a.txt*g.s.w<(g.m==='embroidery'?PF_MINT:PF_MINP))S.why=S.why||'small:'+g.p.label;
+    if(g.n){var u=a.pal.filter(function(q){return q.s>=.045;}).length;if(u>g.n||(g.n>1&&a.pal.length===1))S.why=S.why||'inks:'+g.p.label+':'+u+'/'+g.n;}});
+  S.ok=!S.why&&!S.wait.length;var h=qL().pfch;S.pend=!!(h&&h.sig===S.sig);return S;}   /* pend: they asked for a change to this very proof, so it can't be approved as it is */
+function pfReady(){try{var S=pfState();return S.ok&&!S.pend;}catch(e){return false;}}
+function pfScan(src){if(PF_A[src]!==undefined)return Promise.resolve();return new Promise(function(z){var i=new Image(),done=function(v){PF_A[src]=v;z();},t=setTimeout(function(){done(null);},9000);
+  i.onload=function(){clearTimeout(t);try{var w=Math.min(560,i.naturalWidth),h=Math.max(1,Math.round(w*i.naturalHeight/i.naturalWidth)),c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(i,0,0,w,h);done(pfRead(x.getImageData(0,0,w,h).data,w,h));}catch(e){done(null);}};
+  i.onerror=function(){clearTimeout(t);done(null);};i.src=src;});}
+var PF_NM=[['black',12,0,0],['charcoal',28,0,0],['dark grey',42,0,0],['grey',60,0,0],['light grey',80,0,0],['white',98,0,0],['navy',18,8,-32],['navy',22,2,-20],['dark blue',28,18,-48],['blue',42,8,-52],['blue',48,20,-68],['light blue',68,-8,-34],['sky blue',62,-14,-44],['teal',50,-30,-10],['dark teal',32,-20,-10],['dark green',30,-28,22],['green',48,-46,36],['light green',72,-38,52],['lime',86,-34,78],['olive',46,-8,36],['yellow',88,-2,84],['gold',72,12,68],['amber',66,24,62],['orange',62,48,66],['red',47,70,48],['red',42,62,40],['dark red',28,46,28],['burgundy',22,34,12],['brown',34,16,28],['light orange',80,20,44],['peach',86,14,30],['light green',78,-17,27],['green',62,-31,49],['light grey blue',76,-4,-14],['tan',68,8,26],['beige',86,2,14],['purple',34,36,-38],['pink',66,46,2]];
+function pfName(q){var L=rdLab(q.r,q.g,q.b),b='',m=1e9,gr=Math.sqrt(L[1]*L[1]+L[2]*L[2])<9;PF_NM.forEach(function(n){if(gr!==(n[2]===0&&n[3]===0))return;var D=Math.pow((L[0]-n[1])*(gr?1:.7),2)+Math.pow(L[1]-n[2],2)+Math.pow(L[2]-n[3],2);if(D<m){m=D;b=n[0];}});return b;}
+function pfHex(q){return '#'+[q.r,q.g,q.b].map(function(v){return ('0'+v.toString(16)).slice(-2);}).join('').toUpperCase();}
+function pfCols(g){var P=g.a.pal.filter(function(q){return q.s>=.02;});if(g.n&&P.length>g.n)P=P.slice(0,g.n);return P;}
+function pfColTxt(g,hex){var P=pfCols(g);if(!hex&&P.length>4)return 'full colour';var N=[];P.forEach(function(q){var t=pfName(q)+(hex?' '+pfHex(q):'');if(N.indexOf(t)<0)N.push(t);});return hex?N.join(', '):N.length>1?N.slice(0,-1).join(', ')+' and '+N[N.length-1]:N[0];}
+function pfWhere(g){return g.p.label+(g.p.tape?', on the reflective tape':g.p.at?', '+g.p.at:'');}
+function pfHow(g){return g.m==='embroidery'?'stitched':g.m==='screen'?'printed':g.m==='patch'?'patch':'heat transfer';}
+function pfItems(g){var S={},O=[];g.l.forEach(function(x){if(!S[x.nm]){S[x.nm]=[];O.push(x.nm);}if(S[x.nm].indexOf(x.cn)<0)S[x.nm].push(x.cn);});return O.map(function(n){return n+' ('+S[n].join(', ')+')';}).join(', ');}
+/* one line per setup: this exact text goes in the approval email, its backup copy and the saved record */
+function pfText(S){return S.G.map(function(g,i){return (i+1)+'. '+pfWhere(g)+' \u00b7 '+pfHow(g)+' \u00b7 '+lgTxt(g.p,g.L)+' \u00b7 '+pfColTxt(g,1)+' \u00b7 '+pfItems(g);}).join('\n');}
+function pfPic(g,big){var it=g.it,c=g.c,cols=curColsOf(it,c.fit),P=(c.fit==='womens'&&it.wplaces&&it.wplaces.length)?it.wplaces:it.places,o=overlayHtml(it,{decos:[].concat(c.decos||[]).filter(function(d){return d.pl===g.p.id;})},c.colour,g.p.face||'front',cols,P);
+  return '<span class="pfg qth"><img class="g" src="'+o.g+'" alt="'+esc(it.name+', '+g.p.label)+'">'+o.lg+'</span>';}
+function pfRowHtml(g){return '<li class="pfr">'+pfPic(g)+'<div class="pfx"><span class="pfs" style="background:'+esc(g.cl.rgb||'#fff')+'"><img src="'+g.src+'" alt="Your logo" style="aspect-ratio:'+(g.s.w/g.s.h).toFixed(3)+'"></span>'+
+  '<b>'+esc(lgTxt(g.p,g.L))+'</b><span>'+esc(pfWhere(g))+' \u00b7 '+esc(pfHow(g))+' \u00b7 '+esc(pfColTxt(g))+'</span><i>'+esc(pfItems(g))+'</i></div></li>';}
+function pfHtml(){var S;try{S=pfState();}catch(e){return '';}if(!S.ok)return '';var L=qL(),ok=L.pfok&&L.pfok.sig===S.sig,sent=qSent()&&qSent().st==='sent',ap=APPROVER||!qAsk(),n=S.G.length,ch=S.pend;
+  return '<section class="pf" aria-labelledby="pfH"><h2 id="pfH">Your proof</h2><p class="pfn">The picture shows placement. We make the logo to the size in inches.</p><ul class="pfl'+(n===1?' one':'')+'">'+S.G.map(pfRowHtml).join('')+'</ul>'+
+    (S.promo.length?'<p class="pfn">We\u2019ll send the proof for '+esc(S.promo.join(', '))+' separately.</p>':'')+
+    '<div class="pff" id="pfF">'+(ok?'<p class="pfok" role="status"><b>\u2713 Proof approved</b></p>':
+      (!ap&&sent&&!ch?(L.pfok?'<p class="pfn">You changed the logo setup, so this proof needs a new approval.</p>':'')+'<button type="button" class="qgo" id="pfGo">Approve proof</button>':''))+
+      (ok||(!ap&&!sent)?'':ch?'<p class="pfok" role="status">\u2713 Change sent. Steven will email you a new proof.</p>':'<button type="button" class="pfc" id="pfC">Ask for a change</button>')+'</div></section>';}
+function pfSlot(){return '<div id="pfSlot">'+pfHtml()+'</div>';}
+function pfVerb(){return pfReady()?'Approve quote and proof':'Approve &amp; get free proofs';}
+/* the artwork is read after the quote is on screen; then the proof appears and the button changes with it */
+function pfKick(el){var S;try{S=pfState();}catch(e){return;}pfWire(el);if(S.why||!S.wait.length)return;Promise.all(S.wait.map(pfScan)).then(function(){if(quoteOpen()&&el.isConnected)pfPaint(el);});}
+function pfPaint(el){var s=document.getElementById('pfSlot');if(!s)return;s.innerHTML=pfHtml();pfWire(el);if(qSent()||!pfReady())return;
+  var L=quoteLines(),v=qVerb(L),a=el.querySelector('a.qsumgo'),g=document.getElementById('qGo'),p=document.getElementById('qActP');if(a)a.innerHTML=v+' \u2192';if(g&&!g.disabled&&!qAsk())g.innerHTML=v+' \u2192';if(p)p.innerHTML=pfActP(L);
+  [].forEach.call(el.querySelectorAll('[data-pfl]'),function(x){x.textContent=pfLi(x.dataset.pfl);});}
+function pfLi(w){var r=pfReady();return w==='top'?(r?'Your proof is ready below':'Free proof before anything is made'):(r?'Nothing is made until you approve the proof.':'Nothing is made until you approve a free proof of your logo.');}
+function pfActP(L){if(!qAsk()&&pfReady())return 'This approves the total, the proof and the sizes shown. No payment now.';var Q=QLOGO[qLogoState(L)];return 'We confirm it in writing'+(Q.proof?' and send '+Q.proof:'')+'. No payment now.';}
+function pfWire(el){var g=document.getElementById('pfGo'),c=document.getElementById('pfC');if(g)g.addEventListener('click',function(){pfApprove(g);});if(c)c.addEventListener('click',pfAsk);}
+/* the work order: everything a decorator needs, no prices */
+function pfOrder(S,ap){var o=['DECORATION WORK ORDER \u00b7 '+(CFG.client||'')+' \u00b7 '+QREF,'Printable, with pictures and artwork: '+pfSheetUrl(),''];
+  S.G.forEach(function(g,i){o.push((i+1)+'. '+pfWhere(g).toUpperCase()+' \u00b7 '+pfHow(g)+(g.n?' \u00b7 '+g.n+' colour'+(g.n>1?'s':''):''),'   Size: '+lgTxt(g.p,g.L),'   Colours: '+pfColTxt(g,1));
+    g.l.forEach(function(x){var ss=sizesSummary(x.c,x.it);o.push('   - '+(x.c.qty||0)+' \u00d7 '+x.it.name+(fitTag(x.it,x.c)?' ('+fitTag(x.it,x.c)+')':'')+' \u00b7 '+pfSku(x)+x.cn+(ss?' \u00b7 '+ss+(x.c.szset||ap?'':' (sizes estimated)'):''));});o.push('');});
+  return o.join('\n').trim();}
+function pfSku(x){var a=[x.it.sku,fitSku(x.it,x.c)].filter(Boolean).join(' ');return a?a+' \u00b7 ':'';}
+function pfSheetUrl(){return location.origin+location.pathname+'?b='+encodeURIComponent(quoteSnapSlug())+'&quote=1&sheet=1';}
+/* what the server keeps beside the approval: enough to redraw exactly what they saw */
+function pfData(S){return {sig:S.sig,ver:CFG.logo_ver||'',rows:S.G.map(function(g){return {pl:g.p.id,at:pfWhere(g),how:pfHow(g),n:g.n,w:+lgN(g.s.w),h:+lgN(g.s.h),art:pfArt(g.L,g.src),col:pfColTxt(g,1),items:g.l.map(function(x){return {k:x.ck,c:x.cn,q:x.c.qty||0};})};})};}
+var PF_SEND=null;
+function pfFields(P,S,ap){S=S||pfState();if(!S.ok)return P;P.proof=pfText(S);P.proof_link=quoteShareUrl();P.work_order=pfOrder(S,ap);PF_SEND=pfData(S);return P;}
+function pfWho(){var s={};try{s=JSON.parse(localStorage.getItem('jdpkit_contact')||'{}')||{};}catch(e){}return {name:s.name||'',email:(qL().qsent&&qL().qsent.email)||s.email||'',company:s.company||CFG.client||''};}
+function pfPost(head,kind,c,S,extra){var P={name:c.name||'(not given)',email:c.email,company:c.company,_subject:head+' \u2014 '+c.company+' \u2014 '+money(cartSubtotal()+cartSetup())+' \u2014 '+QREF+(c.name?' \u2014 '+c.name:''),_template:'table',_captcha:'false',
+    reference:QREF,profit_report:profitReportText(),kit:orderText(c),kit_link:location.href.split('#')[0].split('?')[0],their_list:quoteShareUrl(),sizes_from:(Object.keys(CART).some(function(k){return (CART[k]||{}).szset;})?'buyer entered sizes on some lines':'all sizes estimated from headcount')};
+  pfFields(P,S);Object.keys(extra||{}).forEach(function(k){P[k]=extra[k];});return fsPost(P,kind,null);}
+function pfErr(t){var f=document.getElementById('pfF');if(!f)return;var e=f.querySelector('.pfe');if(!e){e=document.createElement('p');e.className='pfe';e.setAttribute('role','alert');f.appendChild(e);}e.textContent=t;}
+function pfApprove(b){var S=pfState();if(!S.ok||b.disabled)return;b.disabled=true;b.textContent='Sending\u2026';
+  pfPost('\u2705 Proof APPROVED','proof',pfWho(),S).then(function(j){if(String(j.success)==='true'){qL().pfok={sig:S.sig,ref:QREF,t:Date.now()};try{persistLists();}catch(e){}jdpTrack('proof_ok',{n:S.G.length});pfPaint(document.getElementById('qdoc'));var o=document.querySelector('#pfF .pfok');if(o){o.tabIndex=-1;o.focus({preventScroll:true});}}
+    else{b.disabled=false;b.textContent='Approve proof';pfErr('That didn\u2019t go through. Try again, or call '+JDP_TRUST.phone+'.');}});}
+function pfAsk(){var f=document.getElementById('pfF'),c=pfWho(),need=!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c.email)||APPROVER||!qSent();
+  f.innerHTML='<form class="pfq" novalidate><label for="pfT">What should we change?</label><textarea id="pfT" rows="3" placeholder="Bigger, higher, a different logo\u2026"></textarea>'+(need?'<label for="pfE">Work email</label><input id="pfE" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@company.com" value="'+esc(c.email)+'">':'')+
+    '<div class="pfb"><button type="submit" class="qgo">Send</button><button type="button" class="pfc" id="pfN">Cancel</button></div></form>';
+  var q=f.querySelector('form'),t=q.querySelector('#pfT'),e=q.querySelector('#pfE'),b=q.querySelector('.qgo');t.focus();q.querySelector('#pfN').addEventListener('click',function(){pfPaint(document.getElementById('qdoc'));});
+  q.addEventListener('submit',function(x){x.preventDefault();if(b.disabled)return;var m=t.value.trim();if(e)c.email=e.value.trim();if(!m){pfErr('Tell us what to change first.');t.focus();return;}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c.email)){pfErr('Enter your work email so we can send the new proof.');if(e)e.focus();return;}
+    var S=pfState();b.disabled=true;b.textContent='Sending\u2026';persistContact(c);pfPost('\u270f\ufe0f Proof change','proof_change',c,S,{proof_change:m}).then(function(j){if(String(j.success)==='true'){qL().pfch={sig:S.sig,t:Date.now()};try{persistLists();}catch(z){}jdpTrack('proof_change');pfPaint(document.getElementById('qdoc'));}
+      else{b.disabled=false;b.textContent='Send';pfErr('That didn\u2019t go through. Try again, or call '+JDP_TRUST.phone+'.');}});});}
+/* ?sheet=1 on a saved quote: the work order on its own page, to print or save as a PDF for the decorator */
+function pfSheet(){PF_FORCE=1;var S=pfRows();Promise.all(S.G.map(function(g){return pfScan(g.src);})).then(function(){S=pfState();S.G.forEach(function(g){g.a=g.a||PF_A[g.src]||{pal:[]};});var el=document.createElement('div');el.id='pfW';
+  el.innerHTML='<div class="pfwt"><button type="button" class="qgo" id="pfP">Print or save as PDF</button></div><header><div><b>Just Deals Promotions</b><span>4490 Chesswood Drive, Unit 6, Toronto \u00b7 '+esc(JDP_TRUST.phone)+'</span></div><div><h1>Decoration work order</h1><span>'+esc(CFG.client||'')+' \u00b7 '+esc(QREF)+'</span></div></header>'+
+    (S.why&&S.why!=='off'?'<p class="pfe">Check this one by hand before sending it: '+esc(S.why)+'</p>':'')+
+    S.G.map(function(g,i){var fn=pfArt(g.L,g.src).replace(/[^a-z0-9._-]+/gi,'-');return '<section>'+pfPic(g)+'<div><h2>'+(i+1)+'. '+esc(pfWhere(g))+'</h2><span class="pfs" style="background:'+esc(g.cl.rgb||'#fff')+'"><img src="'+g.src+'" alt=""></span><table><tr><th>Size</th><td><b>'+esc(lgTxt(g.p,g.L))+'</b></td></tr><tr><th>Method</th><td>'+esc(pfHow(g))+(g.n?', '+g.n+' colour'+(g.n>1?'s':''):'')+'</td></tr><tr><th>Colours</th><td>'+esc(pfColTxt(g,1))+'</td></tr><tr class="np"><th>Artwork</th><td><a href="'+g.src+'" download="'+esc((CFG.slug||SLUG)+'-'+fn+(/\.png$/i.test(fn)?'':'.png'))+'">Download the PNG</a></td></tr></table>'+
+      '<table class="it"><tr><th>Garment</th><th>Colour</th><th>Sizes</th><th>Qty</th></tr>'+g.l.map(function(x){return '<tr><td>'+esc(x.it.name)+(fitTag(x.it,x.c)?' ('+esc(fitTag(x.it,x.c))+')':'')+'<br><small>'+esc(pfSku(x).replace(/ \u00b7 $/,''))+'</small>'+'</td><td>'+esc(x.cn)+'</td><td>'+esc(sizesSummary(x.c,x.it))+(x.c.szset?'':' <small>estimated</small>')+'</td><td>'+(x.c.qty||0)+'</td></tr>';}).join('')+'</table></div></section>';}).join('');
+  document.body.appendChild(el);document.documentElement.classList.add('pfw');document.title='Work order '+QREF+' \u2014 '+(CFG.client||'');document.getElementById('pfP').addEventListener('click',function(){window.print();});});}
+pfPrev();   /* read now: the address bar is rewritten as soon as a page opens */
+(function(){var s=document.createElement('style');s.id='pfCss';s.textContent=`
+.pf{background:#fff;border-radius:16px;box-shadow:0 1px 2px rgba(13,17,23,.06);margin:18px 0;padding:24px 22px 22px;color:#0d1117}.pf h2{font-size:24px;font-weight:800;letter-spacing:-.025em;margin:0;text-transform:none;color:#0d1117}
+.pfn{font-size:14.5px;line-height:1.45;color:#5b6472;margin:5px 0 0}
+.pfl{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 34px}.pfl.one{grid-template-columns:minmax(0,560px)}
+.pfr{display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;align-items:start;margin:0;padding:0}
+.pfg{position:relative;display:block;width:132px;height:132px;overflow:hidden;background:#fff}.pfg img.g{width:100%;height:100%;object-fit:contain;display:block}.pfg img.l,#pfW .pfg img.l{position:absolute;transform:translate(-50%,-50%);height:auto;max-width:none}
+.pfs{display:flex;align-items:center;justify-content:center;height:78px;border-radius:9px;margin-bottom:9px;box-shadow:inset 0 0 0 1px rgba(13,17,23,.09)}.pfs img{display:block;max-width:78%;max-height:60px;width:auto;height:auto;object-fit:contain}
+.pfx b{display:block;font-size:16.5px;font-weight:750;letter-spacing:-.01em}.pfx>span:not(.pfs){display:block;font-size:14.5px;line-height:1.4;color:#30394a;margin-top:1px}.pfx i{display:block;font-style:normal;font-size:13.5px;line-height:1.4;color:#5b6472;margin-top:2px}
+.pff{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:18px 0 0}.pff:empty{margin:0}.pff .qgo{width:auto;margin:0}.pff .pfn{flex-basis:100%;margin:0}
+.pfc{border:0;background:none;padding:12px 2px;min-height:44px;font:600 15px/1.2 inherit;font-family:inherit;color:#0d1117;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.pfok{font-size:15.5px;margin:0;color:#0b6b3a;outline:0}.pfe{flex-basis:100%;color:#b42318;font-size:14px;margin:4px 0 0}
+.pfq{width:min(520px,100%);display:grid;gap:6px}.pfq label{font-weight:650;font-size:14.5px}.pfq textarea,.pfq input{font:16px/1.4 inherit;font-family:inherit;border:1.5px solid #c3c9d2;border-radius:10px;padding:11px 12px;width:100%;box-sizing:border-box;color:#0d1117;background:#fff}.pfb{display:flex;gap:18px;align-items:center;margin-top:4px}
+@media(max-width:860px){.pfl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.pf{margin:14px 0;padding:20px 16px 18px}.pf h2{font-size:22px}.pfr{grid-template-columns:104px minmax(0,1fr);gap:14px}.pfg{width:104px;height:104px}.pfs{height:66px}.pfs img{max-height:50px}.pff .qgo{width:100%}}
+html.qprint .pff{display:none}@media print{.pfr{break-inside:avoid}.pfs,#pfW *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+#pfW{position:fixed;inset:0;z-index:2147483000;overflow:auto;background:#fff;color:#111;font:15px/1.45 Inter,system-ui,sans-serif;padding:26px max(22px,calc(50vw - 460px)) 60px;box-sizing:border-box}
+#pfW header{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #111;padding-bottom:14px}#pfW header b{font-size:19px;display:block}#pfW header span{color:#4b5563}#pfW header>div:last-child{text-align:right}#pfW h1{font-size:19px;margin:0;text-transform:none}
+#pfW section{display:grid;grid-template-columns:230px 1fr;gap:26px;padding:22px 0;border-bottom:1px solid #d9dde3;break-inside:avoid}#pfW .pfg{width:230px;height:230px}#pfW h2{font-size:18px;margin:0 0 10px;text-transform:none}#pfW .pfs{height:120px}#pfW .pfs img{max-height:96px}
+#pfW table{border-collapse:collapse;width:100%;margin-top:6px}#pfW th{text-align:left;font-weight:600;color:#4b5563;padding:3px 14px 3px 0;vertical-align:top;white-space:nowrap}#pfW td{padding:3px 14px 3px 0;vertical-align:top}#pfW .it{margin-top:12px;border-top:1px solid #d9dde3}#pfW .it td:last-child,#pfW .it th:last-child{text-align:right;padding-right:0}#pfW small{color:#6b7280}
+.pfwt{text-align:right;margin-bottom:16px}.pfwt .qgo{width:auto}@media(max-width:640px){#pfW section{grid-template-columns:1fr}#pfW header{display:block}#pfW header>div:last-child{text-align:left;margin-top:8px}}
+@media print{html.pfw body>*:not(#pfW){display:none!important}#pfW{position:static;padding:0;overflow:visible}.pfwt,#pfW .np{display:none}}
+`;document.head.appendChild(s);})();
 
 /* opening a program is a real step: Back returns to the page before it, and the Programs tab stays lit */
 var _open32=openProgram;openProgram=function(id){id=pvProgId(id);if(!LISTS)loadLists();if(!LISTS[id]){try{seedPrograms();}catch(e){}}if(!LISTS[id]){openProgView('link');return;}

@@ -4,7 +4,7 @@
  *
  * WHY: every store form went to one outside form service and nowhere else. If that service failed, the request was
  * gone and nobody knew. Now the store saves the request here FIRST, then calls the service, then reports back.
- *   POST {kit,id,kind,p:{fields},q:{order},i}  -> save it              {ok,id}
+ *   POST {kit,id,kind,p:{fields},q:{order},pf:{proof},i} -> save it    {ok,id}   kinds: quote, approve, proof, proof_change, ask, checkout
  *   POST {kit,id,st:'sent'}                    -> the service took it  {ok}
  *   POST {kit,id,st:'fail'|'unconfirmed'}      -> error / no answer: this server emails Steven itself  {ok,mailed}
  *   A request nobody reported back on (tab closed, connection lost) is emailed by the next visit to any store.
@@ -93,6 +93,8 @@ if (count(glob($dir . '/*.json') ?: []) > 2000) out(507, ['ok' => false]);
 $P = []; foreach (array_slice($p, 0, 24, true) as $a => $v) if (is_scalar($v) && preg_match('/^[a-z0-9_]{1,40}$/i', (string)$a)) $P[(string)$a] = mb_substr((string)$v, 0, 60000);
 $old = rd($f); if ($old && ($old['st'] ?? '') === 'sent') out(200, ['ok' => true, 'id' => $id, 'dup' => true]);
 $r = ['kit' => $k, 'id' => $id, 'kind' => line1($in['kind'] ?? '', 24), 't' => time(), 'st' => 'saved', 'p' => $P]; $staff = !empty($in['i']); if ($staff) $r['staff'] = 1;
+/* the proof they saw: which artwork (and its version), where, how big, which colours, on which garments. Kept as it was approved. */
+if (is_array($in['pf'] ?? null)) { $j = json_encode($in['pf'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE); if ($j !== false && strlen($j) <= 60000) $r['proof'] = json_decode($j, true); }
 $q = $in['q'] ?? null; $Q = null;
 if (is_array($q) && is_array($q['items'] ?? null) && $q['items'] && count($q['items']) <= 120) {
     $I = []; foreach ($q['items'] as $a => $c) { if (!is_array($c) || !preg_match('/^[a-z0-9_@#\-]{1,80}$/i', (string)$a)) continue; unset($c['note'], $c['note0'], $c['why']); $I[(string)$a] = $c; }
