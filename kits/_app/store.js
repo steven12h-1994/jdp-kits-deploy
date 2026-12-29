@@ -16773,7 +16773,8 @@ function tmOpen(src){if(!LISTS)loadLists();try{seedPrograms();}catch(e){}if(tmId
 /* "Change" opens that group's program page for that many people; Save (or the phone's Back) returns here with the changes kept */
 function tmEdit(id){var n=(tmLoad()[id.replace(/^prog_/,'')])|0;tmSave();jdpTrack('team_group',{c:id.replace(/^prog_/,'')});
   if(VURLOK&&window.self===window.top)try{history.pushState({jdpv:1},'',location.href);}catch(e){}TM_HC=getHC();TM_EDIT=id;setHC(n);openProgram(id);}
-function tmCommit(){if(!TM_EDIT)return;var n=getHC(),p=TM_EDIT.replace(/^prog_/,'');if(n)tmLoad()[p]=n;p43Save(TM_EDIT);setHC(TM_HC);TM_EDIT='';tmSave();}
+function tmHush(){var y=document.querySelector('.p43say');if(y)y.remove();}
+function tmCommit(){if(!TM_EDIT)return;tmHush();var n=getHC(),p=TM_EDIT.replace(/^prog_/,'');if(n)tmLoad()[p]=n;p43Save(TM_EDIT);setHC(TM_HC);TM_EDIT='';tmSave();}
 function tmBack(){var pop=VURLOK&&window.self===window.top;tmCommit();if(pop&&history.state&&history.state.jdpv){history.back();return;}tmOpen();}
 function tmWire(el){
   document.getElementById('pvBack').addEventListener('click',function(){closeProgram();});
@@ -16793,7 +16794,7 @@ function tmWire(el){
 /* the whole team onto the quote in one go. A group left blank comes off it. */
 function tmAdd(quiet){var L=tmList(),tid=p43Tid(),D=LISTS[tid].items;tmSave();if(!L.some(function(x){return x[1];}))return;
   L.forEach(function(x){Object.keys(D).forEach(function(k){if(p43Mine(x[0],k,D[k]))delete D[k];});});L.forEach(function(x){if(x[1])p45Put(D,x[0],x[1]);});p45Done(tid,D,'team',quiet);}
-function p45Done(tid,D,back,quiet){ALID=tid;CART=D;var hc=p45Paf(D);if(hc){LISTS[tid].qhc=hc;setHC(hc);}LISTS[tid].updated=Date.now();persistLists();saveCart();refreshCartUI();PV_BACK=null;
+function p45Done(tid,D,back,quiet){tmHush();ALID=tid;CART=D;var hc=p45Paf(D);if(hc){LISTS[tid].qhc=hc;setHC(hc);}LISTS[tid].updated=Date.now();persistLists();saveCart();refreshCartUI();PV_BACK=null;
   var el=document.getElementById('progv');if(el)el.classList.remove('on');PV_ID=null;try{if(/[?&]program=/.test(location.search))history.replaceState({},'',viewUrl());}catch(x){}
   openQuote('program');P43Q=back;if(!quiet)toast('Your quote is updated');}
 /* a link: headcounts, and what was changed in each group */
@@ -16828,7 +16829,7 @@ function p45WireQ(el,again){el.querySelectorAll('[data-p45n]').forEach(function(
 var P45L=null;
 function p45Day(t){var d=new Date(t*1000),M=['January','February','March','April','May','June','July','August','September','October','November','December'];return M[d.getMonth()]+' '+d.getDate()+(d.getFullYear()!==new Date().getFullYear()?', '+d.getFullYear():'');}
 function p45Fetch(){if(CFG.demo||CFG.noreorder)return Promise.resolve(null);return fetch(apiBase()+'/requests.php?kit='+encodeURIComponent(jdpKit())+'&last=1'+(isUS()?'&us=1':''),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){var l=j&&j.last;P45L=(l&&l.items&&Object.keys(l.items).some(function(k){return BYKEY[bkey(k)];}))?l:null;p45Card();return P45L;}).catch(function(){return null;});}
-function p45Card(){var h=document.getElementById('p45ag');if(!h)return;var l=P45L;if(!l){h.innerHTML='';return;}
+function p45Card(){var h=document.getElementById('p45ag');if(!h)return;var l=P45L;document.documentElement.classList.toggle('p45on',!!l);if(!l){h.innerHTML='';return;}
   var ks=Object.keys(l.items).filter(function(k){return BYKEY[bkey(k)];}),st={};ks.forEach(function(k){st[bkey(k)]=1;});var n=Object.keys(st).length,pic=ks.slice(0,3).map(function(k){try{return '<span>'+p43Stage(k,l.items[k])+'</span>';}catch(e){return '';}}).join('');
   if(!h.firstChild)jdpTrack('reorder_view');
   h.innerHTML='<div class="w"><div class="p45ac"><div class="p45ai" aria-hidden="true">'+pic+'</div><div class="p45at"><b><span>Last request, </span>'+esc(p45Day(l.t))+'</b><p>'+(l.hc?l.hc+' people \u00b7 ':'')+'<span>'+n+' style'+(n===1?'':'s')+' \u00b7 </span>'+money0(l.total)+'</p></div><button type="button" id="p45ab">Order again</button></div></div>';
@@ -16858,7 +16859,7 @@ function p45Hero(){if(tmIds().length<2)return '';var N=tmIds().map(function(id){
 .p45ac{display:flex;align-items:center;gap:18px;border:1px solid var(--line);border-radius:16px;background:#fff;padding:10px 14px 10px 12px}.p45ai{display:flex;gap:2px}.p45ai>span{position:relative;display:block;width:60px;height:60px;overflow:hidden}.p45ai .bstage{position:absolute;inset:0;display:block;width:100%;height:100%}
 .p45at{flex:1;min-width:0}.p45at b{display:block;font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}.p45at p{font-size:14.5px;line-height:1.4;color:#5b6472;margin:2px 0 0}
 #p45ab{flex:none;height:48px;padding:0 22px;border:0;border-radius:11px;background:var(--a);color:#fff;font:700 15.5px Inter,system-ui,sans-serif;cursor:pointer}#p45ab:focus-visible,.p45h:focus-visible,.p45gd button:focus-visible,.p45gd input:focus-visible{outline:3px solid var(--a);outline-offset:2px}
-html:not(.jv-home) #p45ag{display:none}#p45ag:not(:empty){padding:18px 0 0;background:#fff}
+html:not(.jv-home) #p45ag{display:none}@media(min-width:861px){html.r11.p45on .r31g3{height:clamp(320px,calc(100vh - 406px),580px)}}#p45ag:not(:empty){padding:18px 0 0;background:#fff}
 .p45h{display:flex;align-items:center;gap:22px;width:100%;box-sizing:border-box;border:2px solid var(--ink);border-radius:16px;background:#fff;padding:14px 22px 14px 16px;text-align:left;font-family:Inter,system-ui,sans-serif;color:var(--ink);cursor:pointer}.p45hi{display:flex;gap:4px;flex:none}.p45hi>span{position:relative;display:block;width:96px;height:96px;overflow:hidden}.p45hi .bstage{position:absolute;inset:0;display:block;width:100%;height:100%}
 .p45ht{flex:1;min-width:0}.p45ht b{display:block;font-size:23px;font-weight:800;letter-spacing:-.03em;line-height:1.15}.p45ht i{display:block;font-style:normal;font-size:15.5px;line-height:1.4;color:#5b6472;margin-top:4px}.p45hg{flex:none;height:48px;display:inline-flex;align-items:center;padding:0 26px;border-radius:11px;background:var(--a);color:#fff;font-size:16px;font-weight:700}
 .p45or{font:700 16px Inter,system-ui,sans-serif;color:var(--ink);letter-spacing:-.01em;text-transform:none;margin:26px 0 12px}
