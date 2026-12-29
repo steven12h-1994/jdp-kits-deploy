@@ -1,3 +1,37 @@
+/* TEST MODE on the homepage (?dry=1), Dec 29 2026. Same switch, storage and badge as kits/_app/store.js: it carries into the store when the
+   email step moves the visitor there, until ?dry=0 or the tab closes. Leads, visit records and new /kits/ pages are answered here and
+   listed in window.__dry. The page view recorded before this file loads still counts: add &jdpstaff=1 to keep that out too. */
+(function(){
+var DRY=false;try{var _dm=/[?&]dry=([01])(?=&|#|$)/.exec(location.search);if(_dm){if(_dm[1]==='1')sessionStorage.setItem('jdp_dry','1');else{Object.keys(sessionStorage).forEach(function(k){if(/^jdp_dry|^dry:/.test(k))sessionStorage.removeItem(k);});}}
+  DRY=sessionStorage.getItem('jdp_dry')==='1';}catch(e){DRY=/[?&]dry=1/.test(location.search);}
+if(DRY)(function(){
+  var SS=window.sessionStorage,P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem,GONE='\u0000gone',log=window.__dry=[];
+  try{(JSON.parse(g.call(SS,'jdp_dry_log')||'[]')||[]).forEach(function(x){log.push(x);});}catch(e){}
+  function note(kind,u,b){log.push({t:Date.now(),kind:kind,url:String(u).replace(/^https?:\/\//,'').slice(0,160),body:typeof b==='string'?b.slice(0,20000):(b?'[file]':'')});try{s.call(SS,'jdp_dry_log',JSON.stringify(log.slice(-40)));}catch(e){}}
+  /* what the store remembers on this device goes to the tab only, on top of what is already there */
+  P.getItem=function(k){if(this!==window.localStorage)return g.call(this,k);var v=g.call(SS,'dry:'+k);return v===GONE?null:(v!==null?v:g.call(this,k));};
+  P.setItem=function(k,v){if(this!==window.localStorage)return s.call(this,k,v);s.call(SS,'dry:'+k,String(v));};
+  P.removeItem=function(k){if(this!==window.localStorage)return r.call(this,k);s.call(SS,'dry:'+k,GONE);};
+  function js(o,c){return Promise.resolve(new Response(JSON.stringify(o),{status:c||200,headers:{'Content-Type':'application/json'}}));}
+  function mem(k,v){k='dry:srv:'+k;try{if(v===undefined)return JSON.parse(g.call(SS,k)||'null');s.call(SS,k,JSON.stringify(v));}catch(e){}return null;}
+  var F=window.fetch;
+  window.fetch=function(u,o){var url=String((u&&u.url)||u),m=String((o&&o.method)||(u&&u.method)||'GET').toUpperCase(),q=function(k){var x=new RegExp('[?&]'+k+'=([^&#]*)').exec(url);return x?decodeURIComponent(x[1]):'';};
+    if(m==='GET'||m==='HEAD'){var h=null;   /* read back what this practice run "saved" */
+      if(/\/boards\.php/.test(url)&&q('b')){h=mem('b:'+q('kit')+':'+q('b'));if(h)return h.gone?js({ok:false},404):js({ok:true,board:h});}
+      if(/\/requests\.php/.test(url)&&q('last')){h=mem('last:'+q('kit')+(q('us')?':us':''));if(h)return js({ok:true,last:h});}
+      if(/\/logo\.php/.test(url)){if(/[?&]mk=1/.test(url)){note('blocked page creation',url,'');url=url.replace(/([?&])mk=1&?/,'$1').replace(/[?&]$/,'');return F.call(window,url,o);}return F.apply(window,arguments);}
+      if(/[?&](mk|tick|send|d)=/.test(url)&&/\/_api\//.test(url)){note('blocked',url,'');return js({ok:true,dry:true});}
+      return F.apply(window,arguments);}
+    var b=o&&o.body,B={};note('request',url,b);try{if(typeof b==='string')B=JSON.parse(b)||{};}catch(e){}
+    if(/\/boards\.php/.test(url)){if(/delete=1/.test(url)){mem('b:'+q('kit')+':'+q('b'),{gone:1});return js({ok:true,deleted:true});}
+      var rev=(B.rev|0)+1;mem('b:'+B.kit+':'+B.b,{name:B.name,items:B.items||{},by:B.by||'',hc:B.hc||0,rev:rev,updated:Math.floor(Date.now()/1000)});return js({ok:true,b:B.b,rev:rev,updated:Math.floor(Date.now()/1000)});}
+    if(/\/requests\.php/.test(url)){if(B.q&&B.q.items)mem('last:'+B.kit+(B.q.us?':us':''),Object.assign({t:Math.floor(Date.now()/1000)},B.q));return js({ok:true,id:B.id,mailed:!!B.st});}
+    return new Promise(function(z){setTimeout(function(){js({ok:true,success:'true',dry:true}).then(z);},250);});};
+  try{window.fbq=function(){};navigator.sendBeacon=function(u,b){note('visit',u,'');try{if(b&&b.text)b.text().then(function(t){log.push({t:Date.now(),kind:'visit',url:'events.php',body:t});});}catch(e){}return true;};}catch(e){}
+  var badge=function(){if(document.getElementById('dryb')||!document.body)return;var d=document.createElement('div');d.id='dryb';d.setAttribute('style','position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:2147483000;background:#ffd43b;color:#111;font:700 13px/1.2 Inter,system-ui,sans-serif;padding:6px 12px;border-radius:999px;box-shadow:0 1px 6px rgba(0,0,0,.3);white-space:nowrap;pointer-events:none');d.textContent='Test mode: nothing is saved or sent';document.body.appendChild(d);};
+  if(window.self===window.top){if(document.body)badge();else document.addEventListener('DOMContentLoaded',badge);}
+})();
+})();
 /* v14: short campaign links (Dec 16 2026). justdealspromotions.com/linkedin (root 301) and the no-login backstop
    justdealspromotions.com/?li both become the tracked LinkedIn showcase URL before anything else reads the query.
    ?p=<post> becomes utm_content so each showcase can be compared. */
