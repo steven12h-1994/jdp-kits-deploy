@@ -632,7 +632,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     var b=w.querySelector('.pvadd'),bar=!!w.closest('.p32bar');if(!b)return;
     if(kn||bar){var f0=w.querySelector('form');if(f0)f0.remove();b.style.display='';var t=kn&&N.sent[p.dataset.det]?'\u2713 Sent to Steven':wide;if(b.textContent!==t)b.textContent=t;return;}
     b.style.display='none';if(w.querySelector('form'))return;
-    var F=d.createElement('form');F.className='jdpAskP';F.noValidate=true;F.innerHTML='<input type="email" placeholder="Work email" aria-label="Work email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"><button type="submit">Get my quote</button>';
+    var F=d.createElement('form');F.className='jdpAskP';F.noValidate=true;F.innerHTML='<input type="email" placeholder="Work email" aria-label="Work email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"><button type="submit">'+(w.closest('.gq')?'Show my program':'Get my quote')+'</button>';
     w.insertBefore(F,b);var i=F.querySelector('input');i.addEventListener('input',function(){i.classList.remove('bad');N.typed=i.value;warm(i.value);});if(N.typed)i.value=N.typed;
     F.addEventListener('submit',function(e){e.preventDefault();e.stopPropagation();var q=progOf(d)||p;if(noHead(q))return;
       if(!give(i.value,'Catalog \u2014 program',q.dataset.prog==='team'?'Whole team':q.dataset.nm||'',{prog:q.dataset.prog,x:q.dataset.x||'',need:q.dataset.det||''})){i.classList.add('bad');i.value='';i.placeholder='Enter your work email';i.focus();}else i.blur();});});
@@ -703,30 +703,21 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     var G=[['crew','Field crew','3 tees, 2 hoodies, a jacket, 2 pairs of work pants and a cap'],['hivis','Hi-vis crew','3 hi-vis tees, a vest, 2 hoodies and a parka'],['office','Office & client-facing','2 polos, a dress shirt and a quarter-zip']],P={crew:'crew',hivis:'hivis',office:'premium'},S={crew:'Field crew',hivis:'Hi-vis crew',office:'Office staff'},
       F=document.createElement('form'),h1=hero.querySelector('h1'),sub=hero.querySelector('.wf-sub'),ln=h1.textContent.replace(/[.\s]+$/,''),k=document.createElement('p');
     k.className='hb-k';k.textContent=ln;h1.parentNode.insertBefore(k,h1);h1.textContent='Build your apparel program.';
-    if(sub)sub.textContent='Tell us how many people you\u2019re outfitting. We pick the gear, add your logo and price it.';
-    F.id='wtF';F.className='hb';F.noValidate=true;
-    F.innerHTML='<div class="hb-g">'+G.map(function(x,i){return '<label class="hb-c"><span>'+h(S[x[0]])+'</span><input data-g="'+x[0]+'" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="0" enterkeyhint="'+(i<2?'next':'go')+'" aria-label="'+h(x[1])+': number of people"></label>';}).join('')+'</div>'+
-      '<button type="submit" class="hb-b">Build my program</button><p class="hb-m" id="wtP" aria-live="polite"></p>'+
-      '<p class="hb-o"><a href="/kits/demo/?view=advisor" data-o="adv">Describe what you need</a><a href="/kits/demo/" data-o="cat">Browse the Catalog</a></p>';
+    /* 16:30 (Steven: "guided series of questions followed by a personalized, fully priced program"): the first screen has one button, and it opens the
+       questions. The headcount boxes that sat here asked for numbers before anyone knew what they were for. */
+    if(sub)sub.textContent='Answer three quick questions. See your gear, your logo and your price.';
+    F=document.createElement('div');F.id='wtF';F.className='hb';F.innerHTML='<button type="button" class="hb-b">Build my program</button><p class="hb-o"><a href="/kits/demo/" data-o="cat">Browse the Catalog</a></p>';
     btns.style.display='none';btns.parentNode.insertBefore(F,btns);
-    var I=[].slice.call(F.querySelectorAll('input')),msg=F.querySelector('#wtP');
-    I.forEach(function(i,n){i.addEventListener('input',function(){var v=i.value.replace(/\D/g,'').replace(/^0+/,'');if(v!==i.value)i.value=v;F.classList.remove('hb-bad');msg.textContent='';});
-      i.addEventListener('focus',function(){try{i.select();}catch(e){}});
-      i.addEventListener('keydown',function(e){if(e.key==='Enter'&&I[n+1]&&!I[n+1].value){e.preventDefault();I[n+1].focus();}});});
-    F.addEventListener('submit',function(e){e.preventDefault();e.stopPropagation();var t=0,x='';I.forEach(function(i){var n=+i.value||0;t+=n;if(n)x+='&'+i.dataset.g+'='+n;});
-      if(!t){F.classList.add('hb-bad');msg.textContent='Enter a number for at least one group.';I[0].focus();return;}
-      I.forEach(function(i){i.blur();});enterAt({prog:'team',x:'&people='+t+x,p:'Whole team'});});
-    F.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-o]');if(!a)return;e.preventDefault();e.stopPropagation();if(a.dataset.o==='cat')window.cxOpen('/kits/demo/');else enterAt({view:'advisor',p:'Describe it'});});
-    /* every other main button brings them back to the three numbers */
-    function build(e){if(e){e.preventDefault();e.stopPropagation();}var m=$('mnav');if(m)m.classList.remove('open');tr('build_tap',{});var rm=matchMedia('(prefers-reduced-motion:reduce)').matches;window.scrollTo({top:0,behavior:rm?'auto':'smooth'});try{I[0].focus({preventScroll:true});}catch(_){}}
-    [].forEach.call(document.querySelectorAll('.nav .navcta,.mnav .btn,.mbar .btn'),function(a){a.textContent='Build my program';a.setAttribute('href','#wtF');a.addEventListener('click',build,true);});
+    function build(e){if(e){e.preventDefault();e.stopPropagation();}var m=$('mnav');if(m)m.classList.remove('open');tr('build_tap',{});enterAt({prog:'team',p:'Whole team'});}
+    F.querySelector('.hb-b').addEventListener('click',build);F.querySelector('[data-o]').addEventListener('click',function(e){e.preventDefault();e.stopPropagation();window.cxOpen('/kits/demo/');});
+    [].forEach.call(document.querySelectorAll('.nav .navcta,.mnav .btn,.mbar .btn'),function(a){a.textContent='Build my program';a.setAttribute('href','/kits/demo/?program=team');a.addEventListener('click',build,true);});
     [].forEach.call(document.querySelectorAll('.nav-links,.mnav'),function(n){var p=n.querySelector('a[href="#programs"]'),o=n.querySelector('a[href="#orders"]');if(p)p.textContent='What\u2019s included';
       var c=n.querySelector('a[href="/kits/demo/"]')||document.createElement('a');c.textContent='Browse the Catalog';c.setAttribute('href','/kits/demo/');c.style.display='';if(o)o.parentNode.replaceChild(c,o);else if(p)p.parentNode.insertBefore(c,p.nextSibling);});
     /* what is in it: the same three groups, each opening its full set */
     var H2=document.querySelector('#programs h2');if(H2)H2.textContent='What each person gets';
     var W=document.createElement('div');W.className='wt';W.innerHTML='<div class="wt-h"><b aria-hidden="true">What each person gets.</b><span>A work week of gear for each group. Swap, add or remove anything.</span></div><div class="wt-g">'+G.map(function(x){var im=g.querySelector('.pp[href*="program='+P[x[0]]+'"] img');
         return '<a class="wt-c wt-'+x[0]+'" href="/kits/demo/?program='+P[x[0]]+'" data-p="'+P[x[0]]+'" data-n="'+h(x[1])+'">'+(im?'<span class="wt-i"><img src="'+im.getAttribute('src')+'" alt="'+h(im.alt)+'" width="900" height="1350" loading="lazy" decoding="async"></span>':'')+
-          '<span class="wt-t"><b>'+h(x[1])+'</b><i>'+h(x[2])+'</i><u>See every piece</u></span></a>';}).join('')+'</div><p class="wt-o"><a href="/kits/demo/?view=gifts" data-o="gifts">Looking for employee gifts?</a></p>';
+          '<span class="wt-t"><b>'+h(x[1])+'</b><i>'+h(x[2])+'</i><u>Start with this group</u></span></a>';}).join('')+'</div><p class="wt-o"><a href="/kits/demo/?view=gifts" data-o="gifts">Looking for employee gifts?</a></p>';
     g.style.display='none';g.parentNode.insertBefore(W,g);
     W.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(!a)return;e.preventDefault();e.stopPropagation();if(a.dataset.o)window.jdpAsk('program','Employee Gifts');else enterAt({prog:a.dataset.p,p:a.dataset.n});});
     [].forEach.call(document.querySelectorAll('span'),function(e){if(!e.children.length&&/^Tell the Advisor what your team needs/.test(e.textContent))e.textContent='We pick the gear for each group. Type what you want different, and the price updates.';});
@@ -738,7 +729,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     var mb=document.querySelector('.mbar');if(mb&&window.IntersectionObserver){mb.classList.add('hb-off');new IntersectionObserver(function(L){mb.classList.toggle('hb-off',L[0].isIntersecting);},{threshold:.15}).observe(F);}
     var y=document.createElement('style');y.textContent=
       '.ph .hb-k{margin:0 0 14px;color:#e3e5e7;font-size:17px;line-height:1.3}.ph h1{font-size:clamp(44px,5vw,84px)!important;max-width:9.6em!important;margin-bottom:18px!important}'+
-      '.hb{max-width:560px;margin-top:28px}.hb-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.hb-c{display:block;cursor:text}.hb-c span{display:block;color:#fff;font-size:16px;line-height:1.25;margin-bottom:8px}'+
+      '.hb{max-width:380px;margin-top:30px}.hb-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.hb-c{display:block;cursor:text}.hb-c span{display:block;color:#fff;font-size:16px;line-height:1.25;margin-bottom:8px}'+
       '.hb-c input{display:block;width:100%;height:68px;box-sizing:border-box;border:2px solid #fff;border-radius:4px;background:#fff;color:#0f1214;font-weight:600;font-size:28px;line-height:1;text-align:center;padding:0;-webkit-appearance:none;appearance:none}.hb-c input::placeholder{color:#8a919c;opacity:1}.hb-c input:focus{outline:3px solid #f59e0b;outline-offset:2px}.hb-bad .hb-c input{border-color:#e74c3c}'+
       '.hb-b{display:block;width:100%;height:60px;margin-top:12px;border:0;border-radius:4px;background:#f59e0b;color:#0f1214;font-family:inherit;font-weight:600;font-size:18px;line-height:1;cursor:pointer}.hb-b:hover{background:#ffb02e}.hb-b:focus-visible,.hb-o a:focus-visible,.wt a:focus-visible{outline:3px solid #fff;outline-offset:3px}'+
       '.ph .hb-m{margin:10px 0 0;color:#fff;font-size:15.5px;line-height:1.35}.hb-m:empty{display:none}.ph .hb-o{display:flex;flex-wrap:wrap;gap:0 28px;margin:6px 0 0}.hb-o a{display:inline-flex;align-items:center;min-height:44px;font-size:16px;color:#fff;text-decoration:underline;text-underline-offset:4px}.ph .ph-proof{margin-top:14px}'+
