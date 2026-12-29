@@ -14196,11 +14196,11 @@ function sendFormalQuote(){
     return;}
   /* a request from the sample store: it says who it is from (it used to read "Your Company"), and the homepage around it records the lead, so
      the buyer gets their own store like everyone else (Website Manager, Dec 29 2026) */
-  if(CFG.demo){if(!v('qCompany'))c.company=(/^your (company|team)$/i.test(CFG.client||'')?'':CFG.client)||dCompanyFromSite(dSiteFromEmail(c.email))||'';
+  if(CFG.demo){var _qc=v('qCompany');if(/^your (company|team)$/i.test(_qc))_qc='';if(!_qc)c.company=(/^your (company|team)$/i.test(CFG.client||'')?'':CFG.client)||dCompanyFromSite(dSiteFromEmail(c.email))||'';
     try{if(window.parent!==window&&window.parent.jdpStoreQuote){var _hc=qHcOf();window.parent.jdpStoreQuote(c.email,Object.keys(CART).map(function(k){var it=BYKEY[bkey(k)];return it?((CART[k]||{}).qty||0)+' \u00d7 '+it.name:'';}).filter(Boolean).join(', ')+' \u00b7 '+money0(cartSubtotal()+cartSetup())+(isUS()?' USD':'')+(_hc?' \u00b7 '+_hc+' people':''));}}catch(x){}}
   try{quoteSnapshot();}catch(x){}
   if(!APPROVER){qL().qsent={ref:QREF,email:c.email,st:'sending',t:Date.now()};}var _p43=P43Q&&!APPROVER;
-  persistContact(CFG.demo?{name:c.name,email:c.email,company:v('qCompany')}:c);try{localStorage.setItem('jdp_lead_sent','1');}catch(x){}
+  persistContact(CFG.demo?{name:c.name,email:c.email,company:_qc}:c);try{localStorage.setItem('jdp_lead_sent','1');}catch(x){}
   /* The subject used to end "please confirm" and read like an invoice phish; the first formal quote ever
      sent landed in Spam while every lead email from the same sender reached the inbox. It now reads like them. */
   var body=orderText(c),subj=(APPROVER?'\u2705 Quote APPROVED — ':qL().qre?'\ud83d\udd01 Repeat order — ':'\ud83e\uddfe New quote request — ')+(c.company||(CFG.demo?c.email:CFG.client))+' — '+money(cartSubtotal()+cartSetup())+(isUS()?' USD':'')+' — '+QREF+(c.name?' — '+c.name:'');
