@@ -14259,7 +14259,7 @@ function sendFormalQuote(){
   var payload={name:c.name||'(not given)',email:c.email,company:c.company,_subject:subj,_template:'table',_captcha:'false',
     reference:QREF,profit_report:profitReportText(),kit:body,kit_link:location.href.split('#')[0].split('?')[0],their_list:quoteShareUrl(),
     sizes_from:(Object.keys(CART).some(function(k){return (CART[k]||{}).szset;})?'buyer entered sizes on some lines':'all sizes estimated from headcount')};
-  if(_S&&_S.ok&&!_S.pend)pfFields(payload,_S,1);
+  if(_S&&_S.ok&&!_S.pend)pfFields(payload,_S,1);else try{pfNeed(payload,_S||pfState());}catch(e){}
   var btn=document.getElementById('qGo'),f=document.getElementById('qFile'),file=(f&&f.files&&f.files[0])||null;if(_p43&&!file){qSentPaint();btn=document.getElementById('qGo');}btn.disabled=true;btn.innerHTML='Sending…';
   var done=false,fell=false;
   var ok=function(){if(done||fell)return;done=true;jdpTrack('sent',{src:'quote',n:cartCount()});if(_S&&_S.ok&&!_S.pend){qL().pfok={sig:_S.sig,ref:QREF,t:Date.now()};try{persistLists();}catch(x){}var _ps=document.getElementById('pfSlot');if(_ps&&APPROVER)_ps.innerHTML=pfHtml();}
@@ -16814,7 +16814,9 @@ function pfPic(g,big){var it=g.it,c=g.c,cols=curColsOf(it,c.fit),P=(c.fit==='wom
   return '<span class="pfg qth"><img class="g" src="'+o.g+'" alt="'+esc(it.name+', '+g.p.label)+'">'+o.lg+'</span>';}
 function pfRowHtml(g){return '<li class="pfr">'+pfPic(g)+'<div class="pfx"><span class="pfs" style="background:'+esc(g.cl.rgb||'#fff')+'"><img src="'+g.src+'" alt="Your logo" style="aspect-ratio:'+(g.s.w/g.s.h).toFixed(3)+'"></span>'+
   '<b>'+esc(lgTxt(g.p,g.L))+'</b><span>'+esc(pfWhere(g))+' \u00b7 '+esc(pfHow(g))+' \u00b7 '+esc(pfColTxt(g))+'</span><i>'+esc(pfItems(g,1))+'</i></div></li>';}
-function pfHtml(){var S;try{S=pfState();}catch(e){return '';}if(!S.ok)return '';var L=qL(),ok=L.pfok&&L.pfok.sig===S.sig,sent=qSent()&&qSent().st==='sent',ap=APPROVER||!qAsk(),n=S.G.length,ch=S.pend;
+/* they approved a proof, then picked a logo setup we can't draw (a sleeve badge): say the approval no longer counts, to them and to Steven */
+function pfRedo(S){return !!(qL().pfok&&S.why&&S.why!=='none'&&S.why!=='off');}
+function pfHtml(){var S;try{S=pfState();}catch(e){return '';}if(!S.ok)return pfRedo(S)?'<section class="pf" aria-labelledby="pfH"><h2 id="pfH">Your proof</h2><p class="pfn" role="status">You changed the logos after approving, so your order needs a new proof. '+(qSent()&&qSent().st==='sent'?'Steven will email it to you.':'Request the quote again and Steven will email it to you.')+'</p></section>':'';var L=qL(),ok=L.pfok&&L.pfok.sig===S.sig,sent=qSent()&&qSent().st==='sent',ap=APPROVER||!qAsk(),n=S.G.length,ch=S.pend;
   return '<section class="pf" aria-labelledby="pfH"><h2 id="pfH">Your proof</h2><p class="pfn">The picture shows placement. We make the logo to the size in inches.</p><ul class="pfl'+(n===1?' one':'')+'">'+S.G.map(pfRowHtml).join('')+'</ul>'+
     (S.promo.length?'<p class="pfn">We\u2019ll send the proof for '+esc(S.promo.join(', '))+' separately.</p>':'')+
     '<div class="pff" id="pfF">'+(ok?'<p class="pfok" role="status"><b>\u2713 Proof approved</b></p>':
@@ -16840,7 +16842,8 @@ function pfSheetUrl(){return location.origin+location.pathname+'?b='+encodeURICo
 /* what the server keeps beside the approval: enough to redraw exactly what they saw */
 function pfData(S){return {sig:S.sig,ver:CFG.logo_ver||'',rows:S.G.map(function(g){return {pl:g.p.id,at:pfWhere(g),how:pfHow(g),n:g.n,w:+lgN(g.s.w),h:+lgN(g.s.h),art:pfArt(g.L,g.src),col:pfColTxt(g,1),items:g.l.map(function(x){return {k:x.ck,c:x.cn,q:x.c.qty||0};})};})};}
 var PF_SEND=null;
-function pfFields(P,S,ap){S=S||pfState();if(!S.ok)return P;P.proof=pfText(S);P.proof_link=quoteShareUrl();P.work_order=pfOrder(S,ap);PF_SEND=pfData(S);return P;}
+function pfNeed(P,S){if(!S.ok&&pfRedo(S))P.new_proof_needed='They approved a proof, then changed the logos to a setup the store can\u2019t draw. The store told them you will email a new proof.';return P;}
+function pfFields(P,S,ap){S=S||pfState();if(!S.ok)return pfNeed(P,S);P.proof=pfText(S);P.proof_link=quoteShareUrl();P.work_order=pfOrder(S,ap);PF_SEND=pfData(S);return P;}
 function pfWho(){var s={};try{s=JSON.parse(localStorage.getItem('jdpkit_contact')||'{}')||{};}catch(e){}return {name:s.name||'',email:(qL().qsent&&qL().qsent.email)||s.email||'',company:s.company||CFG.client||''};}
 function pfPost(head,kind,c,S,extra){var P={name:c.name||'(not given)',email:c.email,company:c.company,_subject:head+' \u2014 '+c.company+' \u2014 '+money(cartSubtotal()+cartSetup())+' \u2014 '+QREF+(c.name?' \u2014 '+c.name:''),_template:'table',_captcha:'false',
     reference:QREF,profit_report:profitReportText(),kit:orderText(c),kit_link:location.href.split('#')[0].split('?')[0],their_list:quoteShareUrl(),sizes_from:(Object.keys(CART).some(function(k){return (CART[k]||{}).szset;})?'buyer entered sizes on some lines':'all sizes estimated from headcount')};
