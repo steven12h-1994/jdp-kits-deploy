@@ -1080,5 +1080,7 @@
 "yyc.com": "calgary-airports",
 "zehrgroup.ca": "zehr-group",
 "zenetec.com": "zenetec",
-"zoomermedia.ca": "jdp-zoomer-media"
+"zoomermedia.ca": "jdp-zoomer-media",
+"trencold.com": "jdp-trenton-cold-storage",
+"trentoncoldstorage.com": "jdp-trenton-cold-storage"
 }
