@@ -3555,7 +3555,7 @@ function caCfg(){
   if(VIEW.cat==='carhartt')return null;
   if(typeof noAdvHere==='function'&&noAdvHere())return null;   /* the quarter-zip shelf shows its options, no advisor (2026-11-10) */   /* no advisor on the Carhartt shelf: Carhartt is not recommended (2026-10-14) */
   var c=VIEW.cat,s=VIEW.sub||'all';
-  for(var i=0;i<CADV.length;i++){var g=CADV[i];if(g.applies(c,s)&&caPool(g,caSt(g.id)).length>=3)return g;}
+  for(var i=0;i<CADV.length;i++){var g=CADV[i];if(g.applies(c,s)&&caHasPool(g))return g;}
   return null;
 }
 function caQs(cfg,A){
@@ -4172,7 +4172,8 @@ function caKitSum(cfg,P){var ok=P.filter(function(x){return !x.none;});if(!ok.le
   return '';}
 /* where every advisor lives, for the hub, the rail button and the grid nudge */
 function caCats(){var cats=(typeof CATS!=='undefined'&&CATS.length)?CATS:[];return cats.filter(function(c){return catHasAdvisor(c);});}
-function caCfgFor(c){if(c==='carhartt')return null;for(var i=0;i<CADV.length;i++){var g=CADV[i];if(g.applies(c,'all')&&caPool(g,caSt(g.id)).length>=3)return g;}return null;}
+function caCfgFor(c){if(c==='carhartt')return null;for(var i=0;i<CADV.length;i++){var g=CADV[i];if(g.applies(c,'all')&&caHasPool(g))return g;}return null;}
+function caHasPool(g){if(caPool(g,caSt(g.id)).length>=3)return true;try{return caPool(g,{}).length>=3;}catch(e){return false;}}
 /* jump straight to the first unanswered question of a category's advisor */
 function advGo(c,src){var g=caCfgFor(c);if(!g){setCat(c,true);return;}var A=caSt(g.id);
   if(!caReady(g,A)){A._m='q';var L=caQs(g,A),k=0;while(k<L.length-1&&(L[k].multi?(A[L[k].id]||[]).length:(A[L[k].id]!=null&&A[L[k].id]!=='')))k++;A._i=k;}else A._m='res';
@@ -12887,7 +12888,7 @@ function caNextHtml(cfg){if(cfg.virtual)return '';var G=caIcpG(),o=ICP_CATS[G.ic
   '</div></div>';}
 
 function catHasAdvisor(c){try{if(typeof CADV==='undefined'||c==='carhartt')return false;var keep=VIEW.cat;VIEW.cat=c;
-  var ok=CADV.some(function(g){return g.applies(c,'all')&&caPool(g,caSt(g.id)).length>=3;});VIEW.cat=keep;return ok;}catch(e){return false;}}
+  var ok=CADV.some(function(g){return g.applies(c,'all')&&caHasPool(g);});VIEW.cat=keep;return ok;}catch(e){return false;}}
 /* THE HOME PAGE LEADS WITH THE ADVISOR (2026-10-13). The old grid of category tiles carried a small "Advisor" tag a
    buyer had to notice. Now the first thing under the hero says what the advisor does and hands over a tile per
    advisor -- each showing the first question it will ask -- and one tap lands on that question. Aisles without an
@@ -15938,7 +15939,7 @@ function czReply(q,txt){var t=' '+txt.toLowerCase()+' ',S=czSlots(CZ.c,t),v=S[q.
   if(hits.length>1&&hits[0].s===hits[1].s)return null;return String(hits[0].o.id);}
 
 /* ---- the picks, from the same engines ------------------------------------------------------------------------------ */
-function czRows(tn){return czSafe(function(){var G=czCfg(tn.c);if(!G)return [];var n=tn.n||0,sw=tn.sw||{},out=[];
+function czRows(tn){if(tn&&tn.m)return czMuRows(tn);return czSafe(function(){var G=czCfg(tn.c);if(!G)return [];var n=tn.n||0,sw=tn.sw||{},out=[];
   if(G.ga){var A=czClone(tn.A);delete A._swap;var q0=(G.ga.qs().filter(function(q){return q.id==='qty';})[0]||{}).opts||[],B=q0.filter(function(o){return n>=o.lo&&n<=o.hi;})[0]||q0[0];if(B)A.qty=B.id;if(n)A.n=n;
     var R=G.ga.resolve(A);if(!R||R.none||!R.pick)return [{role:'_',none:true,t:'Nothing we stock fits all of that'+(n?' at '+n:'')+'. Change an answer, or Steven can source the exact thing.'}];
     var set=[{k:R.pick.k,lab:'Our pick',why:R.pick.why}];if(R.lo)set.push({k:R.lo.k,lab:'Lower cost',why:R.lo.why});if(R.hi)set.push({k:R.hi.k,lab:'Step up',why:R.hi.why});
@@ -15954,8 +15955,8 @@ function czRows(tn){return czSafe(function(){var G=czCfg(tn.c);if(!G)return [];v
       var al=r.set.filter(function(o){var z=jwRate(BYKEY[o.k]);return z&&z.tm&&z.tm.lo<T.lo-3;}).sort(function(a,b){return jwRate(BYKEY[a.k]).tm.lo-jwRate(BYKEY[b.k]).tm.lo;})[0];
       r.note=(r.note?r.note+' ':'')+'On its own this suits about '+jwDeg(T.lo)+', so they’ll want a layer under it on colder days.'+(al?' For long stretches outside, the '+caShort(BYKEY[al.k].name)+' is warmer.':'');}catch(e){}});
   return out;});}
-function czColOf(tn,k){var c=(tn.col||{})[k];if(c)return c;if(tn.c==='hivis'){try{return hvColFor(BYKEY[k],tn.A.lime==='1');}catch(e){}}return gaCol(k);}
-function czFacts(r,tn){var it=BYKEY[r.cur.k],F=[];if(!it)return F;if(r.ga){return gaFacts(r.cur.k).map(function(f){return ['',f];});}
+function czColOf(tn,k){var c=(tn.col||{})[k];if(c)return c;var hm=tn.m?tn.m.filter(function(m){return m.c==='hivis';})[0]:null;if(tn.c==='hivis'||(hm&&BYKEY[k]&&BYKEY[k].csa)){try{return hvColFor(BYKEY[k],(hm||tn).A.lime==='1');}catch(e){}}return gaCol(k);}
+function czFacts(r,tn){if(r.tn)tn=r.tn;var it=BYKEY[r.cur.k],F=[];if(!it)return F;if(r.ga){return gaFacts(r.cur.k).map(function(f){return ['',f];});}
   try{F=caFacts(it);if(r.ca.factsFor)F=r.ca.factsFor(it,F,tn.A,r.x)||F;}catch(e){}
   try{F=F.map(function(f){if(f[0]!=='Warmth')return f;var w=jwRate(it);if(!w||/toque|beanie|cap\b|hat\b/i.test(it.name))return ['',''];var T=w.tm;
       return ['Warmth',w.lab+(T?(T.est?', about '+jwDeg(T.lo)+' (our estimate)':(T.one||T.prod?', rated to '+jwDeg(T.lo)+' by '+T.by:', '+T.by+'’s '+jwDeg(T.hi)+' to '+jwDeg(T.lo)+' band')):'')];});}catch(e){}
@@ -16009,13 +16010,15 @@ function czAltWhy(r,o,lo){if(o.lab==='Our pick')return 'What I’d choose for yo
 function czSumChips(tn){var G=czCfg(tn.c);if(!G)return '';var keep=CZ.A,kc=CZ.c;CZ.A=czClone(tn.A);CZ.c=tn.c;var L=[];try{L=czQs();}catch(e){}var h=L.map(function(q){var v=CZ.A[q.id],t=q.multi?(v||[]).map(function(z){return czLab(q,z);}).filter(Boolean).join(', '):czLab(q,v);
       return t?'<button type="button" class="czed" data-czed="'+esc(q.id)+'" title="Change: '+esc(q.q)+'">'+esc(t)+czIco(CZ_PEN,12)+'</button>':'';}).join('');CZ.A=keep;CZ.c=kc;czSync();
   h+='<button type="button" class="czed" data-czed="#n" title="Change the headcount">'+(tn.n?(tn.n+czUn(tn.c)):'Quantity not set')+czIco(CZ_PEN,12)+'</button>';return '<div class="czsum" aria-label="Your answers. Tap one to change it.">'+h+'</div>';}
+function czHvLine(tn,ok,live){var h='';try{var N=hvNeed(tn.A),O=hvOutfit(tn.A,ok.map(function(r){return Object.assign({},r.x,{main:{k:r.cur.k,p:r.p}});}));h+='<p class="czcls"><b>Your crews need CSA Class '+N.c+'.</b> '+esc(hvNeedTxt(N))+(O.st==='ok'?' These pieces meet it.':'')+'</p>';
+      if(O.st!=='ok')h+='<p class="czcls warn">'+esc({legs:'This isn’t Class 3 yet: add pants or bibs with leg bands.',arms:'This isn’t Class 3 yet: add a sleeved hi-vis top. A vest alone has no arm bands.',both:'This isn’t Class 3 yet: it needs a sleeved hi-vis top plus pants or bibs.',low:'One of these is below Class 2. Swap it below.'}[O.st]||'')+
+        (live?(['legs','both'].indexOf(O.st)>=0&&!hvHas(tn.A,'pants')?' <button type="button" class="czlk" data-czpart="pants">Add pants or bibs</button>':'')+(['arms','both'].indexOf(O.st)>=0&&!hvHas(tn.A,'layer')?' <button type="button" class="czlk" data-czpart="layer">Add a hoodie</button>':''):'')+'</p>';}catch(e){}return h;}
 function czResHtml(tn,i,live){var R=czRows(tn);if(!R.length)return '<p>Those picks aren’t in this store any more. Ask again and I’ll find the current ones.</p>';var ok=R.filter(function(r){return !r.none;}),many=ok.length>1,G=czCfg(tn.c),h='';
   var kit=!!(G&&G.ca&&G.ca.roles),tot=ok.reduce(function(a,r){return a+r.p*r.q;},0),one=ok[0];
-  if(ok.length===1&&!R.some(function(r){return r.none;}))h+='<p>'+(tn.lead?czMd(tn.lead)+' ':'')+(one.cur===one.set[0]?'I’d go with the ':'Here’s the ')+'<b>'+esc(caShort(BYKEY[one.cur.k].name))+'</b>. '+esc(one.cur.why||'')+'</p>';
+  if(tn.m)h+=czMuTxt(tn);
+  else if(ok.length===1&&!R.some(function(r){return r.none;}))h+='<p>'+(tn.lead?czMd(tn.lead)+' ':'')+(one.cur===one.set[0]?'I’d go with the ':'Here’s the ')+'<b>'+esc(caShort(BYKEY[one.cur.k].name))+'</b>. '+esc(one.cur.why||'')+'</p>';
   else if(ok.length)h+='<p>'+(tn.lead?czMd(tn.lead)+' ':'')+(kit?('Here’s the full kit, '+ok.length+' piece'+(ok.length===1?'':'s')+' per person.'):('Here’s my pick for each group.'))+'</p>';
-  if(tn.c==='hivis'&&ok.length){try{var N=hvNeed(tn.A),O=hvOutfit(tn.A,ok.map(function(r){return Object.assign({},r.x,{main:{k:r.cur.k,p:r.p}});}));h+='<p class="czcls"><b>Your crews need CSA Class '+N.c+'.</b> '+esc(hvNeedTxt(N))+(O.st==='ok'?' These pieces meet it.':'')+'</p>';
-      if(O.st!=='ok')h+='<p class="czcls warn">'+esc({legs:'This isn’t Class 3 yet: add pants or bibs with leg bands.',arms:'This isn’t Class 3 yet: add a sleeved hi-vis top. A vest alone has no arm bands.',both:'This isn’t Class 3 yet: it needs a sleeved hi-vis top plus pants or bibs.',low:'One of these is below Class 2. Swap it below.'}[O.st]||'')+
-        (live?(['legs','both'].indexOf(O.st)>=0&&!hvHas(tn.A,'pants')?' <button type="button" class="czlk" data-czpart="pants">Add pants or bibs</button>':'')+(['arms','both'].indexOf(O.st)>=0&&!hvHas(tn.A,'layer')?' <button type="button" class="czlk" data-czpart="layer">Add a hoodie</button>':''):'')+'</p>';}catch(e){}}
+  if(tn.m){tn.m.forEach(function(m,j){var o=ok.filter(function(r){return r.tn===m;});if(m.c==='hivis'&&o.length)h+=czHvLine(m,o,false);});}else if(tn.c==='hivis'&&ok.length)h+=czHvLine(tn,ok,live);
   h+='<div class="czcards'+(many?' many':'')+'">'+R.map(function(r){return czCard(tn,i,r,many||R.length>1);}).join('')+'</div>';
   if(one&&one.box&&!isUS()&&one.cur===one.set[0]){h+='<div class="czbox"><b>'+esc(one.box.title||'Make it a gift box')+'</b>'+one.box.adds.map(function(k){var inn=cartHasAny(k);return '<div>'+czShot(k)+'<span>'+esc(caShort(BYKEY[k].name))+'<i>'+money(gaUnit(k,one.q))+' each</i></span><button type="button" class="czlk" data-czaddk="'+esc(k)+'|'+one.q+'"'+(inn?' disabled':'')+'>'+(inn?'Added':'Add')+'</button></div>';}).join('')+'</div>';}
   if(many){var all=ok.every(function(r){return cartHasAny(r.cur.k);}),ppl=kit?ok[0].q:0;
@@ -16023,7 +16026,7 @@ function czResHtml(tn,i,live){var R=czRows(tn);if(!R.length)return '<p>Those pic
   if(ok.length)h+='<p class="czfine2">'+(tn.n?'':'Priced at the minimum until you give me a headcount. ')+(tn.n&&tn.n<moq()&&ok.some(function(r){return !gaPromo(r.cur.k);})?('Our minimum is '+moq()+' pieces a style, so that’s what I’ve priced. '):'')+(ok.some(function(r){return lgInc(r.cur.k)==='your logo included';})?'One-time logo setup, tax and freight are':'Tax and freight are')+' itemized on your quote.</p>';
   if(live){h+=czSumChips(tn);var s=[];
     if(ok.length){if(ok.some(function(r){return r.set.some(function(o){return gaUnit(o.k,r.q)<r.p-0.49;});}))s.push('Something cheaper');if(ok.some(function(r){return r.set.some(function(o){return gaUnit(o.k,r.q)>r.p+0.49;});}))s.push('A step up');
-      if(G.ca&&!tn.A.lad&&(G.ca.toggles||[]).some(function(x){return x.id==='lad';})&&ok.some(function(r){return !hasLadies(BYKEY[r.cur.k]);}))s.push('With women’s cuts');}
+      if(G&&G.ca&&!tn.A.lad&&(G.ca.toggles||[]).some(function(x){return x.id==='lad';})&&ok.some(function(r){return !hasLadies(BYKEY[r.cur.k]);}))s.push('With women’s cuts');}
     (CZ.q||[]).slice(0,2).forEach(function(c){s.push({c:c,t:'Next: '+CZ_NAME[c]});});
     if(!(CZ.q||[]).length)s.push({c:'#',t:'Find something else'});
     h+='<div class="czsug">'+s.map(function(x){return typeof x==='string'?'<button type="button" class="czch" data-czsay="'+esc(x)+'">'+esc(x)+'</button>':'<button type="button" class="czch" data-czc="'+x.c+'">'+esc(x.t)+'</button>';}).join('')+'</div>';}
@@ -16041,8 +16044,8 @@ function czTurn(i){var tn=CZ.T[i],live=i===CZ.T.length-1;if(!tn)return '';
       if(tn.sug&&live)b+='<div class="czsug">'+tn.sug.map(function(s){return '<button type="button" class="czch" data-czsay="'+esc(s)+'">'+esc(s)+'</button>';}).join('')+'</div>';}
   }catch(e){b='<p>Something went wrong showing that. Try again, or ask Steven.</p>'+czPersonHtml();}
   return '<div class="czt a'+(tn.k==='res'?' res':'')+'" data-i="'+i+'"><span class="czav" aria-hidden="true">'+caSvg('spark',16)+'</span><div class="czb">'+b+'</div></div>';}
-function czPrompts(){var us=isUS();var L=us?['Polos for our office team','Winter jackets for 40 drivers','Hoodies for the warehouse','60 field crew and 20 office staff','Client gifts under $90','Laptop backpacks for new hires']
-    :['60 field crew, 40 hi-vis and 20 office staff','Winter jackets for 40 drivers','Hi-vis for a night road crew','Work pants for 25 installers','Polos for our office team','Client gifts under $90','Toques and hoodies for the shop'];
+function czPrompts(){var us=isUS();var L=us?['60 hoodies for the crew and 20 polos for the office','Winter jackets for 40 drivers','Hoodies for the warehouse','60 field crew and 20 office staff','Client gifts under $90','Laptop backpacks for new hires']
+    :['60 field crew, 40 hi-vis and 20 office staff','60 hoodies for the crew and 20 polos for the office','Winter jackets for 40 drivers','Hi-vis for a night road crew','Work pants for 25 installers','Client gifts under $90','Toques and hoodies for the shop'];
   return L.filter(function(t){var I=czIntent(t);return (I&&I.c)||czTeam(t);});}
 function czBar(home){return '<form class="czbar" id="czForm" autocomplete="off"><textarea id="czIn" rows="1" maxlength="400" placeholder="'+(home?'Tell me what your team needs':'Reply or ask anything')+'" aria-label="Message the Advisor" enterkeyhint="send"></textarea>'+
     '<button type="submit" class="czsend" aria-label="Send" disabled>'+czIco(CZ_UP,20)+'</button></form>';}
@@ -16138,10 +16141,75 @@ function czTeamSum(P){var k=TM,o=null;try{TM=P;o=tmCalc();}catch(e){}finally{TM=
 function czTeamHtml(tn){var o=czTeamSum(tn.P),L=tmIds().map(function(id){return [TM_G[id][1],tn.P[id.replace(/^prog_/,'')]|0];}).filter(function(x){return x[1];}).map(function(x){return x[1].toLocaleString('en-CA')+' '+x[0].charAt(0).toLowerCase()+x[0].slice(1);});if(!o||!o.n)return '<p>Tell me how many people are in each group.</p>';
   return '<p>'+esc((tn.up?'Updated: ':'Got it: ')+(L.length>1?L.slice(0,-1).join(', ')+' and ':'')+L[L.length-1])+'.</p><p>That\u2019s about <b>'+money0(o.total)+(isUS()?' USD':'')+'</b>, or '+money0(o.total/o.n)+' a person. Your logo is included and the gear is already picked, and you can change any of it.</p>'+
     (tn.b&&o.total/o.n>tn.b+1?'<p>You mentioned $'+tn.b+' a person. Open a group and choose \u201cValue\u201d to bring the price down.</p>':'')+(tn.hv?'<p>This store doesn\u2019t carry hi-vis, so those '+tn.hv+' people aren\u2019t in that total. Steven can source it for you.</p>':'')+(tn.x&&tn.x.length?'<p>I couldn\u2019t place \u201c'+esc(tn.x.join('\u201d or \u201c'))+'\u201d. Add them to the closest group.</p>':'')+'<div style="margin-top:14px"><button type="button" class="czgo" data-cztm="1">Open this quote</button></div>';}
+/* DIFFERENT PRODUCTS FOR DIFFERENT GROUPS (Studio, Dec 29 2026). "60 hoodies for the crew and 20 polos for the office" used to become "60 people".
+   Two or more products or groups, each with its own number, are answered together: tn.m holds one request per number ({c,A,n,f,w,g}), and every
+   card, swap, colour and quantity works as it does for a single pick. FR always goes through its own questions, never through assumed answers. */
+var CZ_MONTH=/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2}(st|nd|rd|th)?\b/g;
+function czGrpWord(c,A){var g=CZ_TG.filter(function(x){return x[1].test(c)&&x[0]!=='weather'&&x[0]!=='hivis';})[0],G=(A&&A._g)||czGrp(c).map(function(x){return {office:'office staff',drive:'drivers',ware:'warehouse staff',out:'outdoor crews'}[x];});
+  if(/\bcrews?\b/.test(c)&&(!G.length||G[0]==='outdoor crews'))return 'the crew';return G[0]||(g?(g[0]==='premium'?'office staff':'the crew'):'');}
+/* one request on its own: what they said, plus our usual answer to anything they didn't */
+function czFill(c,A){var kc=CZ.c,kA=CZ.A,G=czCfg(c),id=czId(c),sv=null,f=[];if(!G)return null;try{sv=czClone(G.ga?gaLoad()[id]:CA[id]);}catch(e){}
+  CZ.c=c;CZ.A=czClone(A);try{for(var i=0;i<12;i++){var q=czNext();if(!q)break;var has=function(v){return (q.opts||[]).some(function(o){return String(o.id)===v;});},
+      d=[q.def!=null?String(q.def):'',{site:'day',parts:'vest',wthr:'cool',warm:'3',wx:'3',who:'mixed'}[q.id]||'','outdoor','best','auto'].filter(has)[0]||String(((q.opts||[])[0]||{}).id||'');if(!d)break;
+      CZ.A[q.id]=q.multi?[d]:d;if(['warm','wx','wthr','site'].indexOf(q.id)>=0&&id!=='layers')f.push(q.id);}var R=czClone(CZ.A);
+  }catch(e){R=null;}finally{CZ.c=kc;CZ.A=kA;try{if(G.ga){gaLoad()[id]=sv||{};gaSave();}else{CA[id]=sv||{};caSave();}}catch(e){}czSync();}
+  return R?{A:R,f:f}:null;}
+/* the product in their own word, whole: "hoodies", not the "hoodie" the pattern stops at */
+function czWord(P,h){var m=P&&P[1].exec(h);return m?(m[0]+(/^\w*/.exec(h.slice(m.index+m[0].length))[0])).trim():'';}
+function czMulti(txt){var t=' '+String(txt||'').toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/(\d),(\d{3})\b/g,'$1$2').replace(CZ_MONTH,' ')+' ';
+  if(/\beach\b|\bper (person|head|employee|worker)\b|apiece|\ba person\b/.test(t))return null;
+  var S=[],lead=[],bare=[],ms=[],last=null,bad=0,frs=[];
+  t.split(/[,;:\n+&.]|\band\b|\bplus\b/).forEach(function(c){var h=c.replace(/\bcrews?\b/g,function(m){return /field|site|service|sales/.test(c)?m:'field '+m;}),nums=(c.match(/(^|[^\d$.\-\/])\d{1,5}\b/g)||[]).length,n=czNum(c.replace(/\b(crews?|teams?|groups?)\b/g,'xx')),I=czIntent(h),g=czGrpWord(c);
+    if(n&&nums>1&&!/\b(size|cat|class|oz)\b/.test(c)){bad=1;return;}
+    if(CZ_PROD[0][1].test(c)){if(!n)bad=1;else frs.push([n,c.replace(/\s+/g,' ').replace(/^\s*\d+\s*/,'').trim()]);return;}   /* FR is never answered by assumption: it is named, left out of the total, and gets its own questions */
+    if(I&&I.miss){ms.push([I.miss,n]);return;}
+    if(I&&I.c&&['gifts','event','golf','giftsets','uniform'].indexOf(I.c)>=0){bad=1;return;}
+    if(I&&I.c){var P=CZ_PROD.filter(function(p){return p[0]===I.c;})[0],w=czWord(P,h)||CZ_NAME[I.c];if(I.c==='hivis'){var y=CZ_PROD.filter(function(p){return CZ_WEAR[p[0]]&&p[1].test(h);})[0];w='hi-vis '+(y?czWord(y,h):'vests').replace(/^(safety|hi[- ]?vis)\s/,'');}
+      var x={c:I.c,A:I.A,n:n,w:w,g:g};if(!n){if(last){if(g&&!last.g){last.g=g;var B=czSlots(last.c,h);if(B.who&&!last.A.who){last.A.who=B.who;last.A._g=B._g;}}x.n=last.n;if(!g){x.g=last.g;if(last.A.who&&!x.A.who)x.c0=last.h;}}else{lead.push(x);return;}}
+      x.h=h;x.own=n?1:0;if(n&&lead.length){lead.forEach(function(z){z.n=n;z.h=h;if(!z.g)z.g=g;S.push(z);});lead=[];}if(x.c0){try{var J=czSlots(x.c,x.c0.replace(/\b(hood\w*|polos?|tees?)\b/g,' '));if(J.who){x.A.who=J.who;x.A._g=J._g;}}catch(e){}}S.push(x);last=x;return;}
+    if(!n)return;
+    var src=last||lead[lead.length-1];
+    if(src&&g){(last?[last]:lead).forEach(function(z){var a=czClone(z.A);delete a.who;delete a.team;delete a._g;var J=czSlots(z.c,h);Object.keys(J).forEach(function(k){if(k==='who'||k==='_g'||k==='team')a[k]=J[k];});var y={c:z.c,A:a,n:n,w:z.w,g:g,h:h,own:1};S.push(y);last=y;});lead=[];return;}
+    bare.push([n,c.trim()]);});
+  if(bad||S.filter(function(x){return x.own;}).length+ms.filter(function(x){return x[1];}).length+frs.length<2||!S.length||S.length>8)return null;
+  var sum=S.reduce(function(a,x){return a+(x.own?x.n:0);},0),M=[];
+  for(var i=0;i<S.length;i++){var F=czFill(S[i].c,S[i].A);if(!F)return null;M.push({c:S[i].c,A:F.A,f:F.f,n:S[i].n,w:S[i].w,g:S[i].g});}
+  /* the same product asked for twice for the same group is one request */
+  var bm=/\$\s?(\d{2,4})\b/.exec(t);
+  return {m:M,x:bare.filter(function(b){return b[0]!==sum;}).map(function(b){return b[1];}),ms:ms,fr:frs,b:bm?+bm[1]:0};}
+function czMuN(M){var G={};M.forEach(function(m){var g=m.g||'';G[g]=Math.max(G[g]||0,m.n);});return Object.keys(G).reduce(function(t,g){return t+G[g];},0);}
+function czMuRows(tn){var O=[],Q={};tn.m.forEach(function(m,j){var st=function(o){var r={};Object.keys(o||{}).forEach(function(k){if(k.indexOf(j+':')===0)r[k.slice((j+':').length)]=o[k];});return r;};
+    czRows({c:m.c,A:m.A,n:m.n,sw:st(tn.sw),qs:st(tn.qs)}).forEach(function(r){r.tn=m;r.role=j+':'+r.role;r.lab=m.g?'For '+m.g:m.w.charAt(0).toUpperCase()+m.w.slice(1);if(!r.none){r.n0=(tn.qs||{})[r.role]||m.n;Q[r.cur.k]=(Q[r.cur.k]||0)+r.n0;}O.push(r);});});
+  /* the minimum is per style, so two groups in the same jacket share it */
+  O.forEach(function(r){if(r.none)return;var s=Q[r.cur.k];if(s>r.n0){if(s>=gaMin(r.cur.k))r.q=r.n0;r.p=gaUnit(r.cur.k,s);}
+      if(r.q>r.n0&&!r.ga)r.note=(r.note?r.note+' ':'')+'Our minimum is '+moq()+' pieces a style, so that\u2019s what I\u2019ve priced.';});return O;}
+function czMuTxt(tn){var J=function(L){return L.length>1?L.slice(0,-1).join(', ')+' and '+L[L.length-1]:L[0]||'';},as=[];
+  tn.m.forEach(function(m){var mine=[];(m.f||[]).forEach(function(id){if(id==='wthr'&&(m.A.parts||[]).join()==='vest')return;var kc=CZ.c,kA=CZ.A,l='';CZ.c=m.c;CZ.A=czClone(m.A);try{var q=czQ(id);l=q?czLab(q,m.A[id]):'';}catch(e){}CZ.c=kc;CZ.A=kA;czSync();if(id==='site')l='daytime work near traffic';if(l)mine.push(l.charAt(0).toLowerCase()+l.slice(1));});if(mine.length){var z=mine.join(', ')+' for the '+m.w;if(as.indexOf(z)<0)as.push(z);}});
+  return '<p>'+esc((tn.lead||'Got it:')+' '+J(tn.m.map(function(m){return m.n.toLocaleString('en-CA')+' '+m.w+(m.g?' for '+m.g:'');}))+'.')+(as.length?' '+esc('I\u2019ve assumed '+J(as)+'. Tell me if that\u2019s wrong.'):'')+'</p>'+
+    ((tn.ms||[]).length?'<p>'+esc('This store doesn\u2019t carry '+J(tn.ms.map(function(x){return (CZ_NAME[x[0]]||'that')+(x[1]?' (you asked for '+x[1]+')':'');}))+', so '+(tn.ms.length>1?'those aren\u2019t':'that isn\u2019t')+' in the total. Steven can source it for you.')+'</p>':'')+
+    ((tn.fr||[]).length?'<p>'+esc('The '+J(tn.fr.map(function(x){return x[0]+' '+x[1].replace(/\bfr\b/g,'FR');}))+' need'+(tn.fr.length>1||tn.fr[0][0]>1?'':'s')+' to match your hazard assessment, so I\u2019ve left '+(tn.fr[0][0]>1?'them':'it')+' out of this total. Everything below is regular clothing, not FR.')+'</p>'+(czOn('fr')?'<div class="czqf"><button type="button" class="czlk" data-czc="fr">Choose the FR pieces</button></div>':''):'')+
+    ((tn.x||[]).length?'<p>'+esc('I couldn\u2019t place \u201c'+tn.x.join('\u201d or \u201c')+'\u201d. Tell me the product and I\u2019ll add it.')+'</p>':'');}
+/* a follow-up to a joint answer. true = answered here */
+function czMuNext(txt,t,I,n){var tn=CZ.T[CZ.res],T=czClone(tn),hit=0,ask=/\?|^(what|how|when|where|can|do|does|is|are|which)\b/.test(t),go=function(l){T.lead=l;T.k='res';czPush([T]);return true;};
+  if(/cheap|less expensive|lower[- ]?(cost|price)|budget|too (much|expensive|pricey)|save money|more affordable/.test(t)&&!(I&&I.c)){czSwap(-1);return true;}
+  if(/step ?up|premium|nicer|better|upgrade|higher[- ]end|fancier|top of the line/.test(t)&&!(I&&I.c)){czSwap(1);return true;}
+  if(/^\s*(add|order|quote)\b|add (it|them|all|this|these)|to (my|the) quote|i'?ll take/.test(t)&&!(I&&I.c)){czAddAll(CZ.res,true);return true;}
+  if(/\b(why|difference|compare|versus|vs)\b/.test(t)&&!(I&&I.c)){czCompare();return true;}
+  if(n&&!ask){var g=czGrpWord(t),c=I&&I.c,L=T.m.map(function(m,j){return j;}).filter(function(j){var m=T.m[j];return (!c||m.c===c)&&(!g||m.g===g);});
+    if((c||g)&&L.length){L.forEach(function(j){T.m[j].n=n;Object.keys(T.qs||{}).forEach(function(k){if(k.indexOf(j+':')===0)delete T.qs[k];});});T.n=czMuN(T.m);return go('Updated:');}
+    if(!c&&!g){czTell('Which one should be '+n+'? Change the number on its card, or say it like \u201c'+n+' '+T.m[0].w+'\u201d.');return true;}
+    if(c&&/\b(also|add|plus|and)\b/.test(t)&&T.m.length<8){var F=czFill(c,I.A);if(F){T.m.push({c:c,A:F.A,f:F.f,n:n,w:czWord(CZ_PROD.filter(function(p){return p[0]===c;})[0],t)||CZ_NAME[c],g:g});T.n=czMuN(T.m);return go('Added:');}}}
+  var cm=CZ_COL.exec(t);if(cm&&!(I&&I.c)){czColour(cm[1]==='gray'?'grey':cm[1]);return true;}
+  if(!n&&!ask&&!(I&&I.c)){T.m.forEach(function(m){var S=czSlots(m.c,t);Object.keys(S).forEach(function(k){if(k==='who'||k==='_g'||k==='team')return;if(JSON.stringify(S[k])!==JSON.stringify(m.A[k])){m.A[k]=S[k];hit++;}m.f=(m.f||[]).filter(function(z){return z!==k;});});});if(hit)return go('Updated:');}
+  return false;}
+/* add what's on the cards: the same style for two groups is one line with both counts */
+function czMuAdd(tn,ok){var D={};ok.forEach(function(r){D[r.cur.k]=(D[r.cur.k]||0)+r.q;});Object.keys(D).forEach(function(k){gaAddLine(k,D[k],czColOf(tn,k));});}
 function czAnswer(txt,src){var lt=null;for(var li=CZ.T.length-1;li>=0;li--)if(CZ.T[li].r==='a'){lt=CZ.T[li];break;}
   var tmv=czTeam(txt,lt&&lt.k==='team'?lt.P:null);if(tmv){CZ.wait='';CZ.res=-1;CZ.c='';CZ.A={};CZ.n=0;CZ.nk=0;CZ.q=[];try{jdpTrack('adv_chat',{i:'team',n:p45Sum(tmv.P),src:src||'typed'});}catch(e){}return czPush([{r:'a',k:'team',P:tmv.P,x:tmv.x,hv:tmv.hv,b:tmv.b||(lt&&lt.k==='team'?lt.b:0)||0,up:lt&&lt.k==='team'?1:0}]);}
   var t=txt.toLowerCase().replace(/[\u2018\u2019]/g,"'"),I=czIntent(txt),n=czNum(t),hasRes=CZ.res>=0&&!CZ.wait,done='';
   function trk(w){try{jdpTrack('adv_chat',{i:w,c:CZ.c||'',src:src||'typed'});}catch(e){}}
+  var mu=czMulti(txt);if(mu){CZ.wait='';CZ.c='';CZ.A={};CZ.q=[];CZ.nk=0;CZ.n=0;trk('multi');var mn=czMuN(mu.m);if(mn)setHC(mn);return czPush([{r:'a',k:'res',c:'',A:{},m:mu.m,x:mu.x,ms:mu.ms,fr:mu.fr,n:mn,sw:{},col:{},qs:{},lead:''}]);}
+  if(hasRes&&(CZ.T[CZ.res]||{}).m&&!/^\s*(start over|new chat|reset|clear)\b/.test(t)){if(czMuNext(txt,t,I,n)){trk('multi2');return;}hasRes=false;}
   if(/^\s*(start over|new chat|reset|clear)\b/.test(t)){trk('reset');return czReset();}
   /* 1. an answer to the question on screen */
   var q=null;if(CZ.wait&&CZ.wait.charAt(0)!=='#'){q=czQ(CZ.wait);var v=q?czReply(q,txt):null,other=I&&I.c&&I.c!==CZ.c&&['event','gifts','uniform','golf'].indexOf(I.c)<0&&!(q&&['parts','kind','look','style'].indexOf(q.id)>=0)&&(v==null||n>0||txt.split(/\s+/).length>5);
@@ -16185,7 +16253,7 @@ function czReset(){CZ=czNew();ADV_CUR='';czSave();czRender();try{syncViewUrl();}
 function czAddRow(tn,r){gaAddLine(r.cur.k,r.q,czColOf(tn,r.cur.k));}
 function czAddAll(i,typed){var tn=CZ.T[i],ok=czRows(tn).filter(function(r){return !r.none;});if(!ok.length)return;
   if(!typed&&ok.every(function(r){return cartHasAny(r.cur.k);})){openQuote('advisor');return;}
-  ok.forEach(function(r){czAddRow(tn,r);});if(tn.n)setHC(tn.n);try{jdpTrack('ca_add',{c:czId(tn.c),n:ok.length,q:ok.reduce(function(a,r){return a+r.q;},0),src:'chat'});}catch(e){}
+  if(tn.m)czMuAdd(tn,ok);else ok.forEach(function(r){czAddRow(tn,r);});if(tn.n)setHC(tn.n);try{jdpTrack('ca_add',{c:czId(tn.c),n:ok.length,q:ok.reduce(function(a,r){return a+r.q;},0),src:'chat'});}catch(e){}
   czRedraw(i);czAdded(ok.length);}
 function czAdded(n){CZ.wait='';czPush([{r:'a',k:'say',t:(n>1?'Added all '+n+' to your quote.':'Added to your quote.')+' Sizes and logo placement are set there. What else does the team need?',done:1,sug:['View my quote'].concat((CZ.q||[]).length?['Show me '+CZ_NAME[CZ.q[0]]]:['Hats to match','Hoodies for the same team'].filter(function(s){var I=czIntent(s);return I&&I.c&&I.c!==CZ.c;}))}]);}
 function czAskSteven(){try{jdpTrack('xp_ask',{c:czId(CZ.c)||'chat'});}catch(e){}openSourcing('');var nt=document.getElementById('coNote');if(nt&&!nt.value){var L=['From my chat with the Advisor:'];CZ.T.filter(function(t){return t.r==='u';}).slice(-6).forEach(function(t){L.push('- '+t.t);});
@@ -16226,7 +16294,7 @@ function czWire(el){var f=el.querySelector('#czForm'),ta=el.querySelector('#czIn
     if(d.czaddk!=null){var a=d.czaddk.split('|');gaAddLine(a[0],+a[1],gaCol(a[0]));toast('Added to your quote · '+BYKEY[a[0]].name);czRedraw(i);return;}});
   el.addEventListener('change',function(e){var t=e.target;if(!t.dataset||t.dataset.czqi==null)return;var h=t.closest('.czt'),i=+h.dataset.i;czQty(i,CZ.T[i],t.closest('.czcard').dataset.role,parseInt(t.value,10)||0);});}
 /* in a kit everyone gets one of each, so one count moves the whole kit; separate groups move on their own */
-function czQty(i,tn,role,v){v=Math.max(1,Math.min(99999,v));var G=czCfg(tn.c);tn.qs=tn.qs||{};if(G&&G.ca&&G.ca.roles)czRows(tn).forEach(function(r){tn.qs[r.role]=v;});else tn.qs[role]=v;if(!(G&&G.ca)||czRows(tn).length===1||(G.ca&&G.ca.roles)){tn.n=v;if(i===CZ.res){CZ.n=v;CZ.nk=1;}}czRedraw(i);}
+function czQty(i,tn,role,v){v=Math.max(1,Math.min(99999,v));var G=czCfg(tn.c);tn.qs=tn.qs||{};if(G&&G.ca&&G.ca.roles)czRows(tn).forEach(function(r){tn.qs[r.role]=v;});else tn.qs[role]=v;if(!tn.m)if(!(G&&G.ca)||czRows(tn).length===1||(G.ca&&G.ca.roles)){tn.n=v;if(i===CZ.res){CZ.n=v;CZ.nk=1;}}czRedraw(i);}
 
 /* ---- it takes over the Advisor tab ---------------------------------------------------------------------------------------- */
 renderAdvView=function(){czLoad();var c=ADV_CUR;
