@@ -526,6 +526,9 @@ function colInList(cols,name){for(var i=0;i<cols.length;i++)if(cols[i].name===na
 // colInList falls back to cols[0] so callers always have something to render. When the question is
 // "does this set actually contain that colour", that fallback is a wrong answer -- hence this.
 function hasCol(cols,name){for(var i=0;i<(cols||[]).length;i++)if(cols[i].name===name)return true;return false;}
+/* the maker's colour name, plus what it looks like when the two differ (a "Black" micro-check that reads light grey). Buyers see both; the
+   work order, the order email and saved quotes keep the maker's name alone. */
+function csy(it,n,sep){var t='';[it&&it.cols,it&&it.wcols].forEach(function(L){(L||[]).forEach(function(x){if(x.name===n&&x.say)t=x.say;});});return (n||'')+(t?(sep||' (')+t+(sep?'':')'):'');}
 function curColsOf(item,fit){return (fit==='womens'&&item.wcols&&item.wcols.length)?item.wcols:item.cols;}
 function placeOf(item,pid){for(var i=0;i<item.places.length;i++)if(item.places[i].id===pid)return item.places[i];return null;}
 /* ---------- one cart line PER FIT ------------------------------------------------------------
@@ -6883,7 +6886,7 @@ function sheetSizes(){return itemSizes(BYKEY[bkey(SH.key)],SH.fit);}
 function sizeTotal(sz){sz=sz||{};var t=0;for(var k in sz){t+=parseInt(sz[k],10)||0;}return t;}
 /* the quantity the sheet PRICES at: every colour line on the sheet plus the other cut already in the
    quote -- exactly what tierQty() will count once it is added, so sheet and quote never disagree */
-function effQty(){return sheetTotal()+otherFitQty();}
+function effQty(){return sheetTotal()+otherFitQty()+otherPgQty();}
 // The next price tier above q (or null). Used to nudge orders up to the next volume break.
 function nextTier(q){var t=CFG.pricing.cols||[];for(var i=0;i<t.length;i++){if(q<t[i])return t[i];}return null;}
 function savingsNudge(key,decos,q){var nt=nextTier(q);if(!nt)return null;var a=unitPrice(key,decos,q),b=unitPrice(key,decos,nt);var pct=a>0?Math.round((1-b/a)*100):0;if(pct<=0)return null;return {need:nt-q,tier:nt,pct:pct};}
@@ -7385,7 +7388,7 @@ function sheetLinesFromCart(key,fit){
   /* two lines that ended up on the same colour (e.g. recoloured on a board) MERGE -- quantities and
      sizes add up -- so reopening the sheet can never silently drop pieces */
   var out=[];
-  linesOf(key,fit).forEach(function(k){var c=CART[k]||{};
+  shLines(fit).forEach(function(k){var c=CART[k]||{};
     var nm=hasCol(cols,c.colour)?c.colour:((cols[0]||{}).name||c.colour);
     var q=(sizeSum(c.sizes)||c.qty||0),sz=Object.assign({},c.sizes||{});
     if(seen[nm]!=null){var L=out[seen[nm]];
@@ -7396,6 +7399,19 @@ function sheetLinesFromCart(key,fit){
   return out;}
 function setActiveLine(i){if(!SH.lines[i])return;SH.li=i;SH.colour=SH.lines[i].colour;}
 /* rewrite one style+cut's quote lines in place, keeping their position in the quote */
+/* A QUOTE LINE KEEPS ITS GROUP WHEN IT IS EDITED (Website Manager, 2026-12-29). The sheet rebuilt a line from quantity, colour, logo and
+   fit only, so an edited shirt fell out of "Office & client-facing" into "Also on this quote" and stopped following that group's headcount.
+   A quantity the buyer typed keeps its ratio to the group (pc), as p45Set expects. */
+function sizeKeyed(z){return Object.keys(z||{}).filter(function(k){return +z[k]>0;}).sort().map(function(k){return [k,+z[k]];});}
+function pgOf(k){var e=(CART||{})[k];return e&&e.pn&&e.prog&&e.prog!==1?String(e.prog):'';}
+function pgKeep(e,o,same,i){if(!o)return e;['prog','pn','plab','tp','tr'].forEach(function(f){if(o[f]!=null)e[f]=JSON.parse(JSON.stringify(o[f]));});if(o.px&&!i)e.px=o.px;
+  if(same)['per','pc','paf'].forEach(function(f){if(o[f]!=null)e[f]=o[f];});else if(e.pn)e.pc=1;return e;}
+/* the lines the open sheet is about: the same style can sit in two groups, and editing one must not touch the other */
+function shLines(fit){var L=linesOf(SH.key,fit);if(SH.pg==null&&L.length)SH.pg=pgOf(L[0]);return L.filter(function(k){return pgOf(k)===(SH.pg||'');});}
+function otherPgQty(){if(!SH||!SH.key||SH.pg==null)return 0;return linesOf(SH.key,SH.fit).reduce(function(t,k){return t+(pgOf(k)===SH.pg?0:((CART[k]||{}).qty||0));},0);}
+/* "Change this set" opens the group's own list, so an edit made on the quote is written there too */
+function pgSync(line,decos,same){if(!SH.pg||SH.fit==='womens')return;var id='prog_'+SH.pg,c=p43It(id)[SH.key];if(!c)return;c.colour=line.colour;
+  if(decos.length&&JSON.stringify(decos)!==JSON.stringify(c.decos)){c.decos=JSON.parse(JSON.stringify(decos));c.dx=1;}if(!same)c.pq=lineQty(line);try{p43Save(id);}catch(e){}}
 function replaceGroup(oldKeys,news){
   var keys=Object.keys(CART),out=[],placed=false;
   keys.forEach(function(k){
@@ -7869,7 +7885,7 @@ function openSheet(key,wantCol,fromKey){
     var _oth=(exfit==='womens')?'mens':'womens';
     if(hasCol(curColsOf(item,_oth),wantCol))exfit=_oth;
   }
-  SH={key:key,colour:wantCol||(ex&&ex.colour)||BCOL[key+'|'+exfit]||vm.colour,face:'front',gimg:null,D:{},showExtra:false,fit:exfit,lines:[],li:0};
+  SH={key:key,colour:wantCol||(ex&&ex.colour)||BCOL[key+'|'+exfit]||vm.colour,face:'front',gimg:null,D:{},showExtra:false,fit:exfit,lines:[],li:0,pg:ex?pgOf(_ck):null};
   // if the saved colour isn't in the active fit's colour set, fall back to that set's first colour
   var _cc=curColsOf(item,SH.fit);if(!colInList(_cc,SH.colour)||colInList(_cc,SH.colour).name!==SH.colour)SH.colour=_cc[0].name;
   /* MULTI-COLOUR (round 24): every colour of this style+cut already in the quote opens together, and
@@ -8636,7 +8652,7 @@ function renderPromoSheet(){
   sh.querySelectorAll('.ppick').forEach(function(b){b.addEventListener('click',function(){SH.qty=+b.dataset.q;renderPromoSheet();});});
   sh.querySelectorAll('.pqty button').forEach(function(b){b.addEventListener('click',function(){var cur=parseInt(document.getElementById('pqin').value,10)||min;SH.qty=Math.max(min,cur+parseInt(b.dataset.d,10));renderPromoSheet();});});
   var qin=document.getElementById('pqin');if(qin)qin.addEventListener('change',function(){SH.qty=Math.max(min,parseInt(qin.value,10)||min);renderPromoSheet();});
-  document.getElementById('shAdd').addEventListener('click',function(){var was=!!CART[SH.key];CART[SH.key]={qty:q.qty,colour:SH.colour,mi:SH.mi,locs:SH.locs,promo:true};saveCart();closeAll();refreshCartUI();syncBoardIfOpen();if(QEDIT&&quoteOpen()){QEDIT=null;quoteRefresh();toast('Updated · '+item.name);return;}toast((was?'Updated · ':'Added · ')+item.name);});
+  document.getElementById('shAdd').addEventListener('click',function(){var _pk=(QEDIT&&bkey(QEDIT)===SH.key&&CART[QEDIT])?QEDIT:SH.key,_po=CART[_pk],was=!!_po;CART[_pk]=pgKeep({qty:q.qty,colour:SH.colour,mi:SH.mi,locs:SH.locs,promo:true},_po,_po&&_po.qty===q.qty);if(pgOf(_pk))p45Paf(CART);saveCart();closeAll();refreshCartUI();syncBoardIfOpen();if(QEDIT&&quoteOpen()){QEDIT=null;quoteRefresh();toast('Updated · '+item.name);return;}toast((was?'Updated · ':'Added · ')+item.name);});
 }
 function pdpSizesHtml(it){
   if(!it||oneSize(it))return '';
@@ -8733,8 +8749,8 @@ function renderSheet(){
   /* ---- colour ---- */
   var chips=cols.map(function(c){var li=used[c.name];
     var badge=(li!=null&&multi)?('<span class="ccb">'+lineQty(SH.lines[li])+'</span>'):'';
-    return '<button class="cchip'+(c.name===SH.colour?' on':'')+(li!=null?' inl':'')+'" data-col="'+esc(c.name)+'" style="background-image:url('+gurl(c.front)+')" title="'+esc(c.name)+'" aria-label="'+esc(c.name)+(li!=null?' (in this order)':'')+'">'+badge+'</button>';}).join('');
-  var colBlk='<div class="r5blk"><div class="r5lab"><span>Colour</span><b>'+esc(SH.colour)+'</b>'+
+    return '<button class="cchip'+(c.name===SH.colour?' on':'')+(li!=null?' inl':'')+'" data-col="'+esc(c.name)+'" style="background-image:url('+gurl(c.front)+')" title="'+esc(csy(item,c.name))+'" aria-label="'+esc(csy(item,c.name))+(li!=null?' (in this order)':'')+'">'+badge+'</button>';}).join('');
+  var colBlk='<div class="r5blk"><div class="r5lab"><span>Colour</span><b>'+esc(csy(item,SH.colour))+'</b>'+
     (multi?'<i>editing this colour\u2019s line</i>':'')+'</div><div class="cchips">'+chips+'</div></div>';
   /* ---- quantity: one stepper, and the three price breaks double as one-tap presets ---- */
   var stepper=function(i){var l=SH.lines[i],lq=lineQty(l);
@@ -8752,7 +8768,7 @@ function renderSheet(){
   var unusedN=cols.filter(function(c){return used[c.name]==null;}).length;
   var linesHtml=multi?('<div class="r5lines">'+SH.lines.map(function(l,i){var c=colInList(cols,l.colour)||cols[0]||{};
       return '<div class="mcl r5l'+(i===SH.li?' on':'')+'" data-li="'+i+'"><span class="mclsw" style="background-image:url('+gurl(c.front)+')"></span>'+
-        '<span class="mclnm"><b>'+esc(l.colour)+'</b>'+(l.fresh&&i===SH.li?'<span class="mclhint">\u2191 pick its colour</span>':'')+'</span>'+
+        '<span class="mclnm"><b>'+esc(csy(item,l.colour))+'</b>'+(l.fresh&&i===SH.li?'<span class="mclhint">\u2191 pick its colour</span>':'')+'</span>'+
         stepper(i)+'<button type="button" class="mclrm" data-lrm="'+i+'" aria-label="Remove '+esc(l.colour)+'">\u2715</button></div>';}).join('')+
       '<div class="mcltot"><span>Total \u00b7 all colours count toward the price</span><b>'+tot+' pcs</b></div></div>'):'';
   var qtyBlk='<div class="r5blk" id="shQty"><div class="r5lab"><span>Quantity</span><i>minimum '+moq()+'</i></div>'+
@@ -8882,7 +8898,10 @@ function renderSheet(){
     else{var seen={},szs=sheetSizes();SH.lines=SH.lines.map(function(l){
         var nm=hasCol(cc,l.colour)?l.colour:'';if(!nm||seen[nm])return null;seen[nm]=1;
         var sz={};Object.keys(l.sizes||{}).forEach(function(z){if(szs.indexOf(z)>=0&&l.sizes[z])sz[z]=l.sizes[z];});
-        return {colour:nm,qty:lineQty(l),sizes:sizeSum(sz)?sz:{}};}).filter(Boolean);
+        
+        /* estimated sizes are worked out again for the other cut, or the pieces in a size it isn't made in (3XL in most ladies' runs) vanish */
+        var q=lineQty(l),est=(CART[l.ck]&&!CART[l.ck].szset)||l.est;if(est&&sizeSum(l.sizes)&&!oneSize(item))return {colour:nm,qty:q,sizes:spreadSizes(q,SH.fit,item),ck:l.ck,est:1};
+        return {colour:nm,qty:q,sizes:sizeSum(sz)?sz:{},ck:l.ck};}).filter(Boolean);
       if(!SH.lines.length)SH.lines=[{colour:cc[0].name,qty:Math.max(moq(),sheetTotal()),sizes:{}}];}
     setActiveLine(Math.max(0,lineIdx(SH.colour)));
     swapPreview();renderSheet();});});
@@ -9011,16 +9030,22 @@ function addFromSheet(){
   toQuoteList();var _moved=ensureWritable();
   var decos=[];
   Object.keys(SH.D).forEach(function(pl){var d=SH.D[pl];if(d.on)decos.push({pl:pl,lg:d.lg,ink:d.ink,method:d.method,colours:d.colours||1,on:true});});
-  var old=linesOf(SH.key,SH.fit),was=old.length>0;
+  var old=shLines(SH.fit),was=old.length>0;
   /* converting a quote line to the other cut replaces that cut's lines, as it always has */
   if(QEDIT&&bkey(QEDIT)===SH.key&&fitOfKey(QEDIT)!==((SH.fit==='womens')?'womens':'mens'))
-    old=old.concat(linesOf(QEDIT,fitOfKey(QEDIT)));
+    old=old.concat(linesOf(QEDIT,fitOfKey(QEDIT)).filter(function(k){return pgOf(k)===(SH.pg||'');}));
+  var _o=old.map(function(k){return CART[k];}),_ki=0,_same=lines.length===1&&_o.length===1&&lineQty(lines[0])===(_o[0].qty||0);
+  var _key=function(){var k;do{k=ckey(SH.key,SH.fit,++_ki);}while(CART[k]&&old.indexOf(k)<0);return k;};
   var news=lines.map(function(l,i){
     var e={qty:lineQty(l),colour:l.colour,decos:JSON.parse(JSON.stringify(decos)),fit:SH.fit};
     var sz={};sheetSizes().forEach(function(s){if(l.sizes&&l.sizes[s])sz[s]=l.sizes[s];});
-    if(Object.keys(sz).length){e.sizes=sz;e.szset=1;saveSpread(sz,SH.fit,BYKEY[SH.key].name);}
-    return {k:ckey(SH.key,SH.fit,i+1),e:e};});
-  replaceGroup(old,news);
+    if(Object.keys(sz).length){e.sizes=sz;
+      /* our estimate, untouched, is still an estimate: recolouring a piece must not freeze its sizes at today's headcount */
+      var _q=JSON.stringify(sizeKeyed(sz)),_est=_o.some(function(o){return !o.szset&&o.sizes&&JSON.stringify(sizeKeyed(o.sizes))===_q;})||(l.est&&JSON.stringify(sizeKeyed(spreadSizes(sizeSum(sz),SH.fit,BYKEY[SH.key])))===_q);
+      if(!_est){e.szset=1;saveSpread(sz,SH.fit,BYKEY[SH.key].name);}}
+    pgKeep(e,_o.filter(function(o){return o.colour===l.colour;})[0]||_o[0],_same,i);
+    return {k:_key(),e:e};});
+  replaceGroup(old,news);if(SH.pg){p45Paf(CART);if(lines.length===1)pgSync(lines[0],decos,_same);}
   saveCart();var _k=SH.key,_col=lines[0].colour,_fit=SH.fit,_n=lines.length;closeAll();refreshCartUI();syncBoardIfOpen();
   if(QEDIT&&quoteOpen()){var _ed=QEDIT;QEDIT=null;
     if(bkey(_ed)!==_k&&CART[_ed]){delete CART[_ed];saveCart();}
@@ -9078,16 +9103,16 @@ function addToQuoteQuick(key){
   else{var vm=vmOf(key),ex=CART[key];
     var q=hcQty(it),e={qty:q,colour:(ex&&ex.colour)||browseColour(key,it)||vm.colour,decos:recCartDecos(key)};
     if(getHC()&&!oneSize(it)){e.sizes=spreadSizes(q,'mens',it);e.qty=sizeSum(e.sizes);}
-    CART[key]=e;saveCart();refreshCartUI();syncBoardIfOpen();}
+    CART[key]=pgKeep(e,ex,ex&&ex.qty===e.qty);if(pgOf(key))p45Paf(CART);saveCart();refreshCartUI();syncBoardIfOpen();}
   jdpTrack('add',{k:key,src:'card'});
   toast('Added to your quote · '+it.name);
 }
 function quickAdd(key){
   if(!BYKEY[key])return;var it=BYKEY[key],vm=vmOf(key),ex=CART[key];
-  if(it.layer==='promo'){CART[key]={qty:(ex&&ex.qty)||it.moq||1,colour:(ex&&ex.colour)||(it.cols[0]||{}).name,mi:(ex&&ex.mi)||0,locs:(ex&&ex.locs)||1,promo:true};saveCart();refreshCartUI();toast('Added · '+it.name);return;}
+  if(it.layer==='promo'){CART[key]=pgKeep({qty:(ex&&ex.qty)||it.moq||1,colour:(ex&&ex.colour)||(it.cols[0]||{}).name,mi:(ex&&ex.mi)||0,locs:(ex&&ex.locs)||1,promo:true},ex,1);saveCart();refreshCartUI();toast('Added · '+it.name);return;}
   var _moved=ensureWritable();
   if(_moved)ex=CART[key];                       // different list -- re-read any existing line
-  CART[key]={qty:(ex&&ex.qty)||moq(),colour:(ex&&ex.colour)||vm.colour,decos:recCartDecos(key)};
+  CART[key]=pgKeep({qty:(ex&&ex.qty)||moq(),colour:(ex&&ex.colour)||vm.colour,decos:recCartDecos(key)},ex,1);
   saveCart();refreshCartUI();syncBoardIfOpen();
   if(_moved){toast('Added to '+activeName()+' \u2014 the JDP starter list stays as a template');return;}
   // First item ever: say what the kit is FOR. After that, stay out of the way.
@@ -10010,7 +10035,7 @@ function cartLineHtml(k){var it=BYKEY[bkey(k)];if(!it)return '';var c=CART[k];
     var fitb=_ftl?'<span class="fitbadge">'+esc(_ftl)+'</span> ':'';
     var ctrl='<button class="editln" data-edit="'+k+'">'+c.qty+' pcs · '+(c.sizes?'by size':'add sizes')+' ✎</button>';
     return '<div class="ci" data-key="'+k+'"><div class="t" style="background-image:url('+gurl(col.front)+')"></div>'+
-      '<div class="d"><h4>'+esc(it.name)+'</h4><div class="sub">'+fitb+esc(c.colour)+' · '+esc(decoSummary(it,c))+(szsum?'<br><span class="szln">Sizes: '+esc(szsum)+'</span>':'')+'</div>'+
+      '<div class="d"><h4>'+esc(it.name)+'</h4><div class="sub">'+fitb+esc(csy(it,c.colour))+' · '+esc(decoSummary(it,c))+(szsum?'<br><span class="szln">Sizes: '+esc(szsum)+'</span>':'')+'</div>'+
       (nud?'<div class="cinudge">＋'+nud.need+' to reach '+nud.tier+'+ · save '+nud.pct+'%</div>':'')+
       '<div class="row">'+ctrl+'<div class="lp">'+money(unit*c.qty)+'</div></div></div>'+
       '<button class="rm" data-rm="'+k+'" aria-label="Remove">✕</button></div>';}
@@ -13790,7 +13815,7 @@ function quoteLines(){
       var pn=pt.filter(function(t){return t.q>pq;})[0];
       if(pn&&(pn.q-pq)<=Math.max(4,Math.ceil(pn.q*0.12))&&pn.p<e.unit)nud={need:pn.q-pq,tier:pn.q,unit:pn.p};}
     return {ck:ck,e:e,it:it,c:c,thumb:thumb,vol:vol,nud:nud,canSz:!e.promo&&!oneSize(it),
-      det:[c.colour,fitTag(it,c),e.promo?'logo included':decoSummary(it,c)].filter(Boolean).join(' · '),
+      det:[csy(it,c.colour),fitTag(it,c),e.promo?'logo included':decoSummary(it,c)].filter(Boolean).join(' · '),
       sizes:sizesSummary(c,it),sku:fitSku(it,c)};
   }).filter(Boolean);
 }
@@ -14138,7 +14163,7 @@ function qPitch(long,u){
   var F=qFacts(),c=isUS()?' USD':'';
   var s='Here’s our branded apparel quote from Just Deals Promotions: '+styleCount()+' style'+(styleCount()===1?'':'s')+', '+F.pcs+' pieces, '+F.t+c+' before tax and freight'+
     (F.pp?(' (about '+F.pp+' per person)'):'')+'. '+QLOGO[qLogoState(F.L)].pitch;
-  if(long){s+='\n\n'+F.L.slice(0,12).map(function(l){return '• '+l.e.qty+' × '+l.e.name+(l.c&&l.c.colour?(' — '+l.c.colour):'');}).join('\n')+
+  if(long){s+='\n\n'+F.L.slice(0,12).map(function(l){return '• '+l.e.qty+' × '+l.e.name+(l.c&&l.c.colour?(' — '+csy(l.it,l.c.colour)):'');}).join('\n')+
     (F.L.length>12?('\n• and '+(F.L.length-12)+' more'):'')+'\n\nSee every item, change anything or approve it here:\n'+u;}
   else s+=' Have a look: '+u;
   return s;
@@ -15197,11 +15222,12 @@ var GA_HOST={};
 function gaRe(cfg){var h=GA_HOST[cfg.id];if(h&&document.body.contains(h))gaRender(h,cfg);}
 
 /* ---- 8. ACTIONS ----------------------------------------------------------------------------------------------------- */
-function gaAddLine(k,q,col){var it=BYKEY[k];if(!it)return;toQuoteList();q=Math.max(q,gaMin(k));
+function gaAddLine(k,q,col){var it=BYKEY[k];if(!it)return;toQuoteList();q=Math.max(q,gaMin(k));var _g=CART[k];
   if(it.layer==='promo'){var ex=CART[k];CART[k]={qty:q,colour:col||(ex&&ex.colour)||(it.cols[0]||{}).name,mi:(ex&&ex.mi)||0,locs:(ex&&ex.locs)||1,promo:true};}
   else{var e={qty:q,colour:col||browseColour(k,it)||vmOf(k).colour,decos:recCartDecos(k)};
     try{if(!oneSize(it)){e.sizes=spreadSizes(q,'mens',it);e.qty=sizeSum(e.sizes)||q;}}catch(x){}
     CART[k]=e;}
+  if(_g){pgKeep(CART[k],_g,_g.qty===CART[k].qty);if(pgOf(k))p45Paf(CART);}
   saveCart();refreshCartUI();try{syncBoardIfOpen();}catch(x){}}
 function gaAsk(cfg){var A=gaA(cfg.id);jdpTrack('ga_ask',{c:cfg.id});openSourcing('');
   var nt=document.getElementById('coNote');if(nt&&!nt.value){var L=['Please review this '+(cfg.id==='gifts'?'gift':(cfg.noun||''))+' recommendation for us.'];
@@ -16550,7 +16576,7 @@ function p43Stage(k,c){var it=BYKEY[bkey(k)],cols=p43Cols(k,c),col=colInList(col
   return o?'<span class="bstage'+(lp?' p32z':'')+'"'+(lp?' style="--lx:'+lp[1]+';--ly:'+lp[2]+'"':'')+'><img class="g ld" src="'+o.g+'" alt="" loading="lazy" decoding="async">'+o.lg+'</span>':'<span class="bstage"><img class="g ld bimg" src="'+gurl(col.front)+'" alt="" loading="lazy" decoding="async"></span>';}
 function p43Csa(it){if(!it.csa)return '';var k=/CSA Z96 Class \d/.exec(it.csa);return esc(k?k[0].replace('Z96 ','').replace(/ /g,'\u00a0'):'CSA\u00a0Z96');}
 pvCardHtml=function(k){var id=PV_ID,it=BYKEY[bkey(k)];if(!it)return '';var c=p43It(id)[k]||{},cols=p43Cols(k,c),col=colInList(cols,c.colour)||cols[0]||{},lab=p43Lab(id,k),CAP=P43ALL[k]?99:5,ix=cols.indexOf(col),show=cols.slice(0,CAP);if(ix>=CAP)show[CAP-1]=col;
-  var sw=cols.length>1?'<div class="p32sw" role="group" aria-label="Colour for the '+esc(lab)+'">'+show.map(function(q){var s=q===col;return '<button type="button" class="bsw'+(s?' on':'')+'" aria-pressed="'+(s?'true':'false')+'" data-p43c="'+esc(q.name)+'" data-k="'+esc(k)+'" title="'+esc(q.name)+'" aria-label="'+esc(q.name)+'" style="background:'+esc(q.rgb||'#ccc')+'"></button>';}).join('')+
+  var sw=cols.length>1?'<div class="p32sw" role="group" aria-label="Colour for the '+esc(lab)+'">'+show.map(function(q){var s=q===col;return '<button type="button" class="bsw'+(s?' on':'')+'" aria-pressed="'+(s?'true':'false')+'" data-p43c="'+esc(q.name)+'" data-k="'+esc(k)+'" title="'+esc(csy(it,q.name))+'" aria-label="'+esc(csy(it,q.name))+'" style="background:'+esc(q.rgb||'#ccc')+'"></button>';}).join('')+
     (cols.length>show.length?'<button type="button" class="p32mc" data-p43all="'+esc(k)+'" aria-label="Show all '+cols.length+' colours">+'+(cols.length-show.length)+'</button>':'')+'</div>':'';
   var meta=[];if(lab!==it.name)meta.push(esc(it.name));if(it.csa)meta.push(p43Csa(it));if(it.wcols&&it.wcols.length)meta.push('men\u2019s &amp; ladies\u2019');
   if(!hasDecoPlace(it)&&it.layer!=='promo')meta.push('no logo');else if(p44Where(k,c))meta.push(p44Where(k,c));if(!c.pq&&p50Per(id,k)>1)meta.unshift('<b class="p50e">'+p50Per(id,k)+' each</b>');
@@ -16781,13 +16807,13 @@ function pfCols(g){var P=g.a.pal.filter(function(q){return q.s>=.02;});if(g.n&&P
 function pfColTxt(g,hex){var P=pfCols(g);if(!hex&&P.length>4)return 'full colour';var N=[];P.forEach(function(q){var t=pfName(q)+(hex?' '+pfHex(q):'');if(N.indexOf(t)<0)N.push(t);});return hex?N.join(', '):N.length>1?N.slice(0,-1).join(', ')+' and '+N[N.length-1]:N[0];}
 function pfWhere(g){return g.p.label+(g.p.tape?', on the reflective tape':g.p.at?', '+g.p.at:'');}
 function pfHow(g){return g.m==='embroidery'?'stitched':g.m==='screen'?'printed':g.m==='patch'?'patch':'heat transfer';}
-function pfItems(g){var S={},O=[];g.l.forEach(function(x){if(!S[x.nm]){S[x.nm]=[];O.push(x.nm);}if(S[x.nm].indexOf(x.cn)<0)S[x.nm].push(x.cn);});return O.map(function(n){return n+' ('+S[n].join(', ')+')';}).join(', ');}
+function pfItems(g,say){var S={},O=[];g.l.forEach(function(x){var cn=say?csy(x.it,x.cn,', '):x.cn;if(!S[x.nm]){S[x.nm]=[];O.push(x.nm);}if(S[x.nm].indexOf(cn)<0)S[x.nm].push(cn);});return O.map(function(n){return n+' ('+S[n].join(S[n].some(function(c){return c.indexOf(', ')>0;})?'; ':', ')+')';}).join(', ');}
 /* one line per setup: this exact text goes in the approval email, its backup copy and the saved record */
 function pfText(S){return S.G.map(function(g,i){return (i+1)+'. '+pfWhere(g)+' \u00b7 '+pfHow(g)+' \u00b7 '+lgTxt(g.p,g.L)+' \u00b7 '+pfColTxt(g,1)+' \u00b7 '+pfItems(g);}).join('\n');}
 function pfPic(g,big){var it=g.it,c=g.c,cols=curColsOf(it,c.fit),P=(c.fit==='womens'&&it.wplaces&&it.wplaces.length)?it.wplaces:it.places,o=overlayHtml(it,{decos:[].concat(c.decos||[]).filter(function(d){return d.pl===g.p.id;})},c.colour,g.p.face||'front',cols,P);
   return '<span class="pfg qth"><img class="g" src="'+o.g+'" alt="'+esc(it.name+', '+g.p.label)+'">'+o.lg+'</span>';}
 function pfRowHtml(g){return '<li class="pfr">'+pfPic(g)+'<div class="pfx"><span class="pfs" style="background:'+esc(g.cl.rgb||'#fff')+'"><img src="'+g.src+'" alt="Your logo" style="aspect-ratio:'+(g.s.w/g.s.h).toFixed(3)+'"></span>'+
-  '<b>'+esc(lgTxt(g.p,g.L))+'</b><span>'+esc(pfWhere(g))+' \u00b7 '+esc(pfHow(g))+' \u00b7 '+esc(pfColTxt(g))+'</span><i>'+esc(pfItems(g))+'</i></div></li>';}
+  '<b>'+esc(lgTxt(g.p,g.L))+'</b><span>'+esc(pfWhere(g))+' \u00b7 '+esc(pfHow(g))+' \u00b7 '+esc(pfColTxt(g))+'</span><i>'+esc(pfItems(g,1))+'</i></div></li>';}
 function pfHtml(){var S;try{S=pfState();}catch(e){return '';}if(!S.ok)return '';var L=qL(),ok=L.pfok&&L.pfok.sig===S.sig,sent=qSent()&&qSent().st==='sent',ap=APPROVER||!qAsk(),n=S.G.length,ch=S.pend;
   return '<section class="pf" aria-labelledby="pfH"><h2 id="pfH">Your proof</h2><p class="pfn">The picture shows placement. We make the logo to the size in inches.</p><ul class="pfl'+(n===1?' one':'')+'">'+S.G.map(pfRowHtml).join('')+'</ul>'+
     (S.promo.length?'<p class="pfn">We\u2019ll send the proof for '+esc(S.promo.join(', '))+' separately.</p>':'')+
@@ -16798,10 +16824,10 @@ function pfSlot(){return '<div id="pfSlot">'+pfHtml()+'</div>';}
 function pfVerb(){return pfReady()?'Approve quote and proof':'Approve &amp; get free proofs';}
 /* the artwork is read after the quote is on screen; then the proof appears and the button changes with it */
 function pfKick(el){var S;try{S=pfState();}catch(e){return;}pfWire(el);if(S.why||!S.wait.length)return;Promise.all(S.wait.map(pfScan)).then(function(){if(quoteOpen()&&el.isConnected)pfPaint(el);});}
-function pfPaint(el){var s=document.getElementById('pfSlot');if(!s)return;s.innerHTML=pfHtml();pfWire(el);if(qSent()||!pfReady())return;
-  var L=quoteLines(),v=qVerb(L),a=el.querySelector('a.qsumgo'),g=document.getElementById('qGo'),p=document.getElementById('qActP');if(a)a.innerHTML=v+' \u2192';if(g&&!g.disabled&&!qAsk())g.innerHTML=v+' \u2192';if(p)p.innerHTML=pfActP(L);
-  [].forEach.call(el.querySelectorAll('[data-pfl]'),function(x){x.textContent=pfLi(x.dataset.pfl);});}
-function pfLi(w){var r=pfReady();return w==='top'?(r?'Your proof is ready below':'Free proof before anything is made'):(r?'Nothing is made until you approve the proof.':'Nothing is made until you approve a free proof of your logo.');}
+function pfPaint(el){var s=document.getElementById('pfSlot');if(!s)return;s.innerHTML=pfHtml();pfWire(el);[].forEach.call(el.querySelectorAll('[data-pfl]'),function(x){x.textContent=pfLi(x.dataset.pfl);});if(qSent()||!pfReady())return;
+  var L=quoteLines(),v=qVerb(L),a=el.querySelector('a.qsumgo'),g=document.getElementById('qGo'),p=document.getElementById('qActP');if(a)a.innerHTML=v+' \u2192';if(g&&!g.disabled&&!qAsk())g.innerHTML=v+' \u2192';if(p)p.innerHTML=pfActP(L);}
+function pfAp(){try{var S=pfState(),o=qL().pfok;return !!(S.ok&&o&&o.sig===S.sig);}catch(e){return false;}}
+function pfLi(w){if(pfAp())return w==='top'?'Proof approved':'You approved this proof.';var r=pfReady();return w==='top'?(r?'Your proof is ready below':'Free proof before anything is made'):(r?'Nothing is made until you approve the proof.':'Nothing is made until you approve a free proof of your logo.');}
 function pfActP(L){if(!qAsk()&&pfReady())return 'This approves the total, the proof and the sizes shown. No payment now.';var Q=QLOGO[qLogoState(L)];return 'We confirm it in writing'+(Q.proof?' and send '+Q.proof:'')+'. No payment now.';}
 function pfWire(el){var g=document.getElementById('pfGo'),c=document.getElementById('pfC');if(g)g.addEventListener('click',function(){pfApprove(g);});if(c)c.addEventListener('click',pfAsk);}
 /* the work order: everything a decorator needs, no prices */
@@ -17169,7 +17195,7 @@ function owStage(r){var k=r.cur.k,it=BYKEY[k];try{return p43Stage(k,it.layer==='
 function owQsOf(m){var kc=CZ,L=[];CZ=czNew();CZ.c=m.c;CZ.A=czClone(m.A);try{L=czQs().filter(function(q){return ['parts','kind','qty'].indexOf(q.id)<0&&(q.opts||[]).length>1;});}catch(e){}CZ=kc;return L;}
 function owPanel(r){var k=r.cur.k,it=BYKEY[k],m=r.m,cs=r.ga?(it.cols||[]):(browseCols(it)||[]),alts=r.set.filter(function(o){return o.k!==k&&BYKEY[o.k];}),q0=Math.max(r.n||0,gaMin(k)),u=gaUnit(k,q0);
   return '<div class="p47p">'+(r.cur.why?'<p>'+esc(r.cur.why)+'</p>':'')+(r.note?'<p class="p47nt">'+esc(r.note)+'</p>':'')+
-    (cs.length>1?'<div class="p47c" role="group" aria-label="Colour">'+cs.map(function(c){var on=c.name===r.colour;return '<button type="button" class="bsw'+(on?' on':'')+'" aria-pressed="'+on+'" data-owcol="'+esc(c.name)+'" title="'+esc(c.name)+'" aria-label="'+esc(c.name)+'" style="background:'+esc(c.rgb||'#ccc')+'"></button>';}).join('')+'<span>'+esc(r.colour||'')+'</span></div>':'')+
+    (cs.length>1?'<div class="p47c" role="group" aria-label="Colour">'+cs.map(function(c){var on=c.name===r.colour;return '<button type="button" class="bsw'+(on?' on':'')+'" aria-pressed="'+on+'" data-owcol="'+esc(c.name)+'" title="'+esc(c.name)+'" aria-label="'+esc(c.name)+'" style="background:'+esc(c.rgb||'#ccc')+'"></button>';}).join('')+'<span>'+esc(csy(it,r.colour||''))+'</span></div>':'')+
     (alts.length?'<div class="p47a">'+alts.map(function(o){var d=gaUnit(o.k,q0)-u,lo=d<-.49,t=o.lab==='Our pick'?'Our pick':Math.abs(d)<.5?'Same price':(lo?'Save '+money(-d)+' each':money(d)+' more each');return '<button type="button" data-owsw="'+esc(o.k)+'">'+czShot(o.k)+'<span><b>'+esc(caShort(BYKEY[o.k].name))+'</b><em class="'+(lo?'lo':'')+'">'+esc(t)+'</em><i>'+esc(czAltWhy(r,o,lo)||'')+'</i></span></button>';}).join('')+'</div>':'')+
     owQsOf(m).map(function(q){var v=[].concat(m.A[q.id]||[]).map(String);if(q.multi){return '<label class="p47q">'+esc(q.q)+'<select data-owq="'+esc(q.id)+'" data-m="1">'+(v.length>1?'<option selected disabled>Several groups</option>':'')+q.opts.map(function(o){return '<option value="'+esc(o.id)+'"'+(v.length===1&&v[0]===String(o.id)?' selected':'')+'>'+esc(o.lab)+'</option>';}).join('')+'</select></label>';}
       return '<label class="p47q">'+esc(q.q)+'<select data-owq="'+esc(q.id)+'">'+q.opts.map(function(o){return '<option value="'+esc(o.id)+'"'+(v[0]===String(o.id)?' selected':'')+'>'+esc(o.lab)+'</option>';}).join('')+'</select></label>';}).join('')+
