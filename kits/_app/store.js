@@ -16930,7 +16930,7 @@ function owLoad(fresh){czLoad();if(OR&&!fresh)return OR;if(!OR){try{OR=JSON.pars
   return OR;}
 function owRows(){var O=[];(OR||owLoad()).m.forEach(function(m){var R=[];try{R=czRows({c:m.c,A:czClone(m.A),n:m.n||0,sw:m.sw||{},qs:{}});}catch(e){}
     R=R.filter(function(r){return !(m.off||{})[r.role];});var many=R.filter(function(r){return !r.none;}).length>1;
-    R.forEach(function(r){r.m=m;r.id=m.i+':'+r.role;if(!r.none){var v=(m.qs||{})[r.role];r.n=v!=null?v:(m.n||0);r.colour=(m.col||{})[r.cur.k]||czColOf({c:m.c,A:m.A,col:{}},r.cur.k);}
+    R.forEach(function(r){r.m=m;r.id=m.i+':'+r.role;if(!r.none){var v=(m.qs||{})[r.role];r.n=v!=null?v:(m.n||0);r.colour=(m.col||{})[r.cur.k]||czColOf({c:m.c,A:m.A,col:{}},r.cur.k);if(!(m.col||{})[r.cur.k]&&!r.ga&&/ivory|white|cream|natural|stone/i.test(r.colour||'')){var pc=progColourFor(r.cur.k,'Black');if(pc)r.colour=pc;}}
       var w=m.w||CZ_NAME[m.c]||'',l=many&&r.lab?String(r.lab).replace(/^The /,''):w;r.ttl=l.charAt(0).toUpperCase()+l.slice(1)+(m.g?' for '+m.g:'');O.push(r);});});return O;}
 function owSetN(r,n){(r.m.qs=r.m.qs||{})[r.role]=n;}
 function owDrop(r){var m=r.m;(m.off=m.off||{})[r.role]=1;var left=[];try{left=czRows({c:m.c,A:czClone(m.A),n:m.n||0,sw:{},qs:{}}).filter(function(x){return !m.off[x.role];});}catch(e){}if(!left.length)OR.m.splice(OR.m.indexOf(m),1);}
