@@ -17185,7 +17185,7 @@ function owBarHtml(){var any=owAny();return '<form class="p47f" id="owF" autocom
    pre-selected (his Nov 2026 rule). Each answer shows their own logo on the real pieces, and each level shows its price. In the website's sample store a
    last step takes the work email, with the price already on it. Then the program: every piece, its price, one total. The answers sit at the top
    and can each be changed. Colour, logo position and swaps stay behind "Change this set". Tesla's order: package the choices, price them, ask little. */
-var GQ=null,GQT=0,GQ_IMG={crew:'y-crew',hivis:'y-hivis2',premium:'z-client',weather:'y-w1'},GQ_D={crew:'Field, shop and warehouse',hivis:'Road, traffic and job sites that need CSA hi-vis',premium:'Office, sales and managers',weather:'Outside in all conditions'},
+var GQ=null,GQT=0,GQ_IMG={crew:'y-crew',hivis:'y-hivis2',premium:'z-client',weather:'y-w1'},GQ_D={crew:'Field, shop and warehouse',hivis:'Road, traffic and job sites that need CSA gear',premium:'Office, sales and managers',weather:'Outside in all conditions'},
   GQ_SE=[['','All year','Layers for every season'],['warm','Warm weather','Lighter layers'],['cold','Cold weather','Warmer layers and a winter jacket']],GQ_LV=[['v','Value','Our lowest-cost styles'],['','Recommended','The styles we\u2019d choose'],['p','Premium','Our top styles']];
 function gqKn(){try{return localStorage.getItem('jdp_lead_email')||'';}catch(e){return '';}}
 function gqSteps(){return ['who','se','lv'].concat(CFG.demo&&!gqKn()&&!(GQ&&GQ.edit)?['em']:[]);}
@@ -17241,7 +17241,7 @@ function gqChips(){var n=tmList().reduce(function(t,x){return t+x[1];},0);if(!n)
 /* tops, layers, vest, jacket, pants, hat: the order people get dressed in */
 function prKeys(id){var R=[/\btee\b|polo|shirt|long[- ]sleeve|button/i,/hoodie|zip|fleece|crewneck|sweat/i,/\bvest\b/i,/jacket|parka|softshell|puffer|shell|coat/i,/pants|bib|jeans|shorts|overall/i],o=function(k){var l=p43Lab(id,k),i=/jacket|parka/i.test(l)?3:R.findIndex(function(x){return x.test(l);});return i<0?9:i;};return pvOnKeys(id).map(function(k,i){return [o(k),i,k];}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1];}).map(function(x){return x[2];});}
 function prTile(id,k){return '<span><em>'+p43Stage(k,p43It(id)[k]||{})+'</em><b>'+esc(p51Cap(id,k))+'</b><i data-tmu="'+id.replace(/^prog_/,'')+'|'+esc(bkey(k))+'"></i></span>';}
-function tmHtml(){var L=tmList(),dir=p43Direct('team'),dm=!!CFG.demo,R=owRows(),any=owAny();if(GQ&&GQ.on)return gqHtml();if(L.some(function(x){return x[1]>0;}))L=L.filter(function(x){return x[1]>0;});else if(!(OW.say&&OW.say.need||OW.pend))L=[];if(P43EM===null)P43EM=quickLeadEmail();
+function tmHtml(){var L=tmList(),dir=p43Direct('team'),dm=!!CFG.demo,R=owRows(),any=owAny();if(GQ&&GQ.on)return gqHtml();if(L.some(function(x){return x[1]>0;}))L=L.filter(function(x){return x[1]>0;});else if(!(OW.say&&OW.say.need))L=[];if(P43EM===null)P43EM=quickLeadEmail();
   var buy=function(i){return '<div class="p32buy"><button type="button" class="pvcta pvadd" id="'+i+'"></button></div>';};
   return '<div class="p32 p45 p47 pr'+(dm?' p43demo':'')+'"><header class="p32hd"><button type="button" class="p32bk" id="pvBack"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Store</span></button>'+p51Logo()+'</header>'+
     '<div class="p32g"><main><div class="p32t"><h1>'+esc(any?p51Name():'What do you need?')+'</h1>'+(any?'<p class="pr-t" id="prT"></p>'+gqChips():'<p>Type it the way you\u2019d say it. We\u2019ll price it with your logo.</p>')+'</div><ul class="p45l">'+
@@ -17473,6 +17473,7 @@ function owRead(txt,src){var t=owPre(owNorm(txt)),K={you:txt},q=/\?|^\s*(what|ho
     if(pd&&ne){var s2=owSnap(),in2=[],H=[],stm=ea[2].trim().replace(/^t-?shirts?$/,'tee').replace(/^.* /,'').replace(/s$/,''),ex=function(h){return p43Lab(h[0],h[1]).toLowerCase().indexOf(stm)>=0;};owAct(owG(t.replace(ea[0],' '))).forEach(function(id){owPieces(id,pd[0],ea[2],true).slice(0,1).forEach(function(k){H.push([id,k]);});});if(H.some(ex))H=H.filter(ex);
       H.forEach(function(h){var c2=p43It(h[0])[h[1]];delete c2.pq;c2.pe=ne;p43Save(h[0]);in2.push(owNm(h[0]));});
       if(in2.length){trk('each');owGo();return owSay({t:['Set to '+ne+' '+ea[2].trim()+' each for the '+owJ(in2)+'.'],undo:s2,you:txt});}}}
+  var wz=any&&!/\d/.test(t)&&/\b(warm|hot|summer|cold|winter|all[- ]?year)(?:[- ](?:weather|season|round))\b/.exec(t);if(wz){var a4=owAct(owG(t)),s4=owSnap(),se4=/warm|hot|summer/.test(wz[1])?'warm':/cold|winter/.test(wz[1])?'cold':'';if(!a4.length)a4=owAct();if(a4.length){gqSet(a4,se4,null);owTouch(a4);trk('season');owGo();return owSay({t:['Set the '+owJ(a4.map(owNm))+' for '+(se4==='warm'?'warm weather':se4==='cold'?'cold weather':'all year')+'.'],undo:s4,you:txt});}}
   K.neg=neg;
   var I=czIntent(t),n=owNum(t);if(I&&I.c==='giftsets'&&!/gift|kit|box|pack/.test(t)){I=null;t=t.replace(/new[- ]hires?|onboarding/g,' ');}
   if(OW_NO.test(t)&&!(I&&I.c&&I.c!=='uniform'))return owLost(txt,K);
