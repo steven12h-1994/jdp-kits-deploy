@@ -8092,12 +8092,15 @@ function usConfigs(list,ck){
     spots:[{pl:'PRIMARY',method:'patch'}]}]);
   return out.slice(0,3);
 }
+/* hoodies and some coveralls have a back position but no back card of their own; one is shown when the line in hand has that print */
+function p44Bk(key){var C=CART||{};return Object.keys(C).some(function(k){return bkey(k)===key&&(C[k].decos||[]).some(function(d){return d.pl==='back'&&d.on!==false;});});}
 function configsFor(key){
   var it=BYKEY[key];if(!it)return [];
   var prim=(stdOf(key)||{}).pl||((it.places||[]).filter(function(p){return p.logo;})[0]||{}).id;
   if(!prim)return [];
   var avail={};(it.places||[]).forEach(function(p){if(p.logo)avail[p.id]=p;});
   var list=CONFIGS[configKey(it)]||CONFIGS.other;
+  if(p44Bk(key)&&avail.back&&!list.some(function(c){return c.spots.some(function(x){return x.pl==='back';});}))list=[list[0],CONFIGS.fleece[1]].concat(list.slice(1,2));
   if(isUS())list=usConfigs(list,configKey(it));
   return list.map(function(c){
     var ok=true;
@@ -11049,7 +11052,7 @@ function catTileImg(cat){
 var PROG_SPECS_US=[
   /* ROUND 13: core kit + recommended add-ons (opt:1), as for Canada. Stormtech USA has no CSA hi-vis, so the third
      program stays weather. */
-  {id:'crew',tone:'black',name:'Crew Uniform Program',who:'the crew on the tools',
+  {id:'crew',warm:['st_baseline', 'st_sonora', 'st_axis', 'st_steelheadcap'],cold:['st_stockton_ls', 'st_treeline', 'st_sierravest', 'st_vortex', 'st_avalantebeanie'],tone:'black',name:'Crew Uniform Program',who:'the crew on the tools',
    sub:'Everything a crew wears from the first warm day to deep winter: tee, quarter-zip, vest, two jackets and a cap.',
    items:[
      {k:'st_baseline',lab:'Tee',why:'Stormtech’s Baseline tee — 180 gsm enzyme-washed cotton jersey, moisture-wicking with UPF 50+, S to 5XL. The piece your logo is seen on most.'},
@@ -11058,12 +11061,18 @@ var PROG_SPECS_US=[
      {k:'st_cascades',lab:'Softshell jacket',col:'Black',why:'Stormtech’s Cascades softshell — wind and light-rain cover for the months a parka is too much. Men’s and ladies’ cuts.'},
      {k:'st_nautilusjkt',lab:'Insulated jacket',col:'Black',why:'Stormtech’s Nautilus quilted jacket — real winter warmth that still moves. Men’s and ladies’ cuts.'},
      {k:'st_steelheadcap',lab:'Cap',why:'Stormtech’s Steelhead canvas cap with your logo on the front — the brand on every head on site.'},
+     {k:'st_sonora',lab:'Polo',opt:1,why:'Stormtech’s Sonora polo — a stretch cotton and recycled-polyester piqué with UPF 40+. Men’s and ladies’ cuts.'},
+     {k:'st_stockton_ls',lab:'Long-sleeve tee',opt:1,why:'Stormtech’s Stockton long-sleeve tee for the shoulder seasons.'},
+     {k:'st_montauk',lab:'Fleece jacket',opt:1,col:'Black',why:'Stormtech’s Montauk full-zip fleece jacket.'},
+     {k:'st_flatiron',lab:'Heavy-duty work jacket',opt:1,col:'Black',why:'Stormtech’s Flatiron — a 350 gsm water-repellent cotton shell with a diamond-quilted lining.'},
+     {k:'st_vortex',lab:'Winter parka',opt:1,col:'Black',why:'Stormtech’s Vortex HD 3-in-1 parka — a waterproof shell and a zip-out liner. Men’s and ladies’ cuts.'},
+     {k:'st_olympiarain',lab:'Rain pants',opt:1,col:'Black',why:'Stormtech’s Olympia rain pant — waterproof, breathable and fully seam-sealed. Supplied without a logo.'},
      {k:'st_stocktonhoody',lab:'Hoodie',opt:1,why:'Stormtech’s Stockton — 240 gsm cotton-polyester terry fleece with UPF 50+, S to 5XL.'},
      {k:'st_axis',lab:'Rain shell',col:'Black',opt:1,why:'Stormtech’s Axis jacket — a waterproof, breathable shell for rain days. Men’s and ladies’ cuts.'},
      {k:'st_avalantebeanie',lab:'Beanie',opt:1,why:'Stormtech’s Avalante knit beanie with your logo, for the months the cap stays in the truck.'},
      {k:'st_aquacooler24',lab:'Cooler backpack',opt:1,why:'Stormtech’s Aquarius 24 cooler backpack — lunch for the day, carried hands-free.'}
    ]},
-  {id:'premium',name:'Premium · In Front of the Client',who:'the people in front of your clients',
+  {id:'premium',warm:['cbc_advantage_polo', 'cbc_skyline_shirt', 'cbc_traverse_qz', 'st_summitcap'],cold:['cbc_skyline_shirt', 'cbc_traverse_qz', 'vest', 'cbc_rainier_puffer'],name:'Premium · In Front of the Client',who:'the people in front of your clients',
    sub:'Sales, management and anyone whose first impression is the company’s — polo, button-down, quarter-zip, vest and softshell.',
    items:[
      {k:'cbc_advantage_polo',lab:'Polo',col:'Liberty Navy',why:'Cutter & Buck’s Advantage piqué — cotton, recycled polyester and a little stretch, the polo that still looks pressed at the end of a client day. Men’s and ladies’ cuts.'},
@@ -11075,7 +11084,7 @@ var PROG_SPECS_US=[
      {k:'st_roadwarrior',lab:'Laptop backpack',opt:1,why:'Stormtech’s Road Warrior computer backpack — the bag a sales team carries to every client meeting.'},
      {k:'st_summitcap',lab:'Cap',opt:1,why:'Stormtech’s Summit Cap in recycled nylon, unstructured with an adjustable strap — for golf days and events.'}
    ]},
-  {id:'weather',tone:'black',name:'All-Weather Program',who:'the teams who work outside',
+  {id:'weather',warm:['st_axis', 'st_cirrus', 'st_olympiarain'],cold:['st_sierravest', 'st_stavanger', 'st_vortex', 'st_avalantebeanie'],tone:'black',name:'All-Weather Program',who:'the teams who work outside',
    sub:'From the first wet morning to deep winter — a shell, a softshell, a quilted jacket, a 3-in-1 and a beanie.',
    items:[
      {k:'st_axis',lab:'Waterproof shell',col:'Black',why:'Stormtech’s Axis jacket — a waterproof, breathable shell for rain days. Men’s and ladies’ cuts.'},
@@ -11095,7 +11104,7 @@ var PROG_SPECS=[
      The per-person number a buyer sees stays the honest price of the core kit; the add-ons widen the program
      without inflating it. Core order follows how a uniform is worn, base layer out. Every `why` restates
      catalogue or maker facts only. Steven's 2026-10-02 four pieces are all still in each core kit. */
-  {id:'crew',tone:'black',name:'Crew Uniform Program',
+  {id:'crew',warm:['cs_s05280', 'c3_88181', 'cs_l02185', 'wr_e6001', 'wr_e4100', 'cs_h08200'],cold:['cs_s05895', 'vault', 'chill', 'cs_l01100', 'wr_e6001', 'cs_h08000'],tone:'black',name:'Crew Uniform Program',
    who:'the crew on the tools',
    sub:'Everything a crew wears from the first warm day to deep winter: tee, hoodie, vest, two jackets, work pants and a cap.',
    items:[
@@ -11113,20 +11122,41 @@ var PROG_SPECS=[
       why:'WRTK’s stretch twill work pant with a 4-way stretch crotch and a stain-resistant, water-repellent finish. Men’s and women’s cuts. Supplied without a logo.'},
      {k:'cs_h08200', lab:'Cap',
       why:'A snapback cotton-twill cap in 22 colours with your logo on the front — the cheapest way to put the brand on every head on site.'},
-     {k:'wr_e5140',  lab:'Work shirt', opt:1,
-      why:'WRTK’s 5.5 oz stretch work shirt with two flap pockets, in men’s and women’s cuts — for crews who need a collar.'},
-     {k:'wr_1687',   lab:'Quilted flannel jacket', opt:1,
-      why:'WRTK’s brushed flannel jacket with a quilted lining and a fleece hood. Men’s to 5XL, women’s to 3XL.'},
+     /* Steven, 2026-12-29: the crew list "should have a polo, Winter parka, Heavy-Duty Work Jacket, Coveralls, Fleece jacket like the
+        Momentum L00570, bib overalls, Rain pants like the stormtech Olympia Rain Pant JXP-1, freezer jacket / vest, Work shorts,
+        Insulated water bottle. Do not include Fluorescent plaid jacket." No plaid jacket of any kind is offered here now. */
+     {k:'c3_88181',  lab:'Polo', opt:1,
+      why:'A 140 gsm performance piqué polo, moisture-wicking and antimicrobial, in 17 colours with men’s and ladies’ cuts.'},
      {k:'cs_s05895', lab:'Long-sleeve tee', opt:1,
       why:'160 gsm cotton and recycled-polyester jersey with a soft peached hand, XS to 4XL — sleeves for the shoulder seasons.'},
+     {k:'wr_e5140',  lab:'Work shirt', opt:1,
+      why:'WRTK’s 5.5 oz stretch work shirt with two flap pockets, in men’s and women’s cuts — for crews who need a collar.'},
+     {k:'cs_l00570', lab:'Fleece jacket', opt:1,
+      why:'The Momentum: a 280 gsm 3-ply fleece full-zip with a metal YKK zipper and side-seam pockets, in eight colours.'},
+     {k:'wr_e1836',  lab:'Heavy-duty work jacket', opt:1, col:'Black',
+      why:'WRTK’s stretch canvas work jacket with a heavy sherpa body lining, quilted sleeves and a fleece hood.'},
+     {k:'cs_l01100', lab:'Winter parka', opt:1, col:'Black',
+      why:'The Defender: a 3,000 mm waterproof oxford shell with 200 gsm 3M Thinsulate in the body and a detachable hood, to 5XL.'},
+     {k:'cs_l01025', lab:'Freezer jacket', opt:1, col:'Black',
+      why:'A quilted freezer jacket with 150 gsm polyester insulation, a water-repellent shell and a knit collar and cuffs.'},
      {k:'cs_l02185', lab:'Rain jacket', opt:1,
       why:'Waterproof to 5,000 mm with fully seam-sealed seams and a breathable mechanical-stretch shell, for crews who work through the rain.'},
-     {k:'cs_h08010', lab:'Toque', opt:1,
-      why:'A fleece-lined knit cuff toque with your logo on the cuff, for the months the cap stays in the truck.'},
+     {k:'wr_e4100',  lab:'Work shorts', opt:1, col:'Black',
+      why:'WRTK’s cargo work shorts with stretch panels at the side waist, sizes 28 to 46. Supplied without a logo.'},
+     {k:'st_olympiarain', lab:'Rain pants', opt:1, col:'Black',
+      why:'Stormtech’s Olympia rain pant — a waterproof, breathable shell with fully sealed seams. Supplied without a logo.'},
+     {k:'wr_e9201',  lab:'Coveralls', opt:1,
+      why:'WRTK’s stretch twill coverall with a chest pocket and snap-adjust cuffs.'},
+     {k:'ff_duckbib',lab:'Bib overalls', opt:1,
+      why:'A 10 oz cotton duck bib overall with a quilted lining and two-way leg zippers. Supplied without a logo.'},
+     {k:'cs_h08000', lab:'Toque', opt:1,
+      why:'An acrylic knit cuff toque with your logo on the cuff, for the months the cap stays in the truck.'},
      {k:'st_aquacooler24', lab:'Cooler backpack', opt:1,
-      why:'Stormtech’s Aquarius 24 cooler backpack — lunch for the day, carried hands-free, with your logo on the front.'}
+      why:'Stormtech’s Aquarius 24 cooler backpack — lunch for the day, carried hands-free, with your logo on the front.'},
+     {k:'sp_dw334',  lab:'Insulated bottle', opt:1,
+      why:'A 21 oz double-wall vacuum-insulated bottle in recycled stainless steel, with your logo on the front.'}
    ]},
-  {id:'premium',name:'Premium · In Front of the Client',
+  {id:'premium',warm:['cbc_advantage_polo', 'cbc_skyline_shirt', 'cbc_traverse_qz', 'st_summitcap'],cold:['cbc_skyline_shirt', 'cbc_traverse_qz', 'vest', 'cbc_rainier_puffer'],name:'Premium · In Front of the Client',
    who:'the people in front of your clients',
    sub:'Sales, management and anyone whose first impression is the company’s — polo, button-down, quarter-zip, vest and softshell.',
    items:[
@@ -11149,7 +11179,7 @@ var PROG_SPECS=[
      {k:'st_summitcap',       lab:'Cap', opt:1,
       why:'Stormtech’s Summit Cap in recycled nylon, unstructured with an adjustable strap — for golf days and events.'}
    ]},
-  {id:'hivis',name:'CSA Hi-Vis Program',
+  {id:'hivis',warm:['tee', 'tt4', 'tvest', 'rain'],cold:['tt4', 'hoodie', 'tj2', 'tp1', 'cs_h08010'],name:'CSA Hi-Vis Program',
    who:'the crews who have to be site-legal',
    sub:'Site-legal from the first warm day to deep winter: tee, tear-away vest, hoodie, softshell and winter parka.',
    items:[
@@ -11229,7 +11259,7 @@ function progBuild(spec){
 }
 
 /* the seeded pieces of one program. `tone` opens the whole set in one colour, so it reads as a uniform */
-function p43Items(spec){var items={};progBuild(spec).forEach(function(r){var it=BYKEY[r.k]||{},has=r.col&&p43Cols(r.k,{}).some(function(x){return x.name===r.col;}),c=(!has&&spec.tone&&it.layer!=='promo'&&p43ToneOf(r.k,spec.tone))||progColourFor(r.k,r.col);
+function p43Items(spec){var items={};progBuild(spec).forEach(function(r){var it=BYKEY[r.k]||{},c=p44Col(spec,r.k,r.col);
   items[r.k]={qty:(it.layer==='promo')?(it.moq||moq()):moq(),colour:c,dc:c,decos:recCartDecos(r.k),why:r.lab+' \u2014 '+r.why};if(r.opt)items[r.k].opt=1;});return items;}
 var PROGSEEDED=false;
 /* RETIRE A PROGRAM THAT NO LONGER EXISTS. Programs are seeded into the visitor's own localStorage,
@@ -13679,6 +13709,7 @@ function qSeller(){return /just deals/i.test(qL().by||'');}          /* this quo
 function qStaffEdit(){return !APPROVER&&jdpStaff();}                    /* Steven, building a quote to send */
 function qHcOf(){var L=qL();return (L.qhc|0)||getHC()||0;}
 function qThumbHtml(it,c,promo,px){
+  if(promo)try{var mk=p44Mark(it,colInList(it.cols,c.colour)||it.cols[0]);if(mk)return '<span class="qth" style="position:relative;display:block;width:'+px+'px;height:'+px+'px;overflow:hidden"><img src="'+mk.g+'" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">'+mk.lg+'</span>';}catch(e){}
   var sz='width:'+px+'px;height:'+px+'px;';
   if(!promo){var cols=curColsOf(it,c.fit),pl=(c.fit==='womens'&&it.wplaces&&it.wplaces.length)?it.wplaces:it.places;
     try{var o=overlayHtml(it,{decos:c.decos||[]},c.colour,'front',cols,pl);
@@ -16167,30 +16198,86 @@ function p32P(v){return Math.abs(v-Math.round(v))<.005?money0(v):money(v);}
 function p43It(id){return (LISTS[pvProgId(id)]||{}).items||{};}
 function p43Lab(id,k){return p32Lab(p43It(id)[k])||(BYKEY[bkey(k)]||{}).name||k;}
 
-/* ---- 1. SWAPS. One hand-picked way to spend less and one step up for each piece (a key, and a label when the garment type changes).
-   The price difference and the facts on the card come from the catalogue, so nothing here can go stale. A hi-vis swap is never a
-   lower CSA class than the piece it replaces. Keys a store does not carry are skipped. */
+/* ---- 1. SWAPS AND THE THREE SET-WIDE SETTINGS (Steven, 2026-12-29: "program-wide setting for logo placement, Season, Value /
+   Recommended / Premium", and "Items in Add more options should have a swap feature as well").
+   For each piece: v = the pick that costs less, p = the step up, x = other good answers to the same need. v and p are the same kind of
+   garment, because the price level moves the whole set at once; x can change the kind and is only ever chosen by the buyer.
+   The settings are shortcuts, never questions: a buyer who touches none of them has our recommended set. And what the buyer changed by
+   hand always wins: a level never undoes their swap, a season never undoes a piece they added or removed.
+   Prices are checked when the page opens, so a v that is not cheaper in this market (or a p that is not dearer) is simply not used.
+   A hi-vis swap is never a lower CSA class than the piece it replaces. Keys a store does not carry are skipped. */
 var P43_ALT={
-  cs_s05280:[['crewtee'],['st_baseline']],vault:[['crew','Crewneck sweatshirt'],['forge']],chill:[['cq_summit_vest','Fleece vest'],['vest','Quilted vest']],
-  softshell:[['cs_l07240'],['st_cascades']],cs_l03170:[['cq_elevation','Insulated puffer'],['cs_l03200']],
-  wr_e6001:[['wr_e8001','Cargo work pants'],['wr_e3197','Work jeans']],cs_h08200:[['cs_h08205','Trucker cap'],['cs_h08215','Dad cap']],
-  cbc_advantage_polo:[['st_nevadass'],['cbc_coastline_polo']],cbc_skyline_shirt:[['shirt'],['cq_hustle_shirt']],
-  cbc_traverse_qz:[['st_milanoqz'],['cbc_mainsail_hz','Sweater-knit half-zip']],vest:[['cq_elevation_vest','Puffer vest'],['st_stavangervest']],
-  st_cruise:[['cq_tempest'],['cbc_evoke_fleece']],
-  tee:[['tt1']],tvest:[['tv3'],['surveyor','Surveyor vest']],hoodie:[['th1','Hi-vis crewneck'],['ff_hvhoodie']],
-  tj2:[['ff_hvsegsoft']],tp1:[['ff_hvfreezer','Hi-vis freezer jacket'],['tj3','3-in-1 winter jacket']],
-  st_baseline:[['cq_spin_tee'],['st_equinoxtee']],st_treeline:[['cq_spin_hz'],['cbc_traverse_qz']],st_sierravest:[['cq_summit_vest','Fleece vest'],['st_stavangervest']],
-  st_cascades:[['cq_tempest'],['st_cruise']],st_nautilusjkt:[['cq_elevation','Insulated puffer'],['st_basecampjkt']],st_steelheadcap:[['st_summitcap']],
-  st_cirrus:[['cq_tempest'],['st_epsilon']],st_stavanger:[['st_basecampjkt'],['st_explorerquilted']]};
-function p43Alts(id,k){var I=p43It(id),o=(I[k]||{}).o||k,L=[[o,(I[k]||{}).ol||'']].concat(P43_ALT[o]||[]);
-  return L.filter(function(a){return a[0]!==k&&BYKEY[a[0]]&&!BYKEY[a[0]].off&&!I[a[0]];});}
+  /* crew */
+  cs_s05280:{v:['crewtee','Cotton tee'],p:['st_baseline','Moisture-wicking tee']},vault:{p:['forge'],x:[['crew','Crewneck sweatshirt']]},chill:{v:['cq_summit_vest','Fleece vest'],p:['vest','Quilted vest']},
+  softshell:{v:['cs_l07240'],p:['st_cascades']},cs_l03170:{v:['cs_l03400'],p:['cs_l03200'],x:[['cq_elevation','Insulated puffer']]},
+  wr_e6001:{p:['wr_e8100','Stretch cargo pants'],x:[['wr_e8001','Cargo work pants'],['wr_e3197','Work jeans']]},
+  cs_h08200:{p:['st_steelheadcap'],x:[['cs_h08205','Trucker cap'],['cs_h08215','Dad cap']]},
+  c3_88181:{v:['cs_s05772'],p:['st_sonora'],x:[['cs_s05785']]},wr_e5140:{v:['wr_5140'],x:[['wr_e5040','Long-sleeve work shirt']]},
+  cs_s05895:{v:['breeze'],p:['wr_e2431']},cs_l00570:{p:['st_montauk'],x:[['cs_l00695','Microfleece jacket'],['surfer','Full-zip hoodie']]},
+  wr_e1836:{v:['ff_canvashood','Canvas work jacket'],p:['st_flatiron'],x:[['wr_e1750']]},cs_l01100:{v:['cs_l01080'],p:['cs_l01120','3-in-1 winter parka']},
+  cs_l01025:{p:['cs_l01090'],x:[['cs_l01095','Freezer vest']]},cs_l02185:{v:['st_axis'],p:['st_waterfall']},
+  st_olympiarain:{x:[['rp90','Hi-vis rain pants']]},wr_e4100:{x:[['ff_hvshorts','Hi-vis work shorts']]},wr_e9201:{v:['ff_twillcov'],x:[['ff_canvascov','Winter-lined coveralls']]},
+  ff_duckbib:{x:[['ch_102776','Unlined bib overalls'],['ch_106672','Insulated bib overalls']]},cs_h08000:{p:['cs_h08050'],x:[['cs_h08010','Fleece-lined toque']]},cs_h08010:{v:['cs_h08000'],p:['cs_h08050']},
+  st_aquacooler24:{p:['st_saturna24'],x:[['st_aquacooler12','Cooler bag']]},sp_dw334:{p:['sp_dw335','Large insulated bottle'],x:[['sp_dw329']]},
+  /* client-facing */
+  cbc_advantage_polo:{v:['st_sonora'],x:[['cbc_coastline_polo'],['cbc_forge_polo']]},cbc_skyline_shirt:{v:['cq_hustle_shirt'],x:[['shirt','Twill shirt']]},
+  cbc_traverse_qz:{v:['st_milanoqz'],p:['cbc_mainsail_hz','Sweater-knit half-zip']},vest:{v:['cq_elevation_vest','Puffer vest'],p:['st_stavangervest']},
+  st_cruise:{v:['cq_tempest'],p:['st_epsilon'],x:[['cbc_evoke_fleece']]},wr_e6900:{v:['cq_allaround_pant','5-pocket pants'],p:['cbc_bainbridge_pant','Technical pants']},
+  cbc_rainier_puffer:{v:['st_nautilusjkt','Quilted jacket'],p:['st_explorerquilted','Quilted jacket']},st_roadwarrior:{x:[['st_sargasso','Roll-top backpack'],['st_deluge','Waterproof backpack']]},
+  st_summitcap:{x:[['st_steelheadcap','Canvas cap']]},
+  /* CSA hi-vis */
+  tee:{v:['tt1']},tvest:{p:['ff_zipvest'],x:[['tv3','Mesh tear-away vest'],['surveyor','Surveyor vest']]},hoodie:{p:['ff_hvhoodie'],x:[['th1','Hi-vis crewneck']]},
+  tj2:{p:['ff_hvsegsoft']},tp1:{p:['tj3','3-in-1 winter jacket'],x:[['ff_hvfreezer','Hi-vis freezer jacket']]},tt4:{v:['tt2']},rain:{p:['ff_hvrainjkt']},
+  wr_e8001:{p:['wr_e8100','Stretch cargo pants (not hi-vis)'],x:[['wr_e6001']]},rp90:{x:[['ff_hvrainbib','Hi-vis rain bib']]},
+  /* US stores */
+  st_baseline:{v:['cq_spin_tee'],p:['st_equinoxtee']},st_treeline:{v:['cq_spin_hz','Half-zip'],p:['cbc_traverse_qz']},st_sierravest:{v:['cq_hudson_vest','Puffer vest'],p:['st_stavangervest'],x:[['cq_summit_vest','Fleece vest']]},
+  st_cascades:{v:['cq_tempest'],p:['st_cruise']},st_nautilusjkt:{v:['cq_elevation','Insulated puffer'],p:['st_basecampjkt']},st_steelheadcap:{x:[['st_summitcap']]},
+  st_stocktonhoody:{v:['cq_drive_hood'],p:['st_monasheehoody']},st_sonora:{v:['st_apollo'],p:['st_camino']},st_stockton_ls:{p:['st_milano']},st_montauk:{v:['cq_powder_fz'],p:['st_avalante']},
+  st_flatiron:{v:['st_athabasca'],p:['st_oxide']},st_vortex:{v:['st_sierra3in1','3-in-1 jacket'],p:['st_elkridge','Winter parka']},st_axis:{p:['st_waterfall'],x:[['st_squall']]},
+  st_cirrus:{v:['cq_tempest'],p:['st_epsilon']},st_stavanger:{v:['st_basecampjkt'],p:['st_explorerquilted']},st_deluge:{x:[['st_sargasso']]}};
+var P44S={},P44_LV=[['v','Value'],['','Recommended'],['p','Premium']],P44_SE=[['','All year'],['warm','Warm'],['cold','Cold']];
+function p44S(id){id=pvProgId(id);return P44S[id]||(P44S[id]={});}
+function p44Spec(id){id=pvProgId(id);return progSpecs().filter(function(s){return 'prog_'+s.id===id;})[0]||{};}
+function p44Unit(k,decos,q){var it=BYKEY[bkey(k)];return it.layer==='promo'?(promoQuote(it,{qty:Math.max(q,it.moq||1)}).perPiece||0):unitPrice(k,decos||recCartDecos(k),q);}
+/* what this piece becomes at a price level: [key, label], or null when there is no better answer than our pick */
+function p44To(o,lv){var a=(P43_ALT[o]||{})[lv];if(!a||!BYKEY[a[0]]||BYKEY[a[0]].off||!BYKEY[o])return null;var x=p44Unit(a[0],0,moq()),y=p44Unit(o,0,moq());return (lv==='v'?x>0&&x<y:x>y)?a:null;}
+function p44Find(o,to){if(to===o)return [o,''];var T=P43_ALT[o]||{};return [T.v,T.p].concat(T.x||[]).filter(function(a){return a&&a[0]===to;})[0]||null;}
+function p44Tag(o,k){return k===o?'Recommended':['v','p'].map(function(l){var a=p44To(o,l);return a&&a[0]===k?(l==='v'?'Value':'Premium'):'';}).join('');}
+function p43Alts(id,k){var I=p43It(id),c=I[k]||{},o=c.o||k,T=P43_ALT[o]||{};
+  return [[o,c.ol||'']].concat(T.v?[T.v]:[],T.x||[],T.p?[T.p]:[]).filter(function(a){return a[0]!==k&&BYKEY[a[0]]&&!BYKEY[a[0]].off&&!I[a[0]];})
+    .sort(function(a,b){return p44Unit(a[0],0,moq())-p44Unit(b[0],0,moq());});}
+/* the colour a piece opens in: the program's own choice, else the set colour, else the neutral rule */
+function p44Col(sp,k,col){var it=BYKEY[k]||{},has=col&&p43Cols(k,{}).some(function(x){return x.name===col;});return (!has&&sp.tone&&p43ToneOf(k,sp.tone))||progColourFor(k,col);}
+/* LOGO PLACEMENT for the set. Only positions we sell on that garment: no back print on a vest, cap or bag, no sleeve badge where there is no
+   card for it. A piece that cannot take the extra position keeps its usual logo. A setup the buyer chose on the product sheet is left alone. */
+function p44Decos(id,k,pl){var D=recCartDecos(k);if(pl==null)pl=p44S(id).pl||'';if(!pl||!D.length)return D;var it=BYKEY[bkey(k)],C=configsFor(k),prim=(stdOf(k)||{}).pl,m=D.filter(function(d){return d.pl===prim;})[0]||D[0];
+  if(pl==='front')return [m];
+  var has=function(p){return (it.places||[]).some(function(x){return x.id===p&&x.logo;});},ck=configKey(it),bk=has('backyoke')?'backyoke':has('back')?'back':'';
+  if(pl==='back'){if(!bk||!(ck==='sweat'||ck==='coverall'||C.some(function(c){return c.decos.some(function(d){return d.pl===bk;});})))return D;
+    return [m,{pl:bk,lg:m.lg,ink:'auto',method:mth('screen'),colours:presetInks(mth('screen'),1),on:true}];}
+  if(pl==='sleeve'){if(!C.some(function(c){return c.decos.some(function(d){return d.pl==='sleeve';});}))return D;return [m,{pl:'sleeve',lg:m.lg,ink:'auto',method:mth('embroidery'),colours:1,on:true}];}
+  return D;}
+function p44Pls(id){var L=/hivis/.test(id)?[['front','Front only'],['','Recommended'],['back','Front + back']]:[['','Chest'],['back','Chest + back'],['sleeve','Chest + sleeve']],ks=pvOnKeys(id),J=JSON.stringify;
+  return L.filter(function(a){return !a[0]||ks.filter(function(k){return J(p44Decos(id,k,a[0]))!==J(recCartDecos(k));}).length>=(a[0]==='front'?1:2);});}
+/* where the logo goes on this piece, said only when the set asks for more than one position */
+function p44Where(k,c){var D=(c.decos||[]).filter(function(d){return d.on!==false;}),b=D.some(function(d){return /^back/.test(d.pl);}),s=D.some(function(d){return d.pl==='sleeve';});return b?(itemCategory(BYKEY[bkey(k)])==='hivis'?'front':'chest')+' &amp; back logo':s?'chest &amp; sleeve logo':'';}
+function p44In(id,o,opt,se){var a=se?(p44Spec(id)[se]||[]):null;return a&&a.length?a.indexOf(o)>=0:!opt;}
+function p44Tog(id,k,on){var c=p43It(id)[k],off=pvOff(id);if(on)delete off[k];else off[k]=true;if(p44In(id,c.o||k,c.opt,p44S(id).se)===!!on)delete c.ut;else c.ut=on?'on':'off';}
+function p44Level(id,lv){p44S(id).lv=lv||'';Object.keys(p43It(id)).forEach(function(k){var c=p43It(id)[k];if(!c||c.us)return;var o=c.o||k,w=(lv&&p44To(o,lv))||[o,''];if(w[0]!==k)p43Swap(id,k,w[0],w[1]);});}
+function p44Season(id,se){p44S(id).se=se||'';var I=p43It(id),off=pvOff(id);Object.keys(I).forEach(function(k){var c=I[k];if(c.ut?c.ut==='on':p44In(id,c.o||k,c.opt,se))delete off[k];else off[k]=true;});}
+function p44Place(id,pl){p44S(id).pl=pl||'';var I=p43It(id);Object.keys(I).forEach(function(k){if(!I[k].dx)I[k].decos=p44Decos(id,k);});}
+/* the same set at another price level, for the number under each button. Nothing the buyer has is touched. */
+function p44At(id,lv,n){id=pvProgId(id);if((p44S(id).lv||'')===lv)return p32Calc(id,n);var L=LISTS[id],it=L.items,off=pvOff(id),S=P44S[id],al=CART;L.items=JSON.parse(JSON.stringify(it));PV_OFF[id]=Object.assign({},off);P44S[id]=Object.assign({},S);
+  try{p44Level(id,lv);return p32Calc(id,n);}finally{L.items=it;PV_OFF[id]=off;P44S[id]=S;CART=al;}}
+function p44Txt(id){var S=p44S(id),o=[];if(S.se)o.push(S.se==='warm'?'Warm weather':'Cold weather');if(S.lv)o.push(S.lv==='v'?'Value level':'Premium level');p44Pls(id).forEach(function(a){if(S.pl&&a[0]===S.pl)o.push('Logo: '+a[1].toLowerCase());});return o.join(', ');}
 
 /* ---- 2. ONE COLOUR FOR THE WHOLE SET. A uniform should match, and seven swatch rows are seven decisions. */
 var P43_TONE={black:['Black','#16181b',/^(true |deep )?black\b/i],navy:['Navy','#1b2742',/navy|^midnight\b/i],grey:['Grey','#55595f',/^(charcoal|graphite|gunmetal|granite|dolphin|carbon|pure slate|slate|steel|dark gr[ae]y|gr[ae]y|storm gr[ae]y|elemental gr[ae]y|concrete)\b/i],
   orange:['Orange','#ff6a13',/^(hi-?vis|fluorescent|safety)?\s*orange\b/i],lime:['Lime yellow','#d3f21b',/^(hi-?vis|fluorescent|safety)?\s*(lime|yellow)\b/i]};
 function p43Cols(k,c){var it=BYKEY[bkey(k)];if(!it)return [];return (it.layer==='promo')?(it.cols||[]):(curColsOf(it,(c||{}).fit)||it.cols||[]);}
-function p43ToneOf(k,t,c){var T=P43_TONE[t],cs=p43Cols(k,c),hv=t==='orange'||t==='lime',r=cs.filter(function(x){var n=x.name||'';if(hv)return T[2].test(n)&&!/black|navy|\//i.test(n);
+function p43ToneOf(k,t,c){var T=P43_TONE[t],cs=p43Cols(k,c),hv=t==='orange'||t==='lime';if(!hv&&itemCategory(BYKEY[bkey(k)])==='hivis')return '';var r=cs.filter(function(x){var n=(x.name||'').replace(/navy blue/i,'Navy');if(hv)return T[2].test(n)&&!/black|navy|\//i.test(n);
     return n.split('/').every(function(x){return T[2].test(x.trim());})&&!PROG_ACCENT.test(n.replace(/\//g,' '))&&!/azure|blue|camo|khaki|caramel|white/i.test(n);});
+  if(!r.length&&!hv)r=cs.filter(function(x){var a=(x.name||'').split('/').map(function(z){return z.trim();});return a.length>1&&T[2].test(a[0])&&!/azure|blue/i.test(a[0])&&a.slice(1).every(function(z){return P43_TONE.grey[2].test(z)||P43_TONE.black[2].test(z);});});   /* Black/Graphite is black enough */
   var ex=r.filter(function(x){return x.name.toLowerCase()===T[0].toLowerCase();});return (ex[0]||r[0]||{}).name||'';}
 function p43Tones(id){var hv=/hivis/.test(id),I=p43It(id),ks=pvOnKeys(id);return (hv?['orange','lime']:['black','navy','grey']).filter(function(t){
   return ks.filter(function(k){return p43ToneOf(k,t,I[k]);}).length>=Math.max(2,Math.ceil(ks.length/2));});}
@@ -16200,23 +16287,26 @@ function p43ToneOn(id,t){var I=p43It(id),n=0;return pvOnKeys(id).every(function(
 var P43D=null;
 function p43Key(){return 'jdp_prog_'+SLUG+(isUS()?'_us':'');}
 function p43Load(){if(P43D)return P43D;try{P43D=JSON.parse(localStorage.getItem(p43Key())||'{}')||{};}catch(e){P43D={};}return P43D;}
-function p43State(id){var I=p43It(id),off=pvOff(id),s={};
-  Object.keys(I).forEach(function(k){var c=I[k],a=c.o||k;if(c.o)(s.sw=s.sw||{})[a]=k;if(c.pq)(s.q=s.q||{})[a]=c.pq;if(c.dx)(s.d=s.d||{})[a]=c.decos;if(c.colour!==c.dc)(s.c=s.c||{})[a]=c.colour;if(!!off[k]!==!!c.opt)(s.t=s.t||{})[a]=1;});return s;}
+function p43State(id){var I=p43It(id),S=p44S(id),s={};['lv','se','pl'].forEach(function(f){if(S[f])s[f]=S[f];});
+  Object.keys(I).forEach(function(k){var c=I[k],a=c.o||k;if(c.us)(s.sw=s.sw||{})[a]=k;if(c.pq)(s.q=s.q||{})[a]=c.pq;if(c.dx)(s.d=s.d||{})[a]=c.decos;if(c.colour!==c.dc)(s.c=s.c||{})[a]=c.colour;if(c.ut)(s.t=s.t||{})[a]=c.ut;});return s;}
 function p43Save(id){id=pvProgId(id);var D=p43Load(),s=p43State(id);if(Object.keys(s).length)D[id]=s;else delete D[id];try{localStorage.setItem(p43Key(),JSON.stringify(D));}catch(e){}}
-function p43Swap(id,k,to,lab){id=pvProgId(id);var L=LISTS[id];if(!L||!L.items[k]||!BYKEY[to]||L.items[to])return false;var old=L.items[k],o=old.o||k,ol=old.ol||p32Lab(old),off=pvOff(id),N={};
+/* us = the buyer chose it, so a price level leaves it alone */
+function p43Swap(id,k,to,lab,us){id=pvProgId(id);var L=LISTS[id];if(!L||!L.items[k]||!BYKEY[to]||L.items[to])return false;var old=L.items[k],o=old.o||k,ol=old.ol||p32Lab(old),off=pvOff(id),N={};
   Object.keys(L.items).forEach(function(x){if(x!==k){N[x]=L.items[x];return;}
-    var t=Object.keys(P43_TONE).filter(function(t){return p43ToneOf(k,t,old)===old.colour;})[0],e={qty:moq(),colour:(t&&p43ToneOf(to,t))||progColour(to),decos:recCartDecos(to),why:(lab||ol)+' \u2014 '};
-    e.dc=e.colour;if(to!==o){e.o=o;e.ol=ol;}else e.why=ol+' \u2014 ';if(old.opt)e.opt=1;if(old.pq)e.pq=old.pq;N[to]=e;});
+    var t=Object.keys(P43_TONE).filter(function(t){return p43ToneOf(k,t,old)===old.colour;})[0],same=p43Cols(to,{}).some(function(x){return x.name===old.colour;}),e={qty:moq(),colour:(t&&p43ToneOf(to,t))||(same?old.colour:progColour(to)),decos:p44Decos(id,to),why:(lab||ol)+' \u2014 '};
+    e.dc=p44Col(p44Spec(id),to,((p44Spec(id).items||[]).filter(function(x){return x.k===to;})[0]||{}).col);if(us){var S=p44S(id),w=(S.lv&&p44To(o,S.lv))||[o];if(w[0]!==to)e.us=1;}if(to!==o){e.o=o;e.ol=ol;}else e.why=ol+' \u2014 ';if(old.opt)e.opt=1;if(old.pq)e.pq=old.pq;if(old.ut)e.ut=old.ut;N[to]=e;});
   if(off[k]){delete off[k];off[to]=1;}
   L.items=N;if(ALID===id)CART=N;return true;}
 function p43Apply(id,s){id=pvProgId(id);if(!LISTS[id]||!s)return;
-  Object.keys(s.sw||{}).forEach(function(a){var alt=(P43_ALT[a]||[]).filter(function(x){return x[0]===s.sw[a];})[0];if(alt)p43Swap(id,a,alt[0],alt[1]);});
-  var I=p43It(id),off=pvOff(id);Object.keys(I).forEach(function(k){var c=I[k],a=c.o||k;
+  if(s.lv)p44Level(id,s.lv);if(s.se)p44S(id).se=s.se;
+  Object.keys(s.sw||{}).forEach(function(a){var alt=p44Find(a,s.sw[a]),I=p43It(id),k=Object.keys(I).filter(function(x){return (I[x].o||x)===a;})[0];if(alt&&k&&k!==alt[0])p43Swap(id,k,alt[0],alt[1],1);});
+  var I=p43It(id);Object.keys(I).forEach(function(k){var c=I[k],a=c.o||k;
     if((s.q||{})[a]>0)c.pq=Math.max(moq(),Math.min(99999,s.q[a]|0));
     if((s.d||{})[a]){c.decos=s.d[a];c.dx=1;}
     if((s.c||{})[a]&&p43Cols(k,c).some(function(x){return x.name===s.c[a];}))c.colour=s.c[a];
-    if((s.t||{})[a]){if(c.opt)delete off[k];else off[k]=true;}});}
-function p43Reset(id){id=pvProgId(id);delete PV_OFF[id];delete p43Load()[id];try{localStorage.setItem(p43Key(),JSON.stringify(P43D));}catch(e){}
+    var w=(s.t||{})[a];if(w)c.ut=w===1?(c.opt?'on':'off'):w;});   /* 1 = saved before Dec 29 2026 */
+  p44Season(id,p44S(id).se);if(s.pl)p44Place(id,s.pl);}
+function p43Reset(id){id=pvProgId(id);delete PV_OFF[id];delete P44S[id];delete p43Load()[id];try{localStorage.setItem(p43Key(),JSON.stringify(P43D));}catch(e){}
   progSpecs().forEach(function(sp){if('prog_'+sp.id===id)LISTS[id].items=p43Items(sp);});if(ALID===id)CART=LISTS[id].items;}
 var _seed43=seedPrograms;seedPrograms=function(){if(PROGSEEDED)return;_seed43();if(!PROGSEEDED)return;try{var D=p43Load();programIds().forEach(function(id){if(D[id])p43Apply(id,D[id]);});}catch(e){}};
 
@@ -16236,13 +16326,18 @@ function p43Unpack(s){var o={};String(s||'').split(',').forEach(function(x){var 
 function p32X(id){id=pvProgId(id);var n=getHC(),s=p43State(id),I=p43It(id),T='',C={};
   if(s.c){var K=pvOnKeys(id),bad=function(t){return K.filter(function(k){return I[k].colour!==((t&&p43ToneOf(k,t,I[k]))||I[k].dc);}).length;};
     p43Tones(id).forEach(function(t){if(bad(t)<bad(T))T=t;});pvOnKeys(id).forEach(function(k){if(I[k].colour!==((T&&p43ToneOf(k,T,I[k]))||I[k].dc))C[I[k].o||k]=I[k].colour;});}
-  return (n?'&people='+n:'')+(s.t?'&on='+pvOnKeys(id).map(function(k){return encodeURIComponent(I[k].o||k);}).join(','):'')+(s.q?'&qty='+p43Pack(s.q):'')+(T?'&tone='+T:'')+(Object.keys(C).length?'&col='+p43Pack(C):'')+(s.sw?'&swap='+p43Pack(s.sw):'');}
+  return (n?'&people='+n:'')+(s.t?'&on='+pvOnKeys(id).map(function(k){return encodeURIComponent(I[k].o||k);}).join(','):'')+(s.q?'&qty='+p43Pack(s.q):'')+(T?'&tone='+T:'')+(Object.keys(C).length?'&col='+p43Pack(C):'')+(s.sw?'&swap='+p43Pack(s.sw):'')+(s.se?'&season='+s.se:'')+(s.lv?'&level='+(s.lv==='v'?'value':'premium'):'')+(s.pl?'&logo='+s.pl:'');}
 programUrl=function(id){return location.origin+location.pathname+'?program='+String(id).replace(/^prog_/,'')+p32X(id)+mktParam('&');};
 
 /* ---- 5. THE PAGE. What is in the set is a card. Everything else is one short list underneath. */
 var P43_X='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',P43ALL={},P43EM=null;
+/* the insulated bottles have blank photos, so they can wear the buyer's logo: the one-colour version where the store has it (that is how it is engraved), else the readable colour one */
+var P44_MK={sp_dw334:[50,62,13],sp_dw335:[50,64,17],sp_dw329:[50,56,15]};
+function p44Mark(it,col){var m=P44_MK[it.key];if(!m||!col||!(CFG.logos||[]).length)return null;var L=CFG.logos[0],k=/white|sand|rose|yellow/i.test(col.name)?'dark':'white';return overlayHtml(Object.assign({},it,{noov:false}),{decos:[{pl:'mk',lg:L.id,ink:(L.inks||{})[k]?k:'auto',method:'embroidery',on:true}]},col.name,'front',it.cols,[{id:'mk',face:'front',logo:true,cx:m[0],cy:m[1],wf:m[2]*Math.min(1,p44Ar())}]);}
+/* a tall logo is kept inside the engraving area */
+function p44Ar(){var a=0;try{a=+((CFG.logos[0]||{}).ar||0);}catch(e){}return a&&a<1.2?Math.max(.45,a/1.2):1;}
 function p43Stage(k,c){var it=BYKEY[bkey(k)],cols=p43Cols(k,c),col=colInList(cols,c.colour)||cols[0]||{},pl=(c.fit==='womens'&&it.wplaces&&it.wplaces.length)?it.wplaces:it.places,o=null;
-  if(it.layer!=='promo')try{o=overlayHtml(it,{decos:c.decos||[]},col.name,'front',cols,pl);}catch(e){}
+  try{o=it.layer==='promo'?p44Mark(it,col):overlayHtml(it,{decos:c.decos||[]},col.name,'front',cols,pl);}catch(e){}
   var lp=o&&o.lg?/left:([\d.]+)%;top:([\d.]+)%/.exec(o.lg):null;
   return o?'<span class="bstage'+(lp?' p32z':'')+'"'+(lp?' style="--lx:'+lp[1]+';--ly:'+lp[2]+'"':'')+'><img class="g ld" src="'+o.g+'" alt="" loading="lazy" decoding="async">'+o.lg+'</span>':'<span class="bstage"><img class="g ld bimg" src="'+gurl(col.front)+'" alt="" loading="lazy" decoding="async"></span>';}
 function p43Csa(it){if(!it.csa)return '';var k=/CSA Z96 Class \d/.exec(it.csa);return esc(k?k[0].replace('Z96 ','').replace(/ /g,'\u00a0'):'CSA\u00a0Z96');}
@@ -16250,18 +16345,31 @@ pvCardHtml=function(k){var id=PV_ID,it=BYKEY[bkey(k)];if(!it)return '';var c=p43
   var sw=cols.length>1?'<div class="p32sw" role="group" aria-label="Colour for the '+esc(lab)+'">'+show.map(function(q){var s=q===col;return '<button type="button" class="bsw'+(s?' on':'')+'" aria-pressed="'+(s?'true':'false')+'" data-p43c="'+esc(q.name)+'" data-k="'+esc(k)+'" title="'+esc(q.name)+'" aria-label="'+esc(q.name)+'" style="background:'+esc(q.rgb||'#ccc')+'"></button>';}).join('')+
     (cols.length>show.length?'<button type="button" class="p32mc" data-p43all="'+esc(k)+'" aria-label="Show all '+cols.length+' colours">+'+(cols.length-show.length)+'</button>':'')+'</div>':'';
   var meta=[];if(lab!==it.name)meta.push(esc(it.name));if(it.csa)meta.push(p43Csa(it));if(it.wcols&&it.wcols.length)meta.push('men\u2019s &amp; ladies\u2019');
-  if(!hasDecoPlace(it)&&it.layer!=='promo')meta.push('no logo');
+  if(!hasDecoPlace(it)&&it.layer!=='promo')meta.push('no logo');else if(p44Where(k,c))meta.push(p44Where(k,c));
   return '<li class="bcard p32c on" data-bk="'+esc(k)+'"><button type="button" class="p32im" data-pvopen="'+esc(k)+'" aria-label="See the '+esc(it.name)+'">'+p43Stage(k,c)+'</button>'+
     '<button type="button" class="p43x" data-p43off="'+esc(k)+'" aria-label="Remove the '+esc(lab)+'" title="Remove">'+P43_X+'</button>'+
     '<div class="p32b"><h3>'+esc(lab)+'</h3><p>'+meta.join(' \u00b7 ')+'</p>'+sw+
       '<div class="p32f"><span class="p32pr" data-p32pr="'+esc(k)+'"></span><label class="p43q"><span aria-hidden="true">\u00d7</span><input type="number" inputmode="numeric" min="0" data-p43q="'+esc(k)+'" aria-label="How many of the '+esc(lab)+'"></label>'+(p43Alts(id,k).length?'<button type="button" class="p43sw" data-p43sw="'+esc(k)+'" aria-label="Swap the '+esc(lab)+'">Swap</button>':'')+'</div></div></li>';};
-function p43AddHtml(k){var id=PV_ID,it=BYKEY[bkey(k)],c=p43It(id)[k]||{},lab=p43Lab(id,k),m=[];if(lab!==it.name)m.push(esc(it.name));if(it.csa)m.push(p43Csa(it));
-  return '<li class="p43a"><button type="button" class="p43ai" data-pvopen="'+esc(k)+'" aria-label="See the '+esc(it.name)+'">'+p43Stage(k,c)+'</button><div><b>'+esc(lab)+'</b><i>'+m.join(' \u00b7 ')+'</i><span data-p32pr="'+esc(k)+'"></span></div>'+
+function p43AddHtml(k){var id=PV_ID,it=BYKEY[bkey(k)],c=p43It(id)[k]||{},lab=p43Lab(id,k),m=[];if(lab!==it.name)m.push(esc(it.name));if(it.csa)m.push(p43Csa(it));if(!hasDecoPlace(it)&&it.layer!=='promo')m.push('no logo');
+  return '<li class="p43a"><button type="button" class="p43ai" data-pvopen="'+esc(k)+'" aria-label="See the '+esc(it.name)+'">'+p43Stage(k,c)+'</button><div><b>'+esc(lab)+'</b><i>'+m.join(' \u00b7 ')+'</i><span data-p32pr="'+esc(k)+'"></span>'+((it.moq||0)>moq()?'<span class="p44mn" data-mn="'+it.moq+'">'+it.moq+' minimum</span>':'')+(p43Alts(id,k).length?'<button type="button" class="p44sw" data-p43sw="'+esc(k)+'" aria-label="Swap the '+esc(lab)+'">Swap</button>':'')+'</div>'+
     '<button type="button" class="p43ad" data-p43on="'+esc(k)+'" aria-label="Add the '+esc(lab)+'">Add</button></li>';}
 function p32People(i,n){return '<div class="p32pp" id="p43pp"><label for="'+i+'">How many people?</label><div class="p32pr0">'+[12,25,50,100].map(function(q){return '<button type="button" data-p32n="'+q+'">'+q+'</button>';}).join('')+
   '<input id="'+i+'" type="number" inputmode="numeric" min="1" placeholder="Other"'+(n&&[12,25,50,100].indexOf(n)<0?' value="'+n+'"':'')+' aria-label="Number of people"></div></div>';}
-function p43ToneHtml(id){var T=p43Tones(id);if(T.length<2)return '';return '<div class="p43t"><span id="p43tl">Colour for the set</span><div role="group" aria-labelledby="p43tl">'+T.map(function(t){var on=p43ToneOn(id,t);
-  return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+(on?'true':'false')+'" data-p43t="'+t+'"><i style="background:'+P43_TONE[t][1]+'"></i>'+P43_TONE[t][0]+'</button>';}).join('')+'</div></div>';}
+/* THE SETTINGS. On a computer every option is in view; on a phone season, colour and logo are three small menus, so the pieces stay close. */
+function p44Seg(id,f,lab,opts,cur,cls){var i='p44'+f;return '<div class="p44f '+(cls||'')+'"><span class="p44l" id="'+i+'">'+lab+'</span><div class="p44g" role="group" aria-labelledby="'+i+'">'+opts.map(function(o){var on=o[0]===cur;
+    return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+(on?'true':'false')+'" data-p44="'+f+'" data-v="'+o[0]+'">'+(o[2]||'')+'<span>'+o[1]+'</span>'+(f==='lv'?'<i data-p44lv="'+o[0]+'"></i>':'')+'</button>';}).join('')+'</div>'+
+  (f==='lv'?'':'<select data-p44="'+f+'" aria-labelledby="'+i+'">'+(opts.some(function(o){return o[0]===cur;})?'':'<option value="" selected disabled>Mixed</option>')+opts.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>')+'</div>';}
+function p44SetHtml(id,n){var S=p44S(id),T=p43Tones(id),tc=T.filter(function(t){return p43ToneOn(id,t);})[0],pls=p44Pls(id),lv=P44_LV.filter(function(l){return !l[0]||pvOnKeys(id).some(function(k){var c=p43It(id)[k];return !c.us&&p44To(c.o||k,l[0]);});}),sp=p44Spec(id);
+  return '<div class="p43set">'+p32People('pvHC',n)+(lv.length>1?p44Seg(id,'lv','Price level',lv,S.lv||'','p44lv'):'')+'<div class="p44r">'+
+    (sp.warm?p44Seg(id,'se','Season',P44_SE,S.se||''):'')+
+    (T.length>1?p44Seg(id,'tn','Colour',T.map(function(t){return [t,P43_TONE[t][0],'<b style="background:'+P43_TONE[t][1]+'"></b>'];}),tc===undefined?null:tc):'')+
+    (pls.length>1?p44Seg(id,'pl','Logo placement',pls,S.pl||''):'')+'</div></div>';}
+/* extras are grouped the way a buyer looks for them */
+var P44_GR=['Shirts','Fleece and jackets','Pants and coveralls','Hats, bags and bottles'];
+function p44Grp(k){var it=BYKEY[bkey(k)],c=configKey(it),n=it.name.toLowerCase();if(/pants?\b|shorts\b|\bbib\b|overall|coverall|jeans/.test(n))return 2;if(it.layer==='promo'||c==='cap'||c==='bag'||it.layer==='bags')return 3;
+  if(/polo|woven|workshirt|tee/.test(c)||/t-shirt|\btee\b|shirt$/.test(n)&&!/sweatshirt/.test(n))return 0;return 1;}
+function p44RestHtml(rest){if(!rest.length)return '';var G=P44_GR.map(function(g,i){return rest.filter(function(k){return p44Grp(k)===i;});}),many=rest.length>6;
+  return '<h2 class="p32h2">Add more</h2>'+(many?G.map(function(ks,i){return ks.length?'<h3 class="p44h">'+P44_GR[i]+'</h3><ul class="p43al">'+ks.map(p43AddHtml).join('')+'</ul>':'';}).join(''):'<ul class="p43al">'+rest.map(p43AddHtml).join('')+'</ul>');}
 /* the quote this set would join, and what is already on it from somewhere else */
 function p43Tid(){return (PV_BACK&&LISTS[PV_BACK]&&!isTemplate(PV_BACK))?PV_BACK:personalListId();}
 /* a line this set put there: marked with the set, or (before Dec 27 2026) with a plain 1 and one of its own pieces */
@@ -16274,9 +16382,9 @@ programHtml=function(id){var L=LISTS[id];if(!L)return '';var n=getHC(),off=pvOff
   return '<div class="p32'+(CFG.demo?' p43demo':'')+'"><header class="p32hd"><button type="button" class="p32bk" id="pvBack"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>All programs</span></button>'+
       (ids.length>1?'<div class="p32tabs" role="tablist" aria-label="Programs">'+ids.map(function(x){return '<button type="button" role="tab" class="'+(x===id?'on':'')+'" aria-selected="'+(x===id?'true':'false')+'" data-pvsw="'+esc(x)+'">'+esc(p32Name(x))+'</button>';}).join('')+'</div>':'')+'</header>'+
     '<div class="p32g"><main><div class="p32t"><h1>'+esc(p32Name(id))+'</h1><p>Our picks'+(P43_WHO[id]?' for '+P43_WHO[id]:'')+'. Keep, swap or remove anything.</p></div>'+
-      '<div class="p43set">'+p32People('pvHC',n)+p43ToneHtml(id)+'</div>'+
+      p44SetHtml(id,n)+
       (on.length?'<ol class="p32l">'+on.map(pvCardHtml).join('')+'</ol>':'<p class="p43none">Nothing in this set yet. Add a piece below.</p>')+
-      (rest.length?'<h2 class="p32h2">Add more</h2><ul class="p43al">'+rest.map(p43AddHtml).join('')+'</ul>':'')+
+      p44RestHtml(rest)+
       (p43Changed(id)?'<button type="button" class="p43rs" id="p43rs">Start over with our picks</button>':'')+'</main>'+
     '<aside class="p32s" id="p43s"><div class="p32sc"><div id="p32sum" aria-live="polite"></div>'+
       (dir?'<label class="p43em" for="p43em">Work email<input id="p43em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@company.com" value="'+esc(P43EM||'')+'" aria-describedby="p43er"></label><p class="p43er" id="p43er" role="alert" hidden></p>':'')+
@@ -16289,6 +16397,8 @@ function p32Upd(id){var el=document.getElementById('progv');if(!el)return;var n=
   el.querySelectorAll('[data-p32pr]').forEach(function(x){var l=A.L[x.dataset.p32pr];if(l)x.innerHTML='<b>'+p32P(l.u)+'</b><i> each</i>';});
   el.querySelectorAll('[data-p43q]').forEach(function(x){if(x!==act){var c=I[x.dataset.p43q]||{};x.value=(n||c.pq)?((S.L[x.dataset.p43q]||{}).q||''):'';x.placeholder=String(m);}});
   el.querySelectorAll('[data-p32n]').forEach(function(b){b.classList.toggle('on',+b.dataset.p32n===n);b.setAttribute('aria-pressed',+b.dataset.p32n===n?'true':'false');});
+  el.querySelectorAll('[data-p44lv]').forEach(function(x){try{var o=p44At(id,x.dataset.p44lv,n);x.textContent=o.n?money0(n?o.total/n:o.pp)+' a person':'';}catch(e){x.textContent='';}});
+  el.querySelectorAll('[data-mn]').forEach(function(x){x.hidden=n>=+x.dataset.mn;});
   if(n)el.querySelectorAll('#p43pp').forEach(function(x){x.classList.remove('ask');});
   Object.keys(I).forEach(function(k){if(A.L[k])I[k].qty=A.L[k].q;});   /* the product sheet opens at the number shown here */
   var ks=pvOnKeys(id).filter(function(k){return S.L[k];}),cust=ks.some(function(k){return I[k].pq;}),sum=document.getElementById('p32sum'),est=document.getElementById('pvEst'),cur=isUS()?' USD':'',set=n||cust,od=document.getElementById('p43brk'),open=od&&od.open;
@@ -16302,14 +16412,14 @@ function p32Upd(id){var el=document.getElementById('progv');if(!el)return;var n=
   var dir=p43Direct(id);el.querySelectorAll('.pvadd').forEach(function(b){b.disabled=!ks.length;b.textContent=(dir||CFG.demo)?'Get my quote':'Add to my quote';});
   try{if(/[?&]program=/.test(location.search))history.replaceState(history.state,'',programUrl(id));}catch(e){}   /* a refresh or a copied address opens the set as it is now */
   el.dataset.prog=id.replace(/^prog_/,'');el.dataset.x=p32X(id);el.dataset.nm=p32Name(id);
-  el.dataset.det=ks.map(function(k){return (set?S.L[k].q+' \u00d7 ':'')+p43Lab(id,k);}).join(', ')+(set?' \u00b7 '+money0(S.total)+cur:'')+(n?' \u00b7 '+n+' people':'');
+  el.dataset.det=ks.map(function(k){return (set?S.L[k].q+' \u00d7 ':'')+p43Lab(id,k);}).join(', ')+(set?' \u00b7 '+money0(S.total)+cur:'')+(n?' \u00b7 '+n+' people':'')+(p44Txt(id)?' \u00b7 '+p44Txt(id):'');
   el.dataset.lab=p32Name(id)+' program \u00b7 '+ks.length+' piece'+(ks.length===1?'':'s')+(n?' \u00b7 '+n+' people':'');}
 refreshProgram=function(){var el=document.getElementById('progv');if(!el||!PV_ID||!LISTS||!LISTS[PV_ID])return;var st=el.scrollTop;if(ALID!==PV_ID)switchList(PV_ID);el.innerHTML=programHtml(PV_ID);wireProgram(el,PV_ID);el.scrollTop=st;};
 /* the swap sheet: what they have, what else we would pick, and the difference in dollars */
 function p43SwapSheet(id,k){var I=p43It(id),n=getHC(),cur=I[k],u0=(p32Calc(id,n,1).L[k]||{}),q=u0.q||moq(),lab=p43Lab(id,k),back=document.activeElement,ov=document.createElement('div');ov.className='p43ov';
-  function row(key,l,now){var it=BYKEY[key],c=now?cur:{colour:'',decos:recCartDecos(key)};if(!now){var t=Object.keys(P43_TONE).filter(function(t){return p43ToneOf(k,t,cur)===cur.colour;})[0];c.colour=(t&&p43ToneOf(key,t))||progColour(key);}
-    var u=now?u0.u:unitPrice(key,c.decos,q),d=Math.round((u-u0.u)*100)/100,f=((it.hl||[]).filter(function(x){return !/^CSA|^Meets CSA/.test(x);}).slice(0,2));if(it.csa)f.unshift(p43Csa(it).replace(/\u00a0/g,' '));
-    return '<li class="'+(now?'now':'')+'"><span class="p43si">'+p43Stage(key,c)+'</span><div><b>'+esc(it.name)+'</b><i>'+esc(f.join(' \u00b7 '))+'</i><span class="p43sp"><b>'+p32P(u)+'</b> each'+(now?'':d<=-.01?' <em class="dn">Save '+p32P(-d)+' each</em>':d>=.01?' <em>'+p32P(d)+' more each</em>':' <em>Same price</em>')+'</span></div>'+
+  function row(key,l,now){var it=BYKEY[key],c=now?cur:{colour:'',decos:p44Decos(id,key)},tag=p44Tag(cur.o||k,key);if(!now){var t=Object.keys(P43_TONE).filter(function(t){return p43ToneOf(k,t,cur)===cur.colour;})[0];c.colour=(t&&p43ToneOf(key,t))||progColour(key);}
+    var u=now?u0.u:p44Unit(key,c.decos,q),d=Math.round((u-u0.u)*100)/100,f=((it.hl||[]).filter(function(x){return !/^CSA|^Meets CSA/.test(x);}).slice(0,2));if(it.csa)f.unshift(p43Csa(it).replace(/\u00a0/g,' '));
+    return '<li class="'+(now?'now':'')+'"><span class="p43si">'+p43Stage(key,c)+'</span><div>'+(tag?'<span class="p44tg">'+tag+'</span>':'')+'<b>'+esc(it.name)+'</b><i>'+esc(f.concat(!hasDecoPlace(it)&&it.layer!=='promo'?['No logo']:[],(it.moq||0)>moq()?[it.moq+' minimum']:[]).join(' \u00b7 '))+'</i><span class="p43sp"><b>'+p32P(u)+'</b> each'+(now?'':d<=-.01?' <em class="dn">Save '+p32P(-d)+' each</em>':d>=.01?' <em>'+p32P(d)+' more each</em>':' <em>Same price</em>')+'</span></div>'+
       (now?'<span class="p43nw">In your set</span>':'<button type="button" data-to="'+esc(key)+'" data-lab="'+esc(l||'')+'">Swap</button>')+'</li>';}
   ov.innerHTML='<div class="p43dl" role="dialog" aria-modal="true" aria-label="Swap the '+esc(lab)+'"><div class="p43dh"><h2>Swap the '+esc(/^(CSA|FR)/.test(lab)?lab:lab.charAt(0).toLowerCase()+lab.slice(1))+'</h2><button type="button" class="p43dx" aria-label="Close">'+P43_X+'</button></div><ul>'+row(k,'',1)+p43Alts(id,k).map(function(a){return row(a[0],a[1]);}).join('')+'</ul></div>';
   document.body.appendChild(ov);jdpTrack('program_swap_open',{k:k});
@@ -16317,7 +16427,7 @@ function p43SwapSheet(id,k){var I=p43It(id),n=getHC(),cur=I[k],u0=(p32Calc(id,n,
   function key(e){if(e.key==='Escape'){e.stopPropagation();close();}else if(e.key==='Tab'){var F=ov.querySelectorAll('button'),a=F[0],z=F[F.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}}
   document.addEventListener('keydown',key,true);ov.querySelector('.p43dx').focus();
   ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('.p43dx'))return close();var b=e.target.closest('[data-to]');if(!b)return;
-    if(p43Swap(id,k,b.dataset.to,b.dataset.lab)){p43Save(id);jdpTrack('program_swap',{k:k,to:b.dataset.to});close();refreshProgram();var c=document.querySelector('#progv [data-p43sw="'+cssEsc(b.dataset.to)+'"]');if(c)c.focus({preventScroll:true});}else close();});}
+    if(p43Swap(id,k,b.dataset.to,b.dataset.lab,1)){p43Save(id);jdpTrack('program_swap',{k:k,to:b.dataset.to});close();refreshProgram();var c=document.querySelector('#progv [data-p43sw="'+cssEsc(b.dataset.to)+'"]');if(c)c.focus({preventScroll:true});}else close();});}
 wireProgram=function(el,id){var pid=id.replace(/^prog_/,''),I=function(){return p43It(id);};
   document.getElementById('pvBack').addEventListener('click',function(){closeProgram();});
   el.querySelectorAll('[data-pvsw]').forEach(function(b){b.addEventListener('click',function(){if(b.dataset.pvsw===id)return;jdpTrack('program_switch');openProgram(b.dataset.pvsw);});});
@@ -16327,14 +16437,17 @@ wireProgram=function(el,id){var pid=id.replace(/^prog_/,''),I=function(){return 
   each('[data-pvopen]',function(b){var y=document.querySelector('.p43say');if(y)y.remove();if(ALID!==id)switchList(id);openSheet(b.dataset.pvopen);});
   each('[data-p43c]',function(b){I()[b.dataset.k].colour=b.dataset.p43c;jdpTrack('program_colour');redo('[data-k="'+cssEsc(b.dataset.k)+'"][data-p43c="'+cssEsc(b.dataset.p43c)+'"]');});
   each('[data-p43all]',function(b){var k=b.dataset.p43all;P43ALL[k]=1;redo('[data-k="'+cssEsc(k)+'"].on');});
-  each('[data-p43t]',function(b){var t=b.dataset.p43t;Object.keys(I()).forEach(function(k){var w=p43ToneOf(k,t,I()[k]);if(w)I()[k].colour=w;});jdpTrack('program_colour',{t:t});redo('[data-p43t="'+t+'"]');});
-  each('[data-p43off]',function(b){var k=b.dataset.p43off,pq=I()[k].pq;pvOff(id)[k]=true;delete I()[k].pq;jdpTrack('program_toggle',{p:pid,k:k,on:0});redo();p43Say(p43Lab(id,k)+' removed',function(){delete pvOff(id)[k];if(pq)I()[k].pq=pq;redo();});});
-  each('[data-p43on]',function(b){var k=b.dataset.p43on;delete pvOff(id)[k];jdpTrack('program_toggle',{p:pid,k:k,on:1});redo();p43Say(p43Lab(id,k)+' added');});
+  var put=function(f,v,sel){if(f==='tn'){Object.keys(I()).forEach(function(k){var w=p43ToneOf(k,v,I()[k]);if(w)I()[k].colour=w;});jdpTrack('program_colour',{t:v});}
+      else{(f==='lv'?p44Level:f==='se'?p44Season:p44Place)(id,v);jdpTrack('program_setting',{s:f,v:v||'std'});}redo(sel?'select[data-p44="'+f+'"]':'button[data-p44="'+f+'"][data-v="'+v+'"]');};
+  each('button[data-p44]',function(b){put(b.dataset.p44,b.dataset.v);});
+  el.querySelectorAll('select[data-p44]').forEach(function(x){x.addEventListener('change',function(){put(x.dataset.p44,x.value,1);});});
+  each('[data-p43off]',function(b){var k=b.dataset.p43off,pq=I()[k].pq;p44Tog(id,k,0);delete I()[k].pq;jdpTrack('program_toggle',{p:pid,k:k,on:0});redo();p43Say(p43Lab(id,k)+' removed',function(){p44Tog(id,k,1);if(pq)I()[k].pq=pq;redo();});});
+  each('[data-p43on]',function(b){var k=b.dataset.p43on;p44Tog(id,k,1);jdpTrack('program_toggle',{p:pid,k:k,on:1});redo();p43Say(p43Lab(id,k)+' added');});
   each('[data-p43sw]',function(b){p43SwapSheet(id,b.dataset.p43sw);});
   el.querySelectorAll('[data-p43q]').forEach(function(i){var k=i.dataset.p43q,mn=((BYKEY[bkey(k)]||{}).layer==='promo'?BYKEY[bkey(k)].moq:0)||moq();
     i.addEventListener('focus',function(){try{i.select();}catch(e){}});
     i.addEventListener('input',function(){var v=Math.min(99999,parseInt(i.value,10)||0);if(v>=mn){if(v===getHC())delete I()[k].pq;else I()[k].pq=v;p32Upd(id);}});
-    i.addEventListener('change',function(){var v=Math.min(99999,parseInt(i.value,10)||0);if(i.value.trim()==='0'){var pq=0;pvOff(id)[k]=true;delete I()[k].pq;redo();p43Say(p43Lab(id,k)+' removed',function(){delete pvOff(id)[k];if(pq)I()[k].pq=pq;redo();});return;}
+    i.addEventListener('change',function(){var v=Math.min(99999,parseInt(i.value,10)||0);if(i.value.trim()==='0'){var pq=0;p44Tog(id,k,0);delete I()[k].pq;redo();p43Say(p43Lab(id,k)+' removed',function(){p44Tog(id,k,1);if(pq)I()[k].pq=pq;redo();});return;}
       if(v&&v<mn){v=mn;p43Say('The minimum is '+mn+' per style');}if(!v||v===getHC())delete I()[k].pq;else I()[k].pq=v;
       p43Save(id);jdpTrack('program_qty',{k:k,n:v});i.value=(p32Calc(id,getHC()).L[k]||{}).q||'';p32Upd(id);});
     i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();i.blur();}});});
@@ -16369,7 +16482,7 @@ function p43Say(m,undo){var w=document.querySelector('.p43say');if(w)w.remove();
    stacking a second copy, and a piece that was removed leaves the quote too. */
 addProgramToQuote=function(id,n,quiet){id=pvProgId(id);var sy=document.querySelector('.p43say');if(sy)sy.remove();var src=p43It(id),keys=pvOnKeys(id);if(!keys.length)return;var pid=id.replace(/^prog_/,''),tid=p43Tid(),D=LISTS[tid].items;
   Object.keys(D).forEach(function(k){if(p43Mine(id,k,D[k])&&keys.indexOf(k)<0)delete D[k];});
-  keys.forEach(function(k){try{var e=JSON.parse(JSON.stringify(src[k]));p43Line(k,e,n);e.prog=pid;e.pn=n||0;e.plab=p43Lab(id,k);['why','opt','o','ol','dc','dx'].forEach(function(f){delete e[f];});if(e.pq)e.pc=1;delete e.pq;D[k]=e;}catch(x){}});
+  keys.forEach(function(k){try{var e=JSON.parse(JSON.stringify(src[k]));p43Line(k,e,n);e.prog=pid;e.pn=n||0;e.plab=p43Lab(id,k);['why','opt','o','ol','dc','dx','us','ut'].forEach(function(f){delete e[f];});if(e.pq)e.pc=1;delete e.pq;D[k]=e;}catch(x){}});
   /* crews wear the crew and hi-vis sets together; the client-facing set is for other people */
   var P={};Object.keys(D).forEach(function(k){var e=D[k];if(e.pn&&e.prog&&e.prog!==1)P[e.prog]=e.pn;});
   var hc=Math.max(P.crew||0,P.hivis||0,P.weather||0)+(P.premium||0);
@@ -16385,7 +16498,7 @@ function p43InSet(k){return !!(programOpen()&&PV_ID&&p43It(PV_ID)[k]);}
 function p43Use(lines){var id=PV_ID,k=SH.key,c=p43It(id)[k],n=0,D=[];if(lines.length>1){toast('One colour per piece here. You can split colours on the quote.');return;}
   Object.keys(SH.D).forEach(function(pl){var d=SH.D[pl];if(d.on)D.push({pl:pl,lg:d.lg,ink:d.ink,method:d.method,colours:d.colours||1,on:true});});n=lineQty(lines[0]);
   if(D.length&&JSON.stringify(D)!==JSON.stringify(c.decos)){c.decos=D;c.dx=1;}if(p43Cols(k,c).some(function(x){return x.name===lines[0].colour;}))c.colour=lines[0].colour;
-  if(n===getHC()||(!getHC()&&n===moq()))delete c.pq;else c.pq=n;delete pvOff(id)[k];p43Save(id);jdpTrack('program_sheet',{k:k});closeAll();document.body.style.overflow='hidden';refreshProgram();p43Say(p43Lab(id,k)+' updated');}
+  if(n===getHC()||(!getHC()&&n===moq()))delete c.pq;else c.pq=n;p44Tog(id,k,1);p43Save(id);jdpTrack('program_sheet',{k:k});closeAll();document.body.style.overflow='hidden';refreshProgram();p43Say(p43Lab(id,k)+' updated');}
 /* the request goes out from the program page; the finished quote opens straight away with the news on top */
 function p43Send(id,n,email){var s={};try{s=JSON.parse(localStorage.getItem('jdpkit_contact')||'{}')||{};}catch(e){}persistContact({name:s.name||'',email:email,company:s.company||CFG.client||''});
   addProgramToQuote(id,n,1);var L=qL();if(L.qsent&&L.qsent.ref===QREF&&L.qsent.st==='sent')return;sendFormalQuote();}
@@ -16407,11 +16520,12 @@ var _open32=openProgram;openProgram=function(id){id=pvProgId(id);if(!LISTS)loadL
 var _close32=closeProgram;closeProgram=function(){if(!programOpen())return;_close32();try{jvSync();}catch(e){}};
 function p32Pop(){if(programOpen()&&!/[?&]program=/.test(location.search)){var h=location.href;closeProgram();try{history.replaceState(history.state,'',h);}catch(e){}}}
 /* ?program=crew&people=40&on=vault,chill&qty=chill:20&tone=navy&col=vault:Grey&swap=chill:vest : the same set, exactly as it was left */
-function p32Link(id,s){openProgram(id);var pid=pvProgId(id);if(!programOpen())return;var g=function(k){var m=new RegExp('[?&]'+k+'=([^&#]+)').exec(s);return m?m[1]:'';},n=/^\d{1,5}$/.test(g('people'))?+g('people'):0,on=g('on'),q=g('qty'),c=g('col'),w=g('swap'),t=g('tone');if(!n&&!on&&!q&&!c&&!w&&!t)return;if(n)setHC(n);
-  if(on||q||c||w||t){p43Reset(pid);var S={q:p43Unpack(q),c:p43Unpack(c),sw:p43Unpack(w),t:{}};
-    if(on){var W=on.split(',').map(qdec),I=p43It(pid);Object.keys(I).forEach(function(k){if((W.indexOf(k)>=0)===!!I[k].opt)S.t[k]=1;});}
-    p43Apply(pid,{sw:S.sw});if(P43_TONE[t]){var J=p43It(pid);Object.keys(J).forEach(function(k){var x=p43ToneOf(k,t,J[k]);if(x)J[k].colour=x;});}
-    delete S.sw;p43Apply(pid,S);p43Save(pid);}
+function p32Link(id,s){openProgram(id);var pid=pvProgId(id);if(!programOpen())return;var g=function(k){var m=new RegExp('[?&]'+k+'=([^&#]+)').exec(s);return m?m[1]:'';},n=/^\d{1,5}$/.test(g('people'))?+g('people'):0,on=g('on'),q=g('qty'),c=g('col'),w=g('swap'),t=g('tone'),se=/^(warm|cold)$/.test(g('season'))?g('season'):'',lv={value:'v',premium:'p'}[g('level')]||'',pl=/^(front|back|sleeve)$/.test(g('logo'))?g('logo'):'';if(!n&&!on&&!q&&!c&&!w&&!t&&!se&&!lv&&!pl)return;if(n)setHC(n);
+  if(on||q||c||w||t||se||lv||pl){p43Reset(pid);var S={q:p43Unpack(q),c:p43Unpack(c),t:{},pl:pl};
+    var SW=p43Unpack(w);if(on){var W=on.split(',').map(qdec),I=p43It(pid);W.slice().forEach(function(k){if(I[k])return;Object.keys(I).some(function(a){if(W.indexOf(a)<0&&p44Find(a,k)){W.push(a);SW[a]=k;return true;}});});   /* a link to a piece that is now a swap */
+      Object.keys(I).forEach(function(k){var y=W.indexOf(k)>=0;if(y!==p44In(pid,k,I[k].opt,se))S.t[k]=y?'on':'off';});}
+    p43Apply(pid,{lv:lv,se:se,sw:SW});if(P43_TONE[t]){var J=p43It(pid);Object.keys(J).forEach(function(k){var x=p43ToneOf(k,t,J[k]);if(x)J[k].colour=x;});}
+    p43Apply(pid,S);p43Save(pid);}
   refreshProgram();p43Asked(pid,n);}
 /* Website Manager, Dec 27 2026: a buyer who already tapped "Get my quote" with their email on the homepage lands on the finished quote.
    kits/home/site.js leaves jdp_ask in this tab only, once, for a minute. The store's saved quote is read first: if it holds other
@@ -16431,14 +16545,23 @@ function p43Asked(id,n){var a=null;try{a=JSON.parse(sessionStorage.getItem('jdp_
 .p32g{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:44px;align-items:start}
 .p32t{padding:30px 0 20px}.p32t h1{font-size:clamp(30px,3.3vw,44px);font-weight:800;letter-spacing:-.035em;line-height:1.05;margin:0;text-transform:none;color:var(--ink)}
 .p32t p{font-size:16.5px;line-height:1.45;color:#5b6472;margin:8px 0 0}
-.p43set{display:flex;flex-wrap:wrap;gap:18px 36px;margin:0 0 24px}
-.p32pp label,.p43t>span{display:block;font-size:14.5px;font-weight:700;margin-bottom:8px;color:var(--ink)}
+.p43set{display:flex;flex-wrap:wrap;gap:18px 32px;margin:0 0 26px}
+.p32pp label{display:block;font-size:14.5px;font-weight:700;margin-bottom:8px;color:var(--ink)}
 .p32pr0{display:grid;grid-template-columns:repeat(4,56px) 84px;gap:6px}
 .p32pr0 button,.p32pr0 input,.p43t button{height:44px;min-width:0;width:100%;box-sizing:border-box;border:1.5px solid #cfd4db;border-radius:9px;background:#fff;font-size:15px;font-weight:600;color:var(--ink);text-align:center;padding:0;font-family:inherit}
 .p32pr0 button.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .p32 input[type=number]{-moz-appearance:textfield}.p32 input[type=number]::-webkit-inner-spin-button,.p32 input[type=number]::-webkit-outer-spin-button{display:none}.p32pr0 input::placeholder{color:#5b6472;font-weight:500}.p32pr0 input:not(:placeholder-shown){border-color:var(--ink)}
 .p32pp.ask label{color:#b42318}.p32pp.ask .p32pr0 button,.p32pp.ask .p32pr0 input{border-color:#b42318}
-.p43t>div{display:flex;gap:6px}.p43t button{display:inline-flex;align-items:center;gap:8px;width:auto;padding:0 14px 0 11px;white-space:nowrap}.p43t button i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(0,0,0,.18);box-sizing:border-box}.p43t button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.p44l{display:block;font-size:14.5px;font-weight:700;margin-bottom:8px;color:var(--ink)}
+.p44r{display:flex;flex-wrap:wrap;gap:18px 22px;flex-basis:100%}.p44f{min-width:0}.p44f select{display:none}
+.p44g{display:inline-flex;border:1.5px solid #cfd4db;border-radius:10px;overflow:hidden;background:#fff}.p44g button{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:42px;padding:0 11px;border:0;border-left:1.5px solid #cfd4db;background:#fff;color:var(--ink);font-size:14.5px;font-weight:600;white-space:nowrap}
+.p44g button:first-child{border-left:0}.p44g button.on{background:var(--ink);color:#fff;border-left-color:var(--ink)}.p44g button.on+button{border-left-color:var(--ink)}.p32 .p44g button:focus-visible{outline-offset:-4px}
+.p44g button b{width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.2),0 0 0 2px #fff}
+.p44lv .p44g button{flex-direction:column;gap:1px;height:54px;padding:0 16px;min-width:112px}.p44lv button i{font-style:normal;font-size:12.5px;font-weight:500;color:#5b6472}.p44lv button.on i{color:#fff}
+.p32 .p32pr0 button,.p32 .p32pr0 input{height:54px}
+.p44h{font-size:14.5px;font-weight:700;letter-spacing:0;text-transform:none;color:#5b6472;margin:22px 0 0}
+.p44mn{font-size:13px;color:#5b6472}.p44mn:before{content:"·";margin:0 6px}.p44sw{border:0;background:none;padding:0 4px;margin-left:10px;height:32px;font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.p44tg{display:inline-block;font-size:12.5px;font-weight:700;line-height:1;padding:4px 8px;border-radius:6px;background:#eef0f3;color:var(--ink);margin-bottom:6px}
 .p32l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .p32 .p32c{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;box-shadow:none;transform:none;margin:0}
 .p32im{display:block;width:100%;border:0;padding:0;background:#fff;aspect-ratio:1/.92;position:relative}
@@ -16488,7 +16611,9 @@ function p43Asked(id,n){var a=null;try{a=JSON.parse(sessionStorage.getItem('jdp_
 @media(max-width:860px){.p32{padding:0 16px 24px}
   .p32hd{margin:0 -16px;padding:0 0 0 12px;height:54px;gap:14px}.p32bk span{display:none}.p32bk{width:30px}.p32tabs{gap:20px;padding-right:16px}
   .p32g{display:block}.p32t{padding:18px 0 16px}.p32t p{font-size:15.5px;margin-top:6px}
-  .p43set{gap:14px;margin-bottom:16px}.p32pp{width:100%}.p32pr0{grid-template-columns:repeat(4,1fr) 1.45fr}.p32pr0 input{font-size:16px}
+  .p43set{gap:14px;margin-bottom:16px}.p44lv{width:100%}.p44lv .p44g{display:flex}.p44lv .p44g button{flex:1 1 0;min-width:0;padding:0 4px}.p32 .p32pr0 button,.p32 .p32pr0 input{height:46px}
+  .p44r{display:grid;grid-template-columns:1fr .88fr 1.3fr;gap:8px}.p44r .p44f:only-child{grid-column:1/-1}.p44r .p44g{display:none}.p44r .p44l{font-size:14px;margin-bottom:6px}
+  .p44f select{display:block;width:100%;height:46px;box-sizing:border-box;border:1.5px solid #cfd4db;border-radius:9px;-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%230d1117' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 9px center/10px;padding:0 22px 0 10px;font:600 16px Inter,system-ui,sans-serif;letter-spacing:-.02em;color:var(--ink);text-overflow:ellipsis}.p44f select:focus-visible{outline:3px solid var(--a);outline-offset:2px}.p32pp{width:100%}.p32pr0{grid-template-columns:repeat(4,1fr) 1.45fr}.p32pr0 input{font-size:16px}
   .p32l{grid-template-columns:minmax(0,1fr);gap:10px}.p32 .p32c{flex-direction:row;align-items:stretch}
   /* phones: the photo is wider and framed on the chest, so the customer reads their own logo (Studio, Dec 25 2026) */
   .p32im{width:38%;max-width:160px;flex:none;aspect-ratio:auto;min-height:158px;overflow:hidden;container-type:inline-size}.p32im .bstage{top:50%;left:4px;width:calc(100% - 4px);height:auto;transform:translateY(-50%)}
