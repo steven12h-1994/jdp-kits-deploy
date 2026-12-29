@@ -10926,7 +10926,7 @@ function railHtml(){
     '<button type="button" class="railb on" data-rail="explore">'+railIcon('explore')+
       '<span>Shop</span></button>'+
     '<button type="button" class="railb" data-rail="programs">'+railIcon('boards')+
-      '<span>Your team</span></button>'+
+      '<span>Program</span></button>'+
     '<button type="button" class="railb railx" data-rail="boards">'+railIcon('boards')+
       '<span>Boards</span><i class="railn" id="railN"></i></button>'+
     '<button type="button" class="railb railx" data-rail="share">'+railIcon('share')+
@@ -11033,7 +11033,7 @@ function r11FootCols(){
   return '<div class="r11fcols">'+
     '<div class="r11fb"><b>Just Deals Promotions</b><p>Branded apparel and workwear for teams across Canada and the US — decorated with your logo, quoted line by line for approval.</p></div>'+
     '<div><h4>This store</h4><button type="button" data-jv="shop">Shop the catalogue</button>'+
-      '<button type="button" data-jv="prog">Outfit your team</button><button type="button" data-jv="gifts">Employee gifts</button></div>'+
+      '<button type="button" data-jv="prog">Build your program</button><button type="button" data-jv="gifts">Employee gifts</button></div>'+
     '<div><h4>Talk to a person</h4><p class="r11fp">Steven replies in '+esc(T.reply)+'.</p><a href="tel:'+T.tel+'">'+T.phone+'</a>'+
       '<button type="button" data-r11="ask">Send us what you need</button><button type="button" data-r11="rfq">Upload an RFQ or spec</button></div>'+
   '</div>';}
@@ -13037,7 +13037,7 @@ function jvSync(){var h=document.documentElement,m=jvMode();
 function jvTabsHtml(){
   return '<nav class="jvtabs" aria-label="Store"><div class="jvin">'+
     '<button type="button" class="jvtab on" data-jv="shop">Shop</button>'+
-    '<button type="button" class="jvtab" data-jv="prog">Outfit your team</button>'+
+    '<button type="button" class="jvtab" data-jv="prog">Build your program</button>'+
     '<button type="button" class="jvtab" data-jv="gifts">Gifts</button>'+
     '</div></nav>';}
 function jvClose(){
@@ -13934,7 +13934,7 @@ function quoteEmptyHtml(){
   return '<div class="qwrap"><div class="qbar"><button type="button" class="qback" id="qBack">‹ Back</button></div>'+
     '<div class="qempty"><h2>Your quote is empty</h2><p>Tell us how many people you have, add items from the catalogue, or send us your RFQ — '+
       'then download an itemized quote for approval.</p>'+
-      '<div class="qadd"><button type="button" class="qbtn qsend" id="qProg">Outfit your team</button>'+
+      '<div class="qadd"><button type="button" class="qbtn qsend" id="qProg">Build your program</button>'+
       '<button type="button" class="qbtn" id="qMore">Browse the catalogue</button><button type="button" class="qbtn" id="qRfq">Upload an RFQ</button></div></div></div>';
 }
 function quoteToCatalogue(){
@@ -16364,7 +16364,7 @@ r12HeroHtml=function(){
       '<p>'+(mine?(C.styles+' styles, already priced for '+(CFG.mylogo?'your team':esc(CFG.client))+(!CFG.mylogo&&/[.!?]\s*$/.test(CFG.client||'')?'':'.')):'Enter your work email. We\u2019ll put your logo on all '+C.styles+' styles, right now.')+'</p>'+
       ((demo&&!CFG.mylogo)?'<div class="r31ask" id="r31ask"></div>':'')+'</div>'+
     '<div class="r31g3 n2" id="r12paths">'+
-      door('prog','shop','Outfit your team','Enter your headcount. See the price.')+
+      door('prog','shop','Build your apparel program','Enter your headcount. See the gear and the price.')+
       door('shop',us?'us':'crew','Shop everything',r31Kinds())+
     '</div>'+
     (hasCta?('<div class="r31f"><button type="button" class="r12demo" id="leadOpen1">'+esc(cta.label||'Get your store \u2014 free')+' \u2192</button></div>')
@@ -16584,7 +16584,7 @@ function p43Direct(id){return !CFG.demo&&!jdpStaff()&&!(id!=='team'&&p43Other(id
 programHtml=function(id){var L=LISTS[id];if(!L)return '';var n=getHC(),off=pvOff(id),ks=Object.keys(L.items||{}).filter(function(k){return BYKEY[bkey(k)];}),on=ks.filter(function(k){return !off[k];}),rest=ks.filter(function(k){return off[k];}),ids=programIds(),T=JDP_TRUST,oth=p43Other(id),dir=p43Direct(id);
   rest.sort(function(a,b){return (L.items[a].opt?1:0)-(L.items[b].opt?1:0);});if(P43EM===null)P43EM=quickLeadEmail();
   if(TM_EDIT){dir=false;oth=0;}var buy=function(i){return TM_EDIT?'<div class="p32buy"><button type="button" class="pvcta tmsv" id="'+i+'">Save and go back</button></div>':'<div class="p32buy"><button type="button" class="pvcta pvadd" id="'+i+'"></button></div>';};
-  return '<div class="p32'+(CFG.demo&&!TM_EDIT?' p43demo':'')+'"><header class="p32hd"><button type="button" class="p32bk" id="pvBack"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>'+(TM_EDIT?'Back to your team':'Store')+'</span></button>'+
+  return '<div class="p32'+(CFG.demo&&!TM_EDIT?' p43demo':'')+'"><header class="p32hd"><button type="button" class="p32bk" id="pvBack"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>'+(TM_EDIT?'Back to your program':'Store')+'</span></button>'+
       (TM_EDIT?'<div class="p32tabs"><button type="button" class="on" tabindex="-1">'+esc((TM_G[id]||[])[1]||p32Name(id))+'</button></div>':ids.length>1?'<div class="p32tabs" role="tablist" aria-label="Programs">'+ids.map(function(x){return '<button type="button" role="tab" class="'+(x===id?'on':'')+'" aria-selected="'+(x===id?'true':'false')+'" data-pvsw="'+esc(x)+'">'+esc(p32Name(x))+'</button>';}).join('')+'</div>':'')+'</header>'+
     '<div class="p32g"><main><div class="p32t"><h1>'+esc(p32Name(id))+'</h1><p>Our picks'+(P43_WHO[id]?' for '+P43_WHO[id]:'')+'. Keep, swap or remove anything.</p></div>'+
       p44SetHtml(id,n)+
@@ -17148,6 +17148,14 @@ function tmX(){var L=tmList(),X=owExtra(),s=L.reduce(function(t,x){return t+x[1]
 var OW_ARROW='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg>';
 function owEx(){var us=isUS();return [us?'60 field crew and 20 office staff':'60 hoodies for the crew and 20 polos for the office',us?'60 hoodies for the crew and 20 polos for the office':'35 people doing road work at night','Winter jackets for 40 drivers'];}
 function owAny(){return tmList().some(function(x){return x[1]>0;})||owLoad().m.length>0;}
+/* ROUND 51 (Website Manager, Dec 29 2026; Steven: "the main website and the advisor should be centered around the prospect building their Personalized
+   Apparel Program"). This page IS the program: it carries the company's name and logo, and every piece in it is pictured with that logo and how many each
+   person gets, before a single number is typed. It replaces the sentence that listed them. Same order, same price, same links. */
+function p51Name(){var c=String(CFG.client||'').replace(/[\s,.]+$/,'');if(CFG.demo&&!CFG.mylogo)return 'Build your apparel program';return !CFG.demo&&c&&c.length<=26?c+(/s$/i.test(c)?'\u2019':'\u2019s')+' apparel program':'Your apparel program';}
+function p51Logo(){var m=document.querySelector('.tbmark');return m&&m.getAttribute('src')&&m.style.display!=='none'&&!(CFG.demo&&!CFG.mylogo)?'<img class="p51lg" src="'+esc(m.src)+'" alt="'+esc(CFG.client||'Your logo')+'">':'';}
+function p51Cap(id,k){var n=(tmLoad()[id.replace(/^prog_/,'')])|0,c=p43It(id)[k]||{},w=p43Lab(id,k).toLowerCase().replace(/\s*\(.*$/,'').replace(/^(heavyweight|hi-vis|csa|tear-away|button-down|insulated|winter|quilted|puffy|heavy-duty|waterproof|3-in-1) /,'').replace(/^softshell jacket$/,'jacket').replace(/^work pants$/,'pants'),q=c.pq?(n&&c.pq%n===0?c.pq/n:0):p50Per(id,k);
+  return q?q+' '+(q===1||/s$/.test(w)?w:w+'s'):c.pq+' in total';}
+function p51Strip(id,g){return '<button type="button" class="p51" data-tmed="'+id+'" aria-label="'+esc(g[1])+' set: '+esc(p50List(id))+'. Change it">'+pvOnKeys(id).map(function(k){return '<span><em>'+p43Stage(k,p43It(id)[k]||{})+'</em><i>'+esc(p51Cap(id,k))+'</i></span>';}).join('')+'</button>';}
 function owRowHtml(r,i){if(r.none)return '<li class="p45r p47n"><span class="p45im"></span><div class="p45tx"><b class="p47t">'+esc(r.ttl)+'</b><p>'+esc(r.t)+'</p><button type="button" class="p45ch" data-owask="1"><u>Ask Steven to source it</u></button></div><button type="button" class="p47x" data-owrm="'+esc(r.id)+'" aria-label="Remove '+esc(r.ttl)+'">'+P43_X+'</button></li>';
   var k=r.cur.k,on=OW.open===r.id;return '<li class="p45r p47k'+(on?' on':'')+'" data-owr="'+esc(r.id)+'"><button type="button" class="p45im" data-owch="'+esc(r.id)+'" aria-label="See '+esc(BYKEY[k].name)+'"><span>'+owStage(r)+'</span></button>'+
     '<div class="p45tx"><label for="ow'+i+'">'+esc(r.ttl)+'</label><p data-owc="'+esc(r.id)+'"></p><button type="button" class="p45ch" data-owch="'+esc(r.id)+'" aria-expanded="'+on+'"><span class="p47nm">'+esc(caShort(BYKEY[k].name))+'</span> <u>'+(on?'Done':'Change')+'</u></button></div>'+
@@ -17170,10 +17178,10 @@ function owBarHtml(){var any=owAny();return '<form class="p47f" id="owF" autocom
     (any?(OW.say?'':'<p class="p47e p47e2">Try \u201cwarmer\u201d, \u201cno pants\u201d or \u201cadd toques\u201d.</p>'):OW.say?'':'<div class="p47e">'+owEx().map(function(t){return '<button type="button" data-owsay="'+esc(t)+'">\u201c'+esc(t)+'\u201d</button>';}).join('')+'</div>');}
 function tmHtml(){var L=tmList(),dir=p43Direct('team'),dm=!!CFG.demo,R=owRows();if(P43EM===null)P43EM=quickLeadEmail();
   var buy=function(i){return '<div class="p32buy"><button type="button" class="pvcta pvadd" id="'+i+'"></button></div>';};
-  return '<div class="p32 p45 p47'+(dm?' p43demo':'')+'"><header class="p32hd"><button type="button" class="p32bk" id="pvBack"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Store</span></button></header>'+
-    '<div class="p32g"><main><div class="p32t"><h1>Who are you outfitting?</h1><p>'+(L.length?'How many people? We\u2019ve picked the gear.':'Tell us what they need and how many.')+'</p></div><ul class="p45l">'+
-    L.map(function(x,i){var id=x[0],g=TM_G[id],ks=pvOnKeys(id);return '<li class="p45r"><button type="button" class="p45im" data-tmed="'+id+'" aria-label="See the '+esc(g[1])+' set">'+ks.slice(0,3).map(function(k){return '<span>'+p43Stage(k,p43It(id)[k]||{})+'</span>';}).join('')+'</button>'+
-      '<div class="p45tx"><label for="tm'+i+'">'+esc(g[1])+'</label><p data-tmc="'+id+'"></p><button type="button" class="p45ch" data-tmed="'+id+'">'+'<span class="p50l">'+esc(p50List(id))+'.</span> <u>Change</u></button></div>'+
+  return '<div class="p32 p45 p47'+(dm?' p43demo':'')+'"><header class="p32hd"><button type="button" class="p32bk" id="pvBack"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Store</span></button>'+p51Logo()+'</header>'+
+    '<div class="p32g"><main><div class="p32t"><h1>'+esc(p51Name())+'</h1><p>'+(L.length?'How many people in each group? We\u2019ve picked the gear, and you can change any of it.':'Tell us what they need and how many.')+'</p></div><ul class="p45l">'+
+    L.map(function(x,i){var id=x[0],g=TM_G[id],ks=pvOnKeys(id);return '<li class="p45r p51r">'+p51Strip(id,g)+
+      '<div class="p45tx"><label for="tm'+i+'">'+esc(g[1])+'</label><p data-tmc="'+id+'"></p><button type="button" class="p45ch" data-tmed="'+id+'">'+'<u>Change</u></button></div>'+
       '<input id="tm'+i+'" data-tm="'+id+'" type="number" inputmode="numeric" min="0" placeholder="0" enterkeyhint="'+(i<L.length-1?'next':'done')+'" aria-label="'+esc(g[1])+': number of people" value="'+(x[1]||'')+'"></li>';}).join('')+
     R.map(owRowHtml).join('')+'<li class="p47o" id="owOth" hidden></li></ul><div class="p47w" id="owW">'+owSayHtml()+owBarHtml()+'</div></main>'+
     '<aside class="p32s" id="p43s"><div class="p32sc"><div id="p32sum" aria-live="polite"></div>'+
@@ -17458,7 +17466,11 @@ function owUse(lines){var k=SH.key,r=owSheet(k),D=[];if(lines.length>1){toast('O
   if(BYKEY[k].layer!=='promo'){Object.keys(SH.D).forEach(function(pl){var d=SH.D[pl];if(d.on)D.push({pl:pl,lg:d.lg,ink:d.ink,method:d.method,colours:d.colours||1,on:true});});if(D.length&&JSON.stringify(D)!==JSON.stringify(recCartDecos(k)))(r.m.d=r.m.d||{})[k]=D;}
   (r.m.col=r.m.col||{})[k]=lines[0].colour;var n=lineQty(lines[0]);if(n!==Math.max(r.n||0,gaMin(k)))owSetN(r,n);owGo();closeAll();document.body.style.overflow='hidden';tmRender();p43Say(r.ttl+' updated');}
 (function(){var s=document.createElement('style');s.id='p47Css';s.textContent=`
-.p47 .p45r{grid-template-columns:auto minmax(0,1fr) 112px}.p47t{display:block;font-size:19px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+.p47 .p45r{grid-template-columns:auto minmax(0,1fr) 112px}.p51lg{display:block;max-height:30px;max-width:150px;width:auto;height:auto;object-fit:contain}
+.p51{display:flex;gap:6px;border:0;background:none;padding:0;width:476px;text-align:center;cursor:pointer;font:inherit}.p51>span{flex:0 0 90px;min-width:0}.p51 em{position:relative;display:block;width:90px;height:90px;overflow:hidden}.p51 em .bstage{position:absolute;inset:0;display:block;width:100%;height:100%}.p51 i{display:block;font-style:normal;font-size:13px;line-height:1.25;color:#3f4753;margin-top:4px}.p51:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:8px}
+.p51r .p45tx .p45ch{padding:0}.p51{overflow-x:auto;scrollbar-width:none}.p51::-webkit-scrollbar{display:none}
+@media(max-width:1240px){.p47 .p45r.p51r{grid-template-columns:minmax(0,1fr) 112px;gap:10px 16px}.p47 .p51r .p51{grid-row:2;grid-column:1/-1;width:100%}}
+@media(max-width:860px){.p47 .p45r.p51r{grid-template-columns:minmax(0,1fr) 84px;gap:6px 12px;padding:12px 0 10px}.p51>span{flex:1 0 58px;max-width:78px}.p51 em{width:58px;height:58px;margin:0 auto}.p51 i{font-size:12px;margin-top:2px}.p51r .p45tx{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px}.p51r .p45tx label{grid-column:1/-1}.p47 .p45r.p51r .p45tx .p45ch{min-height:32px;padding:0 4px}.p51r .p45tx p{margin:0}.p51lg{max-height:26px;max-width:120px}}.p47t{display:block;font-size:19px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
 .p47k .p45im>span,.p47n .p45im{width:92px;height:92px}.p47k .p45im{width:284px;justify-content:flex-start}.p47n .p45im{display:block}
 .p47 input.ask,.p47 .p45r>input.ask{border-color:var(--ink);box-shadow:0 0 0 3px rgba(16,19,26,.12)}
 .p47k .p45ch{display:flex;gap:6px;max-width:100%}.p47nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.p47n .p47x{width:44px;height:44px;border:0;background:none;color:#5b6472;justify-self:end;cursor:pointer}
