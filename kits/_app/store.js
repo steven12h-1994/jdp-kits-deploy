@@ -16746,8 +16746,8 @@ function pfRead(d,w,h){var N=w*h,i,q,H={},n=0,x0=w,x1=0,y0=h,y1=0;
   return {txt:best===null?null:best/W,pal:P.slice(0,8).map(function(p){return {s:p.s/tot,r:Math.round(p.r),g:Math.round(p.g),b:Math.round(p.b)};}),ar:W/(y1-y0+1),px:W};}
 
 var PF_A={},PF_MINT=.18,PF_MINP=.08;
-/* PF_LIVE 0: built and published but hidden until Ops' inbox rules can file the approvals. ?proof=1 shows it in one tab, for testing. */
-var PF_LIVE=0,PF_FORCE=0;
+/* PF_LIVE 1 since Dec 29 2026 (Ops' inbox rules v3.57.9 file the approvals). 0 hides the proof everywhere; ?proof=1 then shows it in one tab. */
+var PF_LIVE=1,PF_FORCE=0;
 function pfPrev(){try{if(/[?&]proof=1/.test(location.search))sessionStorage.setItem('jdp_pf','1');return sessionStorage.getItem('jdp_pf')==='1';}catch(e){return false;}}
 function pfOn(){return (PF_LIVE||PF_FORCE||pfPrev())&&!isUS()&&!CFG.demo&&CFG.proof!==false&&(CFG.logos||[]).length>0;}
 /* a name for the artwork that means the same on every visit (a recoloured copy only has a temporary address) */
