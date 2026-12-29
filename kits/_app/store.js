@@ -13004,7 +13004,7 @@ document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e
 function jvMode(){if(giftViewOn())return 'gifts';if((VIEW.q||'').trim()){JVIEW='shop';return 'aisle';}if(JVIEW==='adv')return 'adv';if(JVIEW==='prog')return 'prog';return JBROWSE?'aisle':'home';}
 function jvSync(){var h=document.documentElement,m=jvMode();
   ['home','aisle','adv','prog','gifts'].forEach(function(x){h.classList.toggle('jv-'+x,m===x);});
-  var t={home:'shop',aisle:'shop',adv:'adv',prog:'prog',gifts:'gifts'}[m],rl={shop:'explore',adv:'advisor',prog:'programs',gifts:'gifts'}[t];
+  var t=programOpen()?'prog':{home:'shop',aisle:'shop',adv:'prog',prog:'prog',gifts:'gifts'}[m],rl={shop:'explore',adv:'advisor',prog:'programs',gifts:'gifts'}[t];
   document.querySelectorAll('.jvtab').forEach(function(b){var on=b.dataset.jv===t;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   document.querySelectorAll('.railb').forEach(function(b){if(b.dataset.rail!=='quote')b.classList.toggle('on',b.dataset.rail===rl);});
   h.classList.toggle('noprog',!document.querySelector('#recohero .recohero'));}
