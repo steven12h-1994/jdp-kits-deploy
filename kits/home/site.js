@@ -582,6 +582,15 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   function note(txt,subj){var em=known();if(!em)return;var m=mine();tr('follow_up',{});step2(txt);
     try{fetch(FS,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({Email:em,Company:(m&&m.co)||'',Message:txt,Source:'Website catalog, follow-up',_replyto:em,_subject:subj,_template:'table',_captcha:'false'})}).catch(function(){});}catch(e){}}
 
+  /* a quote asked for inside the sample store (a product, or the Advisor's picks): the store emails the quote itself; this makes the lead, so
+     they get their own store and their name is on it. Someone we already have gets a second step on the same lead, not a new one. Dec 29 2026 */
+  window.jdpStoreQuote=function(email,det){email=String(email||'').trim().toLowerCase();if(!okEmail(email)||N.sent[det])return;N.sent[det]=1;var d=siteFromEmail(email),old=known()===email,sent=0;
+    try{localStorage.setItem('jdp_lead_email',email);localStorage.setItem('jdp_exit_v1','converted');}catch(e){}
+    if(old){step2(det);return;}
+    var send=function(){if(sent)return;sent=1;window.sendLead(nameFromEmail(email),companyFromSite(d),d,email,'',det);tr('capture',{via:'store_quote',need:1,product:0,freemail:d?0:1});};
+    if(d){claim(d).then(send,send);setTimeout(send,6500);window.addEventListener('pagehide',send);}else send();
+    N.st='plain';bar();};
+
   /* ---- the bottom bar: one line, one field ---- */
   var B=$('cxBar');
   function form(id,ph,btn,type){return '<form class="cxb-f" id="'+id+'" novalidate><input id="cxbIn" type="'+type+'" placeholder="'+ph+'" aria-label="'+ph+'" autocapitalize="off" autocorrect="off" spellcheck="false" '+(type==='email'?'autocomplete="email" inputmode="email"':(type==='url'?'autocomplete="url" inputmode="url"':'autocomplete="off"'))+'><button type="submit" class="btn btn-gold">'+btn+'</button></form>';}
