@@ -9341,6 +9341,7 @@ function pushBoardSoon(){
   clearTimeout(_pushT);_pushT=setTimeout(pushBoardNow,1100);
 }
 function pushBoardNow(){
+  if(CFG&&CFG.demo){markSync('saved');return;}   /* sample store: every visitor shares it, so nothing is saved to it (Dec 29 2026) */
   var L=LISTS&&LISTS[ALID];if(!L||isTemplate(ALID))return;
   var b=L.slug||mslug(L.name);if(!b)return;
   /* a frozen quote copy is written once, by quoteSnapshot(); edits made on it stay on this device */
@@ -13308,7 +13309,7 @@ function boardsOpen(){var e=document.getElementById('boards');return !!(e&&e.cla
 
    Board slugs are whatever the customer names them -- nothing here assumes any particular board. */
 function syncBoardsFromServer(){
-  if(!boardsApi())return Promise.resolve(false);
+  if(!boardsApi()||(CFG&&CFG.demo))return Promise.resolve(false);
   return fetch(boardsApi()+'?kit='+encodeURIComponent(SLUG)+'&list=1',{cache:'no-store'})
     .then(function(r){return r.ok?r.json():null;})
     .then(function(j){
@@ -16035,13 +16036,14 @@ function czTurn(i){var tn=CZ.T[i],live=i===CZ.T.length-1;if(!tn)return '';
   var b='';
   try{if(tn.k==='res')b=czResHtml(tn,i,i===CZ.res);
     else if(tn.k==='prod')b=czProdHtml(tn);
+    else if(tn.k==='team')b=czTeamHtml(tn);
     else{b=String(tn.t||'').split('\n').map(function(p){return '<p>'+czMd(p)+'</p>';}).join('');if(tn.k==='q')b+=czOptsHtml(tn,live);if(tn.k==='person')b+=czPersonHtml();
       if(tn.sug&&live)b+='<div class="czsug">'+tn.sug.map(function(s){return '<button type="button" class="czch" data-czsay="'+esc(s)+'">'+esc(s)+'</button>';}).join('')+'</div>';}
   }catch(e){b='<p>Something went wrong showing that. Try again, or ask Steven.</p>'+czPersonHtml();}
   return '<div class="czt a'+(tn.k==='res'?' res':'')+'" data-i="'+i+'"><span class="czav" aria-hidden="true">'+caSvg('spark',16)+'</span><div class="czb">'+b+'</div></div>';}
-function czPrompts(){var us=isUS();var L=us?['Polos for our office team','Winter jackets for 40 drivers','Hoodies for the warehouse','Dress a whole service team','Client gifts under $90','Laptop backpacks for new hires']
-    :['Winter jackets for 40 drivers','Hi-vis for a night road crew','Work pants for 25 installers','Polos for our office team','Dress a whole service team','Client gifts under $90','Toques and hoodies for the shop'];
-  return L.filter(function(t){var I=czIntent(t);return I&&I.c;});}
+function czPrompts(){var us=isUS();var L=us?['Polos for our office team','Winter jackets for 40 drivers','Hoodies for the warehouse','60 field crew and 20 office staff','Client gifts under $90','Laptop backpacks for new hires']
+    :['60 field crew, 40 hi-vis and 20 office staff','Winter jackets for 40 drivers','Hi-vis for a night road crew','Work pants for 25 installers','Polos for our office team','Client gifts under $90','Toques and hoodies for the shop'];
+  return L.filter(function(t){var I=czIntent(t);return (I&&I.c)||czTeam(t);});}
 function czBar(home){return '<form class="czbar" id="czForm" autocomplete="off"><textarea id="czIn" rows="1" maxlength="400" placeholder="'+(home?'Tell me what your team needs':'Reply or ask anything')+'" aria-label="Message the Advisor" enterkeyhint="send"></textarea>'+
     '<button type="submit" class="czsend" aria-label="Send" disabled>'+czIco(CZ_UP,20)+'</button></form>';}
 function czRender(){var el=document.getElementById('advvin');if(!el)return;czLoad();czCss();czTopVar();var home=!CZ.T.length;
@@ -16118,7 +16120,27 @@ var CZ_COL=/\b(black|navy|royal|blue|grey|gray|charcoal|white|red|green|forest|b
 function czSay(txt,src){txt=String(txt||'').trim().slice(0,400);if(!txt||CZ_BUSY)return;czLoad();
   var first=!CZ.T.length;CZ.T.push({r:'u',t:txt});czSave();if(first||!document.getElementById('czLog')){czRender();}else{CZ.T.pop();czPush([{r:'u',t:txt}]);}
   czThink(function(){czAnswer(txt,src);});}
-function czAnswer(txt,src){var t=txt.toLowerCase().replace(/[\u2018\u2019]/g,"'"),I=czIntent(txt),n=czNum(t),hasRes=CZ.res>=0&&!CZ.wait,done='';
+/* THE WHOLE TEAM IN ONE SENTENCE (Website Manager, Dec 29 2026). "60 field crew, 40 in hi-vis and 20 office staff" used to become "60 people".
+   Two or more groups with their own headcount go to the whole-team quote; anyone we can't place is named, never dropped. A request for
+   particular products ("60 hoodies for the crew and 20 polos") stays with the product advisors. */
+var CZ_TG=[['hivis',/hi[- ]?vi[sz]|high[- ]?vis|flaggers?\b|traffic|\broad (crew|staff|worker|gang)|roadside/],['premium',/\boffice|\bsales\b|managers?\b|management|front desk|reception|client[- ]facing|\badmin|executives?\b|corporate|supervisors?\b|estimators?\b/],
+  ['weather',/outdoor|outside/],['crew',/\bcrews?\b|\bfield\b|\btrades?\b|tradespeople|drivers?\b|installers?\b|\btechs?\b|technicians?|warehouse|\bshop\b|\bplant\b|\byard\b|labou?r|mechanics?\b|operators?\b|\bsite\b|outdoor|outside|welders?\b|roofers?\b|electricians?\b|plumbers?\b|landscap|framers?\b/]];
+function czTeam(txt,base){try{if(!LISTS)loadLists();seedPrograms();}catch(e){}var ids=tmIds().map(function(x){return x.replace(/^prog_/,'');});if(ids.length<2)return null;
+  var t=' '+String(txt||'').toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/(\d),(\d{3})\b/g,'$1$2')+' ',P=base?czClone(base):{},got=0,odd=[],bare=[],hv=0;
+  if(CZ_PROD.some(function(p){return ['uniform','hivis','event'].indexOf(p[0])<0&&p[1].test(t);}))return null;
+  t.split(/[,;:\n+&]|\band\b|\bplus\b/).forEach(function(c){var g=CZ_TG.filter(function(x){return x[1].test(c)&&(x[0]!=='weather'||ids.indexOf('weather')>=0);})[0],n=czNum(c.replace(/\b(crews?|teams?|groups?|sites?|locations?)\b/g,'xx'));
+    if(base&&g&&/\b(no|without|remove|drop|skip)\b/.test(c)){if(P[g[0]]){delete P[g[0]];got++;}return;}
+    if(!n)return;if(g&&ids.indexOf(g[0])>=0){P[g[0]]=(base&&!(P['_'+g[0]])?0:(P[g[0]]||0))+n;if(base)P['_'+g[0]]=1;got++;}else if(g&&g[0]==='hivis')hv=n;else if(!/\$|budget|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\b(per|a) person\b/.test(c))bare.push([n,c.trim()]);});
+  Object.keys(P).forEach(function(k){if(k.charAt(0)==='_')delete P[k];});
+  var sum=p45Sum(P);bare.forEach(function(b){if(b[0]!==sum)odd.push(b[1]);});
+  if(!got||(!base&&Object.keys(P).length<2)||!Object.keys(P).length)return null;var bm=/\$\s?(\d{2,4})\s*(each|a head|(a|per) (person|head|employee))/.exec(t);return {P:P,x:odd,hv:hv,b:bm?+bm[1]:0};}
+function czTeamSum(P){var k=TM,o=null;try{TM=P;o=tmCalc();}catch(e){}finally{TM=k;}return o;}
+function czTeamHtml(tn){var o=czTeamSum(tn.P),L=tmIds().map(function(id){return [TM_G[id][1],tn.P[id.replace(/^prog_/,'')]|0];}).filter(function(x){return x[1];}).map(function(x){return x[1].toLocaleString('en-CA')+' '+x[0].charAt(0).toLowerCase()+x[0].slice(1);});if(!o||!o.n)return '<p>Tell me how many people are in each group.</p>';
+  return '<p>'+esc((tn.up?'Updated: ':'Got it: ')+(L.length>1?L.slice(0,-1).join(', ')+' and ':'')+L[L.length-1])+'.</p><p>That\u2019s about <b>'+money0(o.total)+(isUS()?' USD':'')+'</b>, or '+money0(o.total/o.n)+' a person. Your logo is included and the gear is already picked, and you can change any of it.</p>'+
+    (tn.b&&o.total/o.n>tn.b+1?'<p>You mentioned $'+tn.b+' a person. Open a group and choose \u201cValue\u201d to bring the price down.</p>':'')+(tn.hv?'<p>This store doesn\u2019t carry hi-vis, so those '+tn.hv+' people aren\u2019t in that total. Steven can source it for you.</p>':'')+(tn.x&&tn.x.length?'<p>I couldn\u2019t place \u201c'+esc(tn.x.join('\u201d or \u201c'))+'\u201d. Add them to the closest group.</p>':'')+'<div style="margin-top:14px"><button type="button" class="czgo" data-cztm="1">Open this quote</button></div>';}
+function czAnswer(txt,src){var lt=null;for(var li=CZ.T.length-1;li>=0;li--)if(CZ.T[li].r==='a'){lt=CZ.T[li];break;}
+  var tmv=czTeam(txt,lt&&lt.k==='team'?lt.P:null);if(tmv){CZ.wait='';CZ.res=-1;CZ.c='';CZ.A={};CZ.n=0;CZ.nk=0;CZ.q=[];try{jdpTrack('adv_chat',{i:'team',n:p45Sum(tmv.P),src:src||'typed'});}catch(e){}return czPush([{r:'a',k:'team',P:tmv.P,x:tmv.x,hv:tmv.hv,b:tmv.b||(lt&&lt.k==='team'?lt.b:0)||0,up:lt&&lt.k==='team'?1:0}]);}
+  var t=txt.toLowerCase().replace(/[\u2018\u2019]/g,"'"),I=czIntent(txt),n=czNum(t),hasRes=CZ.res>=0&&!CZ.wait,done='';
   function trk(w){try{jdpTrack('adv_chat',{i:w,c:CZ.c||'',src:src||'typed'});}catch(e){}}
   if(/^\s*(start over|new chat|reset|clear)\b/.test(t)){trk('reset');return czReset();}
   /* 1. an answer to the question on screen */
@@ -16192,6 +16214,7 @@ function czWire(el){var f=el.querySelector('#czForm'),ta=el.querySelector('#czIn
     if(d.czopen!=null){try{jdpTrack('xp_open',{k:d.czopen,src:'chat'});}catch(x){}openSheet(d.czopen,tn&&(tn.k==='res')?czColOf(tn,d.czopen):null);return;}
     if(d.czsearch!=null){try{sxSubmit(d.czsearch);}catch(x){location.href=location.pathname+'?q='+encodeURIComponent(d.czsearch);}return;}
     if(d.czask!=null){czAskSteven();return;}
+    if(d.cztm!=null&&tn&&tn.P){try{jdpTrack('adv_team',{n:p45Sum(tn.P)});}catch(x){}tmLink(tmIds().map(function(id){var n=tn.P[id.replace(/^prog_/,'')]|0;return n?'&'+TM_G[id][0]+'='+n:'';}).join(''));return;}
     if(!tn)return;
     var role=(b.closest('.czcard')||{dataset:{}}).dataset.role;
     if(d.czpart!=null){CZ.A=czClone(tn.A);CZ.c=tn.c;CZ.n=tn.n;CZ.A.parts=(CZ.A.parts||[]).concat([d.czpart]);czPush([{r:'u',t:b.textContent}]);czThink(function(){czGo('');});return;}
@@ -16609,6 +16632,8 @@ function p32Link(id,s){if(id==='team')return tmLink(s);openProgram(id);var pid=p
    kits/home/site.js leaves jdp_ask in this tab only, once, for a minute. The store's saved quote is read first: if it holds other
    items the page stays open and says "Add to my quote", exactly as if they had come here directly. */
 function p43Asked(id,n){var a=null;try{a=JSON.parse(sessionStorage.getItem('jdp_ask')||'null');sessionStorage.removeItem('jdp_ask');}catch(e){}
+  /* Dec 29 2026: in the sample store the request has already gone out from the homepage, so only the quote is shown. Prices don't wait for a logo. */
+  if(a&&a.sent&&CFG.demo&&a.p===location.pathname&&Date.now()-a.t<60000&&n){CFG.client=a.co||'your team';var D0=LISTS[p43Tid()];if(D0)D0.items={};if(id==='team')tmAdd(1);else addProgramToQuote(id,n,1);qL().qsent={ref:QREF,email:a.em||'',st:'sent'};try{persistLists();}catch(e){}qSentPaint();jdpTrack('demo_quote',{p:id.replace(/^prog_/,''),n:n});return;}
   var em=quickLeadEmail();if(!a||a.p!==location.pathname||Date.now()-a.t>60000||!n||CFG.demo||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))return;
   p43Say('Opening your quote\u2026');var go=0,run=function(){if(go)return;go=1;if(programOpen()&&PV_ID===id&&p43Direct(id)){jdpTrack('program_quote',{p:id.replace(/^prog_/,''),n:n,k:pvOnKeys(id).length,src:'home'});p43Send(id,n,em);}};
   setTimeout(run,5000);try{syncBoardsFromServer().then(run,run);}catch(e){run();}}
@@ -16755,7 +16780,7 @@ function tmUpd(){var el=document.getElementById('progv');if(!el||!tmOn())return;
   L.forEach(function(x){var p=x[0].replace(/^prog_/,''),c=el.querySelector('[data-tmc="'+x[0]+'"]'),g=o.G[p];pvOnKeys(x[0]).forEach(function(k){if(x[1])ks.push(k);});
     if(c)c.innerHTML=g?'<b>'+money0(g.t)+'</b> \u00b7 '+money0(g.t/x[1])+' a person'+(x[1]<m?' <i>'+m+'-piece minimum</i>':''):'<b>'+money0(p32Calc(x[0],0).pp)+'</b> a person';});
   var lg=ks.length&&L.filter(function(x){return x[1];}).every(function(x){return p32Lg(pvOnKeys(x[0]))==='your logo on every piece';})?'your logo on every piece':'your logo on every decorated piece',sum=document.getElementById('p32sum'),est=document.getElementById('pvEst');
-  if(sum)sum.innerHTML=o.n?'<div class="p32tot"><b>'+money0(o.total)+cur+'</b><span>About '+money0(o.total/o.n)+' a person for '+o.n+' '+(o.n===1?'person':'people')+'</span></div><p class="p32note">Includes '+lg+(o.setup?' and '+money0(o.setup)+' one-time logo setup':'')+'. Before tax and freight.</p>':'<p class="p32no p45no">Enter your headcount to see the total.</p>';
+  if(sum)sum.innerHTML=o.n?'<div class="p32tot"><b>'+money0(o.total)+cur+'</b><span>About '+money0(o.total/o.n)+' a person for '+o.n+' '+(o.n===1?'person':'people')+'</span></div><p class="p32note">Includes '+lg+(o.setup?' and '+money0(o.setup)+' one-time logo setup':'')+'. Before tax and freight.'+(L.filter(function(x){return x[1];}).map(function(x){return p46Bk(pvOnKeys(x[0]),p43It(x[0]));}).filter(Boolean)[0]||'')+'</p>':'<p class="p32no p45no">Enter your headcount to see the total.</p>';
   if(est)est.innerHTML=o.n?'<b>'+money0(o.total)+'</b><i>about '+money0(o.total/o.n)+' a person</i>':'<b>$0</b><i>enter your headcount</i>';
   var dir=p43Direct('team'),on=Object.keys(p45Pn((LISTS[p43Tid()]||{}).items)).length;el.querySelectorAll('.pvadd').forEach(function(b){b.textContent=(dir||CFG.demo)?'Get my quote':on?'Update my quote':'Add to my quote';});
   try{if(/[?&]program=/.test(location.search))history.replaceState(history.state,'',tmUrl());}catch(e){}
