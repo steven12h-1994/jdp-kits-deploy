@@ -17659,7 +17659,7 @@ function owRead(txt,src){var t=q6Comma(owPre(q6Way(owNorm(txt)))),K={you:txt},q=
   var wz=any&&!/\d/.test(t)&&/\b(warm|hot|summer|cold|winter|all[- ]?year)(?:[- ](?:weather|season|round))\b/.exec(t);if(wz){var a4=owAct(owG(t)),s4=owSnap(),se4=/warm|hot|summer/.test(wz[1])?'warm':/cold|winter/.test(wz[1])?'cold':'';if(!a4.length)a4=owAct();if(a4.length){gqSet(a4,se4,null);owTouch(a4);trk('season');owGo();return owSay({t:['Set the '+owJ(a4.map(owNm))+' for '+(se4==='warm'?'warm weather':se4==='cold'?'cold weather':'all year')+'.'],undo:s4,you:txt});}}
   K.neg=neg;
   var I=czIntent(t),n=owNum(t);if(I&&I.c==='giftsets'&&!/gift|kit|box|pack/.test(t)){I=null;t=t.replace(/new[- ]hires?|onboarding/g,' ');}
-  if(OW_NO.test(t)&&!(I&&I.c&&I.c!=='uniform'))return owLost(txt,K);
+  if(/\bhard ?hats?\b|\bhelmets?\b/.test(t)||OW_NO.test(t)&&!(I&&I.c&&I.c!=='uniform'))return owLost(txt,K);
   /* coveralls are their own garment: never answered with pants */
   if(/\bcoveralls?\b/.test(t)&&I&&I.c==='hivis'&&[].concat(I.A.parts||[]).join()==='pants'&&!/\b(pants|bibs?|overalls?)\b/.test(t))return owLost('hi-vis coveralls',K);
   if(/\bcoveralls?\b/.test(t)&&(!I||(I.c==='uniform'&&!(I.A.parts||[]).length)))return owLost('coveralls',K);
