@@ -705,7 +705,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
     k.className='hb-k';k.textContent=ln;h1.parentNode.insertBefore(k,h1);h1.textContent='Build your apparel program.';
     /* 16:30 (Steven: "guided series of questions followed by a personalized, fully priced program"): the first screen has one button, and it opens the
        questions. The headcount boxes that sat here asked for numbers before anyone knew what they were for. */
-    if(sub)sub.textContent='Answer three quick questions. See your gear, your logo and your price.';
+    if(sub)sub.textContent='Answer a few quick questions. See your gear, your logo and your price.';
     F=document.createElement('div');F.id='wtF';F.className='hb';F.innerHTML='<button type="button" class="hb-b">Build my program</button><p class="hb-o"><a href="/kits/demo/" data-o="cat">Browse the Catalog</a></p>';
     btns.style.display='none';btns.parentNode.insertBefore(F,btns);
     function build(e){if(e){e.preventDefault();e.stopPropagation();}var m=$('mnav');if(m)m.classList.remove('open');tr('build_tap',{});enterAt({prog:'team',p:'Whole team'});}
