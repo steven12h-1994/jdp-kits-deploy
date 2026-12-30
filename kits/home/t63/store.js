@@ -17684,6 +17684,7 @@ function owRead(txt,src){var t=q6Comma(owPre(q6Way(owNorm(txt)))),K={you:txt},q=
   if(G.some(function(x){return x[2];})&&!tot)tot=G.filter(function(x){return !x[2];}).reduce(function(a,x){return Math.max(a,x[1]);},0);
   G=G.map(function(x){if(!x[2])return x;var d={'half':.5,'a third':1/3,'one third':1/3,'two thirds':2/3,'a quarter':.25,'three quarters':.75}[x[2]]||parseInt(x[2],10)/100;return [x[0],Math.round(tot*d)];}).filter(function(x){return x[1];});
   if(rest.length&&tot){var us=G.reduce(function(a,x){return a+x[1];},0);if(tot>us)G.push([rest[0],tot-us]);}
+  if(gs.indexOf('hivis')>=0&&tmIds().indexOf('prog_hivis')>=0&&!G.some(function(x){return x[0]==='hivis';})&&!/\b(some|few|might|may ?be|not sure|optional|if needed)\b/.test(t))G.forEach(function(x){if(x[0]!=='premium')x[0]='hivis';});
   var B={};G.forEach(function(x){B[x[0]]=(B[x[0]]||0)+x[1];});G=Object.keys(B).map(function(k){return [k,B[k],more&&any?1:0];});var sum=G.reduce(function(a,x){return a+x[1];},0);
   if(G.length){bare.forEach(function(b){if(b[0]!==sum&&!(rest.length)&&!(tot===b[0]&&sum<=tot&&/employees|people|staff|total/.test(b[1])&&Math.abs(sum-tot)<2))odd.push(b[1]);});K.odd=odd;trk('team');return owGroups(G,K);}
   if(OW.pend&&!tot&&gs.length===1){var pn=OW.pend;OW.pend=null;trk('who');return owGroups([[gs[0],pn.n]],Object.assign({},pn,K,{neg:(pn.neg||[]).concat(neg),se:K.se||pn.se,night:K.night||pn.night,nd:(pn.nd||[]).concat(K.nd||[])}));}
