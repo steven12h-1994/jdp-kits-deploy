@@ -155,8 +155,8 @@ var WHO=[['site','Job site crew','Building, trades, yards'],['traffic','Crew nea
 var WN={site:'job site crew',traffic:'crew near traffic',night:'night crew',shop:'shop team',road:'drivers and techs',office:'office team'};
 var LB2={'hv:tee':'Hi-vis T-shirts','hv:vest':'Hi-vis vests','hv:hoodie':'Hi-vis hoodies','hv:jacket':'Hi-vis jackets','hv:pant':'Hi-vis pants'};TL.forEach(function(t){LB2[t[0]]=t[1]});
 var ONE={tees:'T-shirt',polos:'polo',hoodies:'hoodie',qz:'quarter-zip',fleece:'fleece',vests:'vest',jackets:'jacket',winter:'winter coat',shirts:'shirt',pants:'work pant',caps:'hat','hv:tee':'hi-vis T-shirt','hv:vest':'hi-vis vest','hv:hoodie':'hi-vis hoodie','hv:jacket':'hi-vis jacket','hv:pant':'hi-vis pant'};
-var ST={site:'jackets hoodies pants tees',traffic:'hv:tee hv:hoodie hv:jacket hv:vest',night:'hv:tee hv:pant hv:hoodie hv:jacket',shop:'shirts pants hoodies tees',road:'polos jackets fleece caps',office:'polos qz shirts vests'};
-var AL={site:'caps winter vests polos qz fleece shirts hv:vest hv:tee',traffic:'pants caps',night:'hv:vest caps',shop:'caps vests fleece jackets winter polos qz hv:vest',road:'vests qz hoodies pants shirts tees winter hv:vest',office:'fleece jackets caps hoodies winter tees'};
+var ST={site:'jackets hoodies pants tees',traffic:'hv:tee hv:hoodie hv:jacket hv:vest',night:'hv:tee hv:pant hv:hoodie hv:jacket',shop:'shirts pants hoodies caps',road:'polos jackets fleece caps',office:'polos qz shirts vests'};
+var AL={site:'caps winter vests polos qz fleece shirts hv:vest hv:tee',traffic:'pants caps',night:'hv:vest caps',shop:'tees vests fleece jackets winter polos qz hv:vest',road:'vests qz hoodies pants shirts tees winter hv:vest',office:'fleece jackets caps hoodies winter tees'};
 var FIX=[['tough','It wears out too fast'],['warm','It isn’t warm enough'],['sharp','It doesn’t look sharp'],['cost','It costs too much'],['more','Nothing. We just need more']];
 var SAID={tough:'it wears out too fast',warm:'it isn’t warm enough',sharp:'it doesn’t look sharp',cost:'it costs too much'};
 /* every reason is a fact from the product page */
@@ -186,7 +186,7 @@ var XY={caps:'It’s the least expensive way to put your logo on everyone.',hood
 var N={w:null,need:[],p:0,fix:null},Q=[],CC=null,hist=[],cur=['who'],FQ='',MORE=0;
 function rk(t,w){return t==='shirts'&&w==='office'?'oshirts':t==='hv:tee'&&w==='night'?'hv:nt':t}
 function rec(t,w,f){var R=RC[rk(t,w)];return R[f]?{k:R[f][0],y:R[f][1],s:f!=='more'}:{k:R.more[0],y:R.more[1],s:false}}
-var defc0=defc;defc=function(k){if(!hvK[k]&&CC){var i=O[k].c.findIndex(function(x){return CC.test(x[0])});if(i>=0)return i}return defc0(k)};
+var defc0=defc;defc=function(k){if(!hvK[k]&&CC){var C=O[k].c,i=C.findIndex(function(x){return CC.test(x[0])&&x[0].indexOf('/')<0});if(i<0)i=C.findIndex(function(x){return CC.test(x[0])});if(i>=0)return i}return defc0(k)};
 function fam(s){var m=/black|navy|charcoal|grey|gray|red|royal|green|white|brown|khaki|blue/i.exec(s);return m?new RegExp(m[0].replace(/gr[ea]y/i,'gr[ea]y'),'i'):null}
 function item(t,w,f,n){var r=rec(t,w,f);return {k:r.k,c:defc(r.k),n:n,t:t}}
 function tq(x,T){return Math.max(12,qk(x.k)||x.n*T.p)}
@@ -217,7 +217,7 @@ function draw(){var c=cur,m='';
 var LG=0;
 /* the logo, said the way a salesman says it: one sentence, yes or change it */
 function brand0(){var L=lines().filter(function(x){return O[x.k].d.length}),z=L.map(function(x){return dec(x.k,BR)}),ae=z.every(function(q){return q.f==='e'}),ap=z.every(function(q){return q.f!=='e'}),bk=z.some(function(q){return q.b!=='0'}),caps=L.some(function(x){return x.t==='caps'}),oc=L.every(function(x){return x.t==='caps'}),fx=L.filter(function(x){return O[x.k].c[x.c][3].length})[0]||L[0],bx=L.filter(function(x){return dec(x.k,BR).b!=='0'&&O[x.k].c[x.c][4]})[0];
- return '<h1>Here’s where we’d put your logo.</h1><div class="two'+(bx?'':' one')+'"><div>'+pic(fx.k,fx.c)+(bx?'<small>Front</small>':'')+'</div>'+(bx?'<div>'+bpic(bx.k,bx.c,BR)+'<small>Back</small></div>':'')+'</div><p class="wy" style="margin-top:14px;font-size:20px"><b>'+(oc?'On the front':'Left chest'+(caps?', and the front of caps':''))+(bk?', plus the back of '+(L.length>1?'the hi-vis that takes one':'each one'):'')+'.</b> '+(ae?'Stitched':ap?'Printed':'Stitched on most pieces and printed on the rest')+', in your full colours.</p><p class="sub">We’ll send you a picture to approve before we make anything. Logo setup is '+mny(setup())+', once.</p><p class="cent"><button class="lk" data-lg>I want it somewhere else</button></p>'}
+ return '<h1>Here’s where we’d put your logo.</h1><div class="two'+(bx?'':' one')+'"><div>'+pic(fx.k,fx.c)+(bx?'<small>Front</small>':'')+'</div>'+(bx?'<div>'+bpic(bx.k,bx.c,BR)+'<small>Back</small></div>':'')+'</div><p class="wy" style="margin-top:14px;font-size:20px"><b>'+(oc?'On the front':'Left chest'+(caps?', and the front of caps':''))+(bk?', plus the back of '+(L.length>1?'the hi-vis that takes one':'each one'):'')+'.</b> '+(ae?'Stitched':ap?'Printed':'Stitched on some pieces and printed on others')+', in your full colours.</p><p class="sub">We’ll send you a picture to approve before we make anything. Logo setup is '+mny(setup())+', once.</p><p class="cent"><button class="lk" data-lg>I want it somewhere else</button></p>'}
 function kindp(x){return hvK[x.k]?'hv:'+hvK[x.k]:x.t}
 function sh(){var q=cur[1]==='f'?Q[cur[2]]:[cur[2],cur[3]];return {T:P[q[0]],x:P[q[0]].i[q[1]]}}
 function shelf(){var S=sh(),L=pool(kindp(S.x),S.T.w),q=S.x.n*S.T.p;if(FQ.trim().length>1){var f=FQ.toLowerCase().replace(/[^a-z0-9 ]+/g,' ').trim().split(/\s+/);L=L.filter(function(k){var o=O[k],h=(o.n+' '+nm(k)+' '+o.s+' '+o.m+' '+k).toLowerCase().replace(/[^a-z0-9 ]+/g,' ');return f.every(function(w){return h.indexOf(w)>=0})})}
