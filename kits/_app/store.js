@@ -13577,7 +13577,7 @@ function proformaText(c){
        position they are being charged for. */
     wrapInto(L,det,66,'   ');
     /* was bkey(ck) -- same undeclared-variable bug as orderText(); the loop key here is `k`. */
-    var ss=sizesSummary(cc,BYKEY[bkey(k)]);if(ss)wrapInto(L,'sizes: '+ss+(cc.szset?'':' (estimated)'),66,'   ');
+    var ss=sizesSummary(cc,BYKEY[bkey(k)]);if(ss)wrapInto(L,'sizes: '+ss+(szWait()&&!oneSize(it)?' (to be confirmed)':cc.szset?'':' (estimated)'),66,'   ');
     sub+=e.revenue;
   });
   L.push(new Array(73).join('-'));
@@ -13763,7 +13763,7 @@ function orderText(c){c=c||{};
     lines.push('');}
   Object.keys(CART).forEach(function(k){var it=BYKEY[bkey(k)];if(!it)return;var cc=CART[k];var u=unitPrice(k,cc.decos,tierQty(k));
     lines.push('• '+it.name+(fitSku(it,cc)?' '+fitSku(it,cc):'')+' ('+it.sku+') — '+(fitTag(it,cc)?fitTag(it,cc)+' · ':'')+cc.colour+' · '+decoSummary(it,cc)+' · qty '+cc.qty+' @ '+money(u)+' ea = '+money(u*cc.qty));
-    /* was bkey(ck): `ck` does not exist in this loop (its variable is `k`), so this line threw a ReferenceError on every checkout from 2026-09-08 cf39435b until 2026-09-24 -- no store could send a quote, and the mailto fallback never ran because the throw came first. */var ss=sizesSummary(cc,BYKEY[bkey(k)]);if(ss)lines.push('    sizes: '+ss+(cc.szset?'  (entered by the buyer)':'  (estimated from headcount — confirm with buyer)'));});
+    /* was bkey(ck): `ck` does not exist in this loop (its variable is `k`), so this line threw a ReferenceError on every checkout from 2026-09-08 cf39435b until 2026-09-24 -- no store could send a quote, and the mailto fallback never ran because the throw came first. */var ss=sizesSummary(cc,BYKEY[bkey(k)]);if(ss)lines.push('    sizes: '+ss+(szWait()&&!oneSize(it)?'  (NOT FINAL: '+SZ_WT[szWait()]+')':cc.szset?'  (entered by the buyer)':'  (estimated from headcount — confirm with buyer)'));});
   lines.push('','Estimated subtotal: '+money(sub));
   var sb=setupBreakdown();
   if(sb.length){lines.push('One-time setup: '+money(setup)+'  (once per design, shared across the kit)');
@@ -14274,7 +14274,7 @@ function sendFormalQuote(){
   var body=orderText(c),subj=(_A?'\u2705 Quote APPROVED — ':qL().qre?'\ud83d\udd01 Repeat order — ':'\ud83e\uddfe New quote request — ')+(c.company||(CFG.demo?c.email:CFG.client))+' — '+money(cartSubtotal()+cartSetup())+(isUS()?' USD':'')+' — '+QREF+(c.name?' — '+c.name:'');
   var payload={name:c.name||'(not given)',email:c.email,company:c.company,_subject:subj,_template:'table',_captcha:'false',
     reference:QREF,profit_report:profitReportText(),kit:body,kit_link:location.href.split('#')[0].split('?')[0],their_list:quoteShareUrl(),
-    sizes_from:(Object.keys(CART).some(function(k){return (CART[k]||{}).szset;})?'buyer entered sizes on some lines':'all sizes estimated from headcount')};
+    sizes_from:(szWait()?'NOT FINAL: '+SZ_WT[szWait()]:Object.keys(CART).some(function(k){return (CART[k]||{}).szset;})?'buyer entered sizes on some lines':'all sizes estimated from headcount')};
   var _fin=q6FinTxt();if(_fin){payload.order_details=_fin;q6().fs=_fin;q6Save();}
   if(_S&&_S.ok&&!_S.pend)pfFields(payload,_S,1);else try{pfNeed(payload,_S||pfState());}catch(e){}
   var btn=document.getElementById('qGo'),f=document.getElementById('qFile'),file=(f&&f.files&&f.files[0])||null;if(_p43&&!file){qSentPaint();btn=document.getElementById('qGo');}btn.disabled=true;btn.innerHTML='Sending…';
@@ -16849,15 +16849,19 @@ function pfPaint(el){var s=document.getElementById('pfSlot');if(!s)return;s.inne
   var L=quoteLines(),v=qVerb(L),a=el.querySelector('a.qsumgo'),g=document.getElementById('qGo'),p=document.getElementById('qActP');if(a)a.innerHTML=v+' \u2192';if(g&&!g.disabled&&!qAsk())g.innerHTML=v+' \u2192';if(p)p.innerHTML=pfActP(L);}
 function pfAp(){try{var S=pfState(),o=qL().pfok;return !!(S.ok&&o&&o.sig===S.sig);}catch(e){return false;}}
 function pfLi(w){if(pfAp())return w==='top'?'Proof approved':'You approved this proof.';var r=pfReady();return w==='top'?(r?'Your proof is ready below':'Free proof before anything is made'):(r?'Nothing is made until you approve the proof.':'Nothing is made until you approve a free proof of your logo.');}
-function pfActP(L){if(!qAsk()&&pfReady())return 'This approves the total, the proof and the sizes shown. No payment now.';var Q=QLOGO[qLogoState(L)];return 'We confirm it in writing'+(Q.proof?' and send '+Q.proof:'')+'. No payment now.';}
+function pfActP(L){if(!qAsk()&&pfReady())return szWait()?'This approves the total and the proof. We\u2019ll wait for your sizes before making anything. No payment now.':'This approves the total, the proof and the sizes shown. No payment now.';var Q=QLOGO[qLogoState(L)];return 'We confirm it in writing'+(Q.proof?' and send '+Q.proof:'')+'. No payment now.';}
 function pfWire(el){var g=document.getElementById('pfGo'),c=document.getElementById('pfC');if(g)g.addEventListener('click',function(){pfApprove(g);});if(c)c.addEventListener('click',pfAsk);}
 /* the work order: everything a decorator needs, no prices */
-function pfOrder(S,ap){var o=['DECORATION WORK ORDER \u00b7 '+(CFG.client||'')+' \u00b7 '+QREF,'Printable, with pictures and artwork: '+pfSheetUrl(),''];
+/* are real sizes still on the way? The pieces then carry our estimate, which must never be produced from. */
+function szWait(){try{var q=q6();return q.szl||q.sz==='link'?'team':q.sz==='own'?'list':'';}catch(e){return '';}}
+var SZ_WT={team:'the team is picking sizes',list:'the buyer is sending a size list'};
+function szTag(x,ap){if(oneSize(x.it))return '';var w=szWait();return w?' (SIZES NOT FINAL, '+SZ_WT[w]+')':x.c.szset||ap?'':' (sizes estimated)';}
+function pfOrder(S,ap){var o=['DECORATION WORK ORDER \u00b7 '+(CFG.client||'')+' \u00b7 '+QREF,'Printable, with pictures and artwork: '+pfSheetUrl(ap),''].concat(szWait()?['*** DO NOT PRODUCE YET: '+SZ_WT[szWait()]+'. The sizes below are our estimate. ***','']:[]);
   S.G.forEach(function(g,i){o.push((i+1)+'. '+pfWhere(g).toUpperCase()+' \u00b7 '+pfHow(g)+(g.n?' \u00b7 '+g.n+' colour'+(g.n>1?'s':''):''),'   Size: '+lgTxt(g.p,g.L),'   Colours: '+pfColTxt(g,1));
-    g.l.forEach(function(x){var ss=sizesSummary(x.c,x.it);o.push('   - '+(x.c.qty||0)+' \u00d7 '+x.it.name+(fitTag(x.it,x.c)?' ('+fitTag(x.it,x.c)+')':'')+' \u00b7 '+pfSku(x)+x.cn+(ss?' \u00b7 '+ss+(x.c.szset||ap?'':' (sizes estimated)'):''));});o.push('');});
+    g.l.forEach(function(x){var ss=sizesSummary(x.c,x.it);o.push('   - '+(x.c.qty||0)+' \u00d7 '+x.it.name+(fitTag(x.it,x.c)?' ('+fitTag(x.it,x.c)+')':'')+' \u00b7 '+pfSku(x)+x.cn+(ss?' \u00b7 '+ss+szTag(x,ap):''));});o.push('');});
   return o.join('\n').trim();}
 function pfSku(x){var a=[x.it.sku,fitSku(x.it,x.c)].filter(Boolean).join(' ');return a?a+' \u00b7 ':'';}
-function pfSheetUrl(){return location.origin+location.pathname+'?b='+encodeURIComponent(quoteSnapSlug())+'&quote=1&sheet=1';}
+function pfSheetUrl(ap){var w=szWait();return location.origin+location.pathname+'?b='+encodeURIComponent(quoteSnapSlug())+'&quote=1&sheet=1'+(w?'&sz='+w:ap?'&sz=ok':'');}
 /* what the server keeps beside the approval: enough to redraw exactly what they saw */
 function pfData(S){return {sig:S.sig,ver:CFG.logo_ver||'',rows:S.G.map(function(g){return {pl:g.p.id,at:pfWhere(g),how:pfHow(g),n:g.n,w:+lgN(g.s.w),h:+lgN(g.s.h),art:pfArt(g.L,g.src),col:pfColTxt(g,1),items:g.l.map(function(x){return {k:x.ck,c:x.cn,q:x.c.qty||0};})};})};}
 var PF_SEND=null;
@@ -16865,7 +16869,7 @@ function pfNeed(P,S){if(!S.ok&&pfRedo(S))P.new_proof_needed='They approved a pro
 function pfFields(P,S,ap){if(S&&S.why==='off'&&S.ok===false&&!S.G)return P;S=S||pfState();if(!S.ok)return pfNeed(P,S);P.proof=pfText(S);P.proof_link=quoteShareUrl();P.work_order=pfOrder(S,ap);PF_SEND=pfData(S);return P;}
 function pfWho(){var s={};try{s=JSON.parse(localStorage.getItem('jdpkit_contact')||'{}')||{};}catch(e){}return {name:s.name||'',email:(qL().qsent&&qL().qsent.email)||s.email||'',company:s.company||CFG.client||''};}
 function pfPost(head,kind,c,S,extra){var P={name:c.name||'(not given)',email:c.email,company:c.company,_subject:head+' \u2014 '+c.company+' \u2014 '+money(cartSubtotal()+cartSetup())+' \u2014 '+QREF+(c.name?' \u2014 '+c.name:''),_template:'table',_captcha:'false',
-    reference:QREF,profit_report:profitReportText(),kit:orderText(c),kit_link:location.href.split('#')[0].split('?')[0],their_list:quoteShareUrl(),sizes_from:(Object.keys(CART).some(function(k){return (CART[k]||{}).szset;})?'buyer entered sizes on some lines':'all sizes estimated from headcount')};
+    reference:QREF,profit_report:profitReportText(),kit:orderText(c),kit_link:location.href.split('#')[0].split('?')[0],their_list:quoteShareUrl(),sizes_from:(szWait()?'NOT FINAL: '+SZ_WT[szWait()]:Object.keys(CART).some(function(k){return (CART[k]||{}).szset;})?'buyer entered sizes on some lines':'all sizes estimated from headcount')};
   pfFields(P,S);Object.keys(extra||{}).forEach(function(k){P[k]=extra[k];});return fsPost(P,kind,null);}
 function pfErr(t){var f=document.getElementById('pfF');if(!f)return;var e=f.querySelector('.pfe');if(!e){e=document.createElement('p');e.className='pfe';e.setAttribute('role','alert');f.appendChild(e);}e.textContent=t;}
 function pfApprove(b){var S=pfState();if(!S.ok||b.disabled)return;b.disabled=true;b.textContent='Sending\u2026';
@@ -16880,11 +16884,12 @@ function pfAsk(){var f=document.getElementById('pfF'),c=pfWho(),need=!/^[^\s@]+@
     var S=pfState();b.disabled=true;b.textContent='Sending\u2026';persistContact(c);pfPost('\u270f\ufe0f Proof change','proof_change',c,S,{proof_change:m}).then(function(j){if(String(j.success)==='true'){qL().pfch={sig:S.sig,t:Date.now()};try{persistLists();}catch(z){}jdpTrack('proof_change');pfPaint(document.getElementById('qdoc'));}
       else{b.disabled=false;b.textContent='Send';pfErr('That didn\u2019t go through. Try again, or call '+JDP_TRUST.phone+'.');}});});}
 /* ?sheet=1 on a saved quote: the work order on its own page, to print or save as a PDF for the decorator */
-function pfSheet(){PF_FORCE=1;var S=pfRows();Promise.all(S.G.map(function(g){return pfScan(g.src);})).then(function(){S=pfState();S.G.forEach(function(g){g.a=g.a||PF_A[g.src]||{pal:[]};});var el=document.createElement('div');el.id='pfW';
+function pfSheet(){var sz=(/[?&]sz=(team|list|ok)/.exec(location.search)||[])[1]||'';PF_FORCE=1;var S=pfRows();Promise.all(S.G.map(function(g){return pfScan(g.src);})).then(function(){S=pfState();S.G.forEach(function(g){g.a=g.a||PF_A[g.src]||{pal:[]};});var el=document.createElement('div');el.id='pfW';
   el.innerHTML='<div class="pfwt"><button type="button" class="qgo" id="pfP">Print or save as PDF</button></div><header><div><b>Just Deals Promotions</b><span>4490 Chesswood Drive, Unit 6, Toronto \u00b7 '+esc(JDP_TRUST.phone)+'</span></div><div><h1>Decoration work order</h1><span>'+esc(CFG.client||'')+' \u00b7 '+esc(QREF)+'</span></div></header>'+
     (S.why&&S.why!=='off'?'<p class="pfe">Check this one by hand before sending it: '+esc(S.why)+'</p>':'')+
+    (SZ_WT[sz]?'<p class="pfe">Don\u2019t produce this yet: '+SZ_WT[sz]+'. The sizes below are our estimate.</p>':'')+
     S.G.map(function(g,i){var fn=pfArt(g.L,g.src).replace(/[^a-z0-9._-]+/gi,'-');return '<section>'+pfPic(g)+'<div><h2>'+(i+1)+'. '+esc(pfWhere(g))+'</h2><span class="pfs" style="background:'+esc(g.cl.rgb||'#fff')+'"><img src="'+g.src+'" alt=""></span><table><tr><th>Size</th><td><b>'+esc(lgTxt(g.p,g.L))+'</b></td></tr><tr><th>Method</th><td>'+esc(pfHow(g))+(g.n?', '+g.n+' colour'+(g.n>1?'s':''):'')+'</td></tr><tr><th>Colours</th><td>'+esc(pfColTxt(g,1))+'</td></tr><tr class="np"><th>Artwork</th><td><a href="'+g.src+'" download="'+esc((CFG.slug||SLUG)+'-'+fn+(/\.png$/i.test(fn)?'':'.png'))+'">Download the PNG</a></td></tr></table>'+
-      '<table class="it"><tr><th>Garment</th><th>Colour</th><th>Sizes</th><th>Qty</th></tr>'+g.l.map(function(x){return '<tr><td>'+esc(x.it.name)+(fitTag(x.it,x.c)?' ('+esc(fitTag(x.it,x.c))+')':'')+'<br><small>'+esc(pfSku(x).replace(/ \u00b7 $/,''))+'</small>'+'</td><td>'+esc(x.cn)+'</td><td>'+esc(sizesSummary(x.c,x.it))+(x.c.szset?'':' <small>estimated</small>')+'</td><td>'+(x.c.qty||0)+'</td></tr>';}).join('')+'</table></div></section>';}).join('');
+      '<table class="it"><tr><th>Garment</th><th>Colour</th><th>Sizes</th><th>Qty</th></tr>'+g.l.map(function(x){return '<tr><td>'+esc(x.it.name)+(fitTag(x.it,x.c)?' ('+esc(fitTag(x.it,x.c))+')':'')+'<br><small>'+esc(pfSku(x).replace(/ \u00b7 $/,''))+'</small>'+'</td><td>'+esc(x.cn)+'</td><td>'+esc(sizesSummary(x.c,x.it))+(oneSize(x.it)?'':SZ_WT[sz]?' <small>not final</small>':x.c.szset||sz==='ok'?'':' <small>estimated, confirm before producing</small>')+'</td><td>'+(x.c.qty||0)+'</td></tr>';}).join('')+'</table></div></section>';}).join('');
   document.body.appendChild(el);document.documentElement.classList.add('pfw');document.title='Work order '+QREF+' \u2014 '+(CFG.client||'');document.getElementById('pfP').addEventListener('click',function(){window.print();});});}
 pfPrev();   /* read now: the address bar is rewritten as soon as a page opens */
 (function(){var s=document.createElement('style');s.id='pfCss';s.textContent=`
@@ -17800,7 +17805,7 @@ function q6FinHtml(){if(!cartCount())return '';var q=q6(),L=(q.loc&&q.loc.length
     (sent?'<div class="q6fb">'+(done?'<p class="pfok" role="status"><b>\u2713 Sent to Steven</b></p>':'<button type="button" class="qgo" id="q6fs"'+(sig?'':' disabled')+'>Send these details</button>')+'<span id="q6fe" role="alert"></span></div>':'')+'</section>';}
 function q6SzBox(q,hc){var z=q.szl;if(z)return '<div class="q6zb"><b>Send this link to your team</b><div class="q6zl"><input type="text" readonly value="'+esc(q6EUrl(z.e))+'" aria-label="Link for employees"><button type="button" data-q6cp="link">Copy link</button><button type="button" data-q6cp="msg">Copy a message</button></div><p class="q6fs">Each person picks their own sizes. They don\u2019t see prices or anyone else\u2019s answers.</p><button type="button" class="q6lk" id="q6zo">See who has answered</button></div>';
   return '<div class="q6zb"><label for="q6zd">When do you want answers by?</label><div class="q6zl"><input type="date" id="q6zd" min="'+q6Iso(new Date())+'" value="'+esc(q.szd||'')+'"><button type="button" id="q6zg">Create the link</button></div><p class="q6fs">You\u2019ll get one link to forward. Each person taps it and picks their sizes.</p><p class="q6fw" id="q6ze" role="alert"></p></div>';}
-function q6FinWire(el){var f=document.getElementById('q6fin');if(!f)return;var q=q6(),re=function(id){q6Save();var st=el.scrollTop,o=document.getElementById('q6fin');o.insertAdjacentHTML('afterend',q6FinHtml());o.remove();q6FinWire(el);el.scrollTop=st;var x=id&&f.ownerDocument.querySelector(id);if(x)try{x.focus({preventScroll:true});}catch(e){}},on=function(s,ev,fn){f.querySelectorAll(s).forEach(function(x){x.addEventListener(ev,function(e){fn(x,e);});});},tr=function(k){jdpTrack('q6_fin',{c:k});},loc=function(){if(!q.loc||!q.loc.length)q.loc=[{a:'',n:0}];return q.loc;};
+function q6FinWire(el){var f=document.getElementById('q6fin');if(!f)return;var q=q6(),re=function(id){q6Save();var st=el.scrollTop,o=document.getElementById('q6fin');o.insertAdjacentHTML('afterend',q6FinHtml());o.remove();q6FinWire(el);el.scrollTop=st;var ap=document.getElementById('qActP');if(ap)ap.innerHTML=pfActP(quoteLines());var x=id&&f.ownerDocument.querySelector(id);if(x)try{x.focus({preventScroll:true});}catch(e){}},on=function(s,ev,fn){f.querySelectorAll(s).forEach(function(x){x.addEventListener(ev,function(e){fn(x,e);});});},tr=function(k){jdpTrack('q6_fin',{c:k});},loc=function(){if(!q.loc||!q.loc.length)q.loc=[{a:'',n:0}];return q.loc;};
   on('#q6fd','change',function(x){q.date=x.value;tr('date');re('#q6fd');});on('#q6fw','change',function(x){q.wm=tmN(x.value);tr('wm');re();});on('#q6po','change',function(x){q.po=x.value.trim();re();});
   on('[data-q6a]','change',function(x){loc()[+x.dataset.q6a].a=x.value.trim();tr('loc');re();});on('[data-q6p]','change',function(x){loc()[+x.dataset.q6p].n=tmN(x.value);re();});
   on('[data-q6x]','click',function(x){loc().splice(+x.dataset.q6x,1);re('#q6al');});on('#q6al','click',function(){loc();if(q.loc.length<20)q.loc.push({a:'',n:0});re('[data-q6a="'+(q.loc.length-1)+'"]');});
@@ -17808,7 +17813,7 @@ function q6FinWire(el){var f=document.getElementById('q6fin');if(!f)return;var q
   on('#q6zd','change',function(x){q.szd=x.value;q6Save();});on('#q6zg','click',function(x){q6SzStart(x,re);});on('#q6zo','click',function(){q6SzBuyer(q.szl.b);});
   on('[data-q6cp]','click',function(x){var u=q6EUrl(q.szl.e),t=x.dataset.q6cp==='link'?u:'Hi team,\n\nWe\u2019re ordering new '+(CFG.client&&!CFG.demo?CFG.client+' ':'')+'gear. Please pick your sizes here'+(q.szd?' by '+q6DayT(q.szd):'')+'. It takes about a minute.\n\n'+u+'\n\nThanks!',ok=function(){x.textContent='\u2713 Copied';setTimeout(function(){x.textContent=x.dataset.q6cp==='link'?'Copy link':'Copy a message';},1800);};tr('sz_copy');try{navigator.clipboard.writeText(t).then(ok,function(){window.prompt('Copy this',t);});}catch(e){window.prompt('Copy this',t);}});
   on('#q6fs','click',function(b){var sig=q6FinTxt(),e=document.getElementById('q6fe'),bad=(q.loc||[]).length>1&&q.loc.some(function(l){return !l.a;});if(bad){e.textContent='Add an address, or remove the empty one.';return;}b.disabled=true;b.textContent='Sending\u2026';
-    pfPost('\ud83d\udce6 Order details','details',pfWho(),{ok:false,why:'off'},{order_details:sig}).then(function(j){if(String(j.success)==='true'){q.fs=sig;tr('sent');re();}else{b.disabled=false;b.textContent='Send these details';e.textContent='That didn\u2019t go through. Try again, or call '+JDP_TRUST.phone+'.';}});});}
+    pfPost('\ud83d\udce6 Order details','details',pfWho(),{ok:false,why:'off'},{order_details:sig+(szWait()?'\nThe sizes on any earlier work order are not final.':'')}).then(function(j){if(String(j.success)==='true'){q.fs=sig;tr('sent');re();}else{b.disabled=false;b.textContent='Send these details';e.textContent='That didn\u2019t go through. Try again, or call '+JDP_TRUST.phone+'.';}});});}
 
 /* ---- ROUND 63 · EMPLOYEE SIZES. Server: kits/_api/sizes.php (Studio). The buyer's code opens names, so it lives on the buyer's device and in the request
    to Steven, never on the quote. ---- */
