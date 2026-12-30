@@ -1952,7 +1952,7 @@ function buildBuckets(){
   // Sort: top-picks first, then by best-seller rank (srt, e.g. Carhartt collection order) when present, else price low→high.
   function pkey(k,useSrt){var it=BYKEY[k],rec=(it.rec||k===CFG.feature)?0:1,p;
     if(useSrt&&it.srt!=null)return [rec,it.srt];
-    try{p=unitPrice(k,vmOf(k).decos,top);}catch(e){p=it.blank||0;}return [rec,p];}
+    try{p=unitPrice(k,vmOf(k).decos,top);}catch(e){p=unitAt(it,top)||0;}return [rec,p];}
   Object.keys(BUCKETS).forEach(function(m){Object.keys(BUCKETS[m]).forEach(function(s){
     var arr=BUCKETS[m][s];
     // srt is a BRAND's own collection order (Carhartt), only meaningful when every item in the sub has
@@ -2813,7 +2813,7 @@ function sxScoreDoc(d,toks){
   if(toks.length&&allName)s+=6;
   return s;
 }
-function sxPrice(k){try{return unitPrice(k,defaultDecos(k),moq());}catch(e){return (BYKEY[k]||{}).blank||0;}}
+function sxPrice(k){try{return unitPrice(k,defaultDecos(k),moq());}catch(e){return BYKEY[k]?unitAt(BYKEY[k],moq())||0:0;}}
 /* The whole search, as one pure function of the query: products, the aisles that match, and what
    was understood. The suggestion box, the results page and the no-results page all read this, so
    they can never disagree about what a query means. */
@@ -7106,10 +7106,10 @@ function shareMenuHtml(key){
 function shareEmail(key){
   var it=BYKEY[key];if(!it)return;
   var colour=currentSheetColour(key),url=shareUrlFor(key,colour);
-  var price=(it.layer==='promo')?money(it.price_cad):money(it.blank||it.price_cad||0);
+  var price=(it.layer==='promo')?money(it.price_cad):money(sxPrice(key));
   var subj=it.name+' — '+(CFG.client||'team store');
   var body=['Have a look at this one:','',it.name+(colour?(' — '+colour):''),
-            price+' per '+(it.unit==='dozen'?'dozen':'pc')+(it.moq?(' · minimum '+it.moq):''),
+            it.layer!=='promo'?price+(isUS()?' USD':'')+' each for '+moq()+' or more'+(hasDecoPlace(it)?', logo included':''):price+' per '+(it.unit==='dozen'?'dozen':'pc')+(it.moq?(' · minimum '+it.moq):''),
             '',url,'','Logo and final pricing are confirmed on the quote — no obligation.'].join('\n');
   location.href='mailto:?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
 }
