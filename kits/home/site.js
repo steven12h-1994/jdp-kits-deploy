@@ -601,7 +601,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   function bar(){var m=mine(),H='',go='Open my store';
     if(N.st==='site')H='<div class="cxb-t"><b>Which company is it for?</b></div>'+form('cxbSite','Company name or website',go,'text');
     else if(known()&&m)H='<div class="cxb-t"><b>'+h(m.co)+' store.</b> Your link is coming to '+h(known())+'.</div>';
-    else if(known()&&(N.st==='plain'||N.need))H='<div class="cxb-t"><b>We\u2019re adding your logo.</b> Your store link is coming to '+h(known())+'.</div>';
+    else if(known()&&(N.st==='plain'||N.need))H='<div class="cxb-t"><b>We\u2019re adding your logo.</b> We\u2019ll email it to '+h(known())+' when it\u2019s ready.</div>';
     else if(known())H='<div class="cxb-t"><b>See it with your logo.</b></div>'+form('cxbSite','Company name or website',go,'text');
     else if(m)H='<div class="cxb-t"><b>'+h(m.co)+' store</b></div>'+form('cxbAsk','Work email','Get a quote','email');
     else H='<div class="cxb-t"><b>See it with your logo.</b></div>'+form('cxbAsk','Work email',go,'email');
