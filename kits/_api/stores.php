@@ -1082,5 +1082,7 @@
 "zenetec.com": "zenetec",
 "zoomermedia.ca": "jdp-zoomer-media",
 "trencold.com": "jdp-trenton-cold-storage",
-"trentoncoldstorage.com": "jdp-trenton-cold-storage"
+"trentoncoldstorage.com": "jdp-trenton-cold-storage",
+"oeb.ca": "ontario-energy-board",
+"ontarioenergyboard.ca": "ontario-energy-board"
 }
