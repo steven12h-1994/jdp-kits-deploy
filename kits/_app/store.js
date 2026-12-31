@@ -9993,6 +9993,7 @@ function fitSku(it,c){return (c&&c.fit==='womens'&&it&&it.wsku)?it.wsku:((it&&it
    multi-logo store it is the difference between "Centre back · Screen print 2C" and knowing the
    back carries the wordmark rather than the full lockup. */
 function decoSummary(it,c){
+  if(it&&it.layer==='promo'&&!(c.decos||[]).length)return 'logo included'+((it.deflogo||{}).loc?', '+it.deflogo.loc:'');   /* bottles, bags, hard hats: never 'left chest' */
   if(it&&it.layer!=='promo'&&!hasDecoPlace(it))return 'supplied blank, no logo';   /* pants, knee pads: never 'left chest' */
   var logos=(typeof CFG!=='undefined'&&CFG.logos)||[],prime=(logos[0]||{}).id;
   return (c.decos||[]).map(function(d){
