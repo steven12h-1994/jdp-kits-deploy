@@ -957,6 +957,7 @@ function setupKey(d,it){
     var m=spec.match(/([\d.]+)"\s*wide/);
     if(m)w=m[1];
   }
+  if(p&&p.fw!=null)w=p.fw;   /* the width that name was counted at, when the item's own text now names another spot */
   var head=(d.method==='screen')?('scr|'+(d.colours||1)+'|'+(d.ink||'auto')):d.method;
   return head+'|'+d.lg+'|'+lab+'|'+w;
 }
@@ -1230,7 +1231,7 @@ function overlayHtml(item,vm,colName,faces,colsOverride,placesOverride){
   if(face==='back'&&!hasBack)face='front';
   var photo=(face==='back'&&col.back)?col.back:col.front;
   var lg='';
-  if(item&&item.noov)return {g:gurl(photo),lg:'',hasBack:hasBack};   // decoration priced/selectable, but no logo drawn on photo (Carhartt)
+  if(item&&item.noov||(col.nl&&face==='front'))return {g:gurl(photo),lg:'',hasBack:hasBack};   // decoration priced/selectable, but no logo drawn on photo (Carhartt)
   (vm.decos||[]).forEach(function(d){if(!d.on)return;var p=placeInList(places,d.pl);if(!p||(p.face||'front')!==face)return;
     /* norender: the position is real for PRICING, setup keying and the invoice, but we hold no
        tuned cx/cy/wf for it, so drawing it would paint the logo in the wrong place. Steven,
@@ -1238,6 +1239,7 @@ function overlayHtml(item,vm,colName,faces,colsOverride,placesOverride){
        and invoice fast. Tune a position's geometry, drop its norender flag, and it draws. */
     if(p.norender)return;
     if(face==='back'&&!hasBack)return;
+    if(p.cp&&p.cp[col.name])p=Object.assign({},p,p.cp[col.name]);   /* this colour was photographed differently: its own position */
     var L=logoOf(d.lg),src=inkUrl(L,d.ink,pCol(p,col),d.method,d.colours),z=lgSize(p,L);
     lg+='<img class="l" src="'+src+'" style="left:'+((p.cc&&p.cc[col.name])||p.cx)+'%;top:'+(+pTop(p,z).toFixed(2))+'%;width:'+(+(p.wf*z.w/lgRef(p)).toFixed(2))+'%" alt="">';});
   return {g:gurl(photo),lg:lg,hasBack:hasBack};
@@ -8243,7 +8245,7 @@ function configsFor(key){
        panel logo" and a traffic tee "Centre chest logo" -- never a card title that contradicts the
        position printed directly beneath it. */
     var plab=(avail[prim]&&avail[prim].label)||'Logo';
-    return {id:c.id,name:String(c.name).replace('{P}',plab),sub:c.sub,tag:c.tag,decos:decos};
+    return {id:c.id,name:String(c.name).replace('{P}',plab),sub:/^right chest/i.test(plab)?String(c.sub).replace(/logo (on the )?left chest, (the wearer\u2019s|employee) name on the right( chest)?/i,'Logo $1right chest, $2 name on the left$3'):/cuff/i.test(plab)&&c.id==='fr'?'Your logo on the '+plab.toLowerCase()+'.':c.sub,tag:c.tag,decos:decos};
   }).filter(Boolean);
 }
 function configDecos(cfg){
@@ -16806,7 +16808,7 @@ function pfRows(){var G={},O=[],why='',promo=[],n=0;
   Object.keys(CART).forEach(function(ck){var it=BYKEY[bkey(ck)],c=CART[ck];if(!it)return;if(it.layer==='promo'){promo.push(c.plab||it.name);return;}
     var D=realDecos(it,c.decos);if(!D.length)return;n++;
     var col=colInList(curColsOf(it,c.fit),c.colour),P=(c.fit==='womens'&&it.wplaces&&it.wplaces.length)?it.wplaces:it.places;
-    D.forEach(function(d){var p=placeInList(P,d.pl);if(!p||p.norender||p.pf===0||it.noov||((p.face||'front')==='back'&&!col.back)){why=why||'place:'+bkey(ck)+':'+d.pl;return;}
+    D.forEach(function(d){var p=placeInList(P,d.pl);if(!p||p.norender||p.pf===0||it.noov||(col.nl&&(p.face||'front')==='front')||((p.face||'front')==='back'&&!col.back)){why=why||'place:'+bkey(ck)+':'+d.pl;return;}
       var L=logoOf(d.lg),m=mth(d.method),cl=pCol(p,col),src=inkUrl(L,d.ink,cl,d.method,d.colours),s=lgSize(p,L),nc=m==='screen'?(d.colours||1):0,
         k=[p.label,p.tape?'tape':p.at||'',m,nc,pfArt(L,src),lgN(s.w),lgN(s.h)].join('|'),g=G[k];
       if(!g){g=G[k]={k:k,p:p,L:L,m:m,n:nc,src:src,s:s,it:it,c:c,col:col,cl:cl,l:[]};O.push(g);}
