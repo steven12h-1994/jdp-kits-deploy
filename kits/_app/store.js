@@ -18659,14 +18659,15 @@ function pre7(w){var g=function(n){var m=new RegExp('[?&]'+n+'=([^&]*)').exec(lo
  N={w:w,need:nd,p:0,fix:null};hist=[['who']];cur=['need'];if(n>0&&n<100000){N.p=n;B.push(n+(n===1?' person':' people'))}if(nd.length){B.splice(1,0,nd.map(function(t){return LB2[t].replace(/^[A-Z](?=[a-z])/,function(q){return q==='T'?q:q.toLowerCase()})}).join(' and '));if(mis){PRE=1;return}hist.push(['need']);cur=['ppl'];if(N.p){hist.push(['ppl']);cur=['fix'];if(nd.indexOf('fr')>=0){N.frp=[];cur=['frp']}else if(f){N.fix=f;hist.push(['fix']);PRE=1;if(f!=='warm'&&w!=='event'&&outer7(nd))cur=['cold'];else build();return}}}
  if(B.length>1)PRE=1}
 function r7Open(src,w,px){if(!css7){css7=1;var s=document.createElement('style');s.textContent=R7_CSS;document.head.appendChild(s);if(!document.querySelector('link[href*="family=Archivo"]')){var lf=document.createElement('link');lf.rel='stylesheet';lf.href='https://fonts.googleapis.com/css2?family=Archivo:wght@500..700&display=swap';document.head.appendChild(lf)}}
- if(!LISTS)loadLists();_pc={};_cc={};if(!E){E=document.createElement('div');E.id='r7';E.innerHTML='<header class="r7h"></header><main class="r7m"></main><div class="r7b"></div>';document.body.appendChild(E);HL.forEach(function(h){E.addEventListener(h[0],h[1])});if(!P.length)load7()}
+ if(!LISTS)loadLists();_pc={};_cc={};if(!E){E=document.createElement('div');E.id='r7';E.innerHTML='<header class="r7h"></header><main class="r7m"></main><div class="r7b"></div>';document.body.appendChild(E);HL.forEach(function(h){E.addEventListener(h[0],h[1])});if(!P.length&&!LK7)load7()}
  if(cur[0]==='done'&&S7&&S7.s!==sig7())cur=['prog'];
  if(w&&ST[w]&&(!P.length||px&&!S7&&!acc().length)){if(px){P=[];Q=[];pre7(w)}else{N={w:w,need:[]};hist=[['who']];cur=['need']}}
  E.classList.add('on');document.documentElement.classList.add('r7on');jdpTrack('r7_open',{src:src||''});draw();top();
  if(window.self===window.top)try{history.pushState({jdpv:1},'',location.href)}catch(x){}}
 /* a search anywhere in the store starts the same questions, with what they typed already in hand */
+var LK7=0;
 function look7(q,src,col){var r=ask7(q,null);if(!r||/^(none|c3)$/.test(r.y))return false;var L=acc().length;
- if(!E)load7();L=acc().length;if(S7){S7=null;P=[];L=0;BRok=0;BK=0;LG=0;FN='';FW='';NMS=0}
+ if(!E)load7();LK7=1;L=acc().length;if(S7){S7=null;P=[];L=0;BRok=0;BK=0;LG=0;FN='';FW='';NMS=0}
  purge();N={w:null,need:[],q0:q,q2:r.y==='fr'?{l:'flame-resistant pieces'}:r.y==='types'?{l:r.b+' pieces'}:r.y==='one'?{l:/(s|gear)$/i.test(r.l)?low7a(r.l):low7a(r.l)+(/[a-z]$/.test(r.l)?'s':'')}:{l:low7a(r.l)}};if(col&&r.y==='one')N.pc=[r.k,col];hist=[];cur=['who'];PRE='';
  if(L===1){var w=P[0].w,z=ask7(q,w);N={w:w,need:[],ad:0,pc:N.pc};hist=[['prog']];if(z&&!z.no&&put7(z)){if(P[0].f!=='warm'&&w!=='event'&&!P[0].cq&&outer7(N.need))cur=['cold'];else{hist=[];cur=['prog'];r7Open(src);add7();return true}}else{N.mo=1;NQ=q;cur=['need',0]}}
  r7Open(src);jdpTrack('r7_find',{q:String(q).slice(0,60),y:r.y});return true}
