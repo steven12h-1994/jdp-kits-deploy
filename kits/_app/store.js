@@ -5744,7 +5744,7 @@ CADV.push((function(){var K=kitMk({id:'hivis',tile:'Three quick questions — th
   brief:function(A,P){return hvBriefHtml(A,P);},
   note:function(){return '';},
   tips:function(A){return ['Hi-vis has to be the outer layer — nothing should cover the tape.',
-      'We place every logo clear of the reflective tape.',
+      'We confirm the exact logo placement on your proof.',
       'Replace hi-vis that is faded, torn or dirty.'];}});
   K.toggles=[{id:'lime',lab:'Show in yellow-lime',sub:'Orange is shown first'},
     {id:'fr',lab:'Some crews need FR clothing',sub:'We add an FR hi-vis row'}];
@@ -7699,14 +7699,16 @@ function r5CfgHtml(cfgs,act){
       /* screen print can be CHEAPER than the embroidered default -- show that as a saving */
       '<span class="r5cp">'+(Math.abs(d)<0.005?'included':(d>0?('+'+money(d)+'/pc'):(money(-d)+' less')))+'</span></button>';}).join('')+'</div>';
 }
-/* The compliance sentence for the garment in front of the buyer (same three cases configCardsHtml uses),
-   as plain text for the closed "Logo, proof & CSA" section. */
+/* Where the logo sits on a hi-vis garment, for the "Logo & proof" section and the setup cards. Only say what the
+   pictures show: some chest logos are on the reflective tape (place flag `tape`). Never say what decoration does to the
+   CSA rating: we have no maker's source for it. */
+function onTape(it){return ((it&&it.places)||[]).some(function(p){return p.logo&&!p.norender&&p.tape;});}
 function csaNoteText(it){
   if(!it||itemCategory(it)!=='hivis')return '';
   var k=configKey(it);
-  if(k==='hivisvest')return 'On a vest the left-chest logo is embroidered onto the reflective tape \u2014 the standard placement, and it does not reduce the certified area. Back marks sit in the centre-back panel, clear of the stripes.';
-  if(k==='hivistee')return 'Prints sit in the panels between the tapes, so the reflective area is untouched. The back mark goes below the upper stripe, in the centre-back panel.';
-  return 'Nothing is placed over the reflective tape, and total decoration stays inside the certified area. We confirm the exact placement on your proof.';
+  if(k==='hivisvest')return (onTape(it)?'On this vest the left-chest logo is embroidered onto the reflective tape. ':'')+'Back marks sit in the centre-back panel, clear of the stripes.';
+  if(k==='hivistee')return 'Prints sit in the panels between the tapes. The back mark goes below the reflective tape, across the lower back.';
+  return '';
 }
 function r5SizeRange(it){
   var rng=function(a){return (a&&a.length)?(a.length>2?(a[0]+'\u2013'+a[a.length-1]):a.join(', ')):'';};
@@ -8233,6 +8235,7 @@ function configsFor(key){
   var list=CONFIGS[configKey(it)]||CONFIGS.other;
   if(p44Bk(key)&&avail.back&&!list.some(function(c){return c.spots.some(function(x){return x.pl==='back';});}))list=[list[0],CONFIGS.fleece[1]].concat(list.slice(1,2));
   if(isUS())list=usConfigs(list,configKey(it));
+  var offT=configKey(it)==='hivisvest'&&!onTape(it);
   return list.map(function(c){
     var ok=true;
     var decos=c.spots.map(function(s){
@@ -8245,7 +8248,7 @@ function configsFor(key){
        panel logo" and a traffic tee "Centre chest logo" -- never a card title that contradicts the
        position printed directly beneath it. */
     var plab=(avail[prim]&&avail[prim].label)||'Logo';
-    return {id:c.id,name:String(c.name).replace('{P}',plab),sub:/^right chest/i.test(plab)?String(c.sub).replace(/logo (on the )?left chest, (the wearer\u2019s|employee) name on the right( chest)?/i,'Logo $1right chest, $2 name on the left$3'):/cuff/i.test(plab)&&c.id==='fr'?'Your logo on the '+plab.toLowerCase()+'.':c.sub,tag:c.tag,decos:decos};
+    return {id:c.id,name:String(c.name).replace('{P}',plab),sub:offT?String(c.sub).replace(/ onto the left-chest reflective tape| on the left-chest reflective tape/,' on the left chest'):/^right chest/i.test(plab)?String(c.sub).replace(/logo (on the )?left chest, (the wearer\u2019s|employee) name on the right( chest)?/i,'Logo $1right chest, $2 name on the left$3'):/cuff/i.test(plab)&&c.id==='fr'?'Your logo on the '+plab.toLowerCase()+'.':c.sub,tag:c.tag,decos:decos};
   }).filter(Boolean);
 }
 function configDecos(cfg){
@@ -8487,26 +8490,8 @@ function configCardsHtml(){
           :(d>0?('<em>+'+money(d)+'</em>'):('<em class="save">'+money(-d)+' less</em>')))+
       '</span></button>';
   }).join('');
-  /* THE COMPLIANCE NOTE HAS TO MATCH THE GARMENT IN FRONT OF THE BUYER. One blanket sentence said
-     "nothing is placed over the reflective tape" and "back marks sit on the yoke, above the upper
-     stripe" for every hi-vis item -- and both halves are wrong for the two products Steven
-     specified on 2026-09-08. On a tear-away vest the logo is embroidered ONTO the left-chest tape;
-     that is where it goes and there is nowhere else on a vest for it. On a traffic shirt the back
-     print is Loc D, the panel BELOW the tapes, not the yoke above them. A compliance claim that
-     contradicts the placement printed two lines above it is worse than no note. */
-  var _ck=configKey(it),note='';
-  if(_ck==='hivisvest'){
-    note='<div class="cfgnote">CSA / ANSI: on a vest the left-chest logo is embroidered onto the '+
-      'reflective tape \u2014 that is the standard placement and it does not reduce the certified '+
-      'area. Back marks sit in the centre-back panel, clear of the stripes.</div>';
-  }else if(_ck==='hivistee'){
-    note='<div class="cfgnote">CSA / ANSI: prints sit in the panels between the tapes, so the '+
-      'reflective area is untouched. The back mark goes below the upper stripe, in the '+
-      'centre-back panel.</div>';
-  }else if(itemCategory(it)==='hivis'){
-    note='<div class="cfgnote">CSA / ANSI: nothing is placed over the reflective tape, and total '+
-      'decoration stays inside the certified area. We confirm the exact placement on your proof.</div>';
-  }
+  /* same wording as the closed "Logo & proof" section, so the two can't disagree */
+  var _cn=csaNoteText(it),note=itemCategory(it)==='hivis'?'<div class="cfgnote">'+(_cn?esc(_cn)+' ':'')+'We confirm the exact placement on your proof.</div>':'';
   /* Only the part .shnote does not already say. .shnote lives further down the same panel and
      already covers "prices are per piece, decorated, setup shows once" -- printing that twice in
      two paragraphs a few pixels apart just made both look like boilerplate. */
@@ -8821,7 +8806,7 @@ function renderSheet(){
   var specs=(item.blurb?'<p class="shblurb">'+esc(item.blurb)+'</p>':'')+(hlOf(item).length>4?hlFullHtml(item):'')+fabricHtml(item)+sysHtml(item);
   var sizesB=oneSize(item)?'':(pdpSizesHtml(item)+'<p class="r5dn">Pick sizes for each colour on your quote, or send them after you approve. Until then we estimate a typical size split.</p>');
   var cn=csaNoteText(item);
-  var decoB=deco?((cn?('<p class="r5dn"><b>CSA / ANSI.</b> '+esc(cn)+'</p>'):'')+
+  var decoB=deco?((cn?('<p class="r5dn">'+esc(cn)+'</p>'):'')+
       '<p class="r5dn">Your logo is included in every price. Placement and size are confirmed on a free proof before anything is made'+
       (setupAmt>0?('; the '+money0(setupAmt)+' setup is charged once per logo, not per piece.'):'.')+' Need a different placement? Add it to your quote and we\u2019ll price it.</p>'):'';
   var tw=dupTwins(item.key);
@@ -8830,7 +8815,7 @@ function renderSheet(){
   var twP=tw.filter(function(t){return !!BYKEY[t].plus;}),twS=tw.filter(function(t){return !BYKEY[t].plus;});
   var twinHtml=twRow('Plus sizes',twP)+twRow(item.plus?'Standard sizes':'Similar style',twS)+twRow(pantAcc(item.key)?'Pairs with':'Add knee pads',padsFor(item));
   var details='<div class="pdpD" id="pdpD"><div class="r5ds">'+
-      det('specs','Details &amp; specs',specs)+det('sizes','Sizes',sizesB)+det('deco',cn?'Logo, proof &amp; CSA':'Logo &amp; proof',decoB)+
+      det('specs','Details &amp; specs',specs)+det('sizes','Sizes',sizesB)+det('deco','Logo &amp; proof',decoB)+
     '</div>'+twinHtml+sampCtaHtml(SH.key)+altHtml(SH.key)+'</div>';
   /* ---- footer: the live total and ONE action ---- */
   var foot='<div class="shfoot r5foot"><div class="r5ftx">'+
