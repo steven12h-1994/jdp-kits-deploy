@@ -66,8 +66,11 @@ if(DRY)(function(){
   function isrc(x){return x.c?'/kits/_catalog/img/'+x.img+'.jpg':(isC(x.img)?IMG+x.img+'.webp':IMG+'icp/'+x.img+'.webp');}
   function ialt(x){return esc((x.c||x.w)?x.n:'Branded gear made for '+x.n);}
   /* every card is a link: a vendor photo opens that exact product, one of our own orders opens its aisle */
+  /* Dec 31 2026, evening (Steven: "too much optionality ... takes them off course"): a product on the homepage starts the four questions with that product already picked,
+     instead of dropping the visitor on a catalogue page */
+  function gear(u){u=u||'';return u.replace(/^\?item=/,'?route=1&find=');}
   function icards(g){
-    var h=g.items.map(function(x){return '<a class="mq mq-co'+(x.o?' mq-ow':'')+'" href="/kits/demo/'+esc(x.u||'')+'"><span class="mq-media" style="display:block"><img src="'+isrc(x)+'" alt="'+(x.o?esc('Gear we made for '+x.n):esc(x.n))+'" loading="lazy" decoding="async">'+
+    var h=g.items.map(function(x){return '<a class="mq mq-co'+(x.o?' mq-ow':'')+'" href="/kits/demo/'+esc(gear(x.u))+'"><span class="mq-media" style="display:block"><img src="'+isrc(x)+'" alt="'+(x.o?esc('Gear we made for '+x.n):esc(x.n))+'" loading="lazy" decoding="async">'+
       (x.o?'<i class="mq-tag" style="font-style:normal">Our work</i>':'')+'</span><span class="mq-c"><b>'+esc(x.n)+'</b><span>'+esc(x.k||'')+'</span></span></a>';}).join('');
     return h+'<a class="mq mq-you" href="/kits/demo/"><span class="mq-media"><span class="mq-plus">+</span><span class="mq-yl">See everything</span></span><span class="mq-c"><b>Browse the Catalog</b><span>Every style with your logo</span></span></a>';
   }
@@ -91,7 +94,8 @@ if(DRY)(function(){
   function poAr(){if(!poP||!mq)return;var w=mq.parentNode;poP.disabled=w.scrollLeft<8;poN.disabled=w.scrollLeft+w.clientWidth>w.scrollWidth-8;}
   function poGo(d){var w=mq.parentNode,c=mq.querySelector('.mq'),s=c?c.getBoundingClientRect().width+20:300;w.scrollBy({left:d*s*Math.max(1,Math.floor(w.clientWidth/s)-1),behavior:'smooth'});track('gear_arrow',{d:d});}
   if(poP&&mq){poP.addEventListener('click',function(){poGo(-1);});poN.addEventListener('click',function(){poGo(1);});mq.parentNode.addEventListener('scroll',poAr,{passive:true});window.addEventListener('resize',poAr);poAr();}
-  if(mq)mq.addEventListener('click',function(e){var a=e.target.closest('a.mq');if(a)track('gear_card',{u:a.getAttribute('href').replace('/kits/demo/',''),p:mq.getAttribute('data-p')});});
+  if(mq)mq.addEventListener('click',function(e){var a=e.target.closest('a.mq');if(!a)return;var hf=a.getAttribute('href');track('gear_card',{u:hf.replace('/kits/demo/',''),p:mq.getAttribute('data-p')});
+    if(/[?&]find=/.test(hf)&&window.jdpGear&&!(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)){e.preventDefault();e.stopPropagation();window.jdpGear(hf.replace('/kits/demo/',''));}});
   if(psBtn&&psList&&mq){
     psBtn.addEventListener('click',function(e){e.stopPropagation();psToggle();});
     psList.addEventListener('click',function(e){var b=e.target.closest('button[data-p]');if(!b)return;psToggle(false);showIcp(+b.getAttribute('data-p'));});
@@ -690,6 +694,7 @@ if(!h.querySelector('link[href*="/img/brand/wh-symbol.svg"]')){var a=document.cr
   (function(){var o=window.cxOpen;window.cxOpen=function(u){var m=$('cxModal'),q=/[?&]route=1/.test(u||'');if(m)m.classList.toggle('cx-r7',q);if(q){var l=$('cxLoad');if(l)l.textContent='One moment\u2026';try{if(CX.src===u&&!r7in())CX.src='';}catch(e){}}return o.apply(this,arguments);};
     var y=document.createElement('style');y.textContent='.cx-modal.cx-r7{padding:0;background:#fff}.cx-r7 .cx-card{width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;border-radius:0!important;box-shadow:none!important}.cx-r7.cx-in .cx-top{display:none!important}.cx-r7.cx-in #cxBar{display:none!important}.cx-r7 .cx-frame{background:#fff}';document.head.appendChild(y);})();
   function qs(o){return o.who!=null?'?route=1'+(o.who?'&who='+o.who:''):o.item?'?item='+encodeURIComponent(o.item):o.prog?'?program='+o.prog+(o.x||''):o.view?'?view='+o.view:o.cat?'?cat='+o.cat:'';}
+  window.jdpGear=function(q){var m=myStore();if(known()&&m){location.href=m.u+q;return;}window.cxOpen('/kits/demo/'+q);};
   function enterAt(go){var m=myStore(),sk='';try{sk=sessionStorage.getItem('jdp_door');}catch(e){}
     if(go.p)tr('tile',{p:go.p});
     if(known()&&m){location.href=m.u+qs(go);return;}
