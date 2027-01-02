@@ -1,5 +1,6 @@
 <?php http_response_code(404); exit; ?>
 {
+"craftsmancollision.com": "craftsman-collision",
 "dahlvalve.com": "dahl-valve",
 "joneshealthcaregroup.com": "jones-healthcare-group",
 "123loadboard.com": "123loadboard",
